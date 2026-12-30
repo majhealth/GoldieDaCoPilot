@@ -178,6 +178,7 @@ do
   local r=db and db.items[g]
   if not r or not i or r.id~=i.itemID or r.n~=i.stackCount then return end
   local id,link=i.itemID,i.hyperlink
+  if id==9240 or id==9241 then return "hold" end
   if not link or i.hasNoValue or i.isLocked then return "hold" end
   local cm,bags=EUI_CategoryManager,EUI_Bags
   if cm or bags then
@@ -1333,8 +1334,33 @@ do
   end
   stock="Bandages  "..count(b,5).."     Healing potions  "..count(h,3)
  end
+ local function malletRow()
+  if (C_Item.GetItemCount(9240) or 0)>0 then return end
+  local function stored(id)
+   local ok,v=pcall(C_Item.GetItemCount,id,true)
+   return ok and type(v)=="number" and v>0
+  end
+  local function status(method)
+   local fn=C_QuestLog and C_QuestLog[method]
+   if not fn then return end
+   local ok,v=pcall(fn,2770)
+   if ok and not (issecretvalue and issecretvalue(v)) then return v end
+  end
+  local quest=status("IsQuestFlaggedCompleted") and "Gahz'rilla quest completed." or status("IsOnQuest") and "Gahz'rilla quest active." or "The gong needs a finished mallet."
+  local task,where,help="Obtain","0 / 1","Check your bank first. If missing, loot the Sacred Mallet from Qiaga the Keeper at the Altar of Zul in the Hinterlands. Use it at the summit altar of Jintha'Alor."
+  if stored(9240) then
+   task,where,help="Bring","Bank","Retrieve the finished mallet from your bank before leaving for the gong."
+  elseif (C_Item.GetItemCount(9241) or 0)>0 then
+   task,where,help="Finish","Sacred","Use your Sacred Mallet at the summit altar of Jintha'Alor in the Hinterlands."
+  elseif stored(9241) then
+   task,where,help="Finish","Bank","Retrieve the Sacred Mallet from your bank. Use it at the summit altar of Jintha'Alor in the Hinterlands."
+  end
+  return {id=9240,name="Mallet of Zul'Farrak",task=task,where=where,help=help,quest=quest}
+ end
  local function shoppingRows()
   local out={}
+  local mallet=malletRow()
+  if mallet then out[1]=mallet end
   for k,category in ipairs(lists) do
    for _,id in ipairs(category) do
     local target=opts.minimum and opts.minimum[id] or 0
@@ -1353,7 +1379,7 @@ do
  local function shortages()
   local out={}
   for _,r in ipairs(shoppingRows()) do
-   out[#out+1]=r.name.."  "..r.have.."/"..r.target.."  (+"..r.need..")"
+   out[#out+1]=r.task and (r.task.." "..r.name) or r.name.."  "..r.have.."/"..r.target.."  (+"..r.need..")"
   end
   return out
  end
@@ -2371,8 +2397,9 @@ do
    if r then
     b.id=r.id b.icon:SetTexture(C_Item.GetItemIconByID(r.id) or 134400)
     b.name:SetText(r.name)
-    b.have:SetText(r.have.." / "..r.target)
-    b.need:SetText((r.stone and "Make " or "Get ")..r.need)
+    b.help,b.quest=r.help,r.quest
+    b.have:SetText(r.where or (r.have.." / "..r.target))
+    b.need:SetText(r.task or ((r.stone and "Make " or "Get ")..r.need))
    end
   end
   local y=66+math.max(1,shown)*27
@@ -2408,7 +2435,15 @@ do
    b.name=caption(b,27,7,148,false)
    b.have=caption(b,176,7,54,false) b.have:SetJustifyH("CENTER")
    b.need=caption(b,228,7,61,false) b.need:SetJustifyH("RIGHT") b.need:SetTextColor(1,.79,.44)
-   b:SetScript("OnEnter",function(self)GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetItemByID(self.id) GameTooltip:Show()end)
+   b:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+    if self.help then
+     GameTooltip:SetText("Mallet of Zul'Farrak")
+     GameTooltip:AddLine(self.help,1,.9,.65,true)
+     GameTooltip:AddLine(self.quest,.63,.85,.98,true)
+    else GameTooltip:SetItemByID(self.id) end
+    GameTooltip:Show()
+   end)
    b:SetScript("OnLeave",function()GameTooltip:Hide()end)
   end
   s.footer={control(s,12,0,141,25,"Set pack targets",function()SlashCmdList.ZFSOLOKEY("supplies")end),
