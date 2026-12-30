@@ -1015,7 +1015,7 @@ local function observe()
  panel.priority=score>=78
  if panel.packCue then
   local cue=panel.packCue(panel.packSize,panel.brood,panel.priority)
-  if cue then tag:SetText((panel.packSize>0 and tostring(panel.packSize) or "?")..(panel.incomplete and "+" or "").." seen    /    "..cue.."    /    Route "..step) end
+  if cue then tag:SetText((panel.packSize>0 and (panel.packSize..(panel.incomplete and "+" or "").." seen") or "Count unknown").."    /    "..cue.."    /    Route "..step) end
  end
  if score>0 then headline:SetText(h) detail:SetText(d) nav:SetText(advice) end
 end
@@ -1736,6 +1736,12 @@ do
   end
   local macro=table.concat(lines,"\n")
   if #guarded(macro)>255 then macro=macro:gsub(", ",",") end
+  -- Keep the primary sequence independent from the two successful casts on each add.
+  -- Never expand a custom single-DoT chain or drop the channel guard for space.
+  if class=="DRUID" and i==1 and a.ward and ready[1]=="Moonfire" and ready[2]=="Insect Swarm" then
+   local pair="/castsequence [@mouseover,combat,harm,nodead] reset=4 Moonfire,Insect Swarm\n/stopmacro [@mouseover,harm,nodead]\n"..lines[#lines]:gsub(", ",",")
+   if #guarded(pair)<=255 then macro=pair end
+  end
   if #guarded(macro)>255 then return nil,"Shorten the chain or disable hostile hover." end
   return macro
  end
@@ -1802,10 +1808,7 @@ do
   local holy=(class=="PRIEST" and (name=="Renew" or name=="Flash Heal" or name=="Greater Heal" or name=="Heal"))
   if heal then
    local prefix="/cancelform [form]\n"
-   if rescue and selected<=2 and name~="Rejuvenation" then
-    if trained("Barkskin") then prefix=prefix.."/cast Barkskin\n" end
-    if trained("Elune's Light") then prefix=prefix.."/cast Elune's Light\n" end
-   end
+   -- Keep recovery deterministic even when defensive cooldowns trigger the GCD.
    return prefix..body
   end
   if holy then return "/cancelaura Shadowform\n"..body end
@@ -1964,6 +1967,7 @@ do
  local pack,packNow
  local function packCue(n,brood,priority)
   if priority then return false,"Focus priority" end
+  if n<2 and ZFSoloGuide and ZFSoloGuide.incomplete then return false,"Check pack" end
   if n<2 then return false,"Single" end
   if not pack then return false,"Focus adds" end
   if n>= (flow.packAt or packLimit(selected)) then
@@ -2109,7 +2113,8 @@ do
   local a=costsNow()
   if not a.known then return end
   local need=a.pre+a.reserve+(a.kind==0 and a.peak or 0)
-  if UnitPower("player",0)<need then return need end
+  local mana=plain(UnitPower("player",0))
+  if mana and mana<need then return need end
  end
  local function advice(idx,shift)
   if opts.mode~=4 then return idx,"Legacy plan   /   Check resource bar" end
@@ -2117,6 +2122,7 @@ do
   local mana=(class~="ROGUE" and class~="WARRIOR") and UnitPower("player",0) or 0
   local current=a.kind==0 and mana or UnitPower("player",a.kind)
   local main=a.kind==3 and "Energy" or a.kind==1 and "Rage" or "Mana"
+  if plain(current)==nil or plain(mana)==nil then return idx,"Check resource bar" end
   local line=main.." "..current
   if a.kind==3 then
    local cp=GetComboPoints and GetComboPoints("player","target") or UnitPower("player",4)
@@ -2125,7 +2131,11 @@ do
   local function conserve(msg)
    return (pot and allowed(pot) and C_Item.GetItemCount(pot)>0) and 4 or 0,msg
   end
-  if idx==0 then return idx,line.."   /   Check health" end
+  if idx==0 then
+   if not a.known then return idx,line.."   /   Check spell costs" end
+   if a.kind==0 then return idx,line.."   /   Reserve "..(a.reserve+a.shift) end
+   return idx,line.."   /   Pool "..((a.minimum or 0)+a.rageFloor)
+  end
   if idx==2 or idx==3 then
    local choice=heals[idx==2 and opts.heal or opts.rescue]
    if choice=="Unavailable" then return 0,"No recovery action   /   Check supplies" end
@@ -2222,10 +2232,34 @@ do
   return curve
  end
  local function drawColor(b,i,hot)
-  local value
-  if i==4 then value=UnitPowerPercent("player",0,true) else value=UnitHealthPercent("player",true) end
-  local c=(hot and b.hotCurve or b.curve):Evaluate(value)
+  local curve=hot and b.hotCurve or b.curve
+  local c
+  if i==4 then c=UnitPowerPercent("player",0,true,curve) else c=UnitHealthPercent("player",true,curve) end
   b.bg:SetColorTexture(c:GetRGBA())
+ end
+ -- Restricted pools may be displayed by a FontString but never compared in Lua.
+ local function displayBudget(label,shift,area)
+  if opts.mode~=4 then return false end
+  local a=costsNow()
+  local value=UnitPower("player",a.kind)
+  if not (issecretvalue and issecretvalue(value)) then return false end
+  local title=a.kind==3 and "Energy" or a.kind==1 and "Rage" or "Mana"
+  local suffix="Check spell costs"
+  if a.known then
+   if a.kind==0 then
+    suffix="Reserve "..(a.reserve+a.shift).."   /   "..(shift and "Shift "..a.shift or area and "Pack "..a.aoe or "Peak "..a.peak)
+   else
+    suffix="Pool "..((area and a.aoe or a.minimum or 0)+a.rageFloor)
+    if class=="DRUID" then suffix=suffix.."   /   Keep "..(a.reserve+a.shift).." mana" end
+   end
+  end
+  if a.kind==3 then
+   local cp=GetComboPoints and GetComboPoints("player","target") or UnitPower("player",4)
+   label:SetFormattedText(title.." %d   CP %d   /   "..suffix,value,cp)
+  else
+   label:SetFormattedText(title.." %d   /   "..suffix,value)
+  end
+  return true
  end
  local function tint()
   if not active then return end
@@ -2265,7 +2299,9 @@ do
    local valid,decision,line=pcall(advice,idx,shift)
    if ok and valid then idx=decision end
    if ZFSoloGuide and ZFSoloGuide.resourceText then
-    ZFSoloGuide.resourceText:SetText(valid and line or "Resource data unavailable")
+    local label=ZFSoloGuide.resourceText
+    local rendered,shown=pcall(displayBudget,label,shift,cuePack)
+    if not rendered or not shown then label:SetText(valid and line or "Resource data unavailable") end
    end
   end
   for i,b in ipairs(tiles) do
@@ -2356,7 +2392,8 @@ do
    b.hint=i==4 and (pot and C_Item.GetItemInfo(pot) or "No mana potion available") or (i==1 and opts.key.."   •   "..(main:match("reset=6/target/combat (.+)") or lead) or icons[i])
    if i==1 and opening and RegisterStateDriver then b.hint="Pull   /   "..prepLabel(selected).."\n"..b.hint end
    if (i==2 or i==3) and (actions[i]:find("/cancelform",1,true) or actions[i]:find("/cancelaura Shadowform",1,true)) then
-    b.hint=b.hint.."   /   Leaves form to heal"
+    local price=spellCost(icons[i],0)
+    b.hint=b.hint..(price and "  •  "..price.." mana" or "").."  /  Leaves form even if short"
    end
    if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action").."   /   Hover + "..opts.key end
    local success,curve=pcall(buildColor,i==5 and 1 or i)
@@ -2802,8 +2839,8 @@ do
     local spell=packSpell(index)
     packButton:SetText(spell and ("Pack   /   "..(a.packAt or packLimit(index)).."+ seen    >    "..spell..(ground[spell] and " at feet" or "")) or "Pack   /   Focus adds individually")
     packButton:SetEnabled(spell~=nil)
-    hover:SetText("Hostile hover    "..(a.ward and "On" or "Off"))
     local macro,msg=compile(index,a)
+    hover:SetText("Hostile hover    "..(a.ward and (macro and macro:find("reset=4 Moonfire,Insect Swarm",1,true) and "2 DoTs" or "On") or "Off"))
     apply:SetEnabled(macro~=nil)
     status:SetText(msg or (#guarded(macro).." / 255 bytes    •    "..opts.key.."    •    Save before changing specs or opening supplies"))
    end

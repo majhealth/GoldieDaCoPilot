@@ -57,7 +57,7 @@ These are candidate sequences for solo pulls, without live DPS comparisons. Unle
 
 | Class | Spec | Attack order | Sustain | Rescue | Manual decisions |
 |---|---|---|---|---|---|
-| Druid | Balance | Moonfire → Insect Swarm → Wrath → Starfire → Starfire → Wrath → Starfire → Starfire | 65% Regrowth | 30% Healing Touch | Eclipse pairs. Use Wrath for short pulls. Keep the cursor clear unless targeting a live ward. |
+| Druid | Balance | Moonfire → Insect Swarm → Wrath → Starfire → Starfire → Wrath → Starfire → Starfire | 65% Regrowth | 30% Healing Touch | Eclipse pairs. Use Wrath for short pulls. Hover a live add for two successful casts, then move clear. |
 | Druid | Restoration | Moonfire → Wrath → Wrath → Wrath → Wrath | 75% Rejuvenation | 40% Regrowth | Keep mana for healing. Refresh HoTs during movement. |
 | Druid | Feral Cat | Claw → Claw → Claw → Claw → Ferocious Bite | 65% Barkskin | 35% Regrowth | Cat Form. Use Shred from behind. Leave form to heal if needed. |
 | Druid | Feral Bear | Lacerate → Maul | 55% Frenzied Regeneration | 30% Barkskin | Bear Form. Reserve rage for recovery. Swipe only on safe packs. |

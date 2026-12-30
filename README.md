@@ -1,8 +1,8 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.13 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.14 targets interface 16001. The route takes the wall jump and skips the pyramid event.
 
-[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.13/ZulFarrakSolo-0.1.0-beta.13.zip)
+[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.14/ZulFarrakSolo-0.1.0-beta.14.zip)
 
 ## Install
 
@@ -52,3 +52,9 @@ Run `python tests/build.py` after installing the test requirements. The addon it
 ## References
 
 [Dungeon mechanics](https://mobalytics.gg/wow-forever/dungeons/zul-farrak-dungeon-guide) · [Antu'sul](https://azeroth.wiki/forever/dungeons/zul-farrak/antu-sul) · [Hourly reset change](https://www.icy-veins.com/wow-forever/news/hourly-dungeon-reset-limit-halved-class-fixes-quest-improvements-wow-forever-hotfixes-november-20th//)
+
+## Druid controls in combat
+
+With the default Balance plan and both spells learned, keep your primary target selected. Hover one engaged add for two successful key presses (Moonfire then Insect Swarm), then move to the next. The pair shares a sequence across mouseovers. Four idle seconds reset it to Moonfire. Move clear to continue attacking the primary target. Disable Hostile hover in the editor if you prefer normal targeting. Restoration uses Moonfire alone on hover.
+
+Click Sustain or Rescue, or hover the tile and press your key. Both target you. Wait for the global cooldown and stand still for cast-time heals. Check mana before leaving form. Rescue no longer spends defensive cooldowns before the heal. Use those separately. Health warnings cannot select a spell for you or move your pointer.

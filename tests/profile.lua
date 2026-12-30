@@ -20,7 +20,15 @@ check(d.Plan==spec and d.Sustain==sustain,"effective sustain "..tostring(d.Susta
 check(hasSpell(2,item(sustain)),"sustain target")
 check(hasSpell(3,item(rescue)),"rescue action "..macro(3))
 check(hasSpell(4,"item:13443")==eligible(cls),"mana eligibility")
+ZFSoloGuide.incomplete=true
+check(ZFSoloGuide.packCue(0,0,false)=="Check pack","unknown pack called single")
+ZFSoloGuide.incomplete=false
+if cls=="DRUID" and index<=2 then check(not hasSpell(3,"/cast Barkskin"),"rescue lost to GCD") end
 local baseline=damage()
+if cls=="DRUID" then
+ check(has(baseline,"[@mouseover,combat,harm,nodead] reset=4 Moonfire,Insect Swarm")== (index==1),"paired Balance hover")
+ check(#tile(1).attr.zffight<=255,"secure macro length")
+end
 check(has(baseline,chain),"sequence "..baseline)
 check(has(baseline,"[harm,nodead]"),"target conditions")
 check((pack=="-" and macro(5)=="") or (pack~="-" and hasSpell(5,pack)),"pack "..macro(5))
@@ -95,7 +103,24 @@ if kind==0 then
 end
 hiddenPower=true tick(100,100) check(has(status(),"unavailable"),"hidden power")
 tick(low,1) check(tile(3).bg.color[1]==.76,"critical even if resource hidden")
-hiddenPower=false hiddenCost=true resetCosts() tick(low,1)
+hiddenPower=false
+do
+ local oldPower,oldSecret=UnitPower,issecretvalue
+ local restricted={}
+ UnitPower=function(_,k) if k==kind then return restricted end return oldPower(_,k) end
+ issecretvalue=function(value) return value==restricted end
+ local label=ZFSoloGuide.resourceText
+ local prior=label.SetFormattedText
+ label.SetFormattedText=function(self,fmt,value)
+  if value==restricted then self.text=fmt end
+ end
+ tick(100,100)
+ check(has(status(),kind==0 and "Reserve " or "Pool "),"restricted resource budget")
+ if kind==3 then check(has(status(),"CP %d"),"restricted combo display") end
+ tick(low,1) check(tile(3).bg.color[1]==.76,"restricted pool must preserve rescue")
+ label.SetFormattedText=prior UnitPower=oldPower issecretvalue=oldSecret
+end
+hiddenCost=true resetCosts() tick(low,1)
 check(tile(3).bg.color[1]==.76 and has(status(),"unavailable"),"hidden cost and critical")
 hiddenCost=false missingCost=true resetCosts() tick(100,100)
 check(has(status(),"Check spell costs"),"missing cost")
