@@ -1603,9 +1603,13 @@ do
   if not seen[profile[1]] and trained(profile[1]) then list[#list+1]=profile[1] end
   return list
  end
+ local function opener(i)
+  if class=="DRUID" and i<=2 and trained("Rejuvenation") then return "Rejuvenation" end
+  if class=="PRIEST" and i~=1 and trained("Renew") then return "Renew" end
+ end
  local function preset(i)
   local v=plans[class][i]
-  local a={steps={},hp=v[4],crit=v[5],first=v[6],last=v[7],mp=25,mode=4,ward=class=="DRUID" and i<=2}
+  local a={steps={},hot=opener(i)~=nil,hp=v[4],crit=v[5],first=v[6],last=v[7],mp=25,mode=4,ward=class=="DRUID" and i<=2}
   for s in v[3]:gmatch("[^|]+") do if trained(s) then a.steps[#a.steps+1]=s end end
   if class=="DRUID" and i==1 and not trained("Starfire") and trained("Wrath") then
    a.steps=trained("Moonfire") and {"Moonfire","Wrath","Wrath","Wrath","Wrath"} or {"Wrath"}
@@ -1625,7 +1629,10 @@ do
   if class=="DRUID" and selected==3 and saved==4 then selected=4 end
   if not plans[class][selected] then selected=1 end
   flow=opts.builds[selected] or preset(selected)
-  if not flow.custom then flow.steps=preset(selected).steps end
+  if not flow.custom then
+   flow.steps=preset(selected).steps
+   if flow.hot==nil then flow.hot=opener(selected)~=nil end
+  end
   if not opts.flowMigrated then
    if opts.version==25 and class=="DRUID" and selected==1 then
     for _,k in ipairs(fields) do if opts[k]~=nil and k~="mode" then flow[k]=opts[k] end end
@@ -1650,7 +1657,12 @@ do
   if #ready==0 then return nil,"Choose a learned attack." end
   local function add(s) lines[#lines+1]=s end
   local ward=class=="DRUID" and trained("Moonfire") and "Moonfire" or profile[1]
-  if a.ward and trained(ward) then
+  local hot=a.hot and opener(i)
+  if hot then
+   add("/castsequence [@player,nocombat,noform] reset=combat "..hot..",null")
+  end
+  local split=hot and a.ward and trained(ward) and #ready>1
+  if a.ward and trained(ward) and not split then
    add("/cast [@mouseover,combat,harm,nodead] "..ward)
    add("/stopmacro [@mouseover,combat,harm,nodead]")
   end
@@ -1658,7 +1670,10 @@ do
   if v[8]=="bow" or v[8]=="pet" then add("/petattack [harm,nodead]") end
   if v[8]=="bow" and trained("Auto Shot") then add("/cast [harm,nodead] !Auto Shot") end
   if #ready==1 then add("/cast [harm,nodead] "..ready[1])
-  else add("/castsequence [harm,nodead] reset=6/target/combat "..table.concat(ready,", ")) end
+  else
+   local mouse=split and ("[@mouseover,combat,harm,nodead] "..ward..";") or ""
+   add("/castsequence "..mouse.."[harm,nodead] reset=6/target/combat "..table.concat(ready,", "))
+  end
   local macro=table.concat(lines,"\n")
   if #guarded(macro)>255 then macro=macro:gsub(", ",",") end
   if #guarded(macro)>255 then return nil,"Shorten the chain or disable hostile hover." end
@@ -1716,7 +1731,7 @@ do
  }
  local function attacks()
   if opts.mode==4 then
-   local current={steps=flow.steps,ward=opts.ward}
+   local current={steps=flow.steps,ward=opts.ward,hot=flow.hot}
    return compile(selected,current) or (not flow.custom and compile(selected,preset(selected))) or "/stopmacro"
   end
   local lines={}
@@ -1806,8 +1821,7 @@ do
   end
  end
  local function packLimit(index)
-  if class=="DRUID" and index<=2 then return 5 end
-  return class=="ROGUE" and 2 or 3
+  return 4
  end
  local function packAction(s)
   if not s then return "/stopmacro" end
@@ -1819,7 +1833,7 @@ do
   if priority then return false,"Focus priority" end
   if n<2 then return false,"Single" end
   if not pack then return false,"Focus adds" end
-  if n>= (flow.packAt or packLimit(selected)) or (brood>=2 and n>=3) then
+  if n>= (flow.packAt or packLimit(selected)) then
    return true,pack
   end
   return false,class=="DRUID" and selected<=2 and "Spread Moonfire" or "Focus adds"
@@ -1942,7 +1956,7 @@ do
   end
   local label={opts.key,"Sustain","Rescue",pot and "Mana" or "Empty","AoE"}
   local main=attacks()
-  local lead=main:match("reset=%S+ ([^,]+)") or main:match("/cast %[[^%]]+%] !?([^\n]+)$") or profile[1]
+  local lead=main:match("reset=6/target/combat ([^,]+)") or main:match("/cast %[[^%]]+%] !?([^\n]+)$") or profile[1]
   local icons={lead,heals[opts.heal],heals[opts.rescue]}
   local extra=""
   if class=="DRUID" and selected<=2 and (heals[opts.rescue]=="Regrowth" or heals[opts.rescue]=="Healing Touch") then
@@ -1962,7 +1976,7 @@ do
    b:SetClampedToScreen(true)
    b.txt:SetText((icons[i]=="Unavailable" or (i==1 and main=="/stopmacro")) and "Off" or label[i])
    b.icon:SetTexture(i==4 and (pot and C_Item.GetItemIconByID(pot) or 134850) or (supplies[icons[i]] and C_Item.GetItemIconByID(supplies[icons[i]])) or C_Spell.GetSpellTexture(icons[i]) or 134400)
-   b.hint=i==4 and (pot and C_Item.GetItemInfo(pot) or "No mana potion available") or (i==1 and opts.key.."   •   "..(main:match("reset=%S+ (.+)") or lead) or icons[i])
+   b.hint=i==4 and (pot and C_Item.GetItemInfo(pot) or "No mana potion available") or (i==1 and opts.key.."   •   "..(main:match("reset=6/target/combat (.+)") or lead) or icons[i])
    if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action").."   /   Hover + "..opts.key end
    local success,curve=pcall(buildColor,i==5 and 1 or i)
    b.curve=success and curve or nil
@@ -2189,6 +2203,7 @@ do
   print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
   print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
   print("Attack",attacks())
+  print("Pre-pull",opts.mode==4 and flow.hot and opener(selected) or "Off")
   print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))
   print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
  end
@@ -2334,6 +2349,9 @@ do
     refresh()
    end)
    packButton:RegisterForClicks("LeftButtonUp","RightButtonUp")
+   local hotButton=control(w,225,13,159,26,"",function()
+    a.hot=not a.hot refresh()
+   end)
    local apply=control(w,505,447,155,32,"Apply to this group",function()
     if InCombatLockdown() or slot~=talentGroup() or not compile(index,a) then return end
     local ok,detected,source=pcall(infer)
@@ -2356,6 +2374,9 @@ do
     rows[1][1]:SetText("|cffff997eIf health <= "..a.crit.."%|r") rows[1][2]:SetText("Rescue   /   "..display(a.last))
     rows[2][1]:SetText("Else if health <= "..a.hp.."%") rows[2][2]:SetText("Sustain   /   "..display(a.first))
     rows[3][1]:SetText("Else if mana <= "..a.mp.."%") rows[3][2]:SetText("Approved potion   /   Open supplies")
+    local hot=opener(index)
+    hotButton:SetShown(hot~=nil)
+    if hot then hotButton:SetText(hot.."   /   "..(a.hot and "Pull" or "Off")) end
     local spell=packSpell(index)
     packButton:SetText(spell and ("Pack   /   "..(a.packAt or packLimit(index)).."+ seen    >    "..spell..(ground[spell] and " at feet" or "")) or "Pack   /   Focus adds individually")
     packButton:SetEnabled(spell~=nil)
@@ -2367,7 +2388,7 @@ do
    loadPlan=function(i,reset)
     index=i slot=talentGroup()
     local source=not reset and opts.builds[i] or preset(i)
-    a={steps={},mode=4,custom=source.custom or false,packAt=source.packAt}
+    a={steps={},mode=4,custom=source.custom or false,packAt=source.packAt,hot=source.hot}
     for _,k in ipairs(fields) do if k~="mode" then a[k]=source[k] end end
     for _,s in ipairs(source.steps) do a.steps[#a.steps+1]=s end
     if #a.steps==0 then a.steps=preset(i).steps end
