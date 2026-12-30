@@ -1,8 +1,8 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.12 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.13 targets interface 16001. The route takes the wall jump and skips the pyramid event.
 
-[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.12/ZulFarrakSolo-0.1.0-beta.12.zip)
+[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.13/ZulFarrakSolo-0.1.0-beta.13.zip)
 
 ## Install
 
@@ -43,9 +43,11 @@ Open **/zfsflow** to edit [28 solo profiles](docs/Class-plans.md), arrange learn
 
 Cash reflects wallet changes observed inside plus tracked proceeds confirmed by this addon outside. The hourly rate uses active time inside. The loot estimate is excluded from cash. Consumable replacement cost, repairs outside, sale proceeds from unrelated addons and AH prices are not reconciled. Treat it as cash flow, not net profit.
 
-## Testing
+## Validation
 
-Start with the [Rogue test guide](docs/Rogue-testing.md). The class plans are experimental. A pre-release field test found a stall with automatic ward targeting. This build removes all automatic target switches and adds living hostile mouseover. A full live retest is pending.
+[Per-profile results and live test checklist](docs/Validation.md) · [Repeatable tests](tests)
+
+Run `python tests/build.py` after installing the test requirements. The addon itself needs no Python installation. Use **/zfscosts** out of combat to inspect your active build.
 
 ## References
 

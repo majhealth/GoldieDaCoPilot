@@ -1,0 +1,298 @@
+event("PLAYER_ENTERING_WORLD")
+check(binding=="F6" and bound=="ZFSoloKeyTile1","binding")
+check(diagnostics().Plan==spec,"spec")
+local function refresh()event("SPELLS_CHANGED")end
+local function damage()return tile(1).attr.zffight:gsub(", ",",") end
+local function hasSpell(n,s) return has(macro(n),s) end
+local function eligible(k)return k~="WARRIOR" and k~="ROGUE" end
+local function item(s)return ({["Healing potion"]="item:3928",Healthstone="item:9421"})[s] or s end
+local function checkStock()
+ local before=ZFSoloLog.fight.items
+ ZFSoloLog.fight.items={} refresh()
+ for i=1,5 do check(not hasSpell(i,"item:"),"unapproved item on tile "..i) end
+ ZFSoloLog.fight.items=before
+ local bag=stock stock={[9240]=1} event("BAG_UPDATE_DELAYED")
+ for i=1,5 do check(not hasSpell(i,"item:"),"missing item on tile "..i) end
+ stock=bag refresh()
+end
+local d=diagnostics()
+check(d.Plan==spec and d.Sustain==sustain,"effective sustain "..tostring(d.Sustain))
+check(hasSpell(2,item(sustain)),"sustain target")
+check(hasSpell(3,item(rescue)),"rescue action "..macro(3))
+check(hasSpell(4,"item:13443")==eligible(cls),"mana eligibility")
+local baseline=damage()
+check(has(baseline,chain),"sequence "..baseline)
+check(has(baseline,"[harm,nodead]"),"target conditions")
+check((pack=="-" and macro(5)=="") or (pack~="-" and hasSpell(5,pack)),"pack "..macro(5))
+for i=1,5 do
+ local s=macro(i)
+ if s~="" then
+  check(#s<=255 and has(s,"/stopmacro [channeling]"),"guard or length "..i)
+  check(not has(s,"/stopcasting") and not has(s,"/target ") and not has(s,"/targetexact"),"retarget or interrupt")
+ end
+end
+local start=tile(1).attr.zfpull
+if prep=="-" then check(start==tile(1).attr.zffight,"unexpected opener")
+else
+ local offset=1
+ for s in prep:gmatch("[^,]+") do
+  local a,b=start:find(s,offset,true)
+  check(a,"missing opener "..s) offset=b+1
+ end
+end
+combat=true
+tick(low,1) check(tile(3).bg.color[1]==.76,"emergency priority")
+tick(high,100) check(tile(2).bg.color[1]==.02,"sustain threshold")
+tick(high+1,100) check(tile(1).bg.color[1]==.02,"attack threshold")
+ZFSoloGuide.packCue(4,0,false)
+tick(100,100)
+if pack~="-" then check(tile(5).bg.color[1]==.02,"pack highlight") end
+tick(low,1) check(tile(3).bg.color[1]==.76,"critical during pack")
+event("BAG_UPDATE_DELAYED") check(damage()==baseline,"binding changed during combat")
+combat=false event("PLAYER_REGEN_ENABLED")
+checkStock()
+-- Resource pressure while a pack is active must not overwrite emergency priority.
+local function status()return ZFSoloGuide.resourceText.text end
+local function green(i)return tile(i).bg.color[1]==.02 end
+local function blue(i)return tile(i).bg.color[3]==.68 end
+local function resetCosts()now=now+1 end
+local form=tile(1).returnSpell
+ZFSoloGuide.packCue(1,0,false)
+combat=true tick(100,100)
+check(has(status(),kind==1 and "Rage" or kind==3 and "Energy" or "Mana"),"pool "..tostring(status()))
+if kind==3 then
+ for _,cp in ipairs({0,1,5}) do points=cp tick(100,100) check(has(status(),"CP "..cp),"combo count") end
+ energy=9 tick(100,100) check(not green(1) and has(status(),"Pool"),"energy floor")
+ energy=10 tick(100,100) check(green(1),"minimum vs optional energy") energy=100
+elseif kind==1 then
+ rage=0 tick(100,100) check(not green(1) and has(status(),"Pool"),"rage starvation")
+ rage=10 tick(100,100) check(green(1)==(cls~="DRUID"),"rage recovery reserve") rage=100
+else
+ tick(100,1) check(blue(4),"low mana")
+ tick(low,1) check(tile(3).bg.color[1]==.76,"rescue below mana floor")
+ tick(100,100) check(green(1),"adequate mana")
+end
+if form then
+ tile(1).attr["state-zfphase"]="unshifted"
+ local reserve=(cls=="DRUID" and index==4) and 0 or 25
+ tick(100,29+reserve)
+ check(has(status(),"Hold form") and not green(1),"shift reserve "..status())
+ tick(100,30+reserve)
+ check(has(status(),"Shift 30") and green(1),"shift boundary "..status())
+ tick(low,1) check(tile(3).bg.color[1]==.76,"emergency despite shift cost")
+ tile(1).attr["state-zfphase"]="fight"
+end
+if cls=="DRUID" and index==1 then
+ tick(high,44) check(has(status(),"Heal first") and green(2),"return mana after sustain")
+ tick(high,45) check(not has(status(),"Heal first") and green(2),"exact sustain plus return")
+ tick(100,64) check(not green(1),"damage reserve")
+ tick(100,65) check(green(1),"damage boundary")
+end
+if kind==0 then
+ customCost=95 resetCosts() tick(100,90)
+ check(not green(1) and has(status(),"Conserve"),"temporary high cost")
+ customCost=nil resetCosts()
+end
+hiddenPower=true tick(100,100) check(has(status(),"unavailable"),"hidden power")
+tick(low,1) check(tile(3).bg.color[1]==.76,"critical even if resource hidden")
+hiddenPower=false hiddenCost=true resetCosts() tick(low,1)
+check(tile(3).bg.color[1]==.76 and has(status(),"unavailable"),"hidden cost and critical")
+hiddenCost=false missingCost=true resetCosts() tick(100,100)
+check(has(status(),"Check spell costs"),"missing cost")
+missingCost=false resetCosts() tick(100,100)
+check(green(1),"cost query recovery")
+if rescue=="Healing potion" or rescue=="Healthstone" then
+ local id=rescue=="Healing potion" and 3928 or 9421
+ local old=stock[id] stock[id]=0 tick(low,100)
+ check(has(status(),"Empty") and tile(3).bg.color[1]~=.76,"consumed recovery still recommended")
+ stock[id]=old tick(100,100)
+end
+if eligible(cls) then
+ stock[13443]=0 tick(100,1) check(not blue(4),"depleted mana item")
+ stock[13443]=3 tick(100,100)
+end
+if cls=="DRUID" and (index==3 or index==4) then
+ tick(100,28) check(has(status(),"Save mana"),"hidden druid mana while shifted")
+ tick(100,100)
+end
+if pack~="-" then
+ ZFSoloGuide.packCue(4,0,false)
+ if kind==0 then
+  expensive=pack resetCosts() tick(100,75) check(not green(5),"expensive pack")
+  expensive=nil resetCosts()
+ else
+  rage=0 energy=0 tick(100,100) check(not green(5),"starved pack")
+  rage=100 energy=100
+ end
+ ZFSoloGuide.packCue(1,0,false) tick(100,100)
+end
+combat=false
+-- A different build of the same spec must replace cached costs without changing the chain.
+local function inspectCosts()
+ local saved=print local output={}
+ print=function(k,v)output[k]=v end
+ SlashCmdList.ZFSOLOCOSTS()
+ print=saved
+ return output
+end
+local lead=chain:match("[^,]+")
+local normal=inspectCosts()
+check(has(normal[lead],"   10 "),"client full mana / minimum physical cost")
+discount=.5 event("TRAIT_CONFIG_UPDATED")
+local reduced=inspectCosts()
+check(has(reduced[lead],"   5 ") and damage()==baseline,"talent cost refresh")
+if cls=="DRUID" and index==1 then
+ check(has(reduced["Moonkin Form"],"15 mana") and has(reduced["Healing Touch"],"12 mana"),"discounted shift and heal")
+elseif cls=="DRUID" and index==2 then
+ check(has(reduced.Rejuvenation,"7 mana") and has(reduced.Regrowth,"12 mana"),"restoration talents")
+end
+group=2 discount=.8 event("PLAYER_TALENT_UPDATE")
+if spec=="Feral Bear" then
+ check(diagnostics().Plan=="Feral Cat","Bear choice leaked across groups")
+ ZFSoloLog.fight.slots[2]=4 event("PLAYER_TALENT_UPDATE")
+ check(diagnostics().Plan=="Feral Bear","second Bear build assignment")
+end
+check(has(inspectCosts()[lead],"   8 "),"loadout cost")
+group=1 discount=nil event("PLAYER_TALENT_UPDATE")
+check(inspectCosts()[lead]==normal[lead],"restored talent costs")
+local id=1 for j,s in ipairs(book) do if s==lead then id=j break end end
+do
+ local base=C_Spell.GetSpellPowerCost
+ local hidden={}
+ local previous=issecretvalue
+ issecretvalue=function(v)return v==hidden end
+ C_Spell.GetOverrideSpell=function(n) if n==id then return 800001 end end
+ local row={type=kind,cost=7,minCost=7}
+ C_Spell.GetSpellPowerCost=function(n)
+  if n==800001 then return {row} end
+  return base(n)
+ end
+ check(has(inspectCosts()[lead],"#800001   7 "),"effective variant")
+ row.costPerSec=2
+ check(has(inspectCosts()[lead],"unavailable"),"channel budget")
+ row.costPerSec=nil row.requiredAuraID=8 row.hasRequiredAura=hidden
+ check(has(inspectCosts()[lead],"unavailable"),"hidden aura")
+ row.hasRequiredAura=true
+ check(has(inspectCosts()[lead],"   7 "),"active aura")
+ row.minCost=hidden row.cost=hidden
+ check(has(inspectCosts()[lead],"unavailable"),"hidden amount")
+ C_Spell.GetOverrideSpell=nil C_Spell.GetSpellPowerCost=base issecretvalue=previous
+end
+local info=C_Spell.GetSpellInfo
+C_Spell.GetSpellInfo=function(s)if s==lead then return {spellID=id} else return info(s) end end
+table.insert(book,lead) refresh()
+check(has(inspectCosts()[lead],"#"..id.." "),"duplicate rank selected wrong spell")
+table.remove(book) C_Spell.GetSpellInfo=info refresh()
+if form then
+ combat=true tile(1).attr["state-zfphase"]="unshifted"
+ tick(100,28) check(not green(1),"base shift veto")
+ discount=.5 event("UNIT_AURA") tick(100,28) check(green(1),"live modifier refresh")
+ discount=nil event("UNIT_AURA") tick(100,28) check(not green(1),"modifier removed")
+ tile(1).attr["state-zfphase"]="fight" combat=false
+end
+freeCast=true event("UNIT_AURA")
+check(has(inspectCosts()[lead],"0 mana/rage/energy reported"),"zero cost modifier")
+freeCast=nil event("UNIT_AURA")
+if prep~="-" then
+ tile(1).attr["state-zfphase"]="pull" tick(100,1)
+ check(tile(1).txt.text=="Wait","low prep mana")
+ tick(100,100) check(tile(1).txt.text=="F6","prep restored")
+ tile(1).attr["state-zfphase"]="fight"
+end
+if cls=="DRUID" then
+ if index==1 then
+  blocked["Starfire"]=true refresh() check(not has(damage(),"Starfire") and has(damage(),"Wrath"),"missing Starfire")
+ elseif index==2 then
+  table.insert(book,"Insect Swarm") refresh() check(not has(damage(),"Insect Swarm"),"Resto inherited Balance talent")
+ elseif index==3 then
+  blocked.Claw=true refresh() check(not has(damage(),"Ferocious Bite") and not has(damage(),"Wrath"),"finisher without builder or caster fallback in Cat")
+ else
+  blocked["Dire Bear Form"]=true refresh() check(has(tile(1).attr.zfreturn,"!Bear Form"),"rank fallback")
+  check(hasSpell(5,"[harm,nodead] Swipe"),"bear pack targeting")
+ end
+elseif cls=="ROGUE" then
+ if index==1 then check(hasSpell(5,"Blade Flurry"),"cleave missing") end
+ if index==2 then
+  gear[17]=44 event("PLAYER_EQUIPMENT_CHANGED")
+  check(not has(damage(),"Mutilate") and has(damage(),"Sinister Strike"),"non-dagger fallback")
+  gear[17]=43
+ end
+ if index==3 then check(not has(baseline,"Slice and Dice") and not hasSpell(3,"Vanish"),"stealth/reset") end
+ blocked["Sinister Strike"]=true blocked.Mutilate=true refresh()
+ check(not has(damage(),"Eviscerate") and not has(damage(),"Slice and Dice"),"finisher without builder")
+elseif cls=="MAGE" then
+ check(not hasSpell(3,"cancelaura"),"immunity cancellation")
+ if index==1 then blocked.Blizzard=true refresh() check(hasSpell(5,"Arcane Explosion"),"missing Blizzard fallback")
+ elseif index==2 then blocked["Arcane Blast"]=true refresh() check(has(damage(),"Arcane Missiles"),"missing Blast")
+ else blocked.Fireball=true refresh() check(has(damage(),"Frostbolt"),"missing Fireball") end
+elseif cls=="HUNTER" then
+ check(has(baseline,"/petattack [harm,nodead]"),"pet action")
+ check(not hasSpell(2,"Mend Pet") and not hasSpell(3,"Feign Death"),"unsafe player recovery")
+ if index<3 then
+  check(has(baseline,"!Auto Shot") and hasSpell(5,"[harm,nodead] Multi-Shot"),"bow toggle")
+  blocked["Multi-Shot"]=true refresh() check(hasSpell(5,"[@player] Volley"),"Volley ground")
+  if index==2 then blocked["Aimed Shot"]=true refresh() check(not has(damage(),"Aimed Shot"),"aimed unavailable") end
+ else
+  check(not has(baseline,"Auto Shot") and has(baseline,"/startattack"),"melee stance")
+  blocked["Raptor Strike"]=true blocked["Strider Kick"]=true refresh()
+  check(not has(damage(),"Arcane Shot"),"melee ranged fallback")
+ end
+elseif cls=="PRIEST" then
+ check(hasSpell(3,"[@player] Flash Heal"),"Flash Heal self")
+ if index==1 then
+  check(not hasSpell(2,"cancelaura") and hasSpell(3,"/cancelaura Shadowform"),"form loss")
+  blocked["Shadow Word: Pain"]=true blocked["Mind Blast"]=true blocked["Mind Flay"]=true refresh()
+  check(not has(damage(),"Smite"),"holy fallback in Shadowform")
+ elseif index==2 then check(hasSpell(2,"[@player] Power Word: Shield"),"self shield")
+ else blocked["Holy Fire"]=true refresh() check(has(damage(),"Smite"),"Holy Fire missing") end
+elseif cls=="SHAMAN" then
+ check(hasSpell(5,"[harm,nodead] Chain Lightning"),"chain target")
+ check(has(baseline,"/startattack")== (index==2),"melee engagement")
+ blocked[index==2 and "Stormstrike" or "Flame Shock"]=true refresh()
+ check(has(damage(),index==2 and "Earth Shock" or "Lightning Bolt"),"fallback")
+elseif cls=="PALADIN" then
+ check(hasSpell(2,"[@player] Flash of Light") and hasSpell(3,"Divine Shield"),"shield and light")
+ if index==2 then gear[17]=44 event("PLAYER_EQUIPMENT_CHANGED") check(not has(tile(1).attr.zfpull,"Holy Shield"),"shieldless prep")
+ elseif index==3 then blocked["Holy Shock"]=true refresh() check(not has(damage(),"Holy Shock"),"Holy Shock missing")
+ else blocked.Judgement=true refresh() check(has(damage(),"Holy Strike"),"missing Judgement") end
+elseif cls=="WARRIOR" then
+ check(has(baseline,"/startattack"),"auto melee")
+ if index==3 then
+  gear[17]=44 event("PLAYER_EQUIPMENT_CHANGED")
+  check(not has(damage(),"Shield Slam") and not hasSpell(3,"Shield Wall"),"shield removed")
+ else
+  check(not hasSpell(2,"Shield Wall"),"shieldless warrior fallback")
+  blocked[chain]=true refresh() check(has(damage(),"!Heroic Strike"),"queued attack toggle")
+ end
+elseif cls=="WARLOCK" then
+ check(hasSpell(2,"[harm,nodead]") and not hasSpell(2,"[@player]"),"drain target")
+ check(hasSpell(5,"[@player] Rain of Fire") and not has(baseline,"Life Tap"),"ground/health safety")
+ if index==1 then blocked.Wrack=true refresh() check(has(damage(),"Shadow Bolt"),"missing filler")
+ elseif index==2 then check(not has(baseline,"/petattack"),"unwanted pet pull")
+ else blocked.Immolate=true refresh() check(not has(damage(),"Conflagrate"),"missing Immolate") end
+end
+blocked={} gear[17]=shield and 42 or 43 refresh() check(damage()==baseline,"recovery after spell or gear change")
+grouped=true event("GROUP_ROSTER_UPDATE") check(not binding and not tile(1).visible,"group override")
+grouped=false zone=1 event("ZONE_CHANGED_NEW_AREA") check(not binding,"outside instance")
+zone=209 conflict=true refresh() check(not binding,"binding collision")
+conflict=false refresh() check(binding=="F6" and damage()==baseline,"solo re-entry")
+
+-- Synthetic dispatch by tree ordinal, not a claim that cross-class builds exist.
+local original=treeID
+for _,id in ipairs(nodeIDs) do
+ treeID=id event("TRAIT_CONFIG_UPDATED")
+ local result=diagnostics()
+ check(result.Plan==spec and result.source=="talents","definition "..id.." "..tostring(result.source))
+end
+treeID=999999 event("TRAIT_CONFIG_UPDATED")
+check(diagnostics().source~="talents","unknown definition treated as a match")
+local uncertain=2
+C_Traits.GetTreeNodes=function() return {1,2,3} end
+C_Traits.GetNodeInfo=function(_,id)
+ return {ranksPurchased=({5,3,uncertain})[id],activeEntry={entryID=id}}
+end
+C_Traits.GetEntryInfo=function(_,id) return {definitionID=({original,otherID,999999})[id]} end
+event("TRAIT_CONFIG_UPDATED")
+check(diagnostics().source~="talents","unresolved ranks can tie")
+uncertain=1 event("TRAIT_CONFIG_UPDATED")
+check(diagnostics().source=="talents" and diagnostics().Plan==spec,"unambiguous majority")

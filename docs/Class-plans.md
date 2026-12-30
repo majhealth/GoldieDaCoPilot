@@ -89,3 +89,13 @@ These are candidate sequences for solo pulls, without live DPS comparisons. Unle
 ## Further reading
 
 [WoWSims Forever](https://github.com/wowsims/forever) · [Druid](https://www.icy-veins.com/wow-forever/balance-druid-ranged-dps-pve-rotation-cooldowns-abilities) · [Rogue](https://www.icy-veins.com/wow-forever/combat-rogue-melee-dps-pve-rotation-cooldowns-abilities) · [Mage](https://www.icy-veins.com/wow-forever/frost-mage-ranged-dps-pve-rotation-cooldowns-abilities) · [Hunter](https://www.icy-veins.com/wow-forever/beast-mastery-hunter-leveling/) · [Paladin](https://www.icy-veins.com/wow-forever/retribution-paladin-melee-dps-pve-rotation-cooldowns-abilities) · [Priest](https://www.icy-veins.com/wow-forever/shadow-priest-ranged-dps-pve-rotation-cooldowns-abilities) · [Warlock](https://www.icy-veins.com/wow-forever/affliction-warlock-ranged-dps-pve-rotation-cooldowns-abilities) · [Warrior](https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-rotation-cooldowns-abilities) · [Shaman](https://www.icy-veins.com/wow-forever/elemental-shaman-ranged-dps-pve-rotation-cooldowns-abilities)
+
+## Resource decisions
+
+Run **/zfscosts** outside combat after changing talents. Compare the spell ID and reported amount with the spell you actually cast. The addon reads [client power costs](https://warcraft.wiki.gg/wiki/API_C_Spell.GetSpellPowerCost) for learned ranks and overrides. It uses the reported mana amount and minimum rage or energy where available. It refreshes after talent, spellbook, form and aura changes and periodically during use. Applying a second percentage reduction would double count any discount already reported. Restricted or ongoing costs may be unavailable.
+
+Before pulling, the estimate covers prep, the most expensive single mana attack in the chain and one recovery. During combat it budgets for one attack or the pack action, the more expensive of Sustain and Rescue, and a return shift when configured. It cannot know the exact current castsequence step. Wait or Conserve is advice. Pressing a key still uses its configured action. Emergency recovery takes priority even if a cost is unreadable.
+
+Cat and Rogue display energy and combo points. Bear and Warrior display rage. Feral tracks mana separately for returning to form. Bear also reserves the reported minimum rage for Frenzied Regeneration. These floors cannot guarantee a finisher, a full channel or the next queued attack. Check the stance, resources, cooldown and target yourself.
+
+Without Last Stand the Warrior plan can use Demoralizing Shout for mitigation. It restores no health. Shield Wall and Shield Slam need a shield. Assassination falls back to Sinister Strike without suitable daggers. After swapping gear check the resulting actions before pulling.

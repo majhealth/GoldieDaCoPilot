@@ -1,0 +1,7 @@
+*.zip
+*.bak
+__pycache__/
+.venv/
+SavedVariables/
+WTF/
+dist/

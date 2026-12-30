@@ -20,3 +20,5 @@ Zul'Farrak Solo is an English WoW Forever addon for solo runs using the wall-jum
 - [Security and testing](Safety.md)
 
 [Repository](https://github.com/majhealth/ZF-Solo-Farm) · [Beta downloads](https://github.com/majhealth/ZF-Solo-Farm/releases)
+
+[Profile checks and live test checklist](Validation.md)

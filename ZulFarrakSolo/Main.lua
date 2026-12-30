@@ -561,6 +561,8 @@ local function combatView()
  tag=line(14,"GameFontHighlightSmall",.38,.93,.81)
  headline=line(40,"GameFontNormalLarge",1,.83,.53)
  detail=line(72,"GameFontHighlight",.89,.94,1)
+ panel.resourceText=line(109,"GameFontHighlightSmall",.95,.79,.46)
+ panel.resourceText:SetWordWrap(false)
  vitals=line(134,"GameFontHighlight",.65,.85,1)
  c:Hide()
  return c
@@ -1435,11 +1437,11 @@ do
   return progress>=.5 and "Finish cast, then sustain" or "Sustain next"
  end
  local heals={}
- local learned={}
+ local learned,rankIDs={},{}
  local function refreshBook()
   local book=C_SpellBook
   if not (book and book.GetNumSpellBookSkillLines and Enum and Enum.SpellBookSpellBank) then return end
-  local fresh={}
+  local fresh,available,preferred={},{},{}
   for line=1,book.GetNumSpellBookSkillLines() do
    local info=book.GetSpellBookSkillLineInfo(line)
    if info and not info.isOffSpec then
@@ -1447,14 +1449,31 @@ do
      local item=book.GetSpellBookItemInfo(i,Enum.SpellBookSpellBank.Player)
      if item and item.spellID and not item.isOffSpec and not item.isPassive and not item.isUnlearned and (not Enum.SpellBookItemType or item.itemType~=Enum.SpellBookItemType.FutureSpell) then
       local name=C_Spell.GetSpellName(item.spellID)
-      if name then fresh[name]=true end
+      if name then
+       fresh[name]=true
+       if available[name] and not preferred[name] then
+        local resolved=C_Spell.GetSpellInfo(name)
+        preferred[name]=resolved and resolved.spellID
+       end
+       if available[name]~=preferred[name] or not available[name] then available[name]=item.spellID end
+      end
      end
     end
    end
   end
-  learned=fresh
+  learned,rankIDs=fresh,available
+ end
+ local function equipped(slot,kind)
+  if not (GetInventoryItemID and C_Item and C_Item.GetItemInfoInstant) then return true end
+  local id=GetInventoryItemID("player",slot)
+  if not id then return false end
+  local _,_,_,loc,_,category,sub=C_Item.GetItemInfoInstant(id)
+  if kind=="shield" then return loc=="INVTYPE_SHIELD" end
+  return category==2 and sub==15
  end
  local function trained(name)
+  if (name=="Shield Slam" or name=="Shield Wall") and not equipped(17,"shield") then return false end
+  if name=="Mutilate" and not (equipped(16,"dagger") and equipped(17,"dagger")) then return false end
   if learned[name] then return true end
   if next(learned) then return false end
   if not C_Spell or not C_Spell.GetSpellInfo then return false end
@@ -1633,14 +1652,34 @@ do
   for _,s in ipairs(prepSteps(i)) do out[#out+1]=s.name end
   return table.concat(out," > ")
  end
+ local function dependencies(names)
+  local ready={}
+  local combo,immolate=false,false
+  for _,s in ipairs(names) do
+   if s=="Sinister Strike" or s=="Mutilate" or s=="Claw" then combo=true end
+   if s=="Immolate" then immolate=true end
+   if s=="Eviscerate" or s=="Slice and Dice" or s=="Ferocious Bite" then
+    if combo then ready[#ready+1]=s combo=false end
+   elseif s=="Conflagrate" then
+    if immolate then ready[#ready+1]=s immolate=false end
+   else ready[#ready+1]=s end
+  end
+  return ready
+ end
  local function preset(i)
   local v=plans[class][i]
   local a={steps={},hot=opener(i)~=nil,hp=v[4],crit=v[5],first=v[6],last=v[7],mp=25,mode=4,ward=class=="DRUID" and i<=2}
-  for s in v[3]:gmatch("[^|]+") do if trained(s) then a.steps[#a.steps+1]=s end end
+  for s in v[3]:gmatch("[^|]+") do
+   if s=="Mutilate" and not trained(s) then s="Sinister Strike" end
+   if (s=="Wrack" or s=="Incinerate") and not trained(s) then s="Shadow Bolt" end
+   if trained(s) then a.steps[#a.steps+1]=s end
+  end
+  a.steps=dependencies(a.steps)
   if class=="DRUID" and i==1 and not trained("Starfire") and trained("Wrath") then
    a.steps=trained("Moonfire") and {"Moonfire","Wrath","Wrath","Wrath","Wrath"} or {"Wrath"}
   end
-  if #a.steps==0 and trained(profile[1]) then a.steps[1]=profile[1] end
+  local compatible=not ((class=="DRUID" and i>=3) or (class=="PRIEST" and i==1) or (class=="HUNTER" and i==3))
+  if #a.steps==0 and compatible and trained(profile[1]) then a.steps[1]=profile[1] end
   return a
  end
  local fields={"first","last","hp","crit","mp","ward","mode"}
@@ -1680,7 +1719,8 @@ do
   local lines,known,ready={},{},{}
   for _,s in ipairs(allowedSpells()) do known[s]=true end
   for _,s in ipairs(a.steps) do if known[s] then ready[#ready+1]=s end end
-  if #ready==0 then return nil,"Choose a learned attack." end
+  ready=dependencies(ready)
+  if #ready==0 then return nil,"Choose a learned attack with its prerequisites." end
   local function add(s) lines[#lines+1]=s end
   local ward=class=="DRUID" and trained("Moonfire") and "Moonfire" or profile[1]
   if a.ward and trained(ward) then
@@ -1690,7 +1730,7 @@ do
   if v[8]=="melee" or v[8]=="pet" then add("/startattack [harm,nodead]") end
   if v[8]=="bow" or v[8]=="pet" then add("/petattack [harm,nodead]") end
   if v[8]=="bow" and trained("Auto Shot") then add("/cast [harm,nodead] !Auto Shot") end
-  if #ready==1 then add("/cast [harm,nodead] "..ready[1])
+  if #ready==1 then add("/cast [harm,nodead] "..(ready[1]=="Heroic Strike" and "!" or "")..ready[1])
   else
    add("/castsequence [harm,nodead] reset=6/target/combat "..table.concat(ready,", "))
   end
@@ -1775,7 +1815,7 @@ do
   ZFSoloLog=ZFSoloLog or {}
   ZFSoloLog.fight=ZFSoloLog.fight or {}
   opts=ZFSoloLog.fight
-  learned={} pcall(refreshBook) bindFlow()
+  learned,rankIDs={},{} pcall(refreshBook) bindFlow()
 
   opts.items=opts.items or {}
   opts.minimum=opts.minimum or {}
@@ -1795,7 +1835,8 @@ do
    if heals[#heals]~="Unavailable" then heals[#heals+1]="Unavailable" end
    return #heals
   end
-  opts.heal=resolve(opts.first,pref[3],class=="HUNTER" and "Bandage" or pref[4])
+  local backup=class=="WARRIOR" and "Demoralizing Shout" or (class=="HUNTER" and "Bandage" or pref[4])
+  opts.heal=resolve(opts.first,pref[3],backup)
   opts.rescue=resolve(opts.last,pref[4],pref[3])
   for k,v in pairs(defaults) do if opts[k]==nil then opts[k]=v end end
  end
@@ -1964,9 +2005,192 @@ do
   return 1
  end
  local function read(hot)
-  local hp,mp=UnitHealthMax("player"),UnitPowerMax("player",0)
+  local hp=UnitHealthMax("player")
   if hp<=0 or UnitHealth("player")<=0 then return 1 end
-  return recommend(UnitHealth("player")*100/hp,mp>0 and UnitPower("player",0)*100/mp or 100,hot)
+  local health=UnitHealth("player")*100/hp
+  if health<=opts.crit or (health<=opts.hp and not hot) then return recommend(health,100,hot) end
+  local mp=UnitPowerMax("player",0)
+  return recommend(health,mp>0 and UnitPower("player",0)*100/mp or 100,hot)
+ end
+ -- Budgets affect suggestions only. Never change a secure attribute here.
+ local budget,refreshAt
+ local function plain(v)
+  if issecretvalue and issecretvalue(v) then return nil end
+  return v
+ end
+ local function activeSpellID(s)
+  local id=rankIDs[s]
+  if not id then
+   local info=C_Spell.GetSpellInfo(s)
+   id=info and plain(info.spellID)
+  end
+  if id and C_Spell.GetOverrideSpell then
+   local ok,replacement=pcall(C_Spell.GetOverrideSpell,id)
+   if ok and plain(replacement) and replacement>0 then id=replacement end
+  end
+  return id
+ end
+ local function spellCost(s,kind)
+  if not s or s=="Unavailable" or supply(s) then return 0 end
+  local id=activeSpellID(s)
+  if not id or not C_Spell.GetSpellPowerCost then return end
+  local rows=plain(C_Spell.GetSpellPowerCost(id))
+  if not rows or (issecrettable and issecrettable(rows)) or not rows[1] then return end
+  local value,seen,active=0,false,false
+  for _,row in ipairs(rows) do
+   local power=plain(row.type)
+   if power==nil then return end
+   if power==kind then
+    seen=true
+    if issecretvalue and issecretvalue(row.requiredAuraID) then return end
+    if row.requiredAuraID and row.requiredAuraID~=0 and plain(row.hasRequiredAura)==nil then return end
+    if not row.requiredAuraID or row.requiredAuraID==0 or plain(row.hasRequiredAura) then
+     if issecretvalue and issecretvalue(row.costPerSec) then return end
+     if (row.costPerSec or 0)>0 then return end
+     -- The mana row already reflects client modifiers. Never apply a second discount.
+     local n=plain(row.minCost)
+     if kind==0 then n=plain(row.cost)
+     elseif issecretvalue and issecretvalue(row.minCost) then return
+     elseif not n then n=plain(row.cost) end
+     if type(n)~="number" or n<0 then return end
+     value=math.max(value,n)
+     active=true
+    end
+   end
+  end
+  if seen and not active then return end
+  return value
+ end
+ local function costSnapshot()
+  local kind=class=="ROGUE" and 3 or class=="WARRIOR" and 1 or 0
+  if class=="DRUID" and selected>=3 then kind=selected==3 and 3 or 1 end
+  local a={kind=kind,form=shiftAction(),peak=0,minimum=nil,known=true}
+  local function cost(s,k)
+   local n=spellCost(s,k)
+   if not n then a.known=false end
+   return n or 0
+  end
+  a.shift=cost(a.form,0)
+  a.reserve=0
+  for j,choice in ipairs({heals[opts.heal],heals[opts.rescue]}) do
+   a[j+1]=cost(choice,kind)
+   local mana=kind==0 and a[j+1] or cost(choice,0)
+   a.reserve=math.max(a.reserve,mana)
+   a["mana"..j]=mana
+  end
+  a.rageFloor=(class=="DRUID" and selected==4 and heals[opts.heal]=="Frenzied Regeneration") and a[2] or 0
+  a.aoe=cost(packSpell(selected),kind)
+  local seen={}
+  for _,s in ipairs(flow.steps) do
+   if not seen[s] and trained(s) then
+    seen[s]=true
+    local n=cost(s,kind)
+    a.peak=math.max(n,a.peak)
+    a.minimum=math.min(n,a.minimum or n)
+   end
+  end
+  a.pre=0
+  if flow.hot then
+   for _,step in ipairs(prepSteps(selected)) do a.pre=a.pre+cost(step.name,0) end
+  end
+  return a
+ end
+ local function costsNow()
+  local now=GetTime()
+  if not budget or now>=refreshAt then
+   budget=costSnapshot()
+   refreshAt=now+.6
+  end
+  return budget
+ end
+ local function checkPull(hit)
+  if not hit.opening or hit:GetAttribute("state-zfphase")~="pull" then return end
+  if GetShapeshiftForm and GetShapeshiftForm()>0 then return end
+  local a=costsNow()
+  if not a.known then return end
+  local need=a.pre+a.reserve+(a.kind==0 and a.peak or 0)
+  if UnitPower("player",0)<need then return need end
+ end
+ local function advice(idx,shift)
+  if opts.mode~=4 then return idx,"Legacy plan   /   Check resource bar" end
+  local a=costsNow()
+  local mana=(class~="ROGUE" and class~="WARRIOR") and UnitPower("player",0) or 0
+  local current=a.kind==0 and mana or UnitPower("player",a.kind)
+  local main=a.kind==3 and "Energy" or a.kind==1 and "Rage" or "Mana"
+  local line=main.." "..current
+  if a.kind==3 then
+   local cp=GetComboPoints and GetComboPoints("player","target") or UnitPower("player",4)
+   line=line.."   CP "..cp
+  end
+  local function conserve(msg)
+   return (pot and allowed(pot) and C_Item.GetItemCount(pot)>0) and 4 or 0,msg
+  end
+  if idx==0 then return idx,line.."   /   Check health" end
+  if idx==2 or idx==3 then
+   local choice=heals[idx==2 and opts.heal or opts.rescue]
+   if choice=="Unavailable" then return 0,"No recovery action   /   Check supplies" end
+   if supply(choice) and (not supplies[choice] or C_Item.GetItemCount(supplies[choice])==0) then
+    return 0,"Empty   /   Use another defense"
+   end
+   local due=a["mana"..(idx-1)]
+   if mana<due then return idx,"Low mana   "..mana.." / "..due.." for recovery" end
+   if current<a[idx] then return idx,line.."   /   Need "..a[idx].." for defense" end
+   if a.form and due+a.shift>mana then return idx,"Heal first   /   Low mana for return" end
+   return idx,line.."   /   "..(idx==3 and "Rescue" or "Sustain")
+  end
+  if idx==4 then
+   if not pot or C_Item.GetItemCount(pot)==0 then return 0,"Mana potion empty" end
+   if not shift then return 4,line.."   /   Low mana" end
+  end
+  if shift and a.form then
+   local needed=a.shift+a.reserve
+   if mana<needed then return conserve("Hold form   /   Mana "..mana.." of "..needed) end
+   if not a.known then return idx,"Check mana   /   Cost unavailable" end
+   return 1,"Shift "..a.shift.."   /   Keep "..a.reserve.." mana"
+  end
+  if not a.known then return idx,line.."   /   Check spell costs" end
+  local peak=idx==5 and a.aoe or a.peak
+  if a.kind==0 then
+   local need=peak+a.reserve+a.shift
+   if mana<need then return conserve("Conserve   /   Mana "..mana.." of "..need) end
+   return idx,line.."   /   Keep "..(a.reserve+a.shift).." in reserve"
+  end
+  local floor=(idx==5 and a.aoe or a.minimum or 0)+a.rageFloor
+  if current<floor then return 0,line.."   /   Pool to "..floor end
+  if class=="DRUID" and mana<a.reserve+a.shift then return idx,line.."   /   Save mana for form" end
+  return idx,line.."   /   Peak "..peak
+ end
+ SLASH_ZFSOLOCOSTS1="/zfscosts"
+ SlashCmdList.ZFSOLOCOSTS=function()
+  if InCombatLockdown() then print("ZF Solo - check costs outside combat.") return end
+  settings()
+  budget=nil
+  local ok,a=pcall(costSnapshot)
+  if not ok then print("ZF Solo - cost data unavailable.") return end
+  local names={[0]="mana",[1]="rage",[3]="energy"}
+  print("ZF costs",class,plans[class][selected][1],"group",group,detection)
+  if opts.mode~=4 then print("Select a Studio plan for a matching budget.") return end
+  local seen={}
+  local function show(s)
+   if not s or seen[s] or supply(s) or s=="Unavailable" or not trained(s) then return end
+   seen[s]=true
+   local success,label=pcall(function()
+    local parts={}
+    for _,kind in ipairs({0,1,3}) do
+     local n=spellCost(s,kind)
+     if n==nil then return "unavailable or ongoing" end
+     if n>0 then parts[#parts+1]=n.." "..names[kind] end
+    end
+    return "#"..activeSpellID(s).."   "..(#parts>0 and table.concat(parts," + ") or "0 mana/rage/energy reported")
+   end)
+   print(s,success and label or "unavailable")
+  end
+  if flow.hot then for _,step in ipairs(prepSteps(selected)) do show(step.name) end end
+  show(a.form)
+  for _,s in ipairs(flow.steps) do show(s) end
+  show(heals[opts.heal]) show(heals[opts.rescue]) show(packSpell(selected))
+  if a.known then print("Mana reserve",a.reserve,"Return",a.shift,"Prep",a.pre)
+  else print("Partial budget. Some costs are unavailable.") end
  end
  local function castingHint(hot)
   if not active or not ZFSoloGuide or not ZFSoloGuide.castTip then return end
@@ -2022,14 +2246,28 @@ do
    local available,phase=pcall(hit.GetAttribute,hit,"state-zfphase")
    shift=available and not (issecretvalue and issecretvalue(phase)) and phase=="unshifted" or false
   end
-  if hit and hit.showShift~=shift then
+  local wait
+  if not InCombatLockdown() and hit then
+   local safe,need=pcall(checkPull,hit)
+   if safe then wait=need end
+   if wait and idx==1 then idx=0 end
+  end
+  if hit and (hit.showShift~=shift or hit.preWait~=wait) then
+   hit.preWait=wait
    hit.showShift=shift
-   hit.txt:SetText(shift and "Shift" or hit.baseLabel)
+   hit.txt:SetText(wait and "Wait" or shift and "Shift" or hit.baseLabel)
    hit.icon:SetTexture(shift and hit.shiftTexture or hit.baseTexture)
-   hit.hint=shift and (opts.key.."   /   "..hit.returnSpell.."   /   Stay on a heal tile until ready") or hit.baseHint
+   hit.hint=wait and ("Suggested starting mana   /   "..wait) or shift and (opts.key.."   /   "..hit.returnSpell.."   /   Stay on a heal tile until ready") or hit.baseHint
   end
   local cuePack=packNow and not shift
   if idx==1 and cuePack then idx=5 end
+  if InCombatLockdown() then
+   local valid,decision,line=pcall(advice,idx,shift)
+   if ok and valid then idx=decision end
+   if ZFSoloGuide and ZFSoloGuide.resourceText then
+    ZFSoloGuide.resourceText:SetText(valid and line or "Resource data unavailable")
+   end
+  end
   for i,b in ipairs(tiles) do
    if b:IsMouseOver() then b.bg:SetColorTexture(.07,.35,.45,1)
    elseif i==4 and not pot then b.bg:SetColorTexture(.035,.075,.11,.98)
@@ -2090,6 +2328,7 @@ do
   local x=a and a[1]*UIParent:GetWidth() or -math.min(490,UIParent:GetWidth()*.29)
   local y=a and a[2]*UIParent:GetHeight() or UIParent:GetHeight()/2-235
   pack=packSpell(selected)
+  budget=nil
   packNow=false
   ZFSoloGuide.packCue=function(n,brood,urgent)
    local cue
@@ -2133,7 +2372,7 @@ do
     armAttack(b,main,opening)
     b.baseHint,b.baseLabel,b.baseTexture=b.hint,b.txt:GetText(),b.icon:GetTexture()
     b.shiftTexture=b.returnSpell and C_Spell.GetSpellTexture(b.returnSpell) or nil
-    b.showShift=false
+    b.showShift=false b.opening=opening b.preWait=nil
    else b:SetAttribute("macrotext",guarded(actions[i])) end
    b:Show()
   end
@@ -2144,7 +2383,11 @@ do
  local t=0
  f:SetScript("OnUpdate",function(_,dt) if active then t=t+dt if t>.15 then t=0 tint() end end end)
  for _,ev in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","GROUP_ROSTER_UPDATE","PLAYER_TALENT_UPDATE","PLAYER_REGEN_DISABLED","ZONE_CHANGED_NEW_AREA","BAG_UPDATE_DELAYED","SPELLS_CHANGED","PLAYER_EQUIPMENT_CHANGED"}) do f:RegisterEvent(ev) end
+ f:RegisterUnitEvent("UNIT_AURA","player")
+ for _,event in ipairs({"TRAIT_CONFIG_UPDATED","ACTIVE_TALENT_GROUP_CHANGED","PLAYER_LEVEL_UP","UPDATE_SHAPESHIFT_FORM"}) do pcall(f.RegisterEvent,f,event) end
  f:SetScript("OnEvent",function(_,e)
+  budget=nil
+  if e=="UNIT_AURA" or e=="UPDATE_SHAPESHIFT_FORM" then return end
   if e=="PLAYER_REGEN_DISABLED" then if reminder then reminder:Hide() end if shopping then shopping:Hide() end return end
   if (e=="BAG_UPDATE_DELAYED" or e=="SPELLS_CHANGED") and InCombatLockdown() then return end
   if e=="PLAYER_ENTERING_WORLD" then if editor then editor:Hide() end C_Timer.After(1.3,setup) return end
@@ -2357,6 +2600,10 @@ do
   print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
   print("Attack",attacks())
   print("Sustain HoT",hotStatus() or "None detected")
+  local ok,costs=pcall(costSnapshot)
+  if ok and costs.known and opts.mode==4 then
+   print("Resource budget",costs.kind==0 and "mana" or costs.kind==1 and "rage" or "energy","Peak",costs.peak,"Prep mana",costs.pre,"Return",costs.shift,"Recovery mana",costs.reserve)
+  else print("Resource budget","Check in game") end
   print("Combat return",shiftAction() or "Off")
   print("Pre-pull",opts.mode==4 and RegisterStateDriver and pullMacro(selected,flow,attacks()) and prepLabel(selected) or "Off")
   print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))

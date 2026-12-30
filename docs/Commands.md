@@ -3,6 +3,7 @@ Left-click the **ZF** button for shopping outside or the route in ZF. Right-clic
 
 | Command | Action |
 | --- | --- |
+| `/zfscosts` | Outside combat, inspect learned spell IDs, current costs and recovery reserve. |
 | `/zfs menu`, `/zfsmenu`, `/zfs help` | Launcher |
 | `/zfs shop`, `/zfshop`, `/zfs list` | Toggle shopping |
 | `/zfs supplies` | Item permissions and minimum counts |
