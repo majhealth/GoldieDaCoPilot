@@ -966,10 +966,35 @@ local function renderVitals()
   vitals:SetText("Health   "..math.ceil(100*UnitHealth("player")/math.max(1,UnitHealthMax("player"))).."%")
  end
 end
+local function packCount()
+ local count,brood,unclear=0,0,false
+ local function scan(u)
+  if not UnitExists(u) or UnitIsDeadOrGhost(u) or not UnitCanAttack("player",u) or not UnitAffectingCombat(u) then return end
+  if u~="target" and UnitIsUnit(u,"target") then return end
+  local function fighting(who)
+   if UnitIsUnit(u.."target",who) then return true end
+   if UnitThreatSituation then
+    local ok,v=pcall(UnitThreatSituation,who,u)
+    if ok and not (issecretvalue and issecretvalue(v)) and v~=nil then return true end
+   end
+  end
+  if not fighting("player") and not (UnitExists("pet") and fighting("pet")) then return end
+  local name=UnitName(u)
+  if not (issecretvalue and issecretvalue(name)) then
+   if name=="Greater Healing Ward" or name=="Healing Ward" or name=="Ward of Zum'rah" or name=="Earthgrab Totem" then return end
+   if name=="Sul'lithuz Broodling" then brood=brood+1 end
+  end
+  count=count+1
+ end
+ if not pcall(scan,"target") then unclear=true end
+ for j=1,40 do if not pcall(scan,"nameplate"..j) then unclear=true end end
+ return count,brood,unclear
+end
 local function observe()
  local score,h,d,advice=0,focus[step][1],focus[step][2],step==2 and tip[2] or tip[3]
  local function scan(u)
   if not UnitExists(u) or UnitIsDeadOrGhost(u) or not UnitCanAttack("player",u) then return end
+  if u~="target" and UnitAffectingCombat and not UnitAffectingCombat(u) then return end
   local n=UnitName(u)
   local cast,_,_,_,_,_,_,locked=UnitCastingInfo(u)
   local v=urgent[n]
@@ -983,6 +1008,12 @@ local function observe()
  end
  pcall(scan,"target")
  for i=1,40 do pcall(scan,"nameplate"..i) end
+ panel.packSize,panel.brood,panel.incomplete=packCount()
+ panel.priority=score>=78
+ if panel.packCue then
+  local cue=panel.packCue(panel.packSize,panel.brood,panel.priority)
+  if cue then tag:SetText((panel.packSize>0 and tostring(panel.packSize) or "?")..(panel.incomplete and "+" or "").." seen    /    "..cue.."    /    Route "..step) end
+ end
  if score>0 then headline:SetText(h) detail:SetText(d) nav:SetText(advice) end
 end
 local function drawTarget()
@@ -1002,7 +1033,7 @@ local function encounter(dt)
  plot:SetShown(not inFight)
  rateText:SetShown(not inFight)
  panel.castTip:SetShown(inFight and true or false)
- if not inFight then return end
+ if not inFight then if panel.packCue and panel.packSize and type(panel.packSize)=="number" and panel.packSize>0 then panel.packCue(0,0,false) end panel.packSize=0 panel.brood=0 panel.priority=false return end
  pulse=pulse-dt
  if pulse<=0 then
   pulse=.18
@@ -1730,6 +1761,43 @@ do
   if #guarded(macro)>255 then macro=macro:gsub(", ",",") end
   return macro
  end
+ local packLists={
+  DRUID={"Hurricane","Hurricane","","Swipe"},
+  MAGE={"Blizzard|Arcane Explosion","Arcane Explosion|Blizzard","Flamestrike|Arcane Explosion"},
+  WARRIOR={"Whirlwind|Cleave","Cleave|Whirlwind","Thunder Clap|Cleave"},
+  HUNTER={"Multi-Shot|Volley","Multi-Shot|Volley",""},
+  WARLOCK={"Rain of Fire","Rain of Fire","Rain of Fire"},
+  SHAMAN={"Chain Lightning","Chain Lightning","Chain Lightning"},
+  ROGUE={"Blade Flurry","Blade Flurry","Blade Flurry"},
+  PRIEST={"Holy Nova","Holy Nova","Holy Nova"},
+  PALADIN={"Consecration","Consecration","Consecration"}
+ }
+ local ground={Hurricane=true,Blizzard=true,Flamestrike=true,Volley=true,["Rain of Fire"]=true}
+ local aimed={["Chain Lightning"]=true,["Multi-Shot"]=true,Swipe=true,Cleave=true}
+ local function packSpell(index)
+  for s in packLists[class][index]:gmatch("[^|]+") do
+   if trained(s) and not (class=="PRIEST" and index==1 and s=="Holy Nova") then return s end
+  end
+ end
+ local function packLimit(index)
+  if class=="DRUID" and index<=2 then return 5 end
+  return class=="ROGUE" and 2 or 3
+ end
+ local function packAction(s)
+  if not s then return "/stopmacro" end
+  if ground[s] then return "/cast [@player] "..s end
+  return "/cast "..(aimed[s] and "[harm,nodead] " or "")..(s=="Cleave" and "!" or "")..s
+ end
+ local pack,packNow
+ local function packCue(n,brood,priority)
+  if priority then return false,"Focus priority" end
+  if n<2 then return false,"Single" end
+  if not pack then return false,"Focus adds" end
+  if n>= (flow.packAt or packLimit(selected)) or (brood>=2 and n>=3) then
+   return true,pack
+  end
+  return false,class=="DRUID" and selected<=2 and "Spread Moonfire" or "Focus adds"
+ end
  local function recommend(h,m)
   if h<=opts.crit then return 3 elseif h<=opts.hp then return 2 elseif m<=opts.mp and pot then return 4 end
   return 1
@@ -1779,10 +1847,13 @@ do
   pcall(castingHint)
   local ok,idx=pcall(read)
   if not ok then idx=0 end
+  if not InCombatLockdown() then packNow=false end
+  if idx==1 and packNow then idx=5 end
   for i,b in ipairs(tiles) do
    if b:IsMouseOver() then b.bg:SetColorTexture(.07,.35,.45,1)
    elseif i==4 and not pot then b.bg:SetColorTexture(.035,.075,.11,.98)
-   elseif not ok and b.curve and pcall(drawColor,b,i) then
+   elseif not ok and i==1 and packNow then b.bg:SetColorTexture(.035,.075,.11,.98)
+   elseif not ok and (i~=5 or packNow) and b.curve and pcall(drawColor,b,i==5 and 1 or i) then
    elseif i~=idx then b.bg:SetColorTexture(.035,.075,.11,.98)
    elseif i==3 then b.bg:SetColorTexture(.76,.09,.08,1)
    elseif i==4 then b.bg:SetColorTexture(.07,.25,.68,1)
@@ -1802,9 +1873,9 @@ do
   b.bg=b:CreateTexture(nil,"BACKGROUND")
   b.bg:SetAllPoints()
   b.txt=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
-  b.txt:SetPoint("LEFT",27,0)
+  b.txt:SetPoint("LEFT",23,0)
   b.icon=b:CreateTexture(nil,"ARTWORK")
-  b.icon:SetSize(18,18) b.icon:SetPoint("LEFT",5,0)
+  b.icon:SetSize(16,16) b.icon:SetPoint("LEFT",4,0)
   b.icon:SetTexCoord(.08,.92,.08,.92)
   b:HookScript("OnEnter",function(self)
    GameTooltip:SetOwner(self,"ANCHOR_BOTTOM")
@@ -1821,6 +1892,7 @@ do
    ZFSoloGuide:HookScript("OnHide",ZFSoloGuide.realign)
   end
   if active then
+   if ZFSoloGuide then ZFSoloGuide.packCue=nil end
    active=false
    ClearOverrideBindings(f)
    for _,b in ipairs(tiles) do ClearOverrideBindings(b) b:Hide() end
@@ -1835,7 +1907,14 @@ do
   local a=ZFSoloLog.zfCard
   local x=a and a[1]*UIParent:GetWidth() or -math.min(490,UIParent:GetWidth()*.29)
   local y=a and a[2]*UIParent:GetHeight() or UIParent:GetHeight()/2-235
-  local label={opts.key.."  Hit","Sustain","Rescue",pot and "Mana" or "No potion"}
+  pack=packSpell(selected)
+  packNow=false
+  ZFSoloGuide.packCue=function(n,brood,urgent)
+   local cue
+   packNow,cue=packCue(n,brood,urgent)
+   return cue
+  end
+  local label={opts.key,"Sustain","Rescue",pot and "Mana" or "Empty","AoE"}
   local main=attacks()
   local lead=main:match("reset=%S+ ([^,]+)") or main:match("/cast %[[^%]]+%] !?([^\n]+)$") or profile[1]
   local icons={lead,heals[opts.heal],heals[opts.rescue]}
@@ -1845,16 +1924,21 @@ do
    if heals[opts.rescue]~="Unavailable" and not supply(heals[opts.rescue]) and trained("Elune's Light") then extra=extra.."/cast Elune's Light\n" end
   end
   local actions={attacks(),action(heals[opts.heal]),extra..action(heals[opts.rescue]),pot and "/use item:"..pot or "/stopmacro"}
-  for i=1,4 do
+  local total=pack and 5 or 4
+  if pack then actions[5]=packAction(pack) icons[5]=pack end
+  for i=1,total do
    if not tiles[i] then create(i) end
    local b=tiles[i]
    b:ClearAllPoints()
-   b:SetPoint("CENTER",UIParent,"CENTER",x+(i-2.5)*88,y-201)
+   local width=350/total
+   b:SetSize(width-2,38)
+   b:SetPoint("CENTER",UIParent,"CENTER",x+(i-(total+1)/2)*width,y-201)
    b:SetClampedToScreen(true)
    b.txt:SetText((icons[i]=="Unavailable" or (i==1 and main=="/stopmacro")) and "Off" or label[i])
    b.icon:SetTexture(i==4 and (pot and C_Item.GetItemIconByID(pot) or 134850) or (supplies[icons[i]] and C_Item.GetItemIconByID(supplies[icons[i]])) or C_Spell.GetSpellTexture(icons[i]) or 134400)
    b.hint=i==4 and (pot and C_Item.GetItemInfo(pot) or "No mana potion available") or (i==1 and opts.key.."   •   "..(main:match("reset=%S+ (.+)") or lead) or icons[i])
-   local success,curve=pcall(buildColor,i)
+   if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action").."   /   Hover + "..opts.key end
+   local success,curve=pcall(buildColor,i==5 and 1 or i)
    b.curve=success and curve or nil
    b:SetAttribute("hotkey",opts.key)
    b:SetAttribute("macrotext",guarded(actions[i]))
@@ -2079,6 +2163,7 @@ do
   print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
   print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
   print("Attack",attacks())
+  print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))
   print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
  end
  SLASH_ZFSOLOKEY1="/zfskey"
@@ -2218,7 +2303,11 @@ do
     rows[j]={left,right}
    end
    local hover=control(w,53,416,205,24,"",function() a.ward=not a.ward refresh() end)
-   caption(w,309,420,350,false):SetText("Otherwise   /   Continue the damage chain")
+   local packButton=control(w,309,416,351,24,"",function(_,key)
+    a.packAt=math.min(10,math.max(2,(a.packAt or packLimit(index))+(key=="RightButton" and -1 or 1)))
+    refresh()
+   end)
+   packButton:RegisterForClicks("LeftButtonUp","RightButtonUp")
    local apply=control(w,505,447,155,32,"Apply to this group",function()
     if InCombatLockdown() or slot~=talentGroup() or not compile(index,a) then return end
     local ok,detected,source=pcall(infer)
@@ -2241,6 +2330,9 @@ do
     rows[1][1]:SetText("|cffff997eIf health <= "..a.crit.."%|r") rows[1][2]:SetText("Rescue   /   "..display(a.last))
     rows[2][1]:SetText("Else if health <= "..a.hp.."%") rows[2][2]:SetText("Sustain   /   "..display(a.first))
     rows[3][1]:SetText("Else if mana <= "..a.mp.."%") rows[3][2]:SetText("Approved potion   /   Open supplies")
+    local spell=packSpell(index)
+    packButton:SetText(spell and ("Pack   /   "..(a.packAt or packLimit(index)).."+ seen    >    "..spell..(ground[spell] and " at feet" or "")) or "Pack   /   Focus adds individually")
+    packButton:SetEnabled(spell~=nil)
     hover:SetText("Hostile hover    "..(a.ward and "On" or "Off"))
     local macro,msg=compile(index,a)
     apply:SetEnabled(macro~=nil)
@@ -2249,7 +2341,7 @@ do
    loadPlan=function(i,reset)
     index=i slot=talentGroup()
     local source=not reset and opts.builds[i] or preset(i)
-    a={steps={},mode=4,custom=source.custom or false}
+    a={steps={},mode=4,custom=source.custom or false,packAt=source.packAt}
     for _,k in ipairs(fields) do if k~="mode" then a[k]=source[k] end end
     for _,s in ipairs(source.steps) do a.steps[#a.steps+1]=s end
     if #a.steps==0 then a.steps=preset(i).steps end

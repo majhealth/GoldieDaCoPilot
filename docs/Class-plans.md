@@ -9,6 +9,16 @@ Open **/zfsflow** or **Class and key → Rotation studio** out of combat. Check 
 3. Apply before switching previews or opening supplies. **Defaults** previews the original chain using currently learned attacks. **Revert** reloads the saved version. Close or enter combat to discard unsaved changes. A chain exceeding the macro limit cannot be applied.
 4. The conditions drive recommendations. Hover the chosen support tile and press your key. Normal presses use a fixed attack macro, which can wait on cooldowns, resources or a required form. Move the pointer clear of hostiles if hostile hover is enabled. Never assume the next press will heal automatically.
 
+## Enemy count and the AoE tile
+
+The combat header counts visible living enemies engaged with you or your pet. Keep hostile nameplates enabled. The count uses your target and up to 40 nameplate units. It excludes duplicate targets and recognized wards. Hidden units, restricted combat data and distance can make this estimate incomplete. **Seen** does not mean in range. Check for nearby patrols and crowd control before using area damage.
+
+Open **/zfsflow** outside combat. Click the Pack row to raise the threshold or right-click to lower it (2–10). Apply to save for the spec. Your damage chain stays separate. Check **/zfscheck** for the learned pack ability. If none is available, kill the adds individually.
+
+- Balance and Restoration start at five enemies. Spread Moonfire on smaller pulls. Balance can continue Wrath and paired Starfires. For Antu'sul, two recognized broodlings among at least three engaged enemies trigger an earlier pack cue. Urgent wards, dangerous casts and priority servants take precedence.
+- Group the enemies near you, hover **AoE**, and press your configured key. Hurricane, Blizzard, Flamestrike, Rain of Fire and Volley are aimed at your feet. The channel guard prevents the macro from breaking a channel. Move the pointer clear to resume the regular chain. Health and mana alerts still apply.
+- Other profiles use learned attacks or cleave cooldowns. Blade Flurry strikes an additional enemy. Use it once when ready and return to normal attacks. Cooldowns, range, stance and forms remain player checks. The tile is manual and may be used below the threshold.
+
 ## Solo starting profiles
 
 These are candidate sequences for solo pulls, without live DPS comparisons. Unlearned attacks are filtered out. The Restoration Druid default deliberately omits Insect Swarm even if trained. Manual abilities, equipment, pet care and encounter timing still matter. Legacy plans are available by cycling the button beside Rotation Studio.
