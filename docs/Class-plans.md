@@ -11,9 +11,21 @@ Open **/zfsflow** or **Class and key → Rotation studio** out of combat. Check 
 
 ## Pre-pull healing
 
-Eligible default Rotation Studio plans include a pre-pull self-heal when unshifted and out of combat. Balance and Restoration Druids can use Rejuvenation. Holy and Discipline Priests can use Renew. Press your attack key before a solo pull, then continue pressing for damage. The fixed opener is designed to fire once and reset after combat. It can cost a global cooldown and mana even at full health. It does not drop Moonkin, check current buffs or repeat on a health threshold.
+Open **/zfsflow** and check **Pre-pull**. Hover it to inspect the learned steps. Apply to save. Existing custom chains without a saved opener remain unchanged. Start **unshifted**, select a living enemy while out of combat and tap F6 or your chosen key once per action. Wait for each global cooldown. Starting in an existing form skips the unshifted heal and form change.
 
-Click the spell at the top of **/zfsflow** to switch between Pull and Off, then Apply. Existing custom chains without a saved opener remain unchanged. Verify the actual macro in **/zfscheck**. The addon can update highlights during combat. The player still chooses the support or AoE tile. No modifier bindings are required.
+| Profile | Preparation before damage |
+|---|---|
+| Balance | Rejuvenation → Moonkin Form |
+| Feral | Rejuvenation → Cat Form or the best trained Bear Form for the chosen profile |
+| Restoration Druid | Rejuvenation, stay in caster form |
+| Shadow | Renew → Power Word: Shield → Shadowform |
+| Holy or Discipline Priest | Renew → Power Word: Shield |
+| Mage | Ice Barrier when trained |
+| Protection Paladin | Holy Shield with a shield equipped |
+
+Preparation uses mana even at full health. It does not check existing buffs. A blocked spell or cooldown can allow a later action to fire instead. A long opener may use only the first attack to pull, then restart the damage chain upon entering combat. If combat begins early the guide switches to the combat action immediately. Check your form yourself if interrupted. Other profiles retain manual buffs and defenses. Legacy modes do not include the opener.
+
+**Recovery stays separate.** Hover Sustain or Rescue and press your key. A Druid direct heal or Rejuvenation cancels the current form first. Priest Renew, Flash Heal and Greater Heal leave Shadowform first. This can cost you the form even if the heal fails. Re-enter your desired form manually after healing in combat. Power Word: Shield and defensive items do not cancel form. Shield cooldowns or Weakened Soul can prevent an immediate second shield. Check the Rescue action instead. Neither support action interrupts an active channel. The addon never automatically selects a heal based on HP.
 
 ## Enemy count and the AoE tile
 

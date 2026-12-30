@@ -1603,9 +1603,35 @@ do
   if not seen[profile[1]] and trained(profile[1]) then list[#list+1]=profile[1] end
   return list
  end
+ local function prepSteps(i)
+  local steps={}
+  local function add(s,rule)
+   if s and trained(s) then steps[#steps+1]={name=s,rule=rule} end
+  end
+  if class=="DRUID" then
+   add("Rejuvenation","caster")
+   if i==1 then add("Moonkin Form","shift")
+   elseif i==3 then add("Cat Form","shift")
+   elseif i==4 then add(trained("Dire Bear Form") and "Dire Bear Form" or "Bear Form","shift") end
+  elseif class=="PRIEST" then
+   add("Renew","caster")
+   add("Power Word: Shield","self")
+   if i==1 then add("Shadowform","shift") end
+  elseif class=="PALADIN" and i==2 and GetInventoryItemID and C_Item and C_Item.GetItemInfoInstant then
+   local id=GetInventoryItemID("player",17)
+   if id and select(4,C_Item.GetItemInfoInstant(id))=="INVTYPE_SHIELD" then add("Holy Shield","self") end
+  elseif class=="MAGE" then add("Ice Barrier","self")
+  end
+  return steps
+ end
  local function opener(i)
-  if class=="DRUID" and i<=2 and trained("Rejuvenation") then return "Rejuvenation" end
-  if class=="PRIEST" and i~=1 and trained("Renew") then return "Renew" end
+  local list=prepSteps(i)
+  return list[1] and list[1].name
+ end
+ local function prepLabel(i)
+  local out={}
+  for _,s in ipairs(prepSteps(i)) do out[#out+1]=s.name end
+  return table.concat(out," > ")
  end
  local function preset(i)
   local v=plans[class][i]
@@ -1657,12 +1683,7 @@ do
   if #ready==0 then return nil,"Choose a learned attack." end
   local function add(s) lines[#lines+1]=s end
   local ward=class=="DRUID" and trained("Moonfire") and "Moonfire" or profile[1]
-  local hot=a.hot and opener(i)
-  if hot then
-   add("/castsequence [@player,nocombat,noform] reset=combat "..hot..",null")
-  end
-  local split=hot and a.ward and trained(ward) and #ready>1
-  if a.ward and trained(ward) and not split then
+  if a.ward and trained(ward) then
    add("/cast [@mouseover,combat,harm,nodead] "..ward)
    add("/stopmacro [@mouseover,combat,harm,nodead]")
   end
@@ -1671,13 +1692,71 @@ do
   if v[8]=="bow" and trained("Auto Shot") then add("/cast [harm,nodead] !Auto Shot") end
   if #ready==1 then add("/cast [harm,nodead] "..ready[1])
   else
-   local mouse=split and ("[@mouseover,combat,harm,nodead] "..ward..";") or ""
-   add("/castsequence "..mouse.."[harm,nodead] reset=6/target/combat "..table.concat(ready,", "))
+   add("/castsequence [harm,nodead] reset=6/target/combat "..table.concat(ready,", "))
   end
   local macro=table.concat(lines,"\n")
   if #guarded(macro)>255 then macro=macro:gsub(", ",",") end
   if #guarded(macro)>255 then return nil,"Shorten the chain or disable hostile hover." end
   return macro
+ end
+ -- The combat state swaps only the attack tile. Support tiles have independent macros.
+ local function pullMacro(i,a,main)
+  if not a.hot or main=="/stopmacro" then return nil end
+  local rows={}
+  for _,s in ipairs(prepSteps(i)) do
+   if s.rule=="shift" then
+    rows[#rows+1]="/cast [noform] !"..s.name
+   else
+    local cond=s.rule=="caster" and "[@player,noform]" or "[@player]"
+    rows[#rows+1]="/castsequence "..cond.." reset=combat "..s.name..",null"
+   end
+  end
+  if #rows==0 then return nil end
+  local attack=compile(i,{steps=a.steps,ward=false})
+  if not attack then return nil end
+  -- Delay melee auto-attack until the first actual melee ability.
+  attack=attack:gsub("/startattack %[%w+,nodead%]\n","")
+  local prefix=table.concat(rows,"\n").."\n"
+  local result=prefix..attack:gsub(", ",",")
+  if #guarded(result)>255 then
+   local first=attack:match("reset=%S+ ([^,]+)") or attack:match("/cast %[[^%]]+%] ([^\n]+)")
+   if not first then return nil end
+   result=prefix.."/cast [harm,nodead] "..first
+  end
+  if #guarded(result)<=255 then return result end
+ end
+ local combatSwitch=[[
+  local macro=self:GetAttribute(newstate=="pull" and "zfpull" or "zffight")
+  if macro then self:SetAttribute("macrotext",macro) end
+ ]]
+ local function armAttack(b,main,opening)
+  local fight=guarded(main)
+  b:SetAttribute("zffight",fight)
+  b:SetAttribute("zfpull",opening and guarded(opening) or fight)
+  b:SetAttribute("macrotext",fight)
+  if RegisterStateDriver then
+   b:SetAttribute("_onstate-zfphase",combatSwitch)
+   if not b.phaseInstalled then
+    RegisterStateDriver(b,"zfphase","[combat] fight; [harm,nodead] pull; fight")
+    b.phaseInstalled=true
+   end
+   if b:GetAttribute("state-zfphase")=="pull" then b:SetAttribute("macrotext",b:GetAttribute("zfpull")) end
+  end
+ end
+ local function recovery(name,rescue)
+  local body=action(name)
+  local heal=(class=="DRUID" and (name=="Regrowth" or name=="Healing Touch" or name=="Rejuvenation"))
+  local holy=(class=="PRIEST" and (name=="Renew" or name=="Flash Heal" or name=="Greater Heal" or name=="Heal"))
+  if heal then
+   local prefix="/cancelform [form]\n"
+   if rescue and selected<=2 and name~="Rejuvenation" then
+    if trained("Barkskin") then prefix=prefix.."/cast Barkskin\n" end
+    if trained("Elune's Light") then prefix=prefix.."/cast Elune's Light\n" end
+   end
+   return prefix..body
+  end
+  if holy then return "/cancelaura Shadowform\n"..body end
+  return body
  end
  local function settings()
   ZFSoloLog=ZFSoloLog or {}
@@ -1731,7 +1810,7 @@ do
  }
  local function attacks()
   if opts.mode==4 then
-   local current={steps=flow.steps,ward=opts.ward,hot=flow.hot}
+   local current={steps=flow.steps,ward=opts.ward}
    return compile(selected,current) or (not flow.custom and compile(selected,preset(selected))) or "/stopmacro"
   end
   local lines={}
@@ -1901,7 +1980,7 @@ do
   end
  end
  local function create(i)
-  local b=CreateFrame("Button","ZFSoloKeyTile"..i,UIParent,"SecureActionButtonTemplate,SecureHandlerEnterLeaveTemplate")
+  local b=CreateFrame("Button","ZFSoloKeyTile"..i,UIParent,i==1 and "SecureActionButtonTemplate,SecureHandlerStateTemplate" or "SecureActionButtonTemplate,SecureHandlerEnterLeaveTemplate")
   tiles[i]=b
   b:SetSize(86,38)
   b:RegisterForClicks("AnyUp","AnyDown")
@@ -1958,12 +2037,8 @@ do
   local main=attacks()
   local lead=main:match("reset=6/target/combat ([^,]+)") or main:match("/cast %[[^%]]+%] !?([^\n]+)$") or profile[1]
   local icons={lead,heals[opts.heal],heals[opts.rescue]}
-  local extra=""
-  if class=="DRUID" and selected<=2 and (heals[opts.rescue]=="Regrowth" or heals[opts.rescue]=="Healing Touch") then
-   if heals[opts.rescue]~="Unavailable" and not supply(heals[opts.rescue]) and trained("Barkskin") then extra="/cast Barkskin\n" end
-   if heals[opts.rescue]~="Unavailable" and not supply(heals[opts.rescue]) and trained("Elune's Light") then extra=extra.."/cast Elune's Light\n" end
-  end
-  local actions={attacks(),action(heals[opts.heal]),extra..action(heals[opts.rescue]),pot and "/use item:"..pot or "/stopmacro"}
+  local opening=opts.mode==4 and pullMacro(selected,flow,main)
+  local actions={main,recovery(heals[opts.heal],false),recovery(heals[opts.rescue],true),pot and "/use item:"..pot or "/stopmacro"}
   local total=pack and 5 or 4
   if pack then actions[5]=packAction(pack) icons[5]=pack end
   for i=1,total do
@@ -1977,11 +2052,15 @@ do
    b.txt:SetText((icons[i]=="Unavailable" or (i==1 and main=="/stopmacro")) and "Off" or label[i])
    b.icon:SetTexture(i==4 and (pot and C_Item.GetItemIconByID(pot) or 134850) or (supplies[icons[i]] and C_Item.GetItemIconByID(supplies[icons[i]])) or C_Spell.GetSpellTexture(icons[i]) or 134400)
    b.hint=i==4 and (pot and C_Item.GetItemInfo(pot) or "No mana potion available") or (i==1 and opts.key.."   •   "..(main:match("reset=6/target/combat (.+)") or lead) or icons[i])
+   if i==1 and opening and RegisterStateDriver then b.hint="Pull   /   "..prepLabel(selected).."\n"..b.hint end
+   if (i==2 or i==3) and (actions[i]:find("/cancelform",1,true) or actions[i]:find("/cancelaura Shadowform",1,true)) then
+    b.hint=b.hint.."   /   Leaves form to heal"
+   end
    if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action").."   /   Hover + "..opts.key end
    local success,curve=pcall(buildColor,i==5 and 1 or i)
    b.curve=success and curve or nil
    b:SetAttribute("hotkey",opts.key)
-   b:SetAttribute("macrotext",guarded(actions[i]))
+   if i==1 then armAttack(b,main,opening) else b:SetAttribute("macrotext",guarded(actions[i])) end
    b:Show()
   end
   SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton")
@@ -1990,7 +2069,7 @@ do
  end
  local t=0
  f:SetScript("OnUpdate",function(_,dt) if active then t=t+dt if t>.15 then t=0 tint() end end end)
- for _,ev in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","GROUP_ROSTER_UPDATE","PLAYER_TALENT_UPDATE","PLAYER_REGEN_DISABLED","ZONE_CHANGED_NEW_AREA","BAG_UPDATE_DELAYED","SPELLS_CHANGED"}) do f:RegisterEvent(ev) end
+ for _,ev in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","GROUP_ROSTER_UPDATE","PLAYER_TALENT_UPDATE","PLAYER_REGEN_DISABLED","ZONE_CHANGED_NEW_AREA","BAG_UPDATE_DELAYED","SPELLS_CHANGED","PLAYER_EQUIPMENT_CHANGED"}) do f:RegisterEvent(ev) end
  f:SetScript("OnEvent",function(_,e)
   if e=="PLAYER_REGEN_DISABLED" then if reminder then reminder:Hide() end if shopping then shopping:Hide() end return end
   if (e=="BAG_UPDATE_DELAYED" or e=="SPELLS_CHANGED") and InCombatLockdown() then return end
@@ -2203,7 +2282,7 @@ do
   print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
   print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
   print("Attack",attacks())
-  print("Pre-pull",opts.mode==4 and flow.hot and opener(selected) or "Off")
+  print("Pre-pull",opts.mode==4 and RegisterStateDriver and pullMacro(selected,flow,attacks()) and prepLabel(selected) or "Off")
   print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))
   print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
  end
@@ -2352,6 +2431,14 @@ do
    local hotButton=control(w,225,13,159,26,"",function()
     a.hot=not a.hot refresh()
    end)
+   hotButton:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_TOP")
+    GameTooltip:SetText("Before combat")
+    GameTooltip:AddLine(prepLabel(index),.64,.94,.87,true)
+    GameTooltip:AddLine("Start unshifted. Each press attempts one step. Existing forms are kept.",1,.85,.54,true)
+    GameTooltip:Show()
+   end)
+   hotButton:SetScript("OnLeave",function() GameTooltip:Hide() end)
    local apply=control(w,505,447,155,32,"Apply to this group",function()
     if InCombatLockdown() or slot~=talentGroup() or not compile(index,a) then return end
     local ok,detected,source=pcall(infer)
@@ -2363,7 +2450,7 @@ do
    end)
    refresh=function()
     title:SetText(plans[class][index][1].."    /    Talent group "..slot..(selected==index and (a.custom and "    /    Custom" or "    /    Recommended") or "    /    Preview"))
-    note:SetText(plans[class][index][9])
+    note:SetText(a.hot and opener(index) and ("Pre-pull    /    "..prepLabel(index)) or plans[class][index][9])
     for j,b in ipairs(slots) do b:set(a.steps[j]) end
     local list=allowedSpells()
     for j,b in ipairs(pool) do b:set(list[j]) b:SetShown(list[j]~=nil) end
@@ -2376,7 +2463,7 @@ do
     rows[3][1]:SetText("Else if mana <= "..a.mp.."%") rows[3][2]:SetText("Approved potion   /   Open supplies")
     local hot=opener(index)
     hotButton:SetShown(hot~=nil)
-    if hot then hotButton:SetText(hot.."   /   "..(a.hot and "Pull" or "Off")) end
+    if hot then hotButton:SetText("Pre-pull    /    "..(a.hot and "On" or "Off")) end
     local spell=packSpell(index)
     packButton:SetText(spell and ("Pack   /   "..(a.packAt or packLimit(index)).."+ seen    >    "..spell..(ground[spell] and " at feet" or "")) or "Pack   /   Focus adds individually")
     packButton:SetEnabled(spell~=nil)
