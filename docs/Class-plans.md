@@ -31,9 +31,15 @@ Preparation uses mana even at full health. It does not check existing buffs. A b
 
 **Return On** is the default for trained Moonkin, Cat, Bear (Dire Bear preferred) and Shadowform profiles. Restoration stays in caster form. This setting is separate from Pre-pull. Change it in **/zfsflow** and Apply. Use **/zfscheck** to verify the selected spell.
 
-1. Keep a living enemy targeted. While healing, keep the pointer over Sustain or Rescue. The guide prioritizes those cues until you are above the configured thresholds.
+1. Keep a living enemy targeted. While healing, keep the pointer over Sustain or Rescue. The guide checks for active healing over time before repeating routine sustain.
 2. When ready, move clear of the tiles and enemy mouseovers. The main tile reads Shift when the next normal key press attempts your form. Press the usual key, without a modifier. Wait for the form change and global cooldown, then continue pressing for damage.
 3. The normal key uses combat, form and target conditions. Health controls the recommendation only. Moving off the heal tile early can shift you at low health. Any unshifted combat state qualifies, including an interrupted opener. If you lack mana the key continues to attempt the shift. Use an approved mana option or a regular action bar spell. An existing form is never toggled off by the return step. The damage sequence still obeys its usual timeout and target resets.
+
+## Healing over time
+
+With Rejuvenation or Regrowth selected for Sustain, either of your active Druid HoTs covers routine healing. With Renew selected, the guide watches your Renew. The Sustain tile shows seconds remaining on the longest detectable effect or **HoT up** if the duration is unavailable. You can resume damage while healing continues. For example, at 50% health with a 65% sustain threshold, a 30% rescue threshold and Regrowth ticking, move off the healing tile and press F6 to return to Moonkin with a living enemy targeted.
+
+If the last tracked HoT expires or is removed and health is still low, Sustain is recommended again. Rescue remains the highest priority at critical health. No incoming healing amount is assumed. If aura data cannot be read, the normal health cues remain. This changes recommendations only. Hovering Sustain and pressing your key again can still refresh a heal. The pre-pull sequence is independent.
 
 ## Enemy count and the AoE tile
 

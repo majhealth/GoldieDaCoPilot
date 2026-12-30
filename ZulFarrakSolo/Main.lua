@@ -1930,16 +1930,45 @@ do
   end
   return false,class=="DRUID" and selected<=2 and "Spread Moonfire" or "Focus adds"
  end
- local function recommend(h,m)
-  if h<=opts.crit then return 3 elseif h<=opts.hp then return 2 elseif m<=opts.mp and pot then return 4 end
+ local function ownHot()
+  local choice=heals[opts.heal]
+  local druid=class=="DRUID" and (choice=="Regrowth" or choice=="Rejuvenation")
+  if not druid and not (class=="PRIEST" and choice=="Renew") then return end
+  if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return end
+  local function plain(v)
+   if issecretvalue and issecretvalue(v) then return nil end
+   return v
+  end
+  local now=GetTime()
+  local best,untilTime
+  for j=1,80 do
+   local a=C_UnitAuras.GetAuraDataByIndex("player",j,"HELPFUL|PLAYER")
+   if not a then break end
+   local name=plain(a.name)
+   local source=plain(a.sourceUnit)
+   if (not source or source=="player") and (name==choice or (druid and (name=="Regrowth" or name=="Rejuvenation"))) then
+    local expires=plain(a.expirationTime)
+    if not expires or expires>now then
+     if not best or (expires and (not untilTime or expires>untilTime)) then best,untilTime=name,expires end
+    end
+   end
+  end
+  if best then return best,untilTime and math.ceil(untilTime-now) end
+ end
+ local function hotStatus()
+  local ok,name,seconds=pcall(ownHot)
+  if ok then return name,seconds end
+ end
+ local function recommend(h,m,hot)
+  if h<=opts.crit then return 3 elseif h<=opts.hp and not hot then return 2 elseif m<=opts.mp and pot then return 4 end
   return 1
  end
- local function read()
+ local function read(hot)
   local hp,mp=UnitHealthMax("player"),UnitPowerMax("player",0)
   if hp<=0 or UnitHealth("player")<=0 then return 1 end
-  return recommend(UnitHealth("player")*100/hp,mp>0 and UnitPower("player",0)*100/mp or 100)
+  return recommend(UnitHealth("player")*100/hp,mp>0 and UnitPower("player",0)*100/mp or 100,hot)
  end
- local function castingHint()
+ local function castingHint(hot)
   if not active or not ZFSoloGuide or not ZFSoloGuide.castTip then return end
   local tip=ZFSoloGuide.castTip
   local spell,_,_,start,finish=UnitCastingInfo("player")
@@ -1951,10 +1980,10 @@ do
   if not spell or not start or not finish or finish<=start then tip:SetText("") return end
   local progress=math.max(0,math.min(1,(GetTime()*1000-start)/(finish-start)))
   local hp=100*UnitHealth("player")/math.max(1,UnitHealthMax("player"))
-  local what=channel and "Channel protected" or (hp<=opts.hp and castAdvice(hp,opts.crit,progress) or "Casting")
+  local what=channel and "Channel protected" or (hp<=opts.crit and "Rescue now" or (hp<=opts.hp and not hot and castAdvice(hp,opts.crit,progress) or "Casting"))
   tip:SetText(string.format("%s    %d%%    %s",spell,progress*100,what))
  end
- local function buildColor(i)
+ local function buildColor(i,hot)
   if not (C_CurveUtil and C_CurveUtil.CreateColorCurve and Enum.LuaCurveType) then return end
   local curve=C_CurveUtil.CreateColorCurve()
   curve:SetType(Enum.LuaCurveType.Step)
@@ -1964,20 +1993,27 @@ do
   local blue=CreateColor(.07,.25,.68,1)
   curve:AddPoint(0,i==3 and red or i==4 and blue or dark)
   if i==2 or i==3 then curve:AddPoint(opts.crit/100+.0001,i==2 and green or dark) end
-  if i==1 or i==2 then curve:AddPoint(opts.hp/100+.0001,i==1 and green or dark) end
+  if i==1 or i==2 then curve:AddPoint((hot and opts.crit or opts.hp)/100+.0001,i==1 and green or dark) end
   if i==4 then curve:AddPoint(opts.mp/100+.0001,dark) end
   return curve
  end
- local function drawColor(b,i)
+ local function drawColor(b,i,hot)
   local value
   if i==4 then value=UnitPowerPercent("player",0,true) else value=UnitHealthPercent("player",true) end
-  local c=b.curve:Evaluate(value)
+  local c=(hot and b.hotCurve or b.curve):Evaluate(value)
   b.bg:SetColorTexture(c:GetRGBA())
  end
  local function tint()
   if not active then return end
-  pcall(castingHint)
-  local ok,idx=pcall(read)
+  local hot,seconds=hotStatus()
+  local sustain=tiles[2]
+  if sustain and sustain.txt then
+   local text=hot and (seconds and ("HoT "..seconds) or "HoT up") or sustain.baseLabel
+   if text and text~=sustain.lastLabel then sustain.txt:SetText(text) sustain.lastLabel=text end
+   if sustain.baseHint then sustain.hint=hot and (hot.." active   /   "..sustain.baseHint.." still available") or sustain.baseHint end
+  end
+  pcall(castingHint,hot)
+  local ok,idx=pcall(read,hot)
   if not ok then idx=0 end
   if not InCombatLockdown() then packNow=false end
   local hit=tiles[1]
@@ -1997,8 +2033,9 @@ do
   for i,b in ipairs(tiles) do
    if b:IsMouseOver() then b.bg:SetColorTexture(.07,.35,.45,1)
    elseif i==4 and not pot then b.bg:SetColorTexture(.035,.075,.11,.98)
+   elseif not ok and hot and i==2 then b.bg:SetColorTexture(.035,.075,.11,.98)
    elseif not ok and i==1 and cuePack then b.bg:SetColorTexture(.035,.075,.11,.98)
-   elseif not ok and (i~=5 or cuePack) and b.curve and pcall(drawColor,b,i==5 and 1 or i) then
+   elseif not ok and (i~=5 or cuePack) and b.curve and pcall(drawColor,b,i==5 and 1 or i,hot) then
    elseif i~=idx then b.bg:SetColorTexture(.035,.075,.11,.98)
    elseif i==3 then b.bg:SetColorTexture(.76,.09,.08,1)
    elseif i==4 then b.bg:SetColorTexture(.07,.25,.68,1)
@@ -2085,6 +2122,12 @@ do
    if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action").."   /   Hover + "..opts.key end
    local success,curve=pcall(buildColor,i==5 and 1 or i)
    b.curve=success and curve or nil
+   if i==1 or i==5 then
+    local valid,covered=pcall(buildColor,1,true)
+    b.hotCurve=valid and covered or nil
+   elseif i==2 then
+    b.baseHint,b.baseLabel,b.lastLabel=b.hint,b.txt:GetText(),nil
+   end
    b:SetAttribute("hotkey",opts.key)
    if i==1 then
     armAttack(b,main,opening)
@@ -2313,6 +2356,7 @@ do
   print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
   print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
   print("Attack",attacks())
+  print("Sustain HoT",hotStatus() or "None detected")
   print("Combat return",shiftAction() or "Off")
   print("Pre-pull",opts.mode==4 and RegisterStateDriver and pullMacro(selected,flow,attacks()) and prepLabel(selected) or "Off")
   print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))
