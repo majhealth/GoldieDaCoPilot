@@ -1,14 +1,18 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.5 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.6 targets interface 16001. The route takes the wall jump and skips the pyramid event.
 
-[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.5/ZulFarrakSolo-0.1.0-beta.5.zip)
+[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.6/ZulFarrakSolo-0.1.0-beta.6.zip)
 
 ## Install
 
 Extract the ZulFarrakSolo folder under _forever_/Interface/AddOns. Check that ZulFarrakSolo.toc sits directly inside that folder. Enable the addon and reload. If your client does not find the new folder, restart WoW.
 
 Install **Dungeon Maps Navigation** (folder DungeonNav, tested with 2.9.8) separately for position, terrain, route drawing, wall calibration and kill-based stage advancement. A missing dependency prompts at login. You can still use the fight controls and ledger without it. No personal UI pack or third-party code is bundled.
+
+## Rotation Studio
+
+Open **/zfsflow** to edit [28 solo profiles](docs/Class-plans.md), arrange learned attacks and set recovery cues. Check your detected plan with **/zfscheck**.
 
 ## First run
 

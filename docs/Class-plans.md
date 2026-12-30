@@ -1,17 +1,49 @@
-# Solo class plans
+# Rotation Studio
 
-Open **Class and key**, then click **Attack plan** to cycle choices outside combat. Hover it for the actual commands. Use `/zfscheck` out of combat to print the selected spells. Only actions found in the spellbook are included. The initial plan is a starting point for testing. Talent, equipment, range, target life, resource generation and defensive cooldowns all matter. No plan is guaranteed optimal.
+Open **/zfsflow** or **Class and key → Rotation studio** out of combat. Check the talent group and displayed spec before a pull. On zone entry and talent changes the addon evaluates active talent points, then spec name or learned signature abilities where available. Talent definition numbers follow Forever build 70938, cross-checked with CheapUpgrades and [WoWSims Forever](https://github.com/wowsims/forever). No additional talent addon is required. A tie, new game build or hybrid setup can produce an estimate. Previous and Next preview another profile. Apply saves an eligible plan for your group. Choose Cat or Bear for Feral.
 
-| Class | First plan | Manual checks |
-| --- | --- | --- |
-| [Druid](https://www.icy-veins.com/wow-forever/balance-druid-ranged-dps-pve-rotation-cooldowns-abilities) | Moonfire and learned Insect Swarm, then two rounds of Wrath and two Starfires each. | This assumes Eclipse. For low mana, no Eclipse or frequent movement, switch to the Wrath alternatives. Use Regrowth and Healing Touch where safe. |
-| [Rogue](https://www.icy-veins.com/wow-forever/combat-rogue-melee-dps-pve-rotation-cooldowns-abilities) | Sinister Strike, Slice and Dice, build and Eviscerate. | Shank and interrupts are manual. Short pull skips the buff. Check combo points after misses. Choose Evasion or a bandage and approve potions separately. |
-| [Mage](https://www.icy-veins.com/wow-forever/frost-mage-ranged-dps-pve-rotation-cooldowns-abilities) | Frostbolt for control. Fireball alternative. | Use Ice Lance on appropriate procs. Choose Ice Barrier and Ice Block where trained. |
-| [Hunter](https://www.icy-veins.com/wow-forever/beast-mastery-hunter-leveling/) | Pet attack and Auto Shot with Sting and Arcane Shots. | Keep your pet alive. Use the second mode for mana conservation. A shot on cooldown waits. |
-| [Paladin](https://www.icy-veins.com/wow-forever/retribution-paladin-melee-dps-pve-rotation-cooldowns-abilities) | Holy Strike and Judgement with melee. | Maintain your preferred seal and handle AoE separately. Flash of Light and Divine Shield serve different purposes. |
-| [Priest](https://www.icy-veins.com/wow-forever/shadow-priest-ranged-dps-pve-rotation-cooldowns-abilities) | Shadow Word: Pain, Vampiric Embrace and Mind Flay. | Time Mind Blast yourself. Check Shadowform before healing. Shield first and use Flash Heal if possible. |
-| [Warlock](https://www.icy-veins.com/wow-forever/affliction-warlock-ranged-dps-pve-rotation-cooldowns-abilities) | Corruption, Bane of Agony and Siphon Life with Wrack when learned. | Switch to Drain Life for attrition. Prepare an allowed Healthstone. Life Tap remains manual. |
-| [Warrior](https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-rotation-cooldowns-abilities) | Melee plus Bloodthirst or Mortal Strike when learned. | Manage rage and cleave manually. Shield Wall has equipment requirements. Use an approved potion or bandage when safe. |
-| [Shaman](https://www.icy-veins.com/wow-forever/elemental-shaman-ranged-dps-pve-rotation-cooldowns-abilities) | Flame Shock and Lightning Bolt. | Choose totems and chain casts manually to avoid extra pulls. Keep mana for healing. |
+**Custom rotations survive entry and respecs.** Only the recommendation refreshes. Missing custom steps are skipped without deleting them. If none can be used the attack stops. Defaults shows a preview. Applying Defaults deliberately replaces that spec’s edits. Spec edits are shared between groups using the same profile. The editor changes neither talents nor equipment.
 
-The third plan is a simple fallback. A fixed sequence waits if the next action cannot succeed. Change target, leave combat or pause six seconds to reset sequences. No automatic substitution based on cooldowns or procs. Fight-specific instructions take precedence. Hostile mouseover changes what your key casts over any living enemy in combat. Leave it off on Rogue and Hunter for the longer sequences. All classes should move the cursor clear for their selected target. A defensive spell, pet heal, bandage, and self-heal are not interchangeable.
+1. Click a learned attack from the class palette to append it or drag it into the eight linked slots. Drag a step to move it. Right-click or drop on the removal target to remove. Only curated attacks are available.
+2. Edit the three ordered conditions. Left-click increases a threshold or advances an action. Right-click reverses it. Rescue takes priority over sustain, then approved mana, then the damage chain. Set consumable permissions separately. A missing spell or item can change the available recovery choice. Check **/zfscheck** before pulling.
+3. Apply before switching previews or opening supplies. **Defaults** previews the original chain using currently learned attacks. **Revert** reloads the saved version. Close or enter combat to discard unsaved changes. A chain exceeding the macro limit cannot be applied.
+4. The conditions drive recommendations. Hover the chosen support tile and press your key. Normal presses use a fixed attack macro, which can wait on cooldowns, resources or a required form. Move the pointer clear of hostiles if hostile hover is enabled. Never assume the next press will heal automatically.
+
+## Solo starting profiles
+
+These are candidate sequences for solo pulls, without live DPS comparisons. Unlearned attacks are filtered out. The Restoration Druid default deliberately omits Insect Swarm even if trained. Manual abilities, equipment, pet care and encounter timing still matter. Legacy plans are available by cycling the button beside Rotation Studio.
+
+| Class | Spec | Attack order | Sustain | Rescue | Manual decisions |
+|---|---|---|---|---|---|
+| Druid | Balance | Moonfire → Insect Swarm → Wrath → Starfire → Starfire → Wrath → Starfire → Starfire | 65% Regrowth | 30% Healing Touch | Eclipse pairs. Use Wrath for short pulls. Keep the cursor clear unless targeting a live ward. |
+| Druid | Restoration | Moonfire → Wrath → Wrath → Wrath → Wrath | 75% Rejuvenation | 40% Regrowth | Keep mana for healing. Refresh HoTs during movement. |
+| Druid | Feral Cat | Claw → Claw → Claw → Claw → Ferocious Bite | 65% Barkskin | 35% Regrowth | Cat Form. Use Shred from behind. Leave form to heal if needed. |
+| Druid | Feral Bear | Lacerate → Maul | 55% Frenzied Regeneration | 30% Barkskin | Bear Form. Reserve rage for recovery. Swipe only on safe packs. |
+| Rogue | Combat | Sinister Strike → Slice and Dice → Sinister Strike → Sinister Strike → Sinister Strike → Sinister Strike → Eviscerate | 70% Evasion | 40% Healing potion | Use Kick on heals. Bandage only after creating space. |
+| Rogue | Assassination | Mutilate → Slice and Dice → Mutilate → Mutilate → Eviscerate | 70% Evasion | 40% Healing potion | Check daggers and poisons. Spend early if combo points cap. |
+| Rogue | Subtlety | Sinister Strike → Sinister Strike → Sinister Strike → Eviscerate | 75% Evasion | 45% Healing potion | Open from stealth manually. Use your resets before a second pull. |
+| Mage | Frost | Frostbolt | 70% Ice Barrier | 35% Ice Block | Use Ice Lance on frozen targets. Create distance before dropping Ice Block. |
+| Mage | Arcane | Arcane Blast → Arcane Blast → Arcane Blast → Arcane Missiles | 75% Mana Shield | 40% Ice Block | Watch mana. Use Missile Barrage when available. |
+| Mage | Fire | Fireball | 75% Mana Shield | 40% Ice Block | Spend Hot Streak manually. Avoid spreading damage into extra packs. |
+| Hunter | Beast Mastery | Serpent Sting → Arcane Shot → Arcane Shot → Arcane Shot | 70% Deterrence | 35% Healing potion | Mend Pet separately. Feign Death can end the encounter. |
+| Hunter | Marksmanship | Serpent Sting → Aimed Shot → Arcane Shot → Aimed Shot | 75% Deterrence | 40% Healing potion | Keep range. Weave shots between Auto Shots. Feign can reset the pull. |
+| Hunter | Survival | Raptor Strike → Strider Kick | 65% Deterrence | 35% Healing potion | Melee. Use Mongoose Bite when available. Trap before bandaging. |
+| Priest | Shadow | Shadow Word: Pain → Mind Blast → Mind Flay → Mind Flay → Mind Flay | 70% Power Word: Shield | 35% Flash Heal | Protect channels. Leave Shadowform if necessary to heal. |
+| Priest | Discipline | Shadow Word: Pain → Smite → Smite → Smite → Smite → Smite | 75% Power Word: Shield | 40% Flash Heal | Shield before pulling. Reserve mana for one emergency heal. |
+| Priest | Holy | Holy Fire → Smite → Smite → Smite → Smite | 75% Renew | 40% Flash Heal | Open at range and refresh Renew while repositioning. |
+| Shaman | Elemental | Flame Shock → Lightning Bolt → Lightning Bolt → Lightning Bolt → Lightning Bolt | 70% Healing Wave | 40% Lesser Healing Wave | Save Earth Shock for interrupts. Avoid chaining into patrols. |
+| Shaman | Enhancement | Stormstrike → Earth Shock | 65% Healing Wave | 35% Lesser Healing Wave | Maintain weapon imbues. Use Maelstrom stacks before they cap. |
+| Shaman | Restoration | Flame Shock → Lightning Bolt → Lightning Bolt → Lightning Bolt | 75% Healing Wave | 45% Lesser Healing Wave | Keep mana for a quick heal. Place totems away from patrols. |
+| Paladin | Retribution | Holy Strike → Judgement | 65% Flash of Light | 30% Divine Shield | Maintain a seal and judge on cooldown. Heal while shielded. |
+| Paladin | Protection | Judgement → Holy Strike | 60% Flash of Light | 30% Divine Shield | Maintain Holy Shield. Use Consecration only on isolated packs. |
+| Paladin | Holy | Holy Shock → Judgement → Holy Strike | 75% Flash of Light | 40% Divine Shield | Remove Holy Shock from this chain if saving it for recovery. |
+| Warrior | Fury | Bloodthirst | 65% Last Stand | 35% Healing potion | Spend excess rage on Heroic Strike. Keep a potion approved. |
+| Warrior | Arms | Mortal Strike | 65% Last Stand | 35% Healing potion | Use Overpower after dodges. Save rage for Mortal Strike. |
+| Warrior | Protection | Shield Slam → Sunder Armor | 60% Last Stand | 30% Shield Wall | Equip a shield. Prioritize Revenge when available. |
+| Warlock | Affliction | Corruption → Bane of Agony → Siphon Life → Wrack → Wrack → Wrack | 75% Drain Life | 35% Healthstone | Use drains before tapping. Check Healthstone approval and stock. |
+| Warlock | Demonology | Corruption → Bane of Agony → Shadow Bolt → Shadow Bolt → Shadow Bolt → Shadow Bolt | 70% Drain Life | 35% Healthstone | Keep the pet alive and send it first. Tap only when safe. |
+| Warlock | Destruction | Immolate → Incinerate → Incinerate → Incinerate → Conflagrate | 75% Death Coil | 40% Healthstone | Keep Immolate up. Watch for fleeing targets pulling nearby packs. |
+
+## Further reading
+
+[WoWSims Forever](https://github.com/wowsims/forever) · [Druid](https://www.icy-veins.com/wow-forever/balance-druid-ranged-dps-pve-rotation-cooldowns-abilities) · [Rogue](https://www.icy-veins.com/wow-forever/combat-rogue-melee-dps-pve-rotation-cooldowns-abilities) · [Mage](https://www.icy-veins.com/wow-forever/frost-mage-ranged-dps-pve-rotation-cooldowns-abilities) · [Hunter](https://www.icy-veins.com/wow-forever/beast-mastery-hunter-leveling/) · [Paladin](https://www.icy-veins.com/wow-forever/retribution-paladin-melee-dps-pve-rotation-cooldowns-abilities) · [Priest](https://www.icy-veins.com/wow-forever/shadow-priest-ranged-dps-pve-rotation-cooldowns-abilities) · [Warlock](https://www.icy-veins.com/wow-forever/affliction-warlock-ranged-dps-pve-rotation-cooldowns-abilities) · [Warrior](https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-rotation-cooldowns-abilities) · [Shaman](https://www.icy-veins.com/wow-forever/elemental-shaman-ranged-dps-pve-rotation-cooldowns-abilities)

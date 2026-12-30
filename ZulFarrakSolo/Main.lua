@@ -1015,7 +1015,7 @@ local function encounter(dt)
  return true
 end
 local function guide(p)
- 
+
  if p.err>3 or p.age>.55 then clearMap() nav:SetText("Waiting for a stronger position fix") return end
  local x,y,gap,k,ax,ay=nearest(paths[step],p.x,p.y)
  local j=step==4 and db.jump
@@ -1257,7 +1257,7 @@ do
  local tiles,opts,menu,active,pot={},nil,nil,false,nil
  local class=select(2,UnitClass("player"))
  local profiles={
- DRUID={"Wrath","Regrowth","Healing Touch","Rejuvenation"},
+ DRUID={"Wrath","Regrowth","Healing Touch","Rejuvenation","Frenzied Regeneration","Barkskin"},
  MAGE={"Frostbolt","Mana Shield","Ice Block","Ice Barrier"},
  PALADIN={"Judgement","Flash of Light","Divine Shield","Holy Light","Lay on Hands"},
  PRIEST={"Smite","Flash Heal","Power Word: Shield","Renew","Greater Heal"},
@@ -1388,7 +1388,7 @@ do
    if info and not info.isOffSpec then
     for i=info.itemIndexOffset+1,info.itemIndexOffset+info.numSpellBookItems do
      local item=book.GetSpellBookItemInfo(i,Enum.SpellBookSpellBank.Player)
-     if item and item.spellID then
+     if item and item.spellID and not item.isOffSpec and not item.isPassive and not item.isUnlearned and (not Enum.SpellBookItemType or item.itemType~=Enum.SpellBookItemType.FutureSpell) then
       local name=C_Spell.GetSpellName(item.spellID)
       if name then fresh[name]=true end
      end
@@ -1399,6 +1399,7 @@ do
  end
  local function trained(name)
   if learned[name] then return true end
+  if next(learned) then return false end
   if not C_Spell or not C_Spell.GetSpellInfo then return false end
   local info=C_Spell.GetSpellInfo(name)
   if not info then return false end
@@ -1412,7 +1413,7 @@ do
   WARRIOR={65,40,"Last Stand","Healing potion"},
   SHAMAN={65,35,"Lesser Healing Wave","Healing Wave"},
   PALADIN={60,30,"Flash of Light","Divine Shield"},
-  HUNTER={70,35,"Mend Pet","Deterrence"},
+  HUNTER={70,35,"Deterrence","Healing potion"},
   WARLOCK={75,35,"Drain Life","Healthstone"},
   PRIEST={70,35,"Power Word: Shield","Flash Heal"}
  }
@@ -1425,7 +1426,7 @@ do
   heals={}
   for i=2,#profile do if trained(profile[i]) then table.insert(heals,profile[i]) end end
   for _,k in ipairs({"Bandage","Healing potion","Healthstone"}) do
-   if supplies[k] or opts.first==k or opts.last==k then table.insert(heals,k) end
+   if supplies[k] then table.insert(heals,k) end
   end
   if #heals==0 then heals[1]="Unavailable" end
  end
@@ -1436,11 +1437,182 @@ do
   if name=="Drain Life" or name=="Death Coil" then return "/cast [harm,nodead] "..name end
   return "/cast [@player] "..name
  end
+ local plans={
+ DRUID={
+ {"Balance","Moonkin Form","Moonfire|Insect Swarm|Wrath|Starfire|Starfire|Wrath|Starfire|Starfire",65,30,"Regrowth","Healing Touch","ranged","Eclipse pairs. Use Wrath for short pulls. Keep the cursor clear unless targeting a live ward."},
+ {"Restoration","Swiftmend","Moonfire|Wrath|Wrath|Wrath|Wrath",75,40,"Rejuvenation","Regrowth","ranged","Keep mana for healing. Refresh HoTs during movement."},
+ {"Feral Cat","Predatory Strikes","Claw|Claw|Claw|Claw|Ferocious Bite",65,35,"Barkskin","Regrowth","melee","Cat Form. Use Shred from behind. Leave form to heal if needed."},
+ {"Feral Bear","Frenzied Regeneration","Lacerate|Maul",55,30,"Frenzied Regeneration","Barkskin","melee","Bear Form. Reserve rage for recovery. Swipe only on safe packs."}},
+ ROGUE={
+ {"Combat","Blade Flurry","Sinister Strike|Slice and Dice|Sinister Strike|Sinister Strike|Sinister Strike|Sinister Strike|Eviscerate",70,40,"Evasion","Healing potion","melee","Use Kick on heals. Bandage only after creating space."},
+ {"Assassination","Mutilate","Mutilate|Slice and Dice|Mutilate|Mutilate|Eviscerate",70,40,"Evasion","Healing potion","melee","Check daggers and poisons. Spend early if combo points cap."},
+ {"Subtlety","Preparation","Sinister Strike|Sinister Strike|Sinister Strike|Eviscerate",75,45,"Evasion","Healing potion","melee","Open from stealth manually. Use your resets before a second pull."}},
+ MAGE={
+ {"Frost","Ice Barrier","Frostbolt",70,35,"Ice Barrier","Ice Block","ranged","Use Ice Lance on frozen targets. Create distance before dropping Ice Block."},
+ {"Arcane","Arcane Blast","Arcane Blast|Arcane Blast|Arcane Blast|Arcane Missiles",75,40,"Mana Shield","Ice Block","ranged","Watch mana. Use Missile Barrage when available."},
+ {"Fire","Combustion","Fireball",75,40,"Mana Shield","Ice Block","ranged","Spend Hot Streak manually. Avoid spreading damage into extra packs."}},
+ HUNTER={
+ {"Beast Mastery","Bestial Wrath","Serpent Sting|Arcane Shot|Arcane Shot|Arcane Shot",70,35,"Deterrence","Healing potion","bow","Mend Pet separately. Feign Death can end the encounter."},
+ {"Marksmanship","Trueshot Aura","Serpent Sting|Aimed Shot|Arcane Shot|Aimed Shot",75,40,"Deterrence","Healing potion","bow","Keep range. Weave shots between Auto Shots. Feign can reset the pull."},
+ {"Survival","Strider Kick","Raptor Strike|Strider Kick",65,35,"Deterrence","Healing potion","pet","Melee. Use Mongoose Bite when available. Trap before bandaging."}},
+ PRIEST={
+ {"Shadow","Shadowform","Shadow Word: Pain|Mind Blast|Mind Flay|Mind Flay|Mind Flay",70,35,"Power Word: Shield","Flash Heal","ranged","Protect channels. Leave Shadowform if necessary to heal."},
+ {"Discipline","Power Infusion","Shadow Word: Pain|Smite|Smite|Smite|Smite|Smite",75,40,"Power Word: Shield","Flash Heal","ranged","Shield before pulling. Reserve mana for one emergency heal."},
+ {"Holy","Spirit of Redemption","Holy Fire|Smite|Smite|Smite|Smite",75,40,"Renew","Flash Heal","ranged","Open at range and refresh Renew while repositioning."}},
+ SHAMAN={
+ {"Elemental","Elemental Mastery","Flame Shock|Lightning Bolt|Lightning Bolt|Lightning Bolt|Lightning Bolt",70,40,"Healing Wave","Lesser Healing Wave","ranged","Save Earth Shock for interrupts. Avoid chaining into patrols."},
+ {"Enhancement","Stormstrike","Stormstrike|Earth Shock",65,35,"Healing Wave","Lesser Healing Wave","melee","Maintain weapon imbues. Use Maelstrom stacks before they cap."},
+ {"Restoration","Mana Tide Totem","Flame Shock|Lightning Bolt|Lightning Bolt|Lightning Bolt",75,45,"Healing Wave","Lesser Healing Wave","ranged","Keep mana for a quick heal. Place totems away from patrols."}},
+ PALADIN={
+ {"Retribution","Repentance","Holy Strike|Judgement",65,30,"Flash of Light","Divine Shield","melee","Maintain a seal and judge on cooldown. Heal while shielded."},
+ {"Protection","Holy Shield","Judgement|Holy Strike",60,30,"Flash of Light","Divine Shield","melee","Maintain Holy Shield. Use Consecration only on isolated packs."},
+ {"Holy","Holy Shock","Holy Shock|Judgement|Holy Strike",75,40,"Flash of Light","Divine Shield","melee","Remove Holy Shock from this chain if saving it for recovery."}},
+ WARRIOR={
+ {"Fury","Bloodthirst","Bloodthirst",65,35,"Last Stand","Healing potion","melee","Spend excess rage on Heroic Strike. Keep a potion approved."},
+ {"Arms","Mortal Strike","Mortal Strike",65,35,"Last Stand","Healing potion","melee","Use Overpower after dodges. Save rage for Mortal Strike."},
+ {"Protection","Shield Slam","Shield Slam|Sunder Armor",60,30,"Last Stand","Shield Wall","melee","Equip a shield. Prioritize Revenge when available."}},
+ WARLOCK={
+ {"Affliction","Siphon Life","Corruption|Bane of Agony|Siphon Life|Wrack|Wrack|Wrack",75,35,"Drain Life","Healthstone","ranged","Use drains before tapping. Check Healthstone approval and stock."},
+ {"Demonology","Soul Link","Corruption|Bane of Agony|Shadow Bolt|Shadow Bolt|Shadow Bolt|Shadow Bolt",70,35,"Drain Life","Healthstone","ranged","Keep the pet alive and send it first. Tap only when safe."},
+ {"Destruction","Conflagrate","Immolate|Incinerate|Incinerate|Incinerate|Conflagrate",75,40,"Death Coil","Healthstone","ranged","Keep Immolate up. Watch for fleeing targets pulling nearby packs."}}
+ }
+ local group,selected,flow,editor
+ local function talentGroup()
+  local api=C_SpecializationInfo
+  return api and api.GetActiveSpecGroup and api.GetActiveSpecGroup() or 1
+ end
+ -- Forever talent definition IDs, build 70938. Unknown IDs never count as points.
+ local treeByID={}
+ for t,ids in ipairs({
+  {134219,134220,134221,134222,134223,134224,134225,134226,134227,134228,134229,134230,134231,134232,134233,134234,134384,134385,134386,134387,134388,134389,134390,134391,134392,134393,134394,134395,134396,134397,134398,134422,134423,134424,134425,134426,134427,134428,134429,134430,134431,134432,134434,134435,134436,134437,134438,134815,134816,134818,134819,134820,134822,134824,134825,134828,134829,134830,135234,135239,135240,135241,135242,135243,135244,135245,135246,135247,135248,135250,135251,135252,135253,135269,135272,135328,135329,135330,135331,135332,135333,135334,135335,135336,135337,135338,135339,135340,135341,135342,135343,135345,135364,135365,135366,135367,135368,135369,135370,135371,135372,135373,135374,135375,135376,135378,135379,135380,135440,135441,135442,135443,135444,135445,135447,135448,135449,135450,135451,135452,135453,135454,135455,135456,135472,135473,135475,135476,135478,135479,135480,135481,135482,135483,135485,135486,135487,135488,135489,141974,142590,142598,142599,142604,142623,142624,142625,142628,145958,145961,145962,145964},
+  {134201,134202,134203,134204,134205,134206,134207,134208,134209,134210,134211,134212,134213,134214,134215,134216,134217,134218,134399,134400,134401,134402,134403,134404,134405,134406,134407,134408,134409,134410,134411,134412,134413,134414,134415,134416,134417,134462,134463,134464,134465,134466,134467,134469,134470,134471,134472,134473,134474,134476,134477,134478,134827,135150,135151,135152,135153,135155,135157,135158,135159,135161,135162,135163,135164,135238,135249,135254,135256,135257,135258,135260,135262,135263,135265,135266,135267,135268,135270,135271,135289,135311,135312,135313,135314,135315,135316,135317,135318,135319,135320,135321,135322,135323,135324,135325,135326,135327,135381,135382,135383,135384,135385,135386,135387,135388,135389,135390,135391,135392,135393,135394,135396,135397,135421,135422,135423,135424,135425,135426,135427,135428,135429,135430,135431,135432,135433,135434,135435,135436,135437,135438,135439,135457,135458,135459,135461,135462,135463,135464,135465,135466,135468,135469,135470,135484,135508,135509,138268,142601,142603,142622,142626,142627,142630,142631,145370,145859,145863,145965,145966},
+  {134185,134186,134187,134188,134189,134190,134191,134192,134193,134194,134195,134196,134197,134198,134199,134200,134370,134371,134372,134373,134374,134375,134376,134377,134378,134379,134380,134381,134382,134383,134418,134419,134446,134448,134449,134450,134451,134452,134453,134454,134455,134456,134457,134458,134459,134460,134461,134826,135222,135223,135224,135226,135227,135228,135229,135230,135231,135232,135233,135235,135236,135237,135273,135275,135276,135277,135278,135279,135280,135281,135282,135283,135284,135285,135286,135287,135290,135291,135292,135293,135294,135295,135296,135297,135298,135299,135300,135301,135302,135304,135305,135306,135307,135308,135309,135310,135347,135348,135349,135350,135351,135353,135354,135355,135356,135358,135359,135360,135361,135362,135363,135405,135406,135407,135408,135409,135410,135411,135412,135413,135414,135415,135416,135417,135418,135419,135420,135490,135492,135493,135494,135495,135496,135497,135498,135499,135500,135501,135502,135503,135505,135506,135507,142597,142600,142602,142605,142606,142607,142618,142619,142634,145864,145960},
+ }) do for _,id in ipairs(ids) do treeByID[id]=t end end
+ local trees={DRUID={1,3,2},HUNTER={1,2,3},MAGE={2,3,1},PALADIN={3,2,1},
+  PRIEST={2,3,1},ROGUE={2,1,3},SHAMAN={1,2,3},WARLOCK={1,2,3},WARRIOR={2,1,3}}
+ local function pointPlan()
+  local tr=C_Traits
+  if not tr then return end
+  local config=C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_ClassTalents.GetActiveConfigID()
+  if not config and C_SpecializationInfo and C_SpecializationInfo.GetCombatConfigIDForSpecGroup then
+   config=C_SpecializationInfo.GetCombatConfigIDForSpecGroup(talentGroup())
+  end
+  if not config then return end
+  local info=tr.GetConfigInfo(config)
+  local scores={0,0,0}
+  local unknown=0
+  for _,tree in ipairs(info.treeIDs) do
+   for _,node in ipairs(tr.GetTreeNodes(tree)) do
+    local n=tr.GetNodeInfo(config,node)
+    local ranks=n and (n.ranksPurchased or n.activeRank or n.currentRank) or 0
+    if ranks>0 then
+     local id=(n.activeEntry and n.activeEntry.entryID) or (n.entryIDs and n.entryIDs[1])
+     local entry=id and tr.GetEntryInfo(config,id)
+     local t=entry and treeByID[entry.definitionID]
+     if t then scores[t]=scores[t]+ranks else unknown=unknown+ranks end
+    end
+   end
+  end
+  for j=1,3 do
+   if scores[j]>math.max(scores[j%3+1],scores[(j+1)%3+1])+unknown then return trees[class][j] end
+  end
+ end
+ local detection
+ local function infer()
+  local ok,detected=pcall(pointPlan)
+  if ok and detected then return detected,"talents" end
+  local api=C_SpecializationInfo
+  if api and api.GetSpecialization and api.GetSpecializationInfo then
+   local spec=api.GetSpecialization()
+   if spec then
+    local _,name=api.GetSpecializationInfo(spec)
+    for i,v in ipairs(plans[class]) do if name==v[1] then return i,"spec" end end
+   end
+  end
+  if class=="DRUID" then
+   if trained("Moonkin Form") then return 1 end
+   if trained("Swiftmend") or trained("Nature's Swiftness") or trained("Tree of Life") then return 2 end
+   if trained("Leader of the Pack") or trained("Feral Charge") then return 3 end
+   return 2
+  end
+  for i,v in ipairs(plans[class]) do if trained(v[2]) then return i end end
+  return 1
+ end
+ local function allowedSpells()
+  local list,seen={},{}
+  for _,v in ipairs(plans[class]) do
+   for s in v[3]:gmatch("[^|]+") do if not seen[s] and trained(s) then list[#list+1]=s seen[s]=true end end
+  end
+  if not seen[profile[1]] and trained(profile[1]) then list[#list+1]=profile[1] end
+  return list
+ end
+ local function preset(i)
+  local v=plans[class][i]
+  local a={steps={},hp=v[4],crit=v[5],first=v[6],last=v[7],mp=25,mode=4,ward=class=="DRUID" and i<=2}
+  for s in v[3]:gmatch("[^|]+") do if trained(s) then a.steps[#a.steps+1]=s end end
+  if class=="DRUID" and i==1 and not trained("Starfire") and trained("Wrath") then
+   a.steps=trained("Moonfire") and {"Moonfire","Wrath","Wrath","Wrath","Wrath"} or {"Wrath"}
+  end
+  if #a.steps==0 and trained(profile[1]) then a.steps[1]=profile[1] end
+  return a
+ end
+ local fields={"first","last","hp","crit","mp","ward","mode"}
+ local function bindFlow()
+  group=talentGroup()
+  opts.slots=opts.slots or {}
+  opts.builds=opts.builds or {}
+  local ok,guess,source=pcall(infer)
+  detection=source or "estimate"
+  local saved=opts.slots[group]
+  selected=source and guess or saved or (ok and guess) or 1
+  if class=="DRUID" and selected==3 and saved==4 then selected=4 end
+  if not plans[class][selected] then selected=1 end
+  flow=opts.builds[selected] or preset(selected)
+  if not flow.custom then flow.steps=preset(selected).steps end
+  if not opts.flowMigrated then
+   if opts.version==25 and class=="DRUID" and selected==1 then
+    for _,k in ipairs(fields) do if opts[k]~=nil and k~="mode" then flow[k]=opts[k] end end
+
+    opts.builds[selected]=flow
+   end
+   opts.flowMigrated=true
+  end
+  for _,k in ipairs(fields) do opts[k]=flow[k] end
+  opts.wardRevision=2
+  opts.version=25
+ end
+ local function remember()
+  for _,k in ipairs(fields) do flow[k]=opts[k] end
+  opts.builds[selected]=flow
+ end
+ local function compile(i,a)
+  local v=plans[class][i]
+  local lines,known,ready={},{},{}
+  for _,s in ipairs(allowedSpells()) do known[s]=true end
+  for _,s in ipairs(a.steps) do if known[s] then ready[#ready+1]=s end end
+  if #ready==0 then return nil,"Choose a learned attack." end
+  local function add(s) lines[#lines+1]=s end
+  local ward=class=="DRUID" and trained("Moonfire") and "Moonfire" or profile[1]
+  if a.ward and trained(ward) then
+   add("/cast [@mouseover,combat,harm,nodead] "..ward)
+   add("/stopmacro [@mouseover,combat,harm,nodead]")
+  end
+  if v[8]=="melee" or v[8]=="pet" then add("/startattack [harm,nodead]") end
+  if v[8]=="bow" or v[8]=="pet" then add("/petattack [harm,nodead]") end
+  if v[8]=="bow" and trained("Auto Shot") then add("/cast [harm,nodead] !Auto Shot") end
+  if #ready==1 then add("/cast [harm,nodead] "..ready[1])
+  else add("/castsequence [harm,nodead] reset=6/target/combat "..table.concat(ready,", ")) end
+  local macro=table.concat(lines,"\n")
+  if #guarded(macro)>255 then macro=macro:gsub(", ",",") end
+  if #guarded(macro)>255 then return nil,"Shorten the chain or disable hostile hover." end
+  return macro
+ end
  local function settings()
   ZFSoloLog=ZFSoloLog or {}
   ZFSoloLog.fight=ZFSoloLog.fight or {}
   opts=ZFSoloLog.fight
-  if opts.wardRevision~=2 then opts.ward=class=="DRUID" opts.wardRevision=2 end
+  learned={} pcall(refreshBook) bindFlow()
+
   opts.items=opts.items or {}
   opts.minimum=opts.minimum or {}
   if not opts.packsInitialized then
@@ -1451,25 +1623,16 @@ do
   end
   rebuild()
   if not validKey(opts.key) then opts.key="F6" end
-  if opts.version~=25 then
-   if class=="DRUID" then
-    local old={"Rejuvenation","Regrowth","Healing Touch"}
-    opts.first=old[opts.heal or 2] opts.last=old[opts.rescue or 3]
+  local function resolve(wanted,backup,other)
+   for _,s in ipairs({wanted,backup,other,"Healing potion","Bandage","Healthstone"}) do
+    for i,n in ipairs(heals) do if s==n then return i end end
    end
-   opts.version=25
+   for i,n in ipairs(heals) do if n~="Vanish" and n~="Feign Death" and n~="Mend Pet" and n~="Sprint" and n~="Demon Armor" then return i end end
+   if heals[#heals]~="Unavailable" then heals[#heals+1]="Unavailable" end
+   return #heals
   end
-  opts.heal=1 opts.rescue=math.min(2,#heals)
-  for i,n in ipairs(heals) do
-   if n==pref[3] then opts.heal=i end
-   if n==pref[4] then opts.rescue=i end
-  end
-  if class=="MAGE" and not trained("Ice Barrier") and trained("Mana Shield") then opts.heal=1 end
-  for i,n in ipairs(heals) do
-   if not opts.first and (class=="ROGUE" or class=="WARRIOR" or class=="HUNTER") and n=="Bandage" then opts.heal=i end
-   if not opts.last and (((class=="ROGUE" or class=="WARRIOR" or class=="HUNTER") and n=="Healing potion") or (class=="WARLOCK" and n=="Healthstone")) then opts.rescue=i end
-   if opts.first==n then opts.heal=i end
-   if opts.last==n then opts.rescue=i end
-  end
+  opts.heal=resolve(opts.first,pref[3],class=="HUNTER" and "Bandage" or pref[4])
+  opts.rescue=resolve(opts.last,pref[4],pref[3])
   for k,v in pairs(defaults) do if opts[k]==nil then opts[k]=v end end
  end
  local function choose()
@@ -1495,6 +1658,10 @@ do
   WARRIOR={"Fury • Bloodthirst","Arms • Mortal Strike","Heroic Strike only"}
  }
  local function attacks()
+  if opts.mode==4 then
+   local current={steps=flow.steps,ward=opts.ward}
+   return compile(selected,current) or (not flow.custom and compile(selected,preset(selected))) or "/stopmacro"
+  end
   local lines={}
   local function add(s) lines[#lines+1]=s end
   local function cast(name)
@@ -1516,7 +1683,8 @@ do
   if m==3 and class=="WARRIOR" and trained("Heroic Strike") then add("/cast [harm,nodead] !Heroic Strike")
   elseif m==3 then cast(profile[1])
   elseif class=="DRUID" then
-   if m==1 and trained("Starfire") and trained("Wrath") then
+   if selected==2 then seq({"Moonfire","Wrath","Wrath","Wrath","Wrath"})
+   elseif m==1 and trained("Starfire") and trained("Wrath") then
     seq({"Moonfire","Insect Swarm","Wrath","Starfire","Starfire","Wrath","Starfire","Starfire"})
    else seq({"Moonfire","Insect Swarm","Wrath","Wrath","Wrath","Wrath"}) end
   elseif class=="ROGUE" then
@@ -1668,9 +1836,11 @@ do
   local x=a and a[1]*UIParent:GetWidth() or -math.min(490,UIParent:GetWidth()*.29)
   local y=a and a[2]*UIParent:GetHeight() or UIParent:GetHeight()/2-235
   local label={opts.key.."  Hit","Sustain","Rescue",pot and "Mana" or "No potion"}
-  local icons={class=="DRUID" and "Moonfire" or profile[1],heals[opts.heal],heals[opts.rescue]}
+  local main=attacks()
+  local lead=main:match("reset=%S+ ([^,]+)") or main:match("/cast %[[^%]]+%] !?([^\n]+)$") or profile[1]
+  local icons={lead,heals[opts.heal],heals[opts.rescue]}
   local extra=""
-  if class=="DRUID" then
+  if class=="DRUID" and selected<=2 and (heals[opts.rescue]=="Regrowth" or heals[opts.rescue]=="Healing Touch") then
    if heals[opts.rescue]~="Unavailable" and not supply(heals[opts.rescue]) and trained("Barkskin") then extra="/cast Barkskin\n" end
    if heals[opts.rescue]~="Unavailable" and not supply(heals[opts.rescue]) and trained("Elune's Light") then extra=extra.."/cast Elune's Light\n" end
   end
@@ -1681,9 +1851,9 @@ do
    b:ClearAllPoints()
    b:SetPoint("CENTER",UIParent,"CENTER",x+(i-2.5)*88,y-201)
    b:SetClampedToScreen(true)
-   b.txt:SetText(supply(icons[i]) and not supplies[icons[i]] and "Empty" or label[i])
+   b.txt:SetText((icons[i]=="Unavailable" or (i==1 and main=="/stopmacro")) and "Off" or label[i])
    b.icon:SetTexture(i==4 and (pot and C_Item.GetItemIconByID(pot) or 134850) or (supplies[icons[i]] and C_Item.GetItemIconByID(supplies[icons[i]])) or C_Spell.GetSpellTexture(icons[i]) or 134400)
-   b.hint=i==4 and (pot and C_Item.GetItemInfo(pot) or "No mana potion available") or (i==1 and opts.key.."   •   "..(attacks():match("reset=%S+ (.+)") or profile[1]) or icons[i])
+   b.hint=i==4 and (pot and C_Item.GetItemInfo(pot) or "No mana potion available") or (i==1 and opts.key.."   •   "..(main:match("reset=%S+ (.+)") or lead) or icons[i])
    local success,curve=pcall(buildColor,i)
    b.curve=success and curve or nil
    b:SetAttribute("hotkey",opts.key)
@@ -1696,11 +1866,11 @@ do
  end
  local t=0
  f:SetScript("OnUpdate",function(_,dt) if active then t=t+dt if t>.15 then t=0 tint() end end end)
- for _,ev in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","GROUP_ROSTER_UPDATE","PLAYER_TALENT_UPDATE","PLAYER_REGEN_DISABLED","ZONE_CHANGED_NEW_AREA","BAG_UPDATE_DELAYED"}) do f:RegisterEvent(ev) end
+ for _,ev in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","GROUP_ROSTER_UPDATE","PLAYER_TALENT_UPDATE","PLAYER_REGEN_DISABLED","ZONE_CHANGED_NEW_AREA","BAG_UPDATE_DELAYED","SPELLS_CHANGED"}) do f:RegisterEvent(ev) end
  f:SetScript("OnEvent",function(_,e)
   if e=="PLAYER_REGEN_DISABLED" then if reminder then reminder:Hide() end if shopping then shopping:Hide() end return end
-  if e=="BAG_UPDATE_DELAYED" and InCombatLockdown() then return end
-  if e=="PLAYER_ENTERING_WORLD" then C_Timer.After(1.3,setup) return end
+  if (e=="BAG_UPDATE_DELAYED" or e=="SPELLS_CHANGED") and InCombatLockdown() then return end
+  if e=="PLAYER_ENTERING_WORLD" then if editor then editor:Hide() end C_Timer.After(1.3,setup) return end
   if f.pending then return end
   f.pending=true
   C_Timer.After(.4,function() f.pending=nil setup() end)
@@ -1810,9 +1980,10 @@ do
    control(menu,20,485,370,32,"Choose consumables",function()
     if not InCombatLockdown() and not capture then pane:Show() refresh() end
    end)
-   menu.mode=control(menu,20,528,370,34,"",function()
+   control(menu,248,528,142,34,"Rotation studio",function() SlashCmdList.ZFSOLOFLOW() end)
+   menu.mode=control(menu,20,528,222,34,"",function()
     if InCombatLockdown() or capture then return end
-    opts.mode=(opts.mode or 1)%3+1
+    opts.mode=(opts.mode or 1)%4+1 remember()
     setup() config()
    end)
    menu.mode:SetScript("OnEnter",function(self)
@@ -1884,7 +2055,7 @@ do
       opts[k]=math.max(lo,math.min(hi,opts[k]+5*d))
      end
      opts.first=heals[opts.heal] opts.last=heals[opts.rescue]
-     setup()
+     remember() setup()
      config()
     end)
    end
@@ -1892,7 +2063,7 @@ do
   end
   menu.intro:SetText("Hover a support tile and tap "..opts.key..". For normal attacks keep the pointer clear of tiles and enemy units.")
   local low=shortages()
-  menu.mode:SetText("Attack plan    /    "..modes[class][opts.mode or 1])
+  menu.mode:SetText(opts.mode==4 and plans[class][selected][1] or modes[class][opts.mode or 1])
   menu.stock:SetText(low[1] and ("|cffffbc62"..low[1].."|r") or stock)
   menu.keyButton:SetText("Change key     "..opts.key)
   menu.keyInfo:SetText("Letters, numbers and F1 to F12. Existing bindings are preserved.")
@@ -1906,6 +2077,7 @@ do
   if InCombatLockdown() then return end
   settings()
   print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
+  print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
   print("Attack",attacks())
   print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
  end
@@ -1937,6 +2109,158 @@ do
   return b
  end
  local page=1
+ local function openFlow()
+  if InCombatLockdown() or capture then return end
+  settings()
+  if menu then menu:Hide() end
+  if not editor then
+   local w=CreateFrame("Frame","ZFSoloRotation",UIParent)
+   editor=w
+   w:SetSize(682,494) w:SetPoint("CENTER") w:SetFrameStrata("DIALOG") w:EnableMouse(true)
+   paint(w,.012,.028,.046,1)
+   table.insert(UISpecialFrames,"ZFSoloRotation")
+   local function bar(x,y,width,height,r,g,b)
+    local t=w:CreateTexture(nil,"BORDER") t:SetPoint("TOPLEFT",x,-y)
+    t:SetSize(width,height) t:SetColorTexture(r,g,b,.9)
+   end
+   bar(0,0,682,3,.16,.81,.69)
+   caption(w,22,19,240,true):SetText("|cff56dfc6ZF  /  |rRotation studio")
+   local title=caption(w,22,54,390,true)
+   local note=caption(w,22,80,644,false)
+   local status=caption(w,22,450,470,false)
+   local index,a,slot,refresh,loadPlan,drag
+   local slots,pool,rows={},{},{}
+   local function stop() drag=nil GameTooltip:Hide() end
+   w:SetScript("OnHide",stop)
+   w:RegisterEvent("PLAYER_REGEN_DISABLED") w:RegisterEvent("PLAYER_TALENT_UPDATE")
+   w:SetScript("OnEvent",function() w:Hide() end)
+   control(w,590,13,70,26,"Close",function() w:Hide() end)
+   control(w,390,13,94,26,"Defaults",function() loadPlan(index,true) end)
+   control(w,490,13,94,26,"Revert",function() loadPlan(index) end)
+   control(w,411,47,121,25,"<  Previous",function() loadPlan((index-2)%#plans[class]+1) end)
+   control(w,538,47,122,25,"Next spec  >",function() loadPlan(index%#plans[class]+1) end)
+   caption(w,22,108,640,false):SetText("|cff56dfc601   DAMAGE|r    Drag to reorder   /   Right-click to remove   /   Repeats after the last spell")
+   local trash=control(w,550,198,110,24,"Drop to remove",function() end)
+   local function drop()
+    if not drag then return end
+    local d=drag stop()
+    local at
+    for j,b in ipairs(slots) do if b:IsMouseOver() then at=j break end end
+    if at then
+     a.custom=true
+     if d.pos then table.remove(a.steps,d.pos)
+     elseif #a.steps>=8 then status:SetText("All eight slots are full. Remove a step first.") return end
+     table.insert(a.steps,math.min(at,#a.steps+1),d.name)
+    elseif d.pos and trash:IsMouseOver() then a.custom=true table.remove(a.steps,d.pos) end
+    refresh()
+   end
+   local function chip(x,y,pos)
+    local b=CreateFrame("Button",nil,w)
+    b:SetPoint("TOPLEFT",x,-y) b:SetSize(56,52) paint(b,.05,.13,.16)
+    b.icon=b:CreateTexture(nil,"ARTWORK") b.icon:SetPoint("TOP",0,-4) b.icon:SetSize(29,29)
+    b.icon:SetTexCoord(.08,.92,.08,.92)
+    b.t=caption(b,3,36,50,false) b.t:SetJustifyH("CENTER")
+    b:RegisterForClicks("LeftButtonUp","RightButtonUp") b:RegisterForDrag("LeftButton")
+    b:SetScript("OnEnter",function(self)
+     if not self.name or drag then return end
+     GameTooltip:SetOwner(self,"ANCHOR_TOP") GameTooltip:SetText(self.name) GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave",function() if not drag then GameTooltip:Hide() end end)
+    b:SetScript("OnDragStart",function(self)
+     if not self.name then return end
+     drag={pos=pos,name=self.name}
+     GameTooltip:SetOwner(self,"ANCHOR_CURSOR") GameTooltip:SetText(self.name) GameTooltip:Show()
+    end)
+    b:SetScript("OnDragStop",drop)
+    b:SetScript("OnClick",function(self,key)
+     if drag or not self.name then return end
+     if pos and key=="RightButton" then a.custom=true table.remove(a.steps,pos)
+     elseif not pos and key=="LeftButton" and #a.steps<8 then a.custom=true table.insert(a.steps,self.name) end
+     refresh()
+    end)
+    function b:set(name)
+     self.name=name
+     local info=name and C_Spell.GetSpellInfo(name)
+     self.icon:SetTexture(info and info.iconID or nil)
+     self.t:SetText(name and (not trained(name) and "|cffff997eSkipped|r" or (#name>8 and name:sub(1,7).."." or name)) or tostring(pos or ""))
+    end
+    return b
+   end
+   for j=1,8 do
+    local x=22+(j-1)*83
+    slots[j]=chip(x,131,j)
+    if j<8 then bar(x+56,156,26,2,.16,.46,.49) caption(w,x+68,150,14,false):SetText(">") end
+   end
+   caption(w,22,203,505,false):SetText("|cff56dfc602   LEARNED ATTACKS|r    Click to append or drag to insert")
+   for j=1,10 do pool[j]=chip(22+(j-1)*64,229) end
+   caption(w,22,300,640,false):SetText("|cff56dfc603   FIRST MATCH|r    Click to cycle   /   Right-click to reverse   /   Hover the suggested tile and press your key")
+   bar(32,334,2,90,.16,.46,.49)
+   for j,k in ipairs({"crit","hp","mp"}) do
+    local y=320+(j-1)*32
+    bar(32,y+14,21,2,.16,.46,.49)
+    local function adjust(_,key)
+     local d=key=="RightButton" and -5 or 5
+     a[k]=math.max(k=="hp" and a.crit+5 or 5,math.min(k=="crit" and a.hp-5 or 95,a[k]+d))
+     refresh()
+    end
+    local left=control(w,53,y,205,28,"",adjust)
+    left:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    caption(w,269,y+8,45,false):SetText("then")
+    local right=control(w,309,y,351,28,"",function(_,key)
+     if j==3 then w:Hide() SlashCmdList.ZFSOLOKEY("supplies") return end
+     local field=j==1 and "last" or "first"
+     local n=0
+     for z,s in ipairs(heals) do if a[field]==s then n=z end end
+     a[field]=heals[(n-1+(key=="RightButton" and -1 or 1))%#heals+1]
+     refresh()
+    end)
+    right:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    rows[j]={left,right}
+   end
+   local hover=control(w,53,416,205,24,"",function() a.ward=not a.ward refresh() end)
+   caption(w,309,420,350,false):SetText("Otherwise   /   Continue the damage chain")
+   local apply=control(w,505,447,155,32,"Apply to this group",function()
+    if InCombatLockdown() or slot~=talentGroup() or not compile(index,a) then return end
+    local ok,detected,source=pcall(infer)
+    if ok and source and detected~=index and not (class=="DRUID" and detected==3 and index==4) then
+     status:SetText("Preview only. Switch to that specialization before saving.") return
+    end
+    opts.slots[slot]=index opts.builds[index]=a
+    w:Hide() setup() config()
+   end)
+   refresh=function()
+    title:SetText(plans[class][index][1].."    /    Talent group "..slot..(selected==index and (a.custom and "    /    Custom" or "    /    Recommended") or "    /    Preview"))
+    note:SetText(plans[class][index][9])
+    for j,b in ipairs(slots) do b:set(a.steps[j]) end
+    local list=allowedSpells()
+    for j,b in ipairs(pool) do b:set(list[j]) b:SetShown(list[j]~=nil) end
+    local function display(s)
+     if supply(s) then return s..(supplies[s] and "" or "  /  unavailable") end
+     return trained(s) and s or "Choose a trained action"
+    end
+    rows[1][1]:SetText("|cffff997eIf health <= "..a.crit.."%|r") rows[1][2]:SetText("Rescue   /   "..display(a.last))
+    rows[2][1]:SetText("Else if health <= "..a.hp.."%") rows[2][2]:SetText("Sustain   /   "..display(a.first))
+    rows[3][1]:SetText("Else if mana <= "..a.mp.."%") rows[3][2]:SetText("Approved potion   /   Open supplies")
+    hover:SetText("Hostile hover    "..(a.ward and "On" or "Off"))
+    local macro,msg=compile(index,a)
+    apply:SetEnabled(macro~=nil)
+    status:SetText(msg or (#guarded(macro).." / 255 bytes    •    "..opts.key.."    •    Save before changing specs or opening supplies"))
+   end
+   loadPlan=function(i,reset)
+    index=i slot=talentGroup()
+    local source=not reset and opts.builds[i] or preset(i)
+    a={steps={},mode=4,custom=source.custom or false}
+    for _,k in ipairs(fields) do if k~="mode" then a[k]=source[k] end end
+    for _,s in ipairs(source.steps) do a.steps[#a.steps+1]=s end
+    if #a.steps==0 then a.steps=preset(i).steps end
+    refresh()
+   end
+   w.open=function() loadPlan(selected) w:Show() end
+  end
+  editor.open()
+ end
+ SLASH_ZFSOLOFLOW1="/zfsflow"
+ SlashCmdList.ZFSOLOFLOW=openFlow
  local function drawShop()
   if not shopping then return end
   local records=shoppingRows()

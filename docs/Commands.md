@@ -7,6 +7,7 @@ Left-click the **ZF** button for shopping outside or the route in ZF. Right-clic
 | `/zfs shop`, `/zfshop`, `/zfs list` | Toggle shopping |
 | `/zfs supplies` | Item permissions and minimum counts |
 | `/zfskey`, `/zfs controls` | Class spells, thresholds and key |
+| `/zfsflow` | Edit a spec, attack chain and recovery conditions |
 | `/zfscheck` | Show the loaded attack and support choices outside combat |
 | `/zfs icon` | Hide or restore minimap button |
 | `/zfs` | Toggle guide or preview |
