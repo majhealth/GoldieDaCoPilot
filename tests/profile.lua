@@ -307,6 +307,115 @@ grouped=false zone=1 event("ZONE_CHANGED_NEW_AREA") check(not binding,"outside i
 zone=209 conflict=true refresh() check(not binding,"binding collision")
 conflict=false refresh() check(binding=="F6" and damage()==baseline,"solo re-entry")
 
+-- Real setup for both fixed schedules. Keep the original control suite above.
+do
+ local cvar={autoSelfCast="1",autoUnshift="1"}
+ C_CVar={GetCVar=function(k)return cvar[k]end}
+ local prefs=ZFSoloLog.fight
+ local function schedule(s)
+  local saved=print print=function()end
+  SlashCmdList.ZFSOLOSEQ(s)
+  print=saved
+ end
+ local expected=({DRUID={"Rejuvenation","Rejuvenation"},PRIEST={[2]="Renew",[3]="Renew"},
+  SHAMAN={"Lesser Healing Wave","Lesser Healing Wave","Lesser Healing Wave"},
+  PALADIN={"Flash of Light","Flash of Light","Flash of Light"},
+  WARLOCK={"Drain Life","Drain Life","Drain Life"}})[cls]
+ local heal=expected and expected[index]
+ prefs.sequence=nil refresh()
+ local steady=damage()
+ if cls=="DRUID" and index<=2 then
+  combat=true tick(20,100)
+  check(showing("SHIFT + F6"),"missing emergency")
+  ZFSoloSHIFTKey.scripts.PreClick()
+  tick(95,100) check(not showing("Resume rotation"),"failed cast confirmed")
+  for id,s in ipairs(book) do if s=="Regrowth" then ZFSoloRescueEvents.scripts.OnEvent(nil,nil,"player",nil,id) break end end
+  tick(20,100) check(showing("SHIFT + F6") and not showing("Resume rotation"),"early resume")
+  tick(95,100) check(showing("Resume rotation"),"missing confirmed resume")
+  C_Spell.GetSpellCooldown=function() return {startTime=now,duration=30} end
+  tick(20,100) check(not showing("SHIFT + F6") and showing("CTRL + F6"),"cooldown fallback")
+  C_Spell.GetSpellCooldown=nil
+  local oldHealth=UnitHealth
+  UnitHealth=function()error("protected")end
+  Enum.LuaCurveType={Step=1}
+  function CreateColor(r,g,b,a)return {GetRGBA=function()return r,g,b,a end}end
+  C_CurveUtil={CreateColorCurve=function()
+   return {SetType=function()end,AddPoint=function(self,x,c)self[#self+1]={x,c}end}
+  end}
+  UnitHealthPercent=function(_,_,curve)
+   local color
+   for _,point in ipairs(curve) do if hp/100>=point[1] then color=point[2] end end
+   return color
+  end
+  local boundary=index==1 and 45 or 41
+  tick(boundary,100) check(showing("SHIFT + F6") and not showing("Resume rotation"),"curve at emergency")
+  tick(boundary+1,100) check(not showing("SHIFT + F6") and showing("Resume rotation"),"curve above emergency")
+  tick(0,100) check(not showing("SHIFT + F6") and not showing("Resume rotation"),"death")
+  UnitHealth=oldHealth C_CurveUtil=nil UnitHealthPercent=nil CreateColor=nil Enum.LuaCurveType=nil
+  combat=false tick(100,100)
+ elseif cls=="ROGUE" then
+  combat=true tick(50,100)
+  check(showing("CTRL + F6"),"rogue supply cue")
+  ZFSoloCTRLKey.scripts.PreClick()
+  stock[9421]=0 tick(50,100)
+  check(not showing("CTRL + F6") and showing("Resume rotation"),"supply spent")
+  stock[9421]=1 combat=false tick(100,100)
+ end
+ check(boundKeys["CTRL-F6"]=="ZFSoloCTRLKey" and has(ZFSoloCTRLKey.attr.macrotext,"item:9421"),"approved stone")
+ local savedItems=ZFSoloLog.fight.items
+ ZFSoloLog.fight.items={[3928]=true} refresh()
+ check(has(ZFSoloCTRLKey.attr.macrotext,"item:3928"),"select only approved potion")
+ ZFSoloLog.fight.items={} refresh()
+ check(not boundKeys["CTRL-F6"],"unapproved item bound")
+ ZFSoloLog.fight.items=savedItems busyKey="SHIFT-F6" refresh()
+ check(not boundKeys["SHIFT-F6"] and boundKeys["CTRL-F6"],"collision")
+ busyKey=nil refresh()
+ if cls=="DRUID" and index<=2 then
+  check(boundKeys["SHIFT-F6"] and has(ZFSoloSHIFTKey.attr.macrotext,"[@player] Regrowth"),"self rescue")
+ end
+ if cls=="ROGUE" and boundKeys["SHIFT-F6"] then
+  check(has(ZFSoloSHIFTKey.attr.macrotext,"Vanish") or has(ZFSoloSHIFTKey.attr.macrotext,"Evasion"),"rogue escape")
+ end
+ check(tile(1).attr.fixed and tile(4).attr.fixed and binding=="F6","plain F6, no hover remapping")
+ check(has(steady,"/castsequence [harm,nodead]") and not has(steady,"mouseover"),"hostile hover stole key")
+ check(has(tile(1).baseHint,"No health trigger"),"scheduled limitation")
+ if heal then
+  check(has(steady,","..heal),"missing sustain "..steady)
+  check(has(steady,"15/combat"),"target swap lost periodic heal")
+  blocked[heal]=true refresh() check(not has(damage(),heal),"untrained heal")
+  blocked={} refresh()
+  cvar.autoSelfCast="0" refresh()
+  check(has(damage(),heal)==(cls=="WARLOCK"),"self cast fallback")
+  cvar.autoSelfCast="1" refresh()
+ end
+ if cls=="DRUID" and index==1 then
+  check(has(steady,"Starfire") and has(steady,"Wrath") and has(tile(1).attr.zfreturn,"!Moonkin Form"),"damage and form")
+  cvar.autoUnshift="0" refresh() check(not has(damage(),"Rejuvenation"),"auto unshift disabled")
+  cvar.autoUnshift="1" refresh()
+  blocked["Insect Swarm"]=true refresh() check(not has(damage(),"Insect Swarm") and has(damage(),"Rejuvenation"),"talent removal")
+  blocked={} refresh()
+ elseif cls=="DRUID" and index==2 then
+  check(not has(steady,"Insect Swarm") and not has(steady,"Moonkin"),"foreign talent")
+ elseif cls=="DRUID" and index==4 then check(not has(steady,"Rejuvenation"),"bear armor loss")
+ elseif cls=="PRIEST" and index==1 then check(not has(steady,"Renew"),"shadowform loss")
+ end
+ combat=true tick(1,1) schedule("off") check(damage()==steady and prefs.sequence==nil,"unsafe combat edit")
+ combat=false tick(100,100)
+ schedule("guard")
+ if cls=="DRUID" and index==1 then check(has(tile(1).attr.zfreturn,"Regrowth,!Moonkin Form"),"paired recovery") end
+ if cls=="DRUID" and index==2 then check(has(damage(),"Rejuvenation,Regrowth"),"restoration pair") end
+ if cls=="ROGUE" then check(has(damage(),"Evasion,null"),"rogue optional defense") end
+ local guarded=damage()
+ for _,s in ipairs({steady,guarded,tile(1).attr.zfpull,tile(1).attr.zfreturn}) do
+  check(#s<=255 and has(s,"/stopmacro [channeling]"),"guard or length")
+  check(not has(s,"/stopcasting") and not has(s,"/use ") and not has(s,"/targetenemy"),"interrupt, item or pull")
+ end
+ schedule("steady") check(damage()==steady,"schedule restored")
+ grouped=true event("GROUP_ROSTER_UPDATE") check(not binding,"fixed key leaked to group")
+ grouped=false refresh()
+ schedule("off") check(damage()==baseline and not tile(1).attr.fixed,"original controls")
+end
+
 -- Synthetic dispatch by tree ordinal, not a claim that cross-class builds exist.
 local original=treeID
 for _,id in ipairs(nodeIDs) do

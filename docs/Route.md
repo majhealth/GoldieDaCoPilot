@@ -1,4 +1,7 @@
 # Combat and route
+
+**Steady and Guard use a fixed key.** See [one-key combat](Class-plans.md#one-key-combat). Use **/zfsseq off** for the original hover controls described below.
+
 Open **Class and key** out of combat. Choose a free letter, digit or F1–F12. Escape cancels selection. The temporary binding is active only for the solo ZF guide. F6 is the first choice. Repeated presses attempt attacks on your target. Hover a support tile and press the same key for its action. Move off to resume attacks.
 
 Warnings recommend actions by health, mana and cast progress. They cannot automatically change the next combat action based on health. The macros guard channels and do not issue stopcasting. An emergency prompt does not interrupt an existing cast. Verify your selected abilities and their cooldowns. Check your specialization with /zfsflow. With hostile mouseover on, a living hostile mouseover takes precedence in combat. Hover the ward to Moonfire it without changing your target. Corpses do not match. Move the cursor clear of enemies and controls for your normal sequence. Use the visual editor for spec plans. A profile does not guarantee a solo clear.

@@ -11,7 +11,15 @@ function CreateFrame(kind,name,parent,template)
  return b
 end
 function m:CreateTexture() return CreateFrame() end
-function m:CreateFontString() return CreateFrame() end
+fontList={}
+function m:CreateFontString()
+ local t=CreateFrame()
+ fontList[#fontList+1]=t
+ return t
+end
+function showing(text)
+ for _,t in ipairs(fontList) do if t.visible and t.alpha~=0 and type(t.text)=="string" and has(t.text,text) then return true end end
+end
 function m:SetScript(k,fn)self.scripts[k]=fn end
 function m:HookScript(k,fn)self.scripts[k]=fn end
 function m:SetAttribute(k,v) assert(not combat,"insecure combat write") self.attr[k]=v end
@@ -26,6 +34,7 @@ function m:SetText(v)self.text=v end
 function m:GetText()return self.text end
 function m:SetTexture(v) self.tex=v end
 function m:GetTexture()return self.tex end
+function m:SetTextColor(r,g,b,a)self.alpha=a end
 function m:SetColorTexture(r,g,b)self.color={r,g,b} end
 UIParent=CreateFrame()
 ZFSoloGuide=CreateFrame()
@@ -43,9 +52,10 @@ function GetInstanceInfo()return "ZF",nil,nil,nil,nil,nil,nil,zone end
 function IsInGroup()return grouped end
 function IsInInstance()return zone==209 end
 function InCombatLockdown()return combat end
-function GetBindingAction()return conflict and "OTHER" or "" end
-function SetOverrideBindingClick(owner,_,key,name)assert(not combat) binding=key bound=name end
-function ClearOverrideBindings(owner)assert(not combat) binding=nil end
+boundKeys={}
+function GetBindingAction(key)return (conflict or busyKey==key) and "OTHER" or "" end
+function SetOverrideBindingClick(owner,_,key,name)assert(not combat) binding=key bound=name boundKeys[key]=name end
+function ClearOverrideBindings(owner)assert(not combat) if owner==controller then boundKeys={} end binding=nil end
 function RegisterStateDriver(b,key,rule)b.rule=rule end
 C_Timer={After=function(_,fn)fn()end}
 Enum={SpellBookSpellBank={Player=1},SpellBookItemType={FutureSpell=99}}
@@ -81,7 +91,7 @@ end
 count=0 group=1 zone=209 hp=100 mp=100
 blocked={} gear={[16]=43,[17]=shield and 42 or 43}
 stock={[9240]=1,[3928]=3,[9421]=1,[13443]=3}
-ZFSoloLog={fight={items={[3928]=true,[9421]=true,[13443]=true},slots={}}}
+ZFSoloLog={fight={sequence="off",items={[3928]=true,[9421]=true,[13443]=true},slots={}}}
 if spec=="Feral Bear" then ZFSoloLog.fight.slots[1]=4 end
 
 -- Synthetic power costs exercise boundaries without pinning balance tuning.

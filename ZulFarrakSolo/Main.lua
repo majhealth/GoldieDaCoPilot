@@ -285,6 +285,125 @@ do
   end)
   return list
  end
+ -- Read-only: only tracked, unchanged stacks in general-purpose bags.
+ function ZFV.space()
+  local free,bag,rows,value=0,{},{},0
+  local run=data().openRun
+  for b=0,4 do
+   local n,family=C_Container.GetContainerNumFreeSlots(b)
+   if n and (family==0 or b==0) then free=free+n bag[b]=true end
+  end
+  if db and run then
+   scan(function(g,i,b,s)
+    local m=db.items[g]
+    if not bag[b] or not m or m.run~=run or not C_Container.GetContainerItemQuestInfo then return end
+    local ok,k,v=pcall(assess,g,i,b,s)
+    if ok and k=="vendor" then
+     value=value+v
+     if i.quality==0 and select(3,C_Item.GetItemInfo(i.hyperlink))==0 then
+      rows[#rows+1]={b=b,s=s,link=i.hyperlink,n=i.stackCount,v=v,icon=i.iconFileID}
+     end
+    end
+   end)
+  end
+  table.sort(rows,function(a,b)
+   if a.v~=b.v then return a.v<b.v end
+   return a.b*1000+a.s<b.b*1000+b.s
+  end)
+  return free,rows,value
+ end
+ local desk
+ function ZFV.refreshDesk()
+  if not desk or not desk:IsShown() then return end
+  if InCombatLockdown() then desk:Hide() return end
+  local free,rows,value=ZFV.space()
+  local r=data().history[1]
+  local _,wait,_,left=capacity()
+  local gold,sec=0,0
+  for i=1,5 do
+   local v=data().history[i]
+   if v then gold=gold+earned(v) sec=sec+v.seconds end
+  end
+  desk.slots:SetText((free<=3 and "|cffffae57" or "|cff61e5cb")..free.." free|r    /    "..left.." entries left"..(left==0 and ("   •   ~"..math.ceil(wait/60).." min") or ""))
+  desk.raw:SetText(zfMoney(r and r.raw or 0))
+  desk.sold:SetText(zfMoney(r and r.sold or 0))
+  desk.rate:SetText(sec>=60 and string.format("%.2f g/h",gold*.36/sec) or "Timing…")
+  desk.pending:SetText("This run   /   Eligible vendor stock    |cfff4cd86"..zfMoney(value).."|r    •    excluded from cash")
+  local sum=0
+  for i,row in ipairs(desk.rows) do
+   local v=rows[i]
+   if v then
+    sum=sum+v.v
+    row.icon:SetTexture(v.icon or 134400)
+    row.item:SetText(v.link)
+    row.count:SetText("×"..v.n)
+    row.loc:SetText(v.b.."  /  "..v.s)
+    row.price:SetText(zfMoney(v.v))
+    row:Show()
+   else row:Hide() end
+  end
+  desk.empty:SetShown(#rows==0)
+  desk.loss:SetText(#rows==0 and "No suggestions   •   Keep protected and uncertain items" or
+   ("Free "..math.min(5,#rows).." slots manually   /   Give up "..zfMoney(sum).." in vendor sales"))
+ end
+ function ZFV.toggleDesk()
+  if InCombatLockdown() then return end
+  if desk then
+   if desk:IsShown() then desk:Hide() else desk:Show() ZFV.refreshDesk() end
+   return
+  end
+  desk=CreateFrame("Frame","ZFSoloSpace",UIParent)
+  desk:SetSize(532,422) desk:SetPoint("CENTER")
+  desk:SetFrameStrata("DIALOG") desk:SetClampedToScreen(true)
+  desk:SetMovable(true) desk:EnableMouse(true) desk:RegisterForDrag("LeftButton")
+  desk:SetScript("OnDragStart",desk.StartMoving) desk:SetScript("OnDragStop",desk.StopMovingOrSizing)
+  table.insert(UISpecialFrames,"ZFSoloSpace")
+  local function bg(parent,r,g,b)
+   local t=parent:CreateTexture(nil,"BACKGROUND") t:SetAllPoints() t:SetColorTexture(r,g,b,.99)
+  end
+  local function txt(parent,x,y,w,label,font,right)
+   local t=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlightSmall")
+   t:SetPoint("TOPLEFT",x,-y) t:SetWidth(w) t:SetJustifyH(right and "RIGHT" or "LEFT")
+   t:SetWordWrap(false) t:SetText(label or "") return t
+  end
+  bg(desk,.025,.052,.081)
+  txt(desk,20,19,205,"|cff66ead3ZF   /   Field ledger|r","GameFontNormalLarge")
+  desk.slots=txt(desk,210,22,275,nil,nil,true)
+  CreateFrame("Button",nil,desk,"UIPanelCloseButton"):SetPoint("TOPRIGHT",-4,-6)
+  for i,key in ipairs({"raw","sold","rate"}) do
+   local x=20+165*(i-1)
+   txt(desk,x,61,155,"|cff90acc1"..({"LATEST   /   CASH","CONFIRMED SALES","LAST 5   /   ACTIVE"})[i].."|r")
+   desk[key]=txt(desk,x,80,159,nil,"GameFontNormalLarge")
+  end
+  desk.pending=txt(desk,20,115,494)
+  txt(desk,20,153,252,"|cff66ead3LOWEST VALUE   /   GREYS|r")
+  txt(desk,302,153,205,"BAG / SLOT               STACK VALUE",nil,true)
+  desk.rows={}
+  for i=1,5 do
+   local row=CreateFrame("Frame",nil,desk)
+   row:SetSize(496,35) row:SetPoint("TOPLEFT",18,-174-(i-1)*37)
+   bg(row,.05,.097,.14)
+   row.icon=row:CreateTexture(nil,"ARTWORK") row.icon:SetSize(25,25) row.icon:SetPoint("LEFT",6,0)
+   row.item=txt(row,40,10,213,nil,"GameFontHighlight")
+   row.count=txt(row,255,11,38)
+   row.loc=txt(row,301,11,62)
+   row.price=txt(row,367,11,119,nil,nil,true)
+   desk.rows[i]=row
+  end
+  desk.empty=txt(desk,20,240,485,"No eligible grey stacks tracked this run.","GameFontHighlight")
+  desk.loss=txt(desk,20,371,495,nil,"GameFontHighlight")
+  txt(desk,20,396,495,"|cff98b4c9Review only    •    Bag 0 is your backpack    •    Prices exclude auction value|r")
+  desk:RegisterEvent("PLAYER_REGEN_DISABLED")
+  desk:RegisterEvent("BAG_UPDATE_DELAYED")
+  desk:SetScript("OnEvent",ZFV.refreshDesk)
+  desk:SetScript("OnUpdate",function(self,dt)
+   self.elapsed=(self.elapsed or 0)+dt
+   if self.elapsed>=2 then self.elapsed=0 ZFV.refreshDesk() end
+  end)
+  ZFV.refreshDesk()
+ end
+ SLASH_ZFSOLOSPACE1="/zfsbags"
+ SlashCmdList.ZFSOLOSPACE=ZFV.toggleDesk
  local function makeReview()
   review=CreateFrame("Frame","ZFSoloReview",UIParent)
   review:SetSize(498,446)
@@ -914,6 +1033,8 @@ local function build()
  clockText:SetText("ZUL'FARRAK")
  panel.castTip=label(15,300,320,"GameFontHighlightSmall")
  panel.castTip:SetTextColor(1,.82,.52)
+ panel.space=button("Field ledger",14,295,119,ZFV.toggleDesk)
+ panel.space:SetHeight(19)
  rateText=label(140,300,190,"GameFontHighlightSmall")
  rateText:SetJustifyH("RIGHT")
  combatCard=combatView()
@@ -1035,6 +1156,7 @@ local function encounter(dt)
  combatCard:SetShown(inFight and true or false)
  plot:SetShown(not inFight)
  rateText:SetShown(not inFight)
+ if panel.space then panel.space:SetShown(not inFight) end
  panel.castTip:SetShown(inFight and true or false)
  if not inFight then if panel.packCue and panel.packSize and type(panel.packSize)=="number" and panel.packSize>0 then panel.packCue(0,0,false) end panel.packSize=0 panel.brood=0 panel.priority=false return end
  pulse=pulse-dt
@@ -1789,11 +1911,11 @@ do
   local macro=self:GetAttribute(field)
   if macro then self:SetAttribute("macrotext",macro) end
  ]]
- local function armAttack(b,main,opening)
+ local function armAttack(b,main,opening,back)
   local fight=guarded(main)
   local form=shiftAction()
   b.returnSpell=form
-  b:SetAttribute("zfreturn",form and guarded("/cast [combat,noform,harm,nodead] !"..form) or fight)
+  b:SetAttribute("zfreturn",form and guarded(back or "/cast [combat,noform,harm,nodead] !"..form) or fight)
   b:SetAttribute("zffight",fight)
   b:SetAttribute("zfpull",opening and guarded(opening) or fight)
   b:SetAttribute("macrotext",fight)
@@ -2071,6 +2193,115 @@ do
   if seen and not active then return end
   return value
  end
+ -- One native sequence advances on casts, independent of key repeat speed.
+ -- No protected action reads health, charges, auras, or cooldowns in combat.
+ local cycle
+ local function sequencePlan()
+  if opts.mode~=4 or flow.custom or opts.sequence=="off" or not RegisterStateDriver then return end
+  local function enabled(k)
+   if not C_CVar or not C_CVar.GetCVar then return false end
+   local ok,v=pcall(C_CVar.GetCVar,k)
+   return ok and plain(v)=="1"
+  end
+  local mode=opts.sequence=="guard" and "guard" or "steady"
+  local steps={}
+  for _,s in ipairs(flow.steps) do if trained(s) then steps[#steps+1]=s end end
+  steps=dependencies(steps)
+  if #steps==0 then return end
+  local form=shiftAction()
+  local heal,why,defense
+  local combo=class=="ROGUE" or (class=="DRUID" and selected==3)
+  local function extend(n,filler)
+   if trained(filler) then while #steps<n do steps[#steps+1]=filler end end
+  end
+  if class=="DRUID" then
+   if selected==1 and trained("Wrath") then
+    -- Keep one Starfire and lengthen the cheap filler portion. No repeated DoTs.
+    local kept=false
+    for i,s in ipairs(steps) do
+     if s=="Starfire" then
+      if kept then steps[i]="Wrath" end
+      kept=true
+     end
+    end
+    while #steps>7 do table.remove(steps) end
+    extend(7,"Wrath")
+   elseif selected==2 then extend(6,"Wrath") end
+   if selected==4 then
+    why="Bear stays armored"
+   elseif (selected==3 or (selected==1 and trained("Moonkin Form"))) and not form then
+    why="Return form disabled"
+   elseif not enabled("autoUnshift") then why="Check Auto Unshift"
+   elseif #steps>=4 then heal="Rejuvenation" end
+  elseif class=="PRIEST" then
+   if selected==1 then why="Keep Shadowform"
+   else extend(6,"Smite") heal="Renew" end
+  elseif class=="PALADIN" then
+   if #steps>=2 then heal="Flash of Light" end
+  elseif class=="SHAMAN" then
+   if selected~=2 then extend(5,"Lightning Bolt") end
+   if #steps>=2 then heal=trained("Lesser Healing Wave") and "Lesser Healing Wave" or "Healing Wave" end
+  elseif class=="WARLOCK" then
+   heal="Drain Life"
+  elseif class=="ROGUE" then
+   defense="Evasion"
+  elseif class=="MAGE" then
+   why=trained("Ice Barrier") and flow.hot and "Barrier on pull" or "No scheduled heal"
+  elseif class=="HUNTER" then
+   why="Pet attack • no self-heal"
+  elseif class=="WARRIOR" then
+   why=selected==1 and trained("Bloodthirst") and "Bloodthirst" or "No scheduled heal"
+  end
+  if heal and not trained(heal) then why="Heal not learned" heal=nil end
+  if heal and class~="WARLOCK" and not enabled("autoSelfCast") then why="Check Auto Self Cast" heal=nil end
+  if heal then
+   -- Do not spend a finisher, channel or form shift on a keypress counter.
+   if class=="WARLOCK" and steps[#steps]=="Shadow Bolt" then steps[#steps]=heal
+   else steps[#steps+1]=heal end
+  end
+  local v=plans[class][selected]
+  local rows={}
+  local function add(s) rows[#rows+1]=s end
+  if v[8]=="melee" or v[8]=="pet" then add("/startattack [harm,nodead]") end
+  if v[8]=="bow" or v[8]=="pet" then add("/petattack [harm,nodead]") end
+  if v[8]=="bow" and trained("Auto Shot") then add("/cast [harm,nodead] !Auto Shot") end
+  if mode=="guard" and defense and trained(defense) then
+   -- Shorten Combat's four-builder finisher by one to fit the defensive opener.
+   if selected==1 and #steps==7 and steps[6]=="Sinister Strike" then table.remove(steps,6) end
+   add("/castsequence [combat,harm,nodead] reset=combat "..defense..",null")
+   why=defense.." on engagement"
+  end
+  if steps[1]=="Heroic Strike" then return end
+  local list=table.concat(steps,",")
+  local reset=(combo or not heal) and "6/target/combat" or "15/combat"
+  add("/castsequence [harm,nodead] reset="..reset.." "..list)
+  local macro=table.concat(rows,"\n")
+  if #guarded(macro)>255 then return end
+  local info={steps=steps,macro=macro,mode=mode,heal=heal,note=heal or why or "No scheduled heal",list=list}
+  if mode=="guard" and class=="DRUID" and heal=="Rejuvenation" and trained("Regrowth") then
+   if form then
+    info.back="/castsequence [combat,noform,harm,nodead] reset=combat Regrowth,!"..form
+    info.note="Rejuvenation + Regrowth"
+   elseif selected==2 then
+    info.macro=macro..",Regrowth"
+    info.list=list..",Regrowth"
+    steps[#steps+1]="Regrowth"
+    info.note="Rejuvenation + Regrowth"
+   end
+  end
+  if heal and class~="WARLOCK" then
+   local function sum()
+    local total=0
+    for _,s in ipairs(steps) do total=total+spellCost(s,0) end
+    if info.back then total=total+spellCost("Regrowth",0) end
+    if form then total=total+spellCost(form,0) end
+    return total
+   end
+   local ok,n=pcall(sum)
+   if ok and n>0 then info.mana=n end
+  end
+  return info
+ end
  local function costSnapshot()
   local kind=class=="ROGUE" and 3 or class=="WARRIOR" and 1 or 0
   if class=="DRUID" and selected>=3 then kind=selected==3 and 3 or 1 end
@@ -2119,6 +2350,10 @@ do
   local a=costsNow()
   if not a.known then return end
   local need=a.pre+a.reserve+(a.kind==0 and a.peak or 0)
+  if cycle and cycle.mana then
+   need=a.pre+a.reserve+cycle.mana
+   if class=="DRUID" and selected<=2 and trained("Wrath") then need=need+(spellCost("Wrath",0) or 0) end
+  end
   local mana=plain(UnitPower("player",0))
   if mana and mana<need then return need end
  end
@@ -2184,6 +2419,8 @@ do
   local ok,a=pcall(costSnapshot)
   if not ok then print("ZF Solo - cost data unavailable.") return end
   local names={[0]="mana",[1]="rage",[3]="energy"}
+  local plan=sequencePlan()
+  if plan and plan.mana then print("Scheduled cycle including return",plan.mana,"mana before regen") end
   print("ZF costs",class,plans[class][selected][1],"group",group,detection)
   if opts.mode~=4 then print("Select a Studio plan for a matching budget.") return end
   local seen={}
@@ -2254,6 +2491,7 @@ do
   if a.known then
    if a.kind==0 then
     suffix="Reserve "..(a.reserve+a.shift).."   /   "..(shift and "Shift "..a.shift or area and "Pack "..a.aoe or "Peak "..a.peak)
+    if cycle and cycle.mana then suffix="Cycle "..cycle.mana.."   /   Reserve "..(a.reserve+a.shift) end
    else
     suffix="Pool "..((area and a.aoe or a.minimum or 0)+a.rageFloor)
     if class=="DRUID" then suffix=suffix.."   /   Keep "..(a.reserve+a.shift).." mana" end
@@ -2295,6 +2533,159 @@ do
   else t:SetTextColor(1,i==3 and .25 or 1,.35,1) end
   t:Show()
  end
+ -- Fixed secure clicks. Only the presentation layer reads health.
+ local SOS={buttons={},lines={},curves={}}
+ function SOS:plan()
+  local sets={
+   DRUID={{45,41,42,28},"Regrowth","Healing Touch","Rejuvenation"},
+   ROGUE={{17,16,15},"Vanish","Evasion"},
+   HUNTER={{18,19,17},"Feign Death","Deterrence"},
+   PRIEST={{43,38,40},"Flash Heal","Heal","Renew"},
+   MAGE={{26,27,25},"Ice Block","Ice Barrier","Mana Shield"},
+   WARRIOR={{28,29,32},"Last Stand","Shield Wall","Enraged Regeneration"},
+   PALADIN={{34,32,30},"Divine Shield","Divine Protection","Flash of Light","Holy Light"},
+   WARLOCK={{36,35,37},"Drain Life"},
+   SHAMAN={{43,44,39},"Lesser Healing Wave","Healing Wave"}
+  }
+  if class=="DRUID" and selected==4 then sets.DRUID={{28,28,28,28},"Frenzied Regeneration","Barkskin"} end
+  local set=sets[class]
+  self.limit=set[1][selected] or 35
+  for i=2,#set do
+   local s=set[i]
+   if trained(s) and (s~="Shield Wall" or trained("Defensive Stance")) then
+    local text=recovery(s,true)
+    if s=="Vanish" then text="/stopattack\n/cast [combat,nostealth] Vanish"
+    elseif s=="Feign Death" then text="/stopattack\n/petfollow [@pet,exists]\n/cast [combat] !Feign Death"
+    elseif s=="Ice Block" then text="/cast [combat] !Ice Block"
+    elseif s=="Shield Wall" then text="/cast Defensive Stance\n/cast Shield Wall"
+    elseif s=="Drain Life" then text="/cast [harm,nodead] Drain Life" end
+    return s,text
+   end
+  end
+ end
+ function SOS:bind(mod,body)
+  if not body or not isFree(mod.."-"..opts.key) then return false end
+  local name="ZFSolo"..mod.."Key"
+  local b=self.buttons[mod]
+  if not b then
+   b=CreateFrame("Button",name,UIParent,"SecureActionButtonTemplate")
+   b:RegisterForClicks("AnyDown","AnyUp")
+   b:SetAttribute("*type*","macro")
+   b:SetAttribute("type","macro")
+   b:SetScript("PreClick",function() self[mod]=GetTime() end)
+   self.buttons[mod]=b
+  end
+  b:SetAttribute("*macrotext*",guarded(body))
+  b:SetAttribute("macrotext",guarded(body))
+  SetOverrideBindingClick(f,false,mod.."-"..opts.key,name,"LeftButton")
+  return true
+ end
+ function SOS:hide()
+  for _,t in pairs(self.lines) do t:Hide() end
+ end
+ function SOS:arm()
+  self:hide()
+  self.saved=false
+  self.enabled=cycle~=nil
+  self.SHIFT,self.CTRL,self.untilTime,self.used=nil,nil,nil,nil
+  self.curves={}
+  if not self.enabled then return end
+  local spell,body=self:plan()
+  self.spell=spell
+  self.escape=spell=="Vanish" or spell=="Feign Death"
+  self.shift=self:bind("SHIFT",body)
+  self.item=supplies.Healthstone or supplies["Healing potion"]
+  self.ctrl=self:bind("CTRL",self.item and "/use [@player] item:"..self.item)
+  self.count=self.item and C_Item.GetItemCount(self.item)
+  self.itemName=self.item and (C_Item.GetItemInfo(self.item) or "Healing item")
+  self.high=cycle.heal and self.limit or math.max(self.limit+5,math.min(70,opts.hp))
+  self.summary="Shift+"..opts.key.."   "..(self.shift and (spell.."  "..self.limit.."%") or (spell and "key busy" or "no trained save"))..
+   "\nCtrl+"..opts.key.."   "..(self.ctrl and self.itemName or (self.item and "key busy" or "no approved stock"))
+  if not self.listener then
+   self.listener=CreateFrame("Frame","ZFSoloRescueEvents")
+   self.listener:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED","player")
+   self.listener:SetScript("OnEvent",function(_,_,unit,cast,id)
+    if not active or not self.enabled or not self.SHIFT or GetTime()-self.SHIFT>6 or not plain(id) then return end
+    local ok,name=pcall(C_Spell.GetSpellName,id)
+    if ok and plain(name)==self.spell then
+     self.untilTime=GetTime()+2.5 self.saved=true self.SHIFT=nil
+    end
+   end)
+  end
+ end
+ function SOS:cool(item)
+  local start,duration
+  if item then
+   local fn=C_Item.GetItemCooldown or C_Container.GetItemCooldown or GetItemCooldown
+   if not fn then return end
+   start,duration=fn(self.item)
+  else
+   local info=C_Spell.GetSpellCooldown(activeSpellID(self.spell) or self.spell)
+   if not info then return end
+   start,duration=info.startTime,info.duration
+  end
+  if plain(start) and plain(duration) and duration>2 and start+duration>GetTime() then return true end
+ end
+ function SOS:line(i,text,lo,hi,r,g,b)
+  local t=self.lines[i]
+  if not t then
+   t=UIParent:CreateFontString(nil,"OVERLAY","GameFontNormalHuge")
+   t:SetPoint("CENTER",UIParent,"CENTER",0,146)
+   t:SetShadowOffset(2,-2)
+   t:Hide()
+   self.lines[i]=t
+  end
+  if t.last~=text then t:SetText(text) t.last=text end
+  local key=i..":"..lo..":"..hi
+  if C_CurveUtil and C_CurveUtil.CreateColorCurve and UnitHealthPercent then
+   local c=self.curves[key]
+   if not c then
+    c=C_CurveUtil.CreateColorCurve()
+    c:SetType(Enum.LuaCurveType.Step)
+    local clear=CreateColor(1,1,1,0)
+    c:AddPoint(0,clear)
+    c:AddPoint(lo/100+.000001,CreateColor(r,g,b,1))
+    if hi<100 then c:AddPoint(hi/100+.000001,clear) end
+    self.curves[key]=c
+   end
+   t:SetTextColor(UnitHealthPercent("player",true,c):GetRGBA())
+  else
+   local hp=100*plain(UnitHealth("player"))/plain(UnitHealthMax("player"))
+   if hp<=lo or hp>hi then return end
+   t:SetTextColor(r,g,b,1)
+  end
+  t:Show()
+ end
+ function SOS:refresh()
+  self:hide()
+  if not self.enabled or not InCombatLockdown() or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return end
+  if self.ctrl and self.CTRL and not self.used and GetTime()-self.CTRL<3 and plain(C_Item.GetItemCount(self.item))<self.count then
+   self.used=true self.untilTime=GetTime()+2.5 self.saved=false
+  end
+  local ok,cd=false,false
+  if self.shift then ok,cd=pcall(self.cool,self) end
+  local ready=self.shift and not (ok and cd)
+  local good,locked=false,false
+  if self.ctrl then good,locked=pcall(self.cool,self,true) end
+  local item=self.ctrl and not self.used and not (good and locked)
+  local limit=self.limit
+  local done=self.untilTime and GetTime()<self.untilTime
+  if self.escape and done and self.saved then
+   self:line(4,"Disengage   /   Hold attacks",0,100,.4,1,.93)
+   return
+  end
+  if ready then
+   self:line(1,"SHIFT + "..opts.key.."    /    "..self.spell..(self.escape and "    /    Stop attacking" or "    /    Repeat if needed"),0,limit,1,.29,.2)
+  elseif not item then
+   self:line(5,self.shift and "Emergency on cooldown   /   Retreat if unsafe" or "Emergency unavailable   /   Retreat if unsafe",0,limit,1,.52,.22)
+  end
+  if item and (not ready or self.high>limit) then
+   self:line(2,"CTRL + "..opts.key.."    /    "..self.itemName,ready and limit or 0,self.high,1,.78,.23)
+  end
+  if done and (not self.saved or (not self.escape and self.spell~="Ice Block")) then
+   self:line(3,opts.key.."    /    Resume rotation",item and self.high or limit,100,.32,1,.78)
+  end
+ end
  local function tint()
   if not active then return end
   local hot,seconds=hotStatus()
@@ -2325,7 +2716,7 @@ do
    hit.showShift=shift
    hit.txt:SetText(wait and "Wait" or shift and "Shift" or hit.baseLabel)
    hit.icon:SetTexture(shift and hit.shiftTexture or hit.baseTexture)
-   hit.hint=wait and ("Suggested starting mana   /   "..wait) or shift and (opts.key.."   /   "..hit.returnSpell.."   /   Stay on a heal tile until ready") or hit.baseHint
+   hit.hint=wait and ("Suggested starting mana   /   "..wait) or shift and (opts.key.."   /   "..(cycle and cycle.back and "Regrowth then " or "")..hit.returnSpell) or hit.baseHint
   end
   local cuePack=packNow and not shift
   if idx==1 and cuePack then idx=5 end
@@ -2338,8 +2729,10 @@ do
     if not rendered or not shown then label:SetText(valid and line or "Resource data unavailable") end
    end
   end
+  local warned=SOS and SOS.enabled and pcall(SOS.refresh,SOS)
+  if SOS and not warned then SOS:hide() end
   for i,b in ipairs(tiles) do
-   if b.message and not pcall(updateCue,b,i,idx,hot) then b.message:Hide() end
+   if b.message and (warned or not pcall(updateCue,b,i,idx,hot)) then b.message:Hide() end
    if b:IsMouseOver() then b.bg:SetColorTexture(.07,.35,.45,1)
    elseif i==4 and not pot then b.bg:SetColorTexture(.035,.075,.11,.98)
    elseif not ok and hot and i==2 then b.bg:SetColorTexture(.035,.075,.11,.98)
@@ -2358,7 +2751,7 @@ do
   b:RegisterForClicks("AnyUp","AnyDown")
   b:SetAttribute("type","macro")
   if i>1 then
-   b:SetAttribute("_onenter",[[self:SetBindingClick(true,self:GetAttribute("hotkey"),self:GetName(),"LeftButton")]])
+   b:SetAttribute("_onenter",[[if not self:GetAttribute("fixed") then self:SetBindingClick(true,self:GetAttribute("hotkey"),self:GetName(),"LeftButton") end]])
    b:SetAttribute("_onleave",[[self:ClearBindings()]])
   end
   b.bg=b:CreateTexture(nil,"BACKGROUND")
@@ -2385,6 +2778,7 @@ do
   if active then
    if ZFSoloGuide then ZFSoloGuide.packCue=nil end
    active=false
+   SOS:hide()
    ClearOverrideBindings(f)
    for _,b in ipairs(tiles) do ClearOverrideBindings(b) b:Hide() end
   end
@@ -2407,8 +2801,9 @@ do
    return cue
   end
   local label={opts.key,"Sustain","Rescue",pot and "Mana" or "Empty","AoE"}
-  local main=attacks()
-  local lead=main:match("reset=6/target/combat ([^,]+)") or main:match("/cast %[[^%]]+%] !?([^\n]+)$") or profile[1]
+  cycle=sequencePlan()
+  local main=cycle and cycle.macro or attacks()
+  local lead=cycle and cycle.steps[1] or main:match("reset=6/target/combat ([^,]+)") or main:match("/cast %[[^%]]+%] !?([^\n]+)$") or profile[1]
   local icons={lead,heals[opts.heal],heals[opts.rescue]}
   local opening=opts.mode==4 and pullMacro(selected,flow,main)
   local actions={main,recovery(heals[opts.heal],false),recovery(heals[opts.rescue],true),pot and "/use item:"..pot or "/stopmacro"}
@@ -2430,7 +2825,7 @@ do
     local price=spellCost(icons[i],0)
     b.hint=b.hint..(price and "  •  "..price.." mana" or "").."  /  Leaves form even if short"
    end
-   if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action").."   /   Hover + "..opts.key end
+   if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action")..(cycle and "   /   Click" or "   /   Hover + "..opts.key) end
    if i==2 or i==3 then
     if not b.message then
      b.message=b:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
@@ -2451,6 +2846,7 @@ do
    elseif i==2 then
     b.baseHint,b.baseLabel,b.lastLabel=b.hint,b.txt:GetText(),nil
    end
+   b:SetAttribute("fixed",cycle~=nil)
    b:SetAttribute("hotkey",opts.key)
    if i==1 then
     if not b.notice then
@@ -2461,12 +2857,21 @@ do
     b.notice:ClearAllPoints()
     b.notice:SetPoint("CENTER",UIParent,"CENTER",x,y-262)
     b.notice:SetText(opts.key.." alone will not heal at low health")
-    armAttack(b,main,opening)
+    if cycle then
+     b.notice:SetText(opts.key.."  •  "..cycle.note.."  /  No health trigger")
+     b.hint=(opening and ("Pull   /   "..prepLabel(selected).."\n") or "")..opts.key.."   •   "..cycle.list..(cycle.back and ",Regrowth" or "")..(cycle.heal and shiftAction() and ", "..shiftAction() or "")
+    end
+    armAttack(b,main,opening,cycle and cycle.back)
     b.baseHint,b.baseLabel,b.baseTexture=b.hint,b.txt:GetText(),b.icon:GetTexture()
     b.shiftTexture=b.returnSpell and C_Spell.GetSpellTexture(b.returnSpell) or nil
     b.showShift=false b.opening=opening b.preWait=nil
    else b:SetAttribute("macrotext",guarded(actions[i])) end
    b:Show()
+  end
+  SOS:arm()
+  if SOS.enabled then
+   tiles[1].baseHint=tiles[1].baseHint.."\n"..SOS.summary.."\nNo health trigger on the normal key"
+   tiles[1].notice:SetText(opts.key.."   "..cycle.note.."    |cff69869e/|r    "..(SOS.shift and ("Shift+"..opts.key.."   "..SOS.spell.."  "..SOS.limit.."%") or "Check /zfsseq"))
   end
   SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton")
   active=true
@@ -2477,8 +2882,14 @@ do
  for _,ev in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","GROUP_ROSTER_UPDATE","PLAYER_TALENT_UPDATE","PLAYER_REGEN_DISABLED","ZONE_CHANGED_NEW_AREA","BAG_UPDATE_DELAYED","SPELLS_CHANGED","PLAYER_EQUIPMENT_CHANGED"}) do f:RegisterEvent(ev) end
  f:RegisterUnitEvent("UNIT_AURA","player")
  for _,event in ipairs({"TRAIT_CONFIG_UPDATED","ACTIVE_TALENT_GROUP_CHANGED","PLAYER_LEVEL_UP","UPDATE_SHAPESHIFT_FORM"}) do pcall(f.RegisterEvent,f,event) end
- f:SetScript("OnEvent",function(_,e)
+ f:RegisterEvent("CVAR_UPDATE")
+ f:SetScript("OnEvent",function(_,e,...)
   budget=nil
+  if e=="CVAR_UPDATE" then
+   if InCombatLockdown() then return end
+   local key=(... or ""):lower()
+   if key~="autoselfcast" and key~="autounshift" then return end
+  end
   if e=="UNIT_AURA" or e=="UPDATE_SHAPESHIFT_FORM" then return end
   if e=="PLAYER_REGEN_DISABLED" then if reminder then reminder:Hide() end if shopping then shopping:Hide() end return end
   if (e=="BAG_UPDATE_DELAYED" or e=="SPELLS_CHANGED") and InCombatLockdown() then return end
@@ -2487,6 +2898,23 @@ do
   f.pending=true
   C_Timer.After(.4,function() f.pending=nil setup() end)
  end)
+ SLASH_ZFSOLOSEQ1="/zfsseq"
+ SlashCmdList.ZFSOLOSEQ=function(arg)
+  if InCombatLockdown() then print("ZF Solo - set the sequence outside combat.") return end
+  settings()
+  arg=(arg or ""):lower():match("^%s*(.-)%s*$")
+  if arg=="steady" or arg=="guard" or arg=="off" then opts.sequence=arg setup() end
+  local plan=sequencePlan()
+  print("ZF Solo",plans[class][selected][1],plan and plan.mode or "Original controls",active and "active" or "inactive")
+  if plan then
+   print("Binding",GetBindingAction(opts.key,true) or "none")
+   print("Combat",plan.list)
+   if active and SOS.enabled then print(SOS.summary) end
+   if plan.back then print("After Rejuvenation",plan.back) end
+   print(plan.note,plan.mana and (plan.mana.." mana per cycle before regen") or "", "No health trigger.")
+  else print("Custom and legacy rotations keep original controls.") end
+  print("/zfsseq steady | guard | off")
+ end
  local capture
  local function config()
   if not menu then
@@ -2589,7 +3017,20 @@ do
     if self.t>.65 then self.t=0 refresh() end
    end)
    control(pane,18,488,372,31,"Done",function() pane:Hide() config() end)
-   control(menu,20,485,370,32,"Choose consumables",function()
+   menu.seq=control(menu,210,485,180,32,"",function()
+    if InCombatLockdown() or capture then return end
+    opts.sequence=opts.sequence=="guard" and "off" or opts.sequence=="off" and "steady" or "guard"
+    setup() config()
+   end)
+   menu.seq:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+    GameTooltip:SetText("Recommended rotations only")
+    GameTooltip:AddLine("Steady uses scheduled recovery where available. Guard adds Druid healing or Rogue Evasion. Off restores hover keys.",.8,.9,1,true)
+    GameTooltip:AddLine("No health trigger. Does not spend items.",1,.8,.3,true)
+    GameTooltip:Show()
+   end)
+   menu.seq:SetScript("OnLeave",function()GameTooltip:Hide()end)
+   control(menu,20,485,180,32,"Consumables",function()
     if not InCombatLockdown() and not capture then pane:Show() refresh() end
    end)
    control(menu,248,528,142,34,"Rotation studio",function() SlashCmdList.ZFSOLOFLOW() end)
@@ -2600,7 +3041,8 @@ do
    end)
    menu.mode:SetScript("OnEnter",function(self)
     GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetText("Click to cycle attack plan")
-    GameTooltip:AddLine(attacks(),.65,.9,.85,true) GameTooltip:Show()
+    local plan=sequencePlan()
+    GameTooltip:AddLine(plan and plan.macro or attacks(),.65,.9,.85,true) GameTooltip:Show()
    end)
    menu.mode:SetScript("OnLeave",function()GameTooltip:Hide()end)
    local keyButton=CreateFrame("Button",nil,menu)
@@ -2659,6 +3101,7 @@ do
     b:SetScript("OnClick",function(_,button)
      if InCombatLockdown() then return end
      local d=button=="RightButton" and -1 or 1
+     if k=="ward" and sequencePlan() then print("ZF Solo - /zfsseq off restores hover controls.") return end
      if k=="ward" then opts.ward=not opts.ward
      elseif k=="heal" or k=="rescue" then opts[k]=(opts[k]-1+d)%#heals+1
      else
@@ -2673,13 +3116,17 @@ do
    end
    table.insert(UISpecialFrames,"ZFSoloKeySettings")
   end
-  menu.intro:SetText("Hover a support tile and tap "..opts.key..". Health warnings never switch attacks to heals.")
+  local plan=sequencePlan()
+  menu.seq:SetText("Sequence    "..(opts.sequence or "steady"))
+  if plan then
+   menu.intro:SetText(opts.key.." fixed sequence   /   "..plan.note.."\n/zfsseq steady | guard | off   •   Rescue stays manual")
+  else menu.intro:SetText("Hover a support tile and tap "..opts.key..". Health warnings never switch attacks to heals.") end
   local low=shortages()
   menu.mode:SetText(opts.mode==4 and plans[class][selected][1] or modes[class][opts.mode or 1])
   menu.stock:SetText(low[1] and ("|cffffbc62"..low[1].."|r") or stock)
   menu.keyButton:SetText("Change key     "..opts.key)
   menu.keyInfo:SetText("Letters, numbers and F1 to F12. Existing bindings are preserved.")
-  local values={opts.hp.."%",heals[opts.heal],opts.crit.."%",heals[opts.rescue],opts.mp.."%",opts.ward and "On" or "Off"}
+  local values={opts.hp.."%",heals[opts.heal],opts.crit.."%",heals[opts.rescue],opts.mp.."%",plan and "Fixed target" or opts.ward and "On" or "Off"}
   for i,v in ipairs(values) do menu.rows[i]:SetText(v) end
   menu.status:SetText("|cff9ab4c8Left or right click a row to adjust out of combat.|r\n\n"..(active and "|cff56dfc6"..opts.key.." active • manual recovery|r" or opts.key.." inactive").."     "..(pot and C_Item.GetItemInfo(pot) or "No mana potion"))
   menu:Show()
@@ -2690,7 +3137,8 @@ do
   settings()
   print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
   print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
-  print("Attack",attacks())
+  local plan=sequencePlan()
+  print("Attack",plan and plan.macro or attacks())
   print("Sustain HoT",hotStatus() or "None detected")
   local ok,costs=pcall(costSnapshot)
   if ok and costs.known and opts.mode==4 then

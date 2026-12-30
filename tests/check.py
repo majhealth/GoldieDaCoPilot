@@ -46,6 +46,7 @@ local function receipt(id,n)
  handler(nil,"CHAT_MSG_LOOT","You receive loot: |Hitem:"..id..":0|h[Example]|h"..(n and "x"..n or "")..".")
 end
 """+v+"""
+data().openRun=7
 put(1,18082,3,2,1)
 handler(nil,"PLAYER_ENTERING_WORLD")
 put(2,18082,3,2,1) receipt(18082)
@@ -57,6 +58,16 @@ put(7,925,1,0,0) items[7].q={isQuestItem=true} receipt(925)
 put(8,100,0,4,0)
 assert(ZFV.category(18082,0,2)=="vendor" and not ZFV.category(18082,0,1))
 assert(ZFV.category(4338,0,4)=="hold")
+C_Container.GetContainerNumFreeSlots=function(b) return b==0 and 3 or 5,b==0 and 0 or 32 end
+put(9,121,0,15,0) receipt(121)
+local free,rows,value=ZFV.space()
+assert(free==3 and #rows==2 and rows[1].s==9 and rows[2].v==90 and value==150)
+items[9].isLocked=true assert(#select(2,ZFV.space())==1)
+items[9].isLocked=false items[9].q={isQuestItem=true} assert(#select(2,ZFV.space())==1)
+items[9].q=nil items[9].stackCount=2 assert(#select(2,ZFV.space())==1)
+items[9]=nil
+data().openRun=8 assert(#select(2,ZFV.space())==0) data().openRun=7
+print("Bag review, stack cost, provenance and exclusions passed")
 SlashCmdList.ZFSOLOV("off") handler(nil,"MERCHANT_SHOW") assert(gold==100)
 SlashCmdList.ZFSOLOV("on") IsShiftKeyDown=yes handler(nil,"MERCHANT_SHOW") assert(gold==100)
 IsShiftKeyDown=no MerchantFrame.IsShown=no handler(nil,"MERCHANT_SHOW") assert(gold==100)
@@ -83,6 +94,7 @@ function m:SetText(t) self.txt=t end function m:GetCenter() return 1200,800 end
 function m:GetWidth() return 3400 end
 function m:GetHeight() return 1440 end
 function m:SetEndPoint(_,_,x,y) self.x=x self.y=y end
+local ZFV={toggleDesk=function() end}
 UIParent=stub()
 CreateFrame=stub
 function InCombatLockdown() return false end

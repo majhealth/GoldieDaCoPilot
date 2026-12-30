@@ -1,5 +1,51 @@
 # Rotation Studio
 
+## One-key combat
+
+Choose **Sequence** under **/zfskey** outside combat. **/zfsseq** prints the active plan, binding and estimated cycle cost. This setting follows the character. It applies to recommended plans while solo with the ZF guide open. Legacy modes and saved custom chains keep their original controls. Use the studio to edit a base attack chain. Once customized it no longer receives scheduled additions.
+
+* **/zfsseq steady** is the default. Select one live hostile, start unshifted, then tap the configured key. The game runs the opener and advances the native combat sequence. Hovering a tile or enemy no longer redirects the key. Select the next target yourself.
+* **/zfsseq guard** adds Regrowth after scheduled Rejuvenation for eligible Druids and Evasion on engagement for Rogues. Other plans retain Steady behavior. Regrowth requires standing still. Guard can consume a long cooldown early or spend mana even at full health.
+* **/zfsseq off** restores the previous attack and hover behavior. Hover instructions below apply only with the sequencer off or a custom or legacy plan. Direct clicks are always available.
+
+### Emergency keys
+
+For Steady and Guard, use **/zfsseq** to verify the keys before a pull. A red prompt means hold Shift and tap the indicated key. Let the spell finish. Repeat direct healing only if needed. An amber Ctrl prompt recommends an approved Healthstone first, otherwise an approved healing potion. The priority is fixed before combat. A missing supply or conflicting shortcut leaves that chord unassigned by this addon. Native bindings may still fire.
+
+| Profile order | Shift warning threshold | Preferred response if learned |
+|---|---|---|
+| Balance, Restoration, Cat, Bear | 45, 41, 42, 28% | Self Regrowth, except Bear uses Frenzied Regeneration or Barkskin |
+| Combat, Assassination, Subtlety | 17, 16, 15% | Vanish, otherwise Evasion |
+| Beast Mastery, Marksmanship, Survival | 18, 19, 17% | Feign Death or Deterrence |
+| Frost, Arcane, Fire | 26, 27, 25% | Ice Block or barrier |
+| Shadow, Discipline, Holy | 43, 38, 40% | Flash Heal, leaves Shadowform |
+| Elemental, Enhancement, Restoration | 43, 44, 39% | Lesser Healing Wave or Healing Wave |
+| Retribution, Protection, Holy | 34, 32, 30% | Divine Shield or Divine Protection |
+| Fury, Arms, Protection | 28, 29, 32% | Last Stand or Shield Wall with a shield and Defensive Stance |
+| Affliction, Demonology, Destruction | 36, 35, 37% | Drain Life on a living enemy |
+
+These are starting points, independent of the clickable tiles. For profiles without a scheduled heal, Ctrl warnings start at the sustain setting capped at 70% and at least five points above emergency. A visible long cooldown suppresses the corresponding request. A confirmed heal can briefly show Resume above the danger band. Never break a successful escape to restart damage. Missing reagents, insufficient power, protected data, range, immunities and interrupted casts can prevent a save or its confirmation. Shift has one assigned action, not a queue that spends every cooldown.
+
+**There is no health-based emergency cast.** If the next step is damage, F6 can still attack at critical health. Treat red as a warning to intervene immediately. Healing, shifts and cooldowns require separate presses. A failed cast can hold a sequence at that step. Avoid moving during cast-time spells. Do not rely on a health warning to cancel another cast. No sequence spends consumables or automatically pulls another enemy.
+
+| Class | What changes from the base recommendations below |
+|---|---|
+| Druid | Balance keeps one trained Starfire and uses cheaper Wraths, then Rejuvenation and a return shift. Restoration uses Rejuvenation after six attacks. Cat schedules Rejuvenation with a trained return form and sufficient attack steps. Bear stays armored in both modes. |
+| Rogue | Builds and spends combo points. Guard tries Evasion once per combat when available and shortens the Combat finisher by one builder. |
+| Mage | Uses trained Barrier on prep when enabled. No forced Mana Shield or Ice Block. |
+| Hunter | Keeps the pet and weapon actions of the base build. No forced threat reset or pet heal in the player recovery slot. |
+| Priest | Holy and Discipline use Renew after six attacks when learned. Shadow retains Shadowform and uses pre-pull support. |
+| Shaman | Adds Lesser Healing Wave or trained Healing Wave after the attack chain. Caster plans extend to five attacks where possible. |
+| Paladin | Adds Flash of Light when learned. Check seals and Judgement availability. |
+| Warrior | Keeps the stance and gear dependent attacks. Fury can use Bloodthirst. No scheduled potion or Shield Wall. |
+| Warlock | Uses trained Drain Life, replacing a trailing Shadow Bolt when possible. The channel guard prevents repeated presses from cancelling it. |
+
+**Druid setup.** Keep Auto Self Cast, Auto Unshift and Return enabled. The addon reads those settings and leaves them unchanged. Without the needed settings or trained spells the scheduled heal may be omitted. Check **/zfsseq** before combat. A scheduled spell can land early or late and can refresh an active HoT. The addon never reads an aura to decide the next cast. Most healing cycles reset on combat changes or 15 seconds without a press. Combo builders and damage-only plans reset on target changes, combat changes or six idle seconds.
+
+Check **/zfscosts** before the pull. Cycle mana includes one return shift when applicable. Add prep, opening damage and an emergency reserve for the first pull. Estimates use the current spell costs and exclude regeneration. Procs, missed casts and interruptions can change actual consumption. No budget can stop an already armed sequence spending mana in combat.
+
+## Base plans and original hover controls
+
 Open **/zfsflow** or **Class and key → Rotation studio** out of combat. Check the talent group and displayed spec before a pull. On zone entry and talent changes the addon evaluates active talent points, then spec name or learned signature abilities where available. Talent definition numbers follow Forever build 70938, cross-checked with CheapUpgrades and [WoWSims Forever](https://github.com/wowsims/forever). No additional talent addon is required. A tie, new game build or hybrid setup can produce an estimate. Previous and Next preview another profile. Apply saves an eligible plan for your group. Choose Cat or Bear for Feral.
 
 **Custom rotations survive entry and respecs.** Only the recommendation refreshes. Missing custom steps are skipped without deleting them. If none can be used the attack stops. Defaults shows a preview. Applying Defaults deliberately replaces that spec’s edits. Spec edits are shared between groups using the same profile. The editor changes neither talents nor equipment.
