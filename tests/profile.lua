@@ -24,6 +24,7 @@ ZFSoloGuide.incomplete=true
 check(ZFSoloGuide.packCue(0,0,false)=="Check pack","unknown pack called single")
 ZFSoloGuide.incomplete=false
 if cls=="DRUID" and index<=2 then check(not hasSpell(3,"/cast Barkskin"),"rescue lost to GCD") end
+check(has(tile(1).notice:GetText(),"alone will not heal"),"missing recovery warning")
 local baseline=damage()
 if cls=="DRUID" then
  check(has(baseline,"[@mouseover,combat,harm,nodead] reset=4 Moonfire,Insect Swarm")== (index==1),"paired Balance hover")
@@ -40,6 +41,10 @@ for i=1,5 do
  end
 end
 local start=tile(1).attr.zfpull
+if cls=="DRUID" and index<=2 then
+ check(has(start,"[harm,nodead] Wrath") and not has(start,"Moonfire"),"double Moonfire opener")
+ check(has(tile(3).message:GetText(),"Stand still"),"missing cast warning")
+end
 if prep=="-" then check(start==tile(1).attr.zffight,"unexpected opener")
 else
  local offset=1

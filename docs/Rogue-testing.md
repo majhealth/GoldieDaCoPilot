@@ -1,5 +1,5 @@
 # Rogue beta test
-Download [the addon ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.14/ZulFarrakSolo-0.1.0-beta.14.zip) and extract it into World of Warcraft/_forever_/Interface/AddOns. Check for ZulFarrakSolo/ZulFarrakSolo.toc directly inside AddOns. You do not need a developer account or the author's personal addons. Add Dungeon Maps Navigation for route testing. Use an English Forever client.
+Download [the addon ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.15/ZulFarrakSolo-0.1.0-beta.15.zip) and extract it into World of Warcraft/_forever_/Interface/AddOns. Check for ZulFarrakSolo/ZulFarrakSolo.toc directly inside AddOns. You do not need a developer account or the author's personal addons. Add Dungeon Maps Navigation for route testing. Use an English Forever client.
 
 1. Type `/zfs menu`. Check the minimap button and shopping list. Hide it and click the ZF button to reopen it.
 2. Run `/zfs supplies`. Set targets for a bandage you can use and a healing potion. The starting suggestions are five Heavy Runecloth Bandages and three Superior Healing Potions. Turn unused targets off. Check only ranks you permit. Try one target above your current stock. Verify the deficit. No purchase is required.

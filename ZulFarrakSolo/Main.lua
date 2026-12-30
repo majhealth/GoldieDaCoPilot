@@ -1760,6 +1760,12 @@ do
   if #rows==0 then return nil end
   local attack=compile(i,{steps=a.steps,ward=false})
   if not attack then return nil end
+  -- Combat starts a fresh sequence. Pull with a direct spell so the first
+  -- combat press does not immediately overwrite the opening Moonfire.
+  if class=="DRUID" and i<=2 and not a.custom and a.steps[1]=="Moonfire"
+     and attack:find("Wrath",1,true) and trained("Wrath") then
+   attack="/cast [harm,nodead] Wrath"
+  end
   -- Delay melee auto-attack until the first actual melee ability.
   attack=attack:gsub("/startattack %[%w+,nodead%]\n","")
   local prefix=table.concat(rows,"\n").."\n"
@@ -2261,6 +2267,34 @@ do
   end
   return true
  end
+ -- Separate, non-interactive text. A health curve can color a warning
+ -- even when the value cannot be read by Lua or used for secure actions.
+ local function cueCurve(i)
+  if not (C_CurveUtil and C_CurveUtil.CreateColorCurve and Enum.LuaCurveType) then return end
+  local c=C_CurveUtil.CreateColorCurve()
+  c:SetType(Enum.LuaCurveType.Step)
+  local clear=CreateColor(1,1,1,0)
+  c:AddPoint(0,clear)
+  if i==3 then
+   c:AddPoint(.000001,CreateColor(1,.23,.15,1))
+   c:AddPoint(opts.crit/100+.0001,clear)
+  else
+   c:AddPoint(opts.crit/100+.0001,CreateColor(.3,1,.7,1))
+   c:AddPoint(opts.hp/100+.0001,clear)
+  end
+  return c
+ end
+ local function updateCue(b,i,idx,hot)
+  local t=b.message
+  if not t then return end
+  if not InCombatLockdown() or (i==2 and hot) then t:Hide() return end
+  if b.messageCurve and UnitHealthPercent then
+   local c=UnitHealthPercent("player",true,b.messageCurve)
+   t:SetTextColor(c:GetRGBA())
+  elseif idx~=i then t:Hide() return
+  else t:SetTextColor(1,i==3 and .25 or 1,.35,1) end
+  t:Show()
+ end
  local function tint()
   if not active then return end
   local hot,seconds=hotStatus()
@@ -2305,6 +2339,7 @@ do
    end
   end
   for i,b in ipairs(tiles) do
+   if b.message and not pcall(updateCue,b,i,idx,hot) then b.message:Hide() end
    if b:IsMouseOver() then b.bg:SetColorTexture(.07,.35,.45,1)
    elseif i==4 and not pot then b.bg:SetColorTexture(.035,.075,.11,.98)
    elseif not ok and hot and i==2 then b.bg:SetColorTexture(.035,.075,.11,.98)
@@ -2396,6 +2431,18 @@ do
     b.hint=b.hint..(price and "  •  "..price.." mana" or "").."  /  Leaves form even if short"
    end
    if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action").."   /   Hover + "..opts.key end
+   if i==2 or i==3 then
+    if not b.message then
+     b.message=b:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
+     b.message:SetPoint("CENTER",UIParent,"CENTER",0,-115)
+     b.message:SetShadowOffset(1,-2)
+    end
+    b.message:Hide()
+    local valid,c=pcall(cueCurve,i)
+    b.messageCurve=valid and c or nil
+    local still=icons[i]=="Regrowth" or icons[i]=="Healing Touch"
+    b.message:SetText("Click "..label[i].."  •  "..icons[i]..(still and "  •  Stand still" or ""))
+   end
    local success,curve=pcall(buildColor,i==5 and 1 or i)
    b.curve=success and curve or nil
    if i==1 or i==5 then
@@ -2406,6 +2453,14 @@ do
    end
    b:SetAttribute("hotkey",opts.key)
    if i==1 then
+    if not b.notice then
+     b.notice=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+     b.notice:SetShadowOffset(1,-2)
+     b.notice:SetTextColor(1,.8,.37,1)
+    end
+    b.notice:ClearAllPoints()
+    b.notice:SetPoint("CENTER",UIParent,"CENTER",x,y-262)
+    b.notice:SetText(opts.key.." alone will not heal at low health")
     armAttack(b,main,opening)
     b.baseHint,b.baseLabel,b.baseTexture=b.hint,b.txt:GetText(),b.icon:GetTexture()
     b.shiftTexture=b.returnSpell and C_Spell.GetSpellTexture(b.returnSpell) or nil
@@ -2618,7 +2673,7 @@ do
    end
    table.insert(UISpecialFrames,"ZFSoloKeySettings")
   end
-  menu.intro:SetText("Hover a support tile and tap "..opts.key..". For normal attacks keep the pointer clear of tiles and enemy units.")
+  menu.intro:SetText("Hover a support tile and tap "..opts.key..". Health warnings never switch attacks to heals.")
   local low=shortages()
   menu.mode:SetText(opts.mode==4 and plans[class][selected][1] or modes[class][opts.mode or 1])
   menu.stock:SetText(low[1] and ("|cffffbc62"..low[1].."|r") or stock)
@@ -2626,7 +2681,7 @@ do
   menu.keyInfo:SetText("Letters, numbers and F1 to F12. Existing bindings are preserved.")
   local values={opts.hp.."%",heals[opts.heal],opts.crit.."%",heals[opts.rescue],opts.mp.."%",opts.ward and "On" or "Off"}
   for i,v in ipairs(values) do menu.rows[i]:SetText(v) end
-  menu.status:SetText("|cff9ab4c8Left or right click a row to adjust out of combat.|r\n\n"..(active and "|cff56dfc6"..opts.key.." ready|r" or opts.key.." inactive").."     "..(pot and C_Item.GetItemInfo(pot) or "No mana potion"))
+  menu.status:SetText("|cff9ab4c8Left or right click a row to adjust out of combat.|r\n\n"..(active and "|cff56dfc6"..opts.key.." active • manual recovery|r" or opts.key.." inactive").."     "..(pot and C_Item.GetItemInfo(pot) or "No mana potion"))
   menu:Show()
  end
  SLASH_ZFSOLOCHECK1="/zfscheck"
