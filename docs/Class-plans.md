@@ -1,0 +1,17 @@
+# Solo class plans
+
+Open **Class and key**, then click **Attack plan** to cycle choices outside combat. Hover it for the actual commands. Use `/zfscheck` out of combat to print the selected spells. Only actions found in the spellbook are included. The initial plan is a starting point for testing. Talent, equipment, range, target life, resource generation and defensive cooldowns all matter. No plan is guaranteed optimal.
+
+| Class | First plan | Manual checks |
+| --- | --- | --- |
+| [Druid](https://www.icy-veins.com/wow-forever/balance-druid-ranged-dps-pve-rotation-cooldowns-abilities) | Moonfire and learned Insect Swarm, then two rounds of Wrath and two Starfires each. | This assumes Eclipse. For low mana, no Eclipse or frequent movement, switch to the Wrath alternatives. Use Regrowth and Healing Touch where safe. |
+| [Rogue](https://www.icy-veins.com/wow-forever/combat-rogue-melee-dps-pve-rotation-cooldowns-abilities) | Sinister Strike, Slice and Dice, build and Eviscerate. | Shank and interrupts are manual. Short pull skips the buff. Check combo points after misses. Choose Evasion or a bandage and approve potions separately. |
+| [Mage](https://www.icy-veins.com/wow-forever/frost-mage-ranged-dps-pve-rotation-cooldowns-abilities) | Frostbolt for control. Fireball alternative. | Use Ice Lance on appropriate procs. Choose Ice Barrier and Ice Block where trained. |
+| [Hunter](https://www.icy-veins.com/wow-forever/beast-mastery-hunter-leveling/) | Pet attack and Auto Shot with Sting and Arcane Shots. | Keep your pet alive. Use the second mode for mana conservation. A shot on cooldown waits. |
+| [Paladin](https://www.icy-veins.com/wow-forever/retribution-paladin-melee-dps-pve-rotation-cooldowns-abilities) | Holy Strike and Judgement with melee. | Maintain your preferred seal and handle AoE separately. Flash of Light and Divine Shield serve different purposes. |
+| [Priest](https://www.icy-veins.com/wow-forever/shadow-priest-ranged-dps-pve-rotation-cooldowns-abilities) | Shadow Word: Pain, Vampiric Embrace and Mind Flay. | Time Mind Blast yourself. Check Shadowform before healing. Shield first and use Flash Heal if possible. |
+| [Warlock](https://www.icy-veins.com/wow-forever/affliction-warlock-ranged-dps-pve-rotation-cooldowns-abilities) | Corruption, Bane of Agony and Siphon Life with Wrack when learned. | Switch to Drain Life for attrition. Prepare an allowed Healthstone. Life Tap remains manual. |
+| [Warrior](https://www.icy-veins.com/wow-forever/fury-warrior-melee-dps-pve-rotation-cooldowns-abilities) | Melee plus Bloodthirst or Mortal Strike when learned. | Manage rage and cleave manually. Shield Wall has equipment requirements. Use an approved potion or bandage when safe. |
+| [Shaman](https://www.icy-veins.com/wow-forever/elemental-shaman-ranged-dps-pve-rotation-cooldowns-abilities) | Flame Shock and Lightning Bolt. | Choose totems and chain casts manually to avoid extra pulls. Keep mana for healing. |
+
+The third plan is a simple fallback. A fixed sequence waits if the next action cannot succeed. Change target, leave combat or pause six seconds to reset sequences. No automatic substitution based on cooldowns or procs. Fight-specific instructions take precedence. Hostile mouseover changes what your key casts over any living enemy in combat. Leave it off on Rogue and Hunter for the longer sequences. All classes should move the cursor clear for their selected target. A defensive spell, pet heal, bandage, and self-heal are not interchangeable.

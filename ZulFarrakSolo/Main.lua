@@ -1,0 +1,2168 @@
+-- English WoW Forever client. Optional integrations read local history only.
+local function data()
+ ZFSoloLog=ZFSoloLog or {}
+ local db=ZFSoloLog
+ db.history=db.history or {}
+ db.resets=db.resets or {}
+ db.entries=db.entries or {}
+ return db
+end
+local function window(t,now)
+ for i=#t,1,-1 do if now-t[i]>=3600 then table.remove(t,i) end end
+ return #t,math.max(0,3600-(now-(t[1] or now-3600)))
+end
+local function otherTracker()
+ local a=ForeverAIOCharDB and ForeverAIOCharDB.instances
+ if type(a)=="table" then return a end
+end
+local function copyStart(a,now)
+ local c=a and a.current
+ if c and c.id==209 and c.counted and type(c.start)=="number" and c.start>0 and c.start<=now then return c.start end
+end
+local function importHistory(db,now)
+ local a=otherTracker()
+ local r=db.history[1]
+ local started=copyStart(a,now)
+ if r and r.id==db.openRun and started and started>=(db.lastReset or 0) and not r.anchored and started<=r.started+12 then
+  for i,t in ipairs(db.entries) do
+   if t==r.started then table.remove(db.entries,i) break end
+  end
+  r.anchored=started
+  if now-started<3600 then
+   local exists=false
+   for _,v in ipairs(db.entries) do if math.abs(v-started)<3 then exists=true end end
+   if not exists then table.insert(db.entries,started) end
+  end
+ end
+ local function add(t,tolerance)
+  if type(t)~="number" or t>now or now-t>=3600 then return end
+  for _,v in ipairs(db.entries) do if math.abs(t-v)<=tolerance then return end end
+  table.insert(db.entries,t)
+ end
+ if a then
+  for _,v in ipairs(a.entries or {}) do
+   if v.id==209 then add(v.t,2) end
+  end
+ end
+ local it=NaowhForever and NaowhForever.InstanceTracker
+ if it and it.HourEntries and (not it.Enabled or it.Enabled()) then
+  local ok,list=pcall(it.HourEntries)
+  if ok and type(list)=="table" then
+   for _,v in ipairs(list) do if v.map==209 then add(v.at,12) end end
+  end
+ end
+ table.sort(db.entries)
+end
+local function capacity()
+ local db=data()
+ local now=time()
+ if db.checkedAt~=now then
+  pcall(importHistory,db,now)
+  db.checkedAt=now
+ end
+ local n,wait=window(db.entries,now)
+ local resets=window(db.resets,now)
+ if n>5 then wait=math.max(0,db.entries[n-4]+3600-now) end
+ return n,wait,resets,math.max(0,5-n)
+end
+local function newEntry(db,at,gold)
+ local r=db.history[1]
+ local seen=copyStart(otherTracker(),at)
+ if r and r.anchored and seen and seen>r.anchored+2 then db.openRun=nil end
+ db.checkedAt=nil
+ if not r or not db.openRun or r.id~=db.openRun or (at-(r.last or 0))>=3600 then
+  db.serial=(db.serial or 0)+1
+  r={id=db.serial,started=at,raw=0,sold=0,vendor=0,seconds=0,trace={}}
+  db.openRun=r.id
+  table.insert(db.entries,at)
+  table.insert(db.history,1,r)
+  db.history[51]=nil
+  if db.history[4] then db.history[4].trace=nil end
+ end
+ r.trace=r.trace or {}
+ r.baseCash=r.raw r.baseTime=r.seconds r.time=at r.start=gold r.last=at
+ return r
+end
+local function confirmReset(db,now)
+ if db.lastReset and now-db.lastReset<2 then return end
+ db.lastReset=now
+ db.openRun=nil
+ table.insert(db.resets,now)
+end
+local function recordSale(id,v)
+ if not id then return end
+ for _,r in ipairs(data().history) do
+  if r.id==id then r.sold=(r.sold or 0)+v return end
+ end
+end
+local function earned(r)
+ return (r.raw or 0)+(r.sold or 0)
+end
+local function zfMoney(c)
+ return string.format("%dg %02ds %02dc", math.floor(c/10000),math.floor(c/100)%100,c%100)
+end
+local ZFV={}
+do
+ local f=CreateFrame("Frame")
+ local db,tracking,known,requests,added,ready,open,seq=nil,false,{},{},{},false,false,0
+ local function guid(b,s)
+  if not C_Item.GetItemGUID or not ItemLocation then return end
+  local loc=ItemLocation:CreateFromBagAndSlot(b,s)
+  if C_Item.DoesItemExist(loc) then return C_Item.GetItemGUID(loc) end
+ end
+ local function scan(fn)
+  for b=0,5 do
+   for s=1,C_Container.GetContainerNumSlots(b) or 0 do
+    local i=C_Container.GetContainerItemInfo(b,s)
+    if i and i.itemID then
+     local g=guid(b,s)
+     if g and fn(g,i,b,s) then return end
+    end
+   end
+  end
+ end
+ local function rememberEquipment()
+  for n=1,19 do
+   local loc=ItemLocation:CreateFromEquipmentSlot(n)
+   if C_Item.DoesItemExist(loc) then
+    local g=C_Item.GetItemGUID(loc)
+    if g then known[g]=true db.items[g]=nil added[g]=nil end
+   end
+  end
+ end
+ local function fresh()
+  if not db or not tracking then return end
+  rememberEquipment()
+  local now=GetTime()
+  local changed=false
+  scan(function(g,i,b,s)
+   if not known[g] then
+    if ready then added[g]=now end
+    known[g]=true
+   end
+   local id=i.itemID
+   local r=requests[id]
+   if r and now-r.at<4 and added[g] and math.abs(added[g]-r.at)<4 and not db.items[g] and i.stackCount<=r.n then
+    db.items[g]={id=id,n=i.stackCount,at=time(),run=data().openRun}
+    r.n=r.n-i.stackCount
+    added[g]=nil
+    if r.n==0 then requests[id]=nil end
+    changed=true
+   end
+   local m=db.items[g]
+   if m and (m.id~=id or m.n~=i.stackCount) then db.items[g]=nil changed=true end
+  end)
+  ready=true
+  if changed and not InCombatLockdown() and EUI_Bags and EUI_Bags:IsShown() and EUI_Bags.RefreshInventory then EUI_Bags:RefreshInventory() end
+ end
+ local patterns={}
+ for _,fmt in ipairs({LOOT_ITEM_SELF_MULTIPLE,LOOT_ITEM_SELF}) do
+  local p=fmt:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])","%%%1")
+  patterns[#patterns+1]="^"..p:gsub("%%%%s","(.+)"):gsub("%%%%d","(%%d+)").."$"
+ end
+ local function receipt(msg)
+  if not ready or not tracking or select(8,GetInstanceInfo())~=209 or (issecretvalue and issecretvalue(msg)) then return end
+  for _,pat in ipairs(patterns) do
+   local link,n=msg:match(pat)
+   local id=link and tonumber(link:match("|Hitem:(%d+)"))
+   if id then
+    local r=requests[id]
+    local now=GetTime()
+    requests[id]={n=(tonumber(n) or 1)+(r and now-r.at<4 and r.n or 0),at=now}
+    C_Timer.After(.18,fresh)
+    return
+   end
+  end
+ end
+ local function assess(g,i,b,s)
+  local r=db and db.items[g]
+  if not r or not i or r.id~=i.itemID or r.n~=i.stackCount then return end
+  local id,link=i.itemID,i.hyperlink
+  if not link or i.hasNoValue or i.isLocked then return "hold" end
+  local cm,bags=EUI_CategoryManager,EUI_Bags
+  if cm or bags then
+   if not (cm and bags and bags.IsItemProtected and bags.IsItemPinned and bags.PinnedItems) then return "hold" end
+  if bags.IsItemProtected(id) or bags.IsItemPinned(bags.PinnedItems(),link,id) or cm:IsJunkBlocked(id) then return "hold" end
+  local gear=cm:GetSetGearLookup()
+  if not gear or gear[b*1000+s] then return "hold" end
+  end
+  local locks=NaowhForever and NaowhForever.AccountSettings and NaowhForever.AccountSettings().bagsLocked
+  if locks and locks[id] then return "hold" end
+  if b==0 then
+   if C_Container.GetBackpackSellJunkDisabled() then return "hold" end
+  elseif C_Container.GetBagSlotFlag(b,Enum.BagSlotFlags.ExcludeJunkSell) then return "hold" end
+  local q=C_Container.GetContainerItemQuestInfo and C_Container.GetContainerItemQuestInfo(b,s)
+  if q and (q.isQuestItem or q.questID or q.isActive) then return "hold" end
+  local ref=C_Container.GetContainerItemPurchaseInfo(b,s,false)
+  if ref and (ref.refundSeconds or 0)>0 then return "hold" end
+  local name,_,quality,_,_,_,_,_,_,_,price,c,sc,bind=C_Item.GetItemInfo(link)
+  if not name or not price or price<=0 or not quality or not c then return "hold" end
+  if c==12 or c==13 or c==9 or c==7 or c==3 or c==1 or c==11 or c==17 or c==18 or bind==4 or quality>=4 then return "hold" end
+  if not cm and quality~=0 then return "hold" end
+  local a=cm and cm:GetAssignment(id)
+  if a=="Custom_1" or a=="Custom_2" or a=="Custom_3" then return "hold" end
+  if quality==0 or ((c==2 or c==4) and (quality<2 or (bind==1 and i.isBound==true))) or
+    (quality==1 and (c==0 or c==6 or (c==15 and sc==0)) and bind==0) then
+   return "vendor",price*i.stackCount
+  end
+  return "hold"
+ end
+ function ZFV.category(id,b,s)
+  if not db or not next(db.items) or not b or not s or b<0 or b>5 then return end
+  local g=guid(b,s)
+  if not g or not db.items[g] or db.items[g].id~=id then return end
+  local ok,kind=pcall(assess,g,C_Container.GetContainerItemInfo(b,s),b,s)
+  return ok and kind or "hold"
+ end
+ local function valid(token)
+  return db and not db.pause and open and token==seq and MerchantFrame and MerchantFrame:IsShown()
+   and (not MerchantFrame.selectedTab or MerchantFrame.selectedTab==1) and not InCombatLockdown()
+   and not CursorHasItem() and not IsShiftKeyDown() and not UnitIsDeadOrGhost("player")
+ end
+ local merchant,busy,refresh
+ local function sell(token,approved)
+  if not valid(token) then return end
+  busy=token
+  merchant:SetText("Selling ZF loot...")
+  local seen,total,count={},0,0
+  local function finish()
+   if busy==token then busy=nil refresh() end
+   if count>0 then print("ZF Solo: "..count.." stacks sold for "..zfMoney(total)) end
+  end
+  local function step()
+   if not valid(token) or not EUI_Bags or EUI_Bags._junkSelling then finish() return end
+   local sent=false
+   scan(function(g,i,b,s)
+    if not approved[g] or seen[g] or not db.items[g] then return end
+    local ok,kind,price=pcall(assess,g,i,b,s)
+    if not ok or kind~="vendor" or approved[g]~=price then return end
+    local again=C_Container.GetContainerItemInfo(b,s)
+    if not again or again.isLocked or again.itemID~=i.itemID or again.stackCount~=i.stackCount or not valid(token) or guid(b,s)~=g then return end
+    seen[g]=true
+    sent=true
+    local origin=db.items[g].run
+    local before=GetMoney()
+    C_Container.UseContainerItem(b,s)
+    local tries=0
+    local function settle()
+     tries=tries+1
+     if guid(b,s)~=g and GetMoney()-before>=price then
+      db.items[g]=nil
+      recordSale(origin,price)
+      total=total+price count=count+1
+      table.insert(db.sales,1,{run=origin,id=i.itemID,link=i.hyperlink,n=i.stackCount,copper=price,at=time()})
+      db.sales[101]=nil
+      C_Timer.After(.12,step)
+     elseif tries<9 and valid(token) then C_Timer.After(.12,settle)
+     else finish() end
+    end
+    C_Timer.After(.15,settle)
+    return true
+   end)
+   if not sent then finish() end
+  end
+  step()
+ end
+ local review,selected,page,draw,previewOnly
+ local function totals(list,chosen)
+  local count,copper,approved=0,0,{}
+  for _,r in ipairs(list) do
+   if chosen[r.g]==r.price then
+    count=count+1 copper=copper+r.price approved[r.g]=r.price
+   end
+  end
+  return count,copper,approved
+ end
+ local function inventoryList()
+  local list={}
+  scan(function(g,i,b,s)
+   if not db.items[g] then return end
+   local ok,k,v=pcall(assess,g,i,b,s)
+   if ok and k=="vendor" then
+    list[#list+1]={g=g,link=i.hyperlink,n=i.stackCount,price=v}
+   end
+  end)
+  return list
+ end
+ local function makeReview()
+  review=CreateFrame("Frame","ZFSoloReview",UIParent)
+  review:SetSize(498,446)
+  review:SetPoint("CENTER")
+  review:SetFrameStrata("DIALOG")
+  review:EnableMouse(true)
+  review:Hide()
+  table.insert(UISpecialFrames,"ZFSoloReview")
+  local function bg(b,r,g,bl)
+   local t=b:CreateTexture(nil,"BACKGROUND")
+   t:SetAllPoints() t:SetColorTexture(r,g,bl,1)
+  end
+  bg(review,.014,.034,.058)
+  local function txt(b,x,y,w,font)
+   local t=b:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
+   t:SetPoint("TOPLEFT",x,-y) t:SetWidth(w) t:SetJustifyH("LEFT") t:SetWordWrap(false)
+   return t
+  end
+  local function button(x,y,w,h,label,fn,accent)
+   local b=CreateFrame("Button",nil,review)
+   b:SetPoint("TOPLEFT",x,-y) b:SetSize(w,h)
+   b:SetNormalFontObject("GameFontHighlight") b:SetText(label)
+   b:SetScript("OnClick",fn)
+   bg(b,.04,accent and .35 or .09,accent and .3 or .13)
+   local t=b:CreateTexture(nil,"HIGHLIGHT") t:SetAllPoints() t:SetColorTexture(.2,.85,.79,.13)
+   return b
+  end
+  txt(review,20,19,440,"GameFontNormalLarge"):SetText("|cff56dfc6ZF|r   |cffffffffReview vendor sale|r")
+  txt(review,20,50,458):SetText("Uncheck anything you want to keep. Only checked stacks sell.")
+  local rows={}
+  for i=1,8 do
+   local b=button(20,80+32*(i-1),458,29,"",function(self)
+    local r=self.record
+    if r then if self.checked then selected[r.g]=false else selected[r.g]=r.price end
+     draw()
+    end
+   end)
+   b.box=txt(b,9,8,24)
+   b.name=txt(b,39,8,266)
+   b.price=txt(b,310,8,137) b.price:SetJustifyH("RIGHT")
+   b:SetScript("OnEnter",function(self)
+    if self.record and not previewOnly then GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetHyperlink(self.record.link) end
+   end)
+   b:SetScript("OnLeave",function() GameTooltip:Hide() end)
+   rows[i]=b
+  end
+  local prev=button(20,348,39,24,"<",function()page=page-1 draw()end)
+  local pages=txt(review,70,354,65)
+  local more=button(135,348,39,24,">",function()page=page+1 draw()end)
+  local total=txt(review,176,353,302) total:SetJustifyH("RIGHT")
+  button(20,390,116,35,"Cancel",function()review:Hide()end)
+  local confirm=button(218,390,260,35,"Sell checked stacks",function()
+   if previewOnly or busy or not valid(seq) then return end
+   local n,_,approved=totals(inventoryList(),selected)
+   if n==0 then draw() return end
+   review:Hide()
+   sell(seq,approved)
+  end,true)
+  draw=function()
+   local list=previewOnly or inventoryList()
+   local max=math.max(1,math.ceil(#list/8))
+   page=math.min(max,math.max(1,page))
+   for i,b in ipairs(rows) do
+    local r=list[(page-1)*8+i]
+    b.record=r b:SetShown(r~=nil)
+    if r then
+     b.checked=selected[r.g]==r.price
+     b.box:SetText(b.checked and "|cff56dfc6[X]|r" or "[  ]")
+     b.name:SetText(r.n.." x  "..r.link)
+     b.price:SetText(zfMoney(r.price))
+    end
+   end
+   pages:SetText(page.." / "..max)
+   prev:SetEnabled(page>1) more:SetEnabled(page<max)
+   local n,v=totals(list,selected)
+   total:SetText(n.." checked     |cffffd58e"..zfMoney(v).."|r")
+   confirm:SetEnabled(not previewOnly and n>0 and valid(seq) and not busy)
+   confirm:SetText(previewOnly and "Preview only" or "Sell checked stacks")
+  end
+ end
+ local function showReview(demo)
+  if not review then makeReview() end
+  previewOnly=demo
+  selected={} page=1
+  for _,r in ipairs(demo or inventoryList()) do selected[r.g]=r.price end
+  draw() review:Show()
+ end
+ refresh=function()
+  if not open or busy then return end
+  if not merchant and not next(db.items) then return end
+  if not merchant then
+   merchant=CreateFrame("Button","ZFSoloMerchant",UIParent)
+   merchant:SetPoint("TOPLEFT",MerchantFrame,"BOTTOMLEFT",16,-4)
+   merchant:SetClampedToScreen(true)
+   merchant:SetFrameStrata("DIALOG")
+   merchant:SetSize(306,34)
+   merchant:SetNormalFontObject("GameFontHighlight")
+   local bg=merchant:CreateTexture(nil,"BACKGROUND")
+   bg:SetAllPoints() bg:SetColorTexture(.015,.15,.17,1)
+   local hl=merchant:CreateTexture(nil,"HIGHLIGHT")
+   hl:SetAllPoints() hl:SetColorTexture(.1,.8,.67,.25)
+   merchant:SetScript("OnClick",function()
+    if busy or not valid(seq) then return end
+    showReview(nil)
+   end)
+  end
+  local n,value=0,0
+  scan(function(g,i,b,s)
+   if db.items[g] then
+    local ok,k,v=pcall(assess,g,i,b,s)
+    if ok and k=="vendor" then n=n+1 value=value+v end
+   end
+  end)
+  merchant:SetText(db.pause and "ZF sales paused" or (n>0 and ("Review ZF loot    "..n.." stacks    "..zfMoney(value)) or "No eligible ZF loot"))
+  merchant:SetEnabled(n>0 and not db.pause)
+  merchant:Show()
+  if review and review:IsShown() and not previewOnly then draw() end
+ end
+ local queued=false
+ local function later()
+  if queued then return end
+  queued=true
+  C_Timer.After(.15,function() queued=false fresh() end)
+ end
+ for _,e in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","CHAT_MSG_LOOT","BAG_UPDATE_DELAYED","PLAYER_EQUIPMENT_CHANGED","MERCHANT_SHOW","MERCHANT_CLOSED"}) do f:RegisterEvent(e) end
+ f:SetScript("OnEvent",function(_,e,msg)
+  if e=="PLAYER_ENTERING_WORLD" then
+   data()
+   ZFSoloLog.zfVendor=ZFSoloLog.zfVendor or {items={},sales={}}
+   db=ZFSoloLog.zfVendor
+   tracking=select(8,GetInstanceInfo())==209
+   known,added,requests,ready={},{},{},false
+   if tracking then fresh() end
+   for g,r in pairs(db.items) do if time()-(r.at or 0)>604800 then db.items[g]=nil end end
+  elseif e=="PLAYER_LEAVING_WORLD" or e=="MERCHANT_CLOSED" then
+   open=false seq=seq+1 busy=nil
+   if merchant then merchant:Hide() end
+   if review then review:Hide() end
+   if e=="PLAYER_LEAVING_WORLD" then tracking=false end
+  elseif db then
+   if e=="MERCHANT_SHOW" then
+    seq=seq+1
+    open=true busy=nil
+    C_Timer.After(1.8,refresh)
+    refresh()
+   elseif e=="BAG_UPDATE_DELAYED" and open then refresh()
+   elseif e=="CHAT_MSG_LOOT" then receipt(msg)
+   elseif e=="PLAYER_EQUIPMENT_CHANGED" then rememberEquipment()
+   elseif tracking then later() end
+  end
+ end)
+ SLASH_ZFSOLOV1="/zfsvendor"
+ SlashCmdList.ZFSOLOV=function(arg)
+  if not db then return end
+  if arg=="preview" then showReview({{g=1,link="Sample armor",n=1,price=12345},{g=2,link="Sample trinket",n=2,price=3750}}) return end
+  if arg=="off" then db.pause=true seq=seq+1 elseif arg=="on" then db.pause=nil end
+  if open then refresh() end
+  local n,h,v=0,0,0
+  scan(function(g,i,b,s)
+   if db.items[g] then
+    local ok,k,price=pcall(assess,g,i,b,s)
+    if ok and k=="vendor" then n=n+1 v=v+price else h=h+1 end
+    if arg=="list" then print((i.hyperlink or i.itemID).." x"..i.stackCount.."  "..(ok and k or "hold")) end
+   end
+  end)
+  print("ZF Solo vendor "..(db.pause and "paused" or "click to sell").." | "..n.." stacks, "..zfMoney(v).." | "..h.." held | "..(tracking and ready and "ZF tracking" or "outside ZF"))
+  if arg=="sales" then for i,r in ipairs(db.sales) do if i<=10 then print(date("%m/%d %H:%M",r.at).."  "..(r.link or r.id).." x"..r.n.." "..zfMoney(r.copper)) end end end
+ end
+end
+
+do
+-- Map-space landmarks and a simplified entrance run. Single points are bearings.
+local entrance={1516,2908,1532,2842,1540,2768,1547,2695,1554,2621,1580,2555,1585,2479,1561,2407,1536,2338,1532,2266,1494,2215,1458,2150,1436,2081,1427,2013,1465,1967,1536,1973,1608,1968,1581,1906,1539,1849,1493,1794,1530,1734,1586,1723,1657,1729,1711,1708,1786,1708,1850,1706}
+local exit={}
+for i=27,1,-2 do exit[#exit+1]=entrance[i] exit[#exit+1]=entrance[i+1] end
+local paths={entrance,{1850,1706,1711,1708,1586,1723,1530,1734,1493,1794,1462,1767},
+ {1462,1767,1412,1755,1385,1700,1332,1661,1275,1634,1215,1589,1165,1576,1166,1507},
+ {1166,1507,1166,1575},{1162,1871},{1158,1871},{850,1947},{850,1947,853,1934,814,1943,774,1943},exit}
+local steps={
+ {"Antu'sul",8127,"Clear the ravine first. Fight on cleared ground.\nKill wards, then servants before Petrify."},
+ {"Theka",7272,"Avoid fresh scarabs. Stop Fevered Plague.\nTransform blocks physical and shadow damage."},
+ {"Zum'rah",7271,"Stay clear of graves. Break the summoning ward.\nStop Healing Wave, then Shadow Bolt Volley."},
+ {"Wall jump",0,"Mount on the block. Mark before jumping late.\nDismount midair. Save on the terrace."},
+ {"Ruuzlu",7797,"Clear the terrace patrol first. Pull at full health.\nKill Ruuzlu first. Stay above Execute range."},
+ {"Chief Ukorz",7267,"Keep distance from Wide Slash. Defend on\nEnrage. Loot both, then drop toward the pool."},
+ {"Velratha",7795,"Isolate the patrol before ringing the gong.\nStop heals and volleys. Break the ward."},
+ {"Gahz'rilla",7273,"Bring the mallet. Pull under the arch for Slam.\nTop off before Freeze Solid. Stop Icicle."},
+ {"Exit",0,"Ride south to the entrance. Check rare spawns.\nLeave the instance before resetting."}
+}
+local class=select(2,UnitClass("player"))
+local tips={
+ DRUID={"Bash in Bear Form if ready","Use Wrath through Transform","Use Barkskin before heavy hits"},
+ MAGE={"Counterspell the priority cast","Use Frostbolt through Transform","Nova, then Blink to open space"},
+ PALADIN={"Stun with Hammer of Justice","Use Holy damage through Transform","Use Divine Shield to recover"},
+ WARLOCK={"Spell Lock with a Felhunter","Use fire through Transform","Keep your pet on the pack"},
+ HUNTER={"Use Scatter Shot if trained","Use Arcane Shot through Transform","Mend Pet before burst damage"},
+ ROGUE={"Kick in melee range","Focus scarabs during Transform","Use Evasion against melee pressure"},
+ WARRIOR={"Pummel or Shield Bash if ready","Focus scarabs during Transform","Use Shield Wall with a shield"},
+ SHAMAN={"Earth Shock the priority cast","Use lightning through Transform","Slow the pack with Earthbind"},
+ PRIEST={"Silence if trained or break sight","Use Smite through Transform","Shield before casting a heal"}
+}
+local tip=tips[class] or {"Stop casts where possible","Avoid physical and shadow damage","Use a defensive early"}
+local clockText,combatCard,headline,detail,tag,vitals,options,rateText
+local pulse=0
+local dashboard
+local frame=CreateFrame("Frame")
+local panel,title,note,nav,mark,save,nextBtn,plot,dot
+local db,step,live,preview,owned,run,baseline,delta,paused
+local last,candidate,air,elapsed,slow=nil,nil,false,0,0
+local function label(x,y,w,font)
+ local t=panel:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
+ t:SetPoint("TOPLEFT",x,-y)
+ t:SetWidth(w)
+ t:SetJustifyH("LEFT")
+ return t
+end
+local function pos()
+ local l=DungeonNavLocator
+ if not l or not DungeonNavData or not DungeonNavData[209] or not l.IsRunning() then return end
+ local x,y,z,face,age,_,err=l.Shown()
+ if not x or age>1.5 or not err or err>6 then return end
+ local a,b,c,_,rawAge,_,spread=l.Get()
+ local f=(GetPlayerFacing and GetPlayerFacing()) or face
+ if not f then return end
+ local t=DungeonNavData[209].w2p
+ if a and rawAge<.4 and spread<3 then x,y,z,age,err=a,b,c,rawAge,spread end
+ return {x=t[1]*x+t[2]*y+t[3],y=t[4]*x+t[5]*y+t[6],z=z,f=f,err=err,age=age,at=GetTime(),mount=IsMounted()}
+end
+local function nearest(p,x,y)
+ local best,bx,by,k=math.huge,p[1],p[2],1
+ if #p==2 then return bx,by,math.sqrt((x-bx)^2+(y-by)^2)/2 end
+ for i=1,#p-2,2 do
+  local ax,ay=p[i],p[i+1]
+  local u,v=p[i+2]-ax,p[i+3]-ay
+  local t=math.max(0,math.min(1,((x-ax)*u+(y-ay)*v)/math.max(1,u*u+v*v)))
+  local a,b=ax+t*u,ay+t*v
+  local d=(x-a)^2+(y-b)^2
+  if d<=best then best,bx,by,k=d,a,b,i end
+ end
+ local gap=math.sqrt(best)/2
+ local ax,ay=bx,by
+ local reach=gap>24 and 0 or math.min(30,20+gap*.8)
+ for i=k+2,#p,2 do
+  local dx,dy=p[i]-bx,p[i+1]-by
+  local dist=math.sqrt(dx*dx+dy*dy)
+  if dist>reach then return bx+dx*reach/dist,by+dy*reach/dist,gap,k,ax,ay end
+  bx,by=p[i],p[i+1]
+  reach=reach-dist
+  if dist>8 and i+2<=#p then
+   local u,v=p[i+2]-bx,p[i+3]-by
+   if u*u+v*v>=64 and dx*u+dy*v<.50*dist*math.sqrt(u*u+v*v) then break end
+  end
+ end
+ return bx,by,gap,k,ax,ay
+end
+local hud
+local bars={}
+local function fill(f,r,g,b,a)
+ local t=f:CreateTexture(nil,"BACKGROUND")
+ t:SetAllPoints()
+ t:SetColorTexture(r,g,b,a)
+ return t
+end
+local function combatView()
+ local c=CreateFrame("Frame",nil,panel)
+ c:SetPoint("TOPLEFT",14,-53)
+ c:SetSize(322,166)
+ fill(c,.033,.075,.109,1)
+ local function line(y,font,r,g,b)
+  local t=c:CreateFontString(nil,"OVERLAY",font)
+  t:SetPoint("TOPLEFT",14,-y) t:SetWidth(294) t:SetJustifyH("LEFT") t:SetTextColor(r,g,b)
+  return t
+ end
+ tag=line(14,"GameFontHighlightSmall",.38,.93,.81)
+ headline=line(40,"GameFontNormalLarge",1,.83,.53)
+ detail=line(72,"GameFontHighlight",.89,.94,1)
+ vitals=line(134,"GameFontHighlight",.65,.85,1)
+ c:Hide()
+ return c
+end
+local function anchor(f,key,x,y)
+ local a=db[key]
+ f:ClearAllPoints()
+ if a then x,y=a[1]*UIParent:GetWidth(),a[2]*UIParent:GetHeight() end
+ f:SetPoint("CENTER",UIParent,"CENTER",x,y)
+end
+local function moveable(f,key,x,y)
+ f:SetMovable(true)
+ f:SetClampedToScreen(true)
+ f:EnableMouse(true)
+ f:RegisterForDrag("LeftButton")
+ anchor(f,key,x,y)
+ f:SetScript("OnDragStart",function(self)
+  if not InCombatLockdown() then self.moving=true self:StartMoving() end
+ end)
+ local function finish(self)
+  if not self.moving then return end
+  self:StopMovingOrSizing()
+  self.moving=nil
+  local cx,cy=self:GetCenter()
+  local w,h=UIParent:GetWidth(),UIParent:GetHeight()
+  if cx and cy then db[key]={cx/w-.5,cy/h-.5} end
+  anchor(self,key,x,y)
+  if self.realign then self.realign() end
+ end
+ f:SetScript("OnDragStop",finish)
+ f:SetScript("OnHide",finish)
+end
+local function resetLayout()
+ db.zfCard=nil db.zfArrow=nil
+ if panel then
+  anchor(panel,"zfCard",-math.min(490,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
+ end
+end
+local tiles,ink,used={}, {},0
+local W,H=322,166
+local function buildMap()
+ plot=CreateFrame("Frame",nil,panel)
+ plot:SetSize(W,H)
+ plot:SetPoint("TOPLEFT",14,-53)
+ plot:SetClipsChildren(true)
+ fill(plot,.035,.068,.09,1)
+ hud=CreateFrame("Frame",nil,plot)
+ hud:SetAllPoints()
+ dot=hud:CreateTexture(nil,"OVERLAY")
+ dot:SetTexture("Interface\\Minimap\\MinimapArrow")
+ dot:SetSize(40,40)
+ dot:SetPoint("CENTER")
+ plot.goal=hud:CreateTexture(nil,"ARTWORK")
+ plot.goal:SetSize(11,11)
+ plot.goal:SetColorTexture(1,.73,.25,1)
+ local north=plot:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+ north:SetPoint("TOPRIGHT",-9,-8)
+ north:SetTextColor(.98,.98,1)
+ north:SetText("N")
+ hud:Hide()
+end
+local function stroke(x,y,u,v,w,layer,r,g,b,a,flow,len)
+ if math.max(x,u)<-9 or math.min(x,u)>W+9 or math.max(y,v)<-9 or math.min(y,v)>H+9 or (x-u)^2+(y-v)^2<.01 then return end
+ used=used+1
+ local slot=ink[used]
+ if not slot then slot={} ink[used]=slot end
+ local key=flow and "chevron" or layer
+ local l=slot[key]
+ if not l then l=plot:CreateLine(nil,layer) slot[key]=l end
+ if slot.active and slot.active~=l then slot.active:Hide() end
+ slot.active=l
+ if flow then
+  l:SetTexture("Interface\\AddOns\\DungeonNav\\Media\\Art\\RouteArrow","REPEAT","CLAMP")
+  l:SetTexCoord(flow/26,(flow+len)/26,0,1)
+  l:SetVertexColor(1,1,1,1)
+ else
+  l:SetVertexColor(1,1,1,1)
+  l:SetColorTexture(r,g,b,a)
+ end
+ l:SetThickness(w)
+ l:SetStartPoint("TOPLEFT",plot,x,-y)
+ l:SetEndPoint("TOPLEFT",plot,u,-v)
+ l:Show()
+end
+local function terrain(left,top,z)
+ local data=DungeonNavData and DungeonNavData[209]
+ local n=0
+ for _,t in ipairs(data and data.terrain or {}) do
+  local size=t[4]*z
+  local x,y=(t[2]-left)*z,(t[3]-top)*z
+  local a,b,c,d=math.max(0,x),math.max(0,y),math.min(W,x+size),math.min(H,y+size)
+  if c-a>.01 and d-b>.01 then
+   n=n+1
+   local tex=tiles[n] or plot:CreateTexture(nil,"BACKGROUND",nil,1)
+   tiles[n]=tex
+   tex:SetTexture(t[1])
+   tex:SetVertexColor(.46,.53,.62,1)
+   tex:SetTexCoord((a-x)/size,(c-x)/size,(b-y)/size,(d-y)/size)
+   tex:ClearAllPoints()
+   tex:SetPoint("TOPLEFT",plot,a,-b)
+   tex:SetSize(c-a,d-b)
+   tex:Show()
+  end
+ end
+ for i=n+1,#tiles do tiles[i]:Hide() end
+end
+local joins,jcount={},0
+local function joint(x,y,size,layer,r,g,b)
+ if x< -9 or y< -9 or x>W+9 or y>H+9 then return end
+ jcount=jcount+1
+ local t=joins[jcount]
+ if not t then
+  t=plot:CreateTexture(nil,layer)
+  local m=plot:CreateMaskTexture()
+  m:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+  m:SetAllPoints(t)
+  t:AddMaskTexture(m)
+  joins[jcount]=t
+ end
+ t:SetDrawLayer(layer)
+ t:SetSize(size,size)
+ t:SetColorTexture(r,g,b,1)
+ t:ClearAllPoints()
+ t:SetPoint("CENTER",plot,"TOPLEFT",x,-y)
+ t:Show()
+end
+-- Trim at most two yards from either leg of a bend. Steering keeps the exact source path.
+local bends={}
+for stageID,path in ipairs(paths) do
+ local out={}
+ bends[stageID]=out
+ local function add(x,y) out[#out+1]=x out[#out+1]=y end
+ add(path[1],path[2])
+ for i=3,#path-2,2 do
+  local x,y=path[i],path[i+1]
+  local ax,ay,bx,by=path[i-2]-x,path[i-1]-y,path[i+2]-x,path[i+3]-y
+  local la,lb=math.sqrt(ax*ax+ay*ay),math.sqrt(bx*bx+by*by)
+  local radius=math.min(4,.36*la,.36*lb)
+  if radius>.5 and (ax*bx+ay*by)>-.995*la*lb and (ax*bx+ay*by)<.8*la*lb then
+   for n=0,3 do
+    local t=n/3
+    local a,b=(1-t)^2*radius/la,t*t*radius/lb
+    add(x+a*ax+b*bx,y+a*ay+b*by)
+   end
+  else add(x,y) end
+ end
+ if #path>2 then add(path[#path-1],path[#path]) end
+end
+local function clearMap()
+ for i=1,jcount do joins[i]:Hide() end
+ jcount=0
+ for _,t in ipairs(tiles) do t:Hide() end
+ for i=1,used do ink[i].active:Hide() end
+ used=0
+ hud:Hide()
+end
+local function ribbon(p,tx,ty,gap,k,ax,ay,free)
+ local path=bends[step]
+ local previous=jcount
+ jcount=0
+ local z=db.zfWide and .38 or 1.05
+ local left,top=p.x-W/(2*z),p.y-H/(2*z)
+ terrain(left,top,z)
+ local old=used
+ used=0
+ local function px(x,y) return (x-left)*z,(y-top)*z end
+ local width=db.zfWide and 7 or 10
+ local total,nextChevron=0,0
+ local function road(x,y,u,v,before)
+  local a,b=px(x,y)
+  local c,d=px(u,v)
+  local dx,dy=c-a,d-b
+  local len=math.sqrt(dx*dx+dy*dy)
+  if len<.01 then return end
+  local entered=total
+  total=total+len
+  if before then nextChevron=total+22 end
+  if math.max(a,c)<-14 or math.min(a,c)>W+14 or math.max(b,d)<-14 or math.min(b,d)>H+14 then return end
+  dx,dy=dx/len,dy/len
+  local pad=.55
+  local x1,y1,x2,y2=a-dx*pad,b-dy*pad,c+dx*pad,d+dy*pad
+  if before then
+   stroke(x1,y1,x2,y2,4,"BORDER",.45,.59,.65,1)
+   joint(c,d,4,"BORDER",.45,.59,.65)
+   return
+  end
+  stroke(x1,y1,x2,y2,width+4,"BORDER",.015,.085,.11,1)
+  stroke(x1,y1,x2,y2,width,"ARTWORK",.035,.82,.69,1)
+  joint(a,b,width+4,"BORDER",.015,.085,.11)
+  joint(a,b,width,"ARTWORK",.035,.82,.69)
+  local interval=db.zfWide and 24 or 30
+  local at=math.max(entered,nextChevron)
+  at=at+(interval-(at-12)%interval)%interval
+  while at<total do
+   local mx,my=a+dx*(at-entered),b+dy*(at-entered)
+   if mx>7 and mx<W-7 and my>7 and my<H-7 and (mx-W/2)^2+(my-H/2)^2>260 then
+    local half=width*.95
+    stroke(mx-dx*half,my-dy*half,mx+dx*half,my+dy*half,width,"OVERLAY",1,1,1,1,0,26)
+   end
+   at=at+interval
+  end
+ end
+ if not free then
+  local _,_,_,leg,sx,sy=nearest(path,p.x,p.y)
+  for i=1,#path-2,2 do
+   local x,y,u,v=path[i],path[i+1],path[i+2],path[i+3]
+   if i==leg then
+    road(x,y,sx,sy,true)
+    road(sx,sy,u,v,false)
+   else road(x,y,u,v,i<leg) end
+  end
+ end
+ local gx,gy=px(path[#path-1],path[#path])
+ if (free or gap>12) and not InCombatLockdown() then
+  gx,gy=px(tx,ty)
+  local dx,dy=gx-W/2,gy-H/2
+  local length=math.sqrt(dx*dx+dy*dy)
+  if length>1 then
+   dx,dy=dx/length,dy/length
+   for s=16,math.min(length-2,190),13 do
+    local e=math.min(length,s+7)
+    stroke(W/2+s*dx,H/2+s*dy,W/2+e*dx,H/2+e*dy,4,"OVERLAY",1,.75,.29,1)
+   end
+  end
+ end
+ for i=jcount+1,previous do joins[i]:Hide() end
+ for i=used+1,old do ink[i].active:Hide() end
+ plot.goal:ClearAllPoints()
+ plot.goal:SetPoint("CENTER",plot,"TOPLEFT",gx,-gy)
+ plot.goal:SetShown(gx>=4 and gy>=4 and gx<=W-4 and gy<=H-4)
+ dot:SetRotation(p.f)
+ dot:Show()
+ hud:Show()
+end
+local function demo()
+ local path=paths[step]
+ local i=#path>=12 and 5 or 1
+ local p={x=path[i],y=path[i+1],f=0}
+ local x,y,g,k,a,b=nearest(path,p.x,p.y)
+ ribbon(p,x,y,g,k,a,b,#path==2)
+end
+local function inventory()
+ local t={}
+ for slot=1,19 do
+  local id=GetInventoryItemID("player",slot)
+  if id then t[id]=(t[id] or 0)+1 end
+ end
+ for bag=0,(NUM_BAG_SLOTS or 4) do
+  for slot=1,C_Container.GetContainerNumSlots(bag) do
+   local i=C_Container.GetContainerItemInfo(bag,slot)
+   if i and i.itemID then t[i.itemID]=(t[i.itemID] or 0)+i.stackCount end
+  end
+ end
+ return t
+end
+local function tally()
+ local v=0
+ for id,n in pairs(inventory()) do
+  local gain=n-(baseline[id] or 0)
+  if gain>0 then v=v+gain*(select(11,C_Item.GetItemInfo(id)) or 0) end
+ end
+ local current=GetMoney()
+ if not current or (current==0 and run.start>0 and v==0) then return end
+ delta=(run.baseCash or 0)+current-run.start
+ run.raw,run.vendor,run.seconds=delta,v,(run.baseTime or 0)+math.max(1,time()-run.time)
+end
+local function summary(r)
+ if not r then return "No ZF runs logged yet." end
+ if r.start and r.start>0 and r.raw==-r.start and r.vendor==0 then return "Incomplete inventory at exit. Earnings unavailable." end
+ local sec=r.seconds or 1
+ return string.format("%d:%02d   Cash %.2fg   Sold %.2fg   %.1fg/h",math.floor(sec/60),sec%60,(r.raw or 0)/10000,(r.sold or 0)/10000,earned(r)*.36/math.max(1,sec))
+end
+-- Approximate center of the blocks from the observed position dot (about 5 yd/pixel).
+local block={x=912,y=1662}
+local function nearBlocks(p)
+ return p and (p.x-block.x)^2+(p.y-block.y)^2<70^2
+end
+local function stage(s)
+ step=math.min(9,math.max(1,s))
+ if live then run.stage=step end
+ title:SetText("|cff56dfc6"..string.format("%02d",step).."|r   "..steps[step][1])
+ if options then options:SetShown(step~=4) end
+ for i,t in ipairs(bars) do
+  if i<step then t:SetColorTexture(.08,.54,.49,1)
+  elseif i==step then t:SetColorTexture(.28,1,.81,1)
+  else t:SetColorTexture(.16,.23,.30,1) end
+ end
+ note:SetText(steps[step][3])
+ mark:SetShown(step==4)
+ save:SetShown(step==4)
+ nextBtn:SetText(step==4 and "Landed" or "Next")
+ nav:SetText(preview and "Preview    Drag window to move" or "Finding position...")
+ clearMap()
+ if preview then demo() end
+end
+local function precise(p)
+ return p and p.age<.25 and p.err<=1.5 and GetTime()-p.at<.16
+end
+local function capture()
+ local p=pos()
+ if live and step==4 and precise(p) and not IsFalling() then
+  candidate=p
+  candidate.manual=true
+  save:SetText("Save *")
+  print("ZF: manual point pinned for 120s. Mark again to replace it. Save after success.")
+ else print("ZF: stand at takeoff in step 4 and wait for a stable fix.") end
+end
+local function confirm()
+ if live and step==4 and candidate and not IsFalling() and GetTime()-candidate.at<120 then
+  db.jump=candidate
+  save:SetText("Save")
+  candidate=nil
+  print("ZF: takeoff and facing saved.")
+ else print("ZF: no recent stable takeoff. Mark on the block or jump mounted.") end
+end
+local function button(txt,x,y,w,fn)
+ local b=CreateFrame("Button",nil,panel)
+ b:SetSize(w,26)
+ b:SetPoint("TOPLEFT",x,-y)
+ local accent=txt=="Next" or txt=="Save"
+ if accent then fill(b,.045,.36,.32,1) else fill(b,.105,.163,.22,1) end
+ b:SetNormalFontObject("GameFontHighlight")
+ b:SetText(txt)
+ local hi=b:CreateTexture(nil,"HIGHLIGHT")
+ hi:SetAllPoints()
+ hi:SetColorTexture(.35,.95,.87,.18)
+ b:SetScript("OnClick",fn)
+ return b
+end
+local function build()
+ panel=CreateFrame("Frame","ZFSoloGuide",UIParent)
+ panel:SetSize(350,354)
+ local function syncExtra() if ZFSoloLayout then ZFSoloLayout() end end
+ panel:HookScript("OnShow",syncExtra)
+ panel:HookScript("OnHide",syncExtra)
+ moveable(panel,"zfCard",-math.min(490,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
+ fill(panel,.018,.039,.064,.965)
+ buildMap()
+ for i=1,9 do
+  local t=panel:CreateTexture(nil,"ARTWORK")
+  t:SetPoint("TOPLEFT",15+(i-1)*36,-12)
+  t:SetSize(32,3)
+  bars[i]=t
+ end
+ title=label(15,25,320,"GameFontNormalLarge")
+ title:SetTextColor(.94,1,1)
+ clockText=label(209,25,126,"GameFontHighlight")
+ clockText:SetJustifyH("RIGHT")
+ clockText:SetText("ZUL'FARRAK")
+ panel.castTip=label(15,300,320,"GameFontHighlightSmall")
+ panel.castTip:SetTextColor(1,.82,.52)
+ rateText=label(140,300,190,"GameFontHighlightSmall")
+ rateText:SetJustifyH("RIGHT")
+ combatCard=combatView()
+ note=label(15,263,320,"GameFontHighlight")
+ note:SetSpacing(2)
+ note:SetTextColor(.82,.88,.94)
+ nav=label(15,227,320,"GameFontHighlight")
+ nav:SetTextColor(.32,1,.83)
+ local stats=CreateFrame("Button",nil,panel)
+ stats:SetSize(118,25) stats:SetPoint("TOPRIGHT",-12,-20)
+ stats:SetScript("OnClick",function() dashboard() end)
+ button("Back",14,316,49,function() stage(step-1) end)
+ nextBtn=button("Next",67,316,62,function()
+  if step==4 and live and not db.jump and candidate and (candidate.manual or nearBlocks(candidate)) and GetTime()-candidate.at<120 and not IsFalling() then
+   confirm()
+  end
+  stage(step+1)
+ end)
+ mark=button("Mark",133,316,49,capture)
+ save=button("Save",186,316,61,confirm)
+ options=button("Controls",133,316,114,function() SlashCmdList.ZFSOLOKEY() end)
+ local zoom
+ zoom=button(db.zfWide and "Near" or "Far",251,316,41,function()
+  db.zfWide=not db.zfWide
+  zoom:SetText(db.zfWide and "Near" or "Far")
+  if preview then demo() end
+ end)
+ button("Hide",296,316,41,function() panel:Hide() end)
+end
+
+local function wrap(a) return (a+math.pi)%(2*math.pi)-math.pi end
+local focus={
+ {"Clear the adds","Finish broodlings and servants. Break Earthgrab if rooted. Save a stop for the heal."},
+ {"Watch for Transform","Skip fresh scarabs. Stop Fevered Plague."},
+ {"Control the graveyard","Keep graves closed. Kill summoned skeletons before they build up."},
+ {"Clear combat before jumping","Return to the takeoff block after combat."},
+ {"Focus Ruuzlu","Avoid cleaves. Heal early to stay out of Execute range."},
+ {"Kite the enrage","Create space for Wide Slash. Defend before the next melee burst."},
+ {"Separate the patrol","Stop Healing Wave and Shadow Bolt Volley. Save the gong for after the kill."},
+ {"Fight under the arch","Limit Slam fall damage. Heal before Freeze Solid. Stop Icicle when possible."},
+ {"Clear the way out","Avoid new packs. Leave combat before mounting."}
+}
+local priority={["Healing Wave"]=99,["Healing Wave of Antu'sul"]=99,["Flash Heal"]=99,["Shadow Bolt Volley"]=88,["Fevered Plague"]=85,["Icicle"]=70,["Healing Ward"]=96,["Ward of Zum'rah"]=96}
+local urgent={["Greater Healing Ward"]={95,"Destroy the healing ward","Switch now to prevent healing on the pack."},["Healing Ward"]={95,"Destroy the healing ward","Switch now to prevent healing on the pack."},["Ward of Zum'rah"]={95,"Destroy the ward","Stop the skeleton spawns before returning to the boss."},["Earthgrab Totem"]={65,"Break Earthgrab","Free yourself before the next wave."},["Servant of Antu'sul"]={78,"Kill the servant","Focus it before Petrify. Keep space behind you."},["Sul'lithuz Broodling"]={60,"Clear the broodlings","Group them on cleared ground and use area damage."}}
+local function renderVitals()
+ if UnitHealthPercent and CurveConstants then
+  if class=="ROGUE" or class=="WARRIOR" then
+   vitals:SetFormattedText("Health   %.0f%%",UnitHealthPercent("player",true,CurveConstants.ScaleTo100))
+  else
+   vitals:SetFormattedText("Health   %.0f%%      Mana   %.0f%%",UnitHealthPercent("player",true,CurveConstants.ScaleTo100),UnitPowerPercent("player",0,true,CurveConstants.ScaleTo100))
+  end
+ else
+  vitals:SetText("Health   "..math.ceil(100*UnitHealth("player")/math.max(1,UnitHealthMax("player"))).."%")
+ end
+end
+local function observe()
+ local score,h,d,advice=0,focus[step][1],focus[step][2],step==2 and tip[2] or tip[3]
+ local function scan(u)
+  if not UnitExists(u) or UnitIsDeadOrGhost(u) or not UnitCanAttack("player",u) then return end
+  local n=UnitName(u)
+  local cast,_,_,_,_,_,_,locked=UnitCastingInfo(u)
+  local v=urgent[n]
+  if v and score<v[1] then score,h,d=v[1],v[2],v[3] end
+  if cast and priority[cast] and score<priority[cast] then
+   score=priority[cast]
+   h=cast
+   d=(n or "Enemy")..(locked and "   •   Cannot interrupt" or "   •   Stop this cast")
+   advice=locked and tip[3] or tip[1]
+  end
+ end
+ pcall(scan,"target")
+ for i=1,40 do pcall(scan,"nameplate"..i) end
+ if score>0 then headline:SetText(h) detail:SetText(d) nav:SetText(advice) end
+end
+local function drawTarget()
+ if UnitIsDeadOrGhost("target") then headline:SetText("Choose a living enemy") return end
+ local n=UnitName("target")
+ if n then
+  headline:SetText(n)
+  detail:SetText("Face your target. Check for healing wards.\nKeep the main enemy selected.")
+  if not (issecretvalue and issecretvalue(n)) and (n==steps[step][1] or n:find(steps[step][1],1,true)) then
+   detail:SetText(focus[step][2])
+  end
+ end
+end
+local function encounter(dt)
+ local inFight=InCombatLockdown() and step~=4
+ combatCard:SetShown(inFight and true or false)
+ plot:SetShown(not inFight)
+ rateText:SetShown(not inFight)
+ panel.castTip:SetShown(inFight and true or false)
+ if not inFight then return end
+ pulse=pulse-dt
+ if pulse<=0 then
+  pulse=.18
+  tag:SetText("IN COMBAT     /     ROUTE  "..step.."  OF  9")
+  headline:SetText(focus[step][1]) detail:SetText(focus[step][2]) nav:SetText(tip[3]) vitals:SetText("")
+  pcall(renderVitals)
+  pcall(drawTarget)
+  pcall(observe)
+ end
+ return true
+end
+local function guide(p)
+ 
+ if p.err>3 or p.age>.55 then clearMap() nav:SetText("Waiting for a stronger position fix") return end
+ local x,y,gap,k,ax,ay=nearest(paths[step],p.x,p.y)
+ local j=step==4 and db.jump
+ local approach=step==4 and not j and (p.y>=1550 or p.x<1120)
+ if j then x,y=j.x,j.y elseif approach then x,y=block.x,block.y end
+ ribbon(p,x,y,gap,k,ax,ay,j or approach or not k)
+ if step~=4 and InCombatLockdown() then
+  nav:SetText("In combat    /    Guidance resumes after combat")
+  return
+ end
+ local dx,dy=(x-p.x)/2,(y-p.y)/2
+ local d=math.sqrt(dx*dx+dy*dy)
+ local turn=wrap(math.atan2(-dx,-dy)-p.f)
+ local text=string.format("%.0f yd  %s",d,gap>30 and "Bearing only" or "Next point")
+ if step==4 then
+  if candidate and GetTime()-candidate.at>120 then candidate=nil save:SetText("Save") end
+  if not j then
+   if (approach and d<12) or candidate then
+    nav:SetText(candidate and "Takeoff captured. Save if good." or "At blocks? Mark facing before jump.")
+    return
+   end
+   text=approach and string.format("Blocks ~%.0f yd (bearing)",d) or "Graveyard exit"
+  elseif d<15 then
+   if not precise(p) or math.abs((p.z or 0)-(j.z or 0))>5 then nav:SetText("Check height or wait for a better fix.") return end
+   turn=wrap(j.f-p.f)
+   local along=-dx*math.sin(j.f)-dy*math.cos(j.f)
+   local side=dx*math.cos(j.f)-dy*math.sin(j.f)
+   text=string.format("%s %.1f yd   %s %.1f yd\n%s %.0f deg   +/- %.1f yd",
+      along>=0 and "Fwd" or "Back",math.abs(along),side>=0 and "Right" or "Left",math.abs(side),
+      turn>=0 and "Turn L" or "Turn R",math.abs(math.deg(turn)),p.err+j.err)
+  else text=string.format("Saved takeoff  %.1f yd",d) end
+ elseif d<5 and #paths[step]<=2 then
+  nav:SetText("At boss area") return
+ end
+ if d<1.5 and not j then nav:SetText("Near waypoint") return end
+ local mode
+ if approach then mode="BLOCKS" elseif j then mode=d<15 and "FACE" or "TAKEOFF"
+ elseif #paths[step]==2 or gap>15 then mode="BEARING"
+ elseif gap>12 then mode="REJOIN" end
+ local angle=math.deg(turn)
+ local steer=math.abs(angle)<14 and "Straight" or (math.abs(angle)>155 and "Turn around" or (angle>0 and "Left" or "Right")..string.format("  %.0f°",math.abs(angle)))
+
+ if not j and not approach and step~=4 then
+  if mode=="BEARING" then text=string.format("%s     /     Bearing only    %.0f yd",steer,d)
+  elseif mode=="REJOIN" then text=string.format("%s    /    Rejoin ahead    %.0f yd",steer,d)
+  else text=string.format("%s     /     %.1f yd ahead",steer,d) end
+ end
+ nav:SetText(text)
+end
+local function update(_,dt)
+ elapsed=elapsed+dt
+ slow=slow+dt
+ if slow>=1 then
+  slow=0
+  if not InCombatLockdown() then
+   tally()
+   local kills=DungeonNavCharDB and DungeonNavCharDB.run
+   if kills and kills.map==209 and kills.killed then
+    while step<9 and step~=4 and kills.killed[steps[step][2]] do stage(step+1) end
+   end
+  end
+  run.last=time()
+  run.seconds=(run.baseTime or 0)+math.max(1,time()-run.time)
+  local used,_,_,left=capacity()
+  clockText:SetText(string.format("|cff98b4c9%d left   |r%02d:%02d",left,math.floor(run.seconds/60),run.seconds%60))
+  local val=earned(run)
+  rateText:SetText(string.format("|cff98b4c9Cash  %.2fg     %s|r",val/10000,run.seconds>=60 and string.format("%.1fg/h",val*.36/run.seconds) or ""))
+
+  local l=DungeonNavLocator
+  if l and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
+ end
+ if encounter(dt) then return end
+ if elapsed<(step==4 and .025 or .065) then return end
+ elapsed=0
+ local p=pos()
+ if not p then
+  last=nil
+  clearMap() nav:SetText(DungeonNavLocator and "Locating player..." or "Install Dungeon Maps Navigation")
+  return
+ end
+ if run and p.err<=2 and p.age<.35 then
+  local trace=run.trace
+  local prev=trace[#trace]
+  if #trace<1400 and (not prev or prev[3]~=step or (prev[1]-p.x)^2+(prev[2]-p.y)^2>=100) then
+   trace[#trace+1]={math.floor(p.x+.5),math.floor(p.y+.5),step}
+  end
+ end
+ if step==4 then
+  local falling=IsFalling()
+  if falling and not air and precise(last) and nearBlocks(last) and last.mount and (not candidate or not candidate.manual or GetTime()-candidate.at>120) then
+   candidate=last
+   save:SetText("Save *")
+  end
+  air=falling
+  if not falling then last=p end
+ end
+ guide(p)
+end
+local function stop()
+ if panel then panel:Hide() end
+ frame:SetScript("OnUpdate",nil)
+ if owned and DungeonNavLocator and DungeonNavLocator.IsRunning() and select(8,GetInstanceInfo())==209 and not (DungeonNavDB and DungeonNavDB.overlay and DungeonNavDB.overlay.on) then DungeonNavLocator.Stop() end
+ if live then
+  run.last=time()
+  local _,_,_,left=capacity()
+  print("ZF  "..summary(run).."    "..left.." entries left")
+ end
+ live,preview,owned,run,last,candidate,air=nil,nil,nil,nil,nil,nil,false
+end
+local function inside()
+ return select(8,GetInstanceInfo())==209 and not IsInGroup()
+end
+local function start()
+ if not panel then build() end
+ if live then panel:Show() return end
+ preview=not inside()
+ if not preview then
+  live=true
+  baseline=inventory()
+  run=newEntry(db,time(),GetMoney())
+  frame:SetScript("OnUpdate",update)
+ end
+ save:SetText("Save")
+
+ stage(live and run.stage or 1)
+
+ panel:Show()
+end
+local function sync()
+ if not db then return end
+ if inside() and not paused then
+  if not live then start() end
+ elseif live then stop() end
+end
+frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+frame:RegisterEvent("PLAYER_LEAVING_WORLD")
+frame:RegisterEvent("GROUP_ROSTER_UPDATE")
+frame:SetScript("OnEvent",function(_,ev)
+ if ev=="PLAYER_LEAVING_WORLD" then
+  -- Do not read an unloaded character inventory during world transitions.
+  if live then run.seconds=(run.baseTime or 0)+math.max(1,time()-run.time) end
+  stop()
+  paused=nil
+ elseif ev=="PLAYER_ENTERING_WORLD" then
+  if not UnitClass("player") then return end
+  db=data()
+  C_Timer.After(1,sync)
+ else sync() end
+end)
+local sheet
+local function redraw()
+ local d=data()
+ local n,wait,resets,left=capacity()
+ local since,total,t=0,0,0
+ local text={}
+ for i,r in ipairs(d.history) do
+  if i<=5 then
+   total=total+earned(r) t=t+r.seconds since=since+1
+   text[#text+1]=string.format("|cff56dfc6#%d|r    %s",r.id,summary(r))
+  end
+ end
+ sheet.cap:SetText(string.format("|cff56dfc6%d left|r    %d/5 used    %d resets    %s",left,n,resets,n>0 and string.format("Next slot in %d:%02d",math.floor(wait/60),wait%60) or "All slots open"))
+ sheet.head:SetText(string.format("|cff56dfc6%.2fg|r     %.1fg/h     Recent runs  %d",total/10000,total*.36/math.max(1,t),since))
+ sheet.rows:SetText(#text>0 and table.concat(text,"\n\n") or "Enter Zul'Farrak solo to start your first run.")
+ sheet.estimate:SetText(string.format("Last loot estimate   %.2fg    •    excluded from cash",d.history[1] and (d.history[1].vendor or 0)/10000 or 0))
+end
+dashboard=function()
+ if not sheet then
+  sheet=CreateFrame("Frame","ZFSoloLedger",UIParent)
+  sheet:SetSize(492,398) sheet:SetPoint("CENTER") sheet:SetFrameStrata("DIALOG")
+  sheet:EnableMouse(true) sheet:Hide()
+  fill(sheet,.014,.034,.058,.99)
+  table.insert(UISpecialFrames,"ZFSoloLedger")
+  local function row(y,font)
+   local l=sheet:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
+   l:SetPoint("TOPLEFT",22,-y) l:SetWidth(450) l:SetJustifyH("LEFT") return l
+  end
+  row(20,"GameFontNormalLarge"):SetText("|cff56dfc6ZF|r   |cffffffffRun ledger|r")
+  sheet.cap=row(56) sheet.head=row(94,"GameFontNormalLarge") sheet.rows=row(136)
+  sheet.estimate=row(296)
+  row(327):SetText("|cff9ab4c8Cash includes money changes inside and confirmed ZF sales outside. Hourly rates use time inside. Supply costs, repairs and other sellers are excluded. Entry count is a local estimate.|r")
+  local b=CreateFrame("Button",nil,sheet)
+  b:SetPoint("TOPRIGHT",-14,-12) b:SetSize(65,28) fill(b,.05,.17,.2,1)
+  b:SetNormalFontObject("GameFontHighlight") b:SetText("Close") b:SetScript("OnClick",function() sheet:Hide() end)
+  local elapsed=0
+  sheet:SetScript("OnUpdate",function(_,dt) elapsed=elapsed+dt if elapsed>1 then elapsed=0 redraw() end end)
+ end
+ if sheet:IsShown() then sheet:Hide() else redraw() sheet:Show() end
+end
+local resetWatcher=CreateFrame("Frame")
+resetWatcher:RegisterEvent("CHAT_MSG_SYSTEM")
+resetWatcher:RegisterEvent("PLAYER_LOGIN")
+resetWatcher:SetScript("OnEvent",function(_,e,msg)
+ if e=="PLAYER_LOGIN" then
+  data()
+  C_Timer.After(3,function()
+   if not DungeonNavLocator or not DungeonNavData or not DungeonNavData[209] then
+    StaticPopupDialogs["ZFSOLO_NAV_MISSING"]={text="Zul'Farrak Solo needs Dungeon Maps Navigation (DungeonNav) for map position and wall calibration. Install or enable it, then reload. Run tracking and controls remain available.",button1=OKAY,timeout=0,whileDead=true,hideOnEscape=true}
+    StaticPopup_Show("ZFSOLO_NAV_MISSING")
+   end
+  end)
+  return
+ end
+ if not msg or not INSTANCE_RESET_SUCCESS or (issecretvalue and issecretvalue(msg)) then return end
+ if select(8,GetInstanceInfo())==209 then return end
+ if msg==string.format(INSTANCE_RESET_SUCCESS,"Zul'Farrak") then
+  confirmReset(data(),time())
+  local n,wait,_,left=capacity()
+  print("ZF reset confirmed. "..left.." entries left."..(n>=5 and (" Oldest expires in "..math.ceil(wait/60).." min.") or ""))
+ end
+end)
+SLASH_ZFSOLO1="/zfs"
+SLASH_ZFSOLO2="/zfswall"
+SlashCmdList.ZFSOLO=function(msg)
+ if not db then return end
+ msg=strtrim(msg or ""):lower()
+ if msg=="shop" or msg=="list" then SlashCmdList.ZFSOLOSHOP()
+ elseif msg=="menu" or msg=="help" then SlashCmdList.ZFSOLOMENU()
+ elseif msg=="icon" then SlashCmdList.ZFSOLOMENU("icon")
+ elseif msg=="supplies" then SlashCmdList.ZFSOLOKEY("supplies")
+ elseif msg=="full" or msg=="clean" then
+  db.fullUI=msg=="full"
+
+  if ZFSoloLayout then ZFSoloLayout() end
+ elseif msg=="resetui" then resetLayout()
+ elseif msg=="stats" then dashboard()
+ elseif msg=="controls" then SlashCmdList.ZFSOLOKEY()
+ elseif msg=="off" then paused=true stop()
+ elseif msg=="mark" then capture()
+ elseif msg=="save" then confirm()
+ elseif tonumber(msg) then paused=nil start() stage(math.floor(tonumber(msg)))
+ elseif panel and panel:IsShown() then panel:Hide()
+ else paused=nil start() end
+end
+end
+
+do
+ local f=CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
+ local tiles,opts,menu,active,pot={},nil,nil,false,nil
+ local class=select(2,UnitClass("player"))
+ local profiles={
+ DRUID={"Wrath","Regrowth","Healing Touch","Rejuvenation"},
+ MAGE={"Frostbolt","Mana Shield","Ice Block","Ice Barrier"},
+ PALADIN={"Judgement","Flash of Light","Divine Shield","Holy Light","Lay on Hands"},
+ PRIEST={"Smite","Flash Heal","Power Word: Shield","Renew","Greater Heal"},
+ SHAMAN={"Lightning Bolt","Lesser Healing Wave","Healing Wave"},
+ HUNTER={"Arcane Shot","Mend Pet","Feign Death","Deterrence"},
+ WARLOCK={"Shadow Bolt","Drain Life","Death Coil","Demon Armor"},
+ WARRIOR={"Heroic Strike","Demoralizing Shout","Shield Wall","Last Stand"},
+ ROGUE={"Sinister Strike","Evasion","Vanish","Sprint"}
+ }
+ local profile=profiles[class]
+ local bandages={14530,14529,8545,8544,6451,6450,3531,3530,2581,1251}
+ local healing={13446,3928,1710,929,858,118}
+ local mana={2455,3385,3827,6149,13443,13444}
+ local stones={9421,19012,19013,5510,19010,19011,5509,19008,19009,5511,19006,19007,5512,19004,19005}
+ local lists={mana,healing,stones,bandages}
+ local titles={"Mana","Health","Stones","Bandages"}
+ local function allowed(id)
+  return opts.items and opts.items[id]==true
+ end
+ local supplies={}
+ local stock=""
+ local function stockOf(list)
+  local first,count=nil,0
+  for _,id in ipairs(list) do
+   local n=C_Item.GetItemCount(id)
+   if allowed(id) and n and n>0 then
+    local _,_,_,_,lv=C_Item.GetItemInfo(id)
+    if lv and lv<=UnitLevel("player") then
+     if not first then first=id end
+     count=count+n
+    end
+   end
+  end
+  return first,count
+ end
+ local function refreshStock()
+  local band,b=stockOf(bandages)
+  local heal,h=stockOf(healing)
+  supplies={Bandage=band,["Healing potion"]=heal,Healthstone=stockOf(stones)}
+  local function count(n)
+   return "|cff56dfc6"..n.."|r"
+  end
+  stock="Bandages  "..count(b,5).."     Healing potions  "..count(h,3)
+ end
+ local function shoppingRows()
+  local out={}
+  for k,category in ipairs(lists) do
+   for _,id in ipairs(category) do
+    local target=opts.minimum and opts.minimum[id] or 0
+    if target>0 then
+     local n=C_Item.GetItemCount(id) or 0
+     if n<target then
+      local name=C_Item.GetItemInfo(id) or ("Item "..id)
+      table.insert(out,{id=id,name=name,have=n,target=target,need=target-n,stone=k==3})
+     end
+    end
+   end
+  end
+  return out
+ end
+ local shopping,showShop,showHub,updateShop,iconButton
+ local function shortages()
+  local out={}
+  for _,r in ipairs(shoppingRows()) do
+   out[#out+1]=r.name.."  "..r.have.."/"..r.target.."  (+"..r.need..")"
+  end
+  return out
+ end
+ local reminder
+ local function stockNote()
+  if not opts or not opts.minimum then return end
+  if updateShop then updateShop() end
+  if not reminder then
+   reminder=CreateFrame("Button",nil,UIParent)
+   reminder:SetSize(350,23)
+   reminder:SetFrameStrata("MEDIUM")
+   local bg=reminder:CreateTexture(nil,"BACKGROUND")
+   bg:SetAllPoints() bg:SetColorTexture(.02,.04,.064,.94)
+   reminder.text=reminder:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+   reminder.text:SetPoint("CENTER") reminder.text:SetTextColor(1,.78,.44)
+   reminder:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_BOTTOM")
+    GameTooltip:SetText("Pack before the next run")
+    for _,s in ipairs(shortages()) do GameTooltip:AddLine(s,1,.84,.55) end
+    GameTooltip:Show()
+   end)
+   reminder:SetScript("OnLeave",function() GameTooltip:Hide() end)
+   reminder:SetScript("OnClick",function() if not InCombatLockdown() then SlashCmdList.ZFSOLOKEY() end end)
+   reminder:Hide()
+  end
+  local missing=shortages()
+  local here=select(8,GetInstanceInfo())==209
+  if #missing==0 or IsInGroup() or InCombatLockdown() or not here then reminder:Hide() return end
+  if here and (not ZFSoloGuide or not ZFSoloGuide:IsShown()) then reminder:Hide() return end
+  local a=here and ZFSoloLog.zfCard
+  local x=a and a[1]*UIParent:GetWidth() or -math.min(490,UIParent:GetWidth()*.29)
+  local y=a and a[2]*UIParent:GetHeight() or UIParent:GetHeight()/2-235
+  reminder:ClearAllPoints()
+  reminder:SetPoint("CENTER",UIParent,"CENTER",x,here and y-236 or UIParent:GetHeight()/2-66)
+  reminder:SetClampedToScreen(true)
+  reminder.text:SetText(missing[1]..(#missing>1 and ("    +"..(#missing-1).." more") or ""))
+  reminder:Show()
+ end
+ local function supply(name)
+  return name=="Bandage" or name=="Healing potion" or name=="Healthstone"
+ end
+ local function validKey(k)
+  return type(k)=="string" and (k:match("^[A-Z0-9]$") or k:match("^F[1-9]$") or k:match("^F1[012]$"))
+ end
+ local function isFree(k)
+  return (GetBindingAction(k) or "")=="" and (GetBindingAction(k,true) or "")==""
+ end
+ local function guarded(text)
+  return "/stopmacro [channeling]\n"..text
+ end
+ local function castAdvice(hp,limit,progress)
+  if hp<=limit then return "Rescue now" end
+  return progress>=.5 and "Finish cast, then sustain" or "Sustain next"
+ end
+ local heals={}
+ local learned={}
+ local function refreshBook()
+  local book=C_SpellBook
+  if not (book and book.GetNumSpellBookSkillLines and Enum and Enum.SpellBookSpellBank) then return end
+  local fresh={}
+  for line=1,book.GetNumSpellBookSkillLines() do
+   local info=book.GetSpellBookSkillLineInfo(line)
+   if info and not info.isOffSpec then
+    for i=info.itemIndexOffset+1,info.itemIndexOffset+info.numSpellBookItems do
+     local item=book.GetSpellBookItemInfo(i,Enum.SpellBookSpellBank.Player)
+     if item and item.spellID then
+      local name=C_Spell.GetSpellName(item.spellID)
+      if name then fresh[name]=true end
+     end
+    end
+   end
+  end
+  learned=fresh
+ end
+ local function trained(name)
+  if learned[name] then return true end
+  if not C_Spell or not C_Spell.GetSpellInfo then return false end
+  local info=C_Spell.GetSpellInfo(name)
+  if not info then return false end
+  if C_SpellBook and C_SpellBook.IsSpellKnown then return C_SpellBook.IsSpellKnown(info.spellID) end
+  return IsSpellKnown and IsSpellKnown(info.spellID)
+ end
+ local targets={
+  DRUID={65,30,"Regrowth","Healing Touch"},
+  MAGE={70,35,"Ice Barrier","Ice Block"},
+  ROGUE={70,40,"Evasion","Healing potion"},
+  WARRIOR={65,40,"Last Stand","Healing potion"},
+  SHAMAN={65,35,"Lesser Healing Wave","Healing Wave"},
+  PALADIN={60,30,"Flash of Light","Divine Shield"},
+  HUNTER={70,35,"Mend Pet","Deterrence"},
+  WARLOCK={75,35,"Drain Life","Healthstone"},
+  PRIEST={70,35,"Power Word: Shield","Flash Heal"}
+ }
+ local pref=targets[class] or {65,35}
+ local defaults={hp=pref[1],crit=pref[2],mp=20,heal=1,rescue=2,ward=false,mode=1}
+
+ local function rebuild()
+  pcall(refreshBook)
+  refreshStock()
+  heals={}
+  for i=2,#profile do if trained(profile[i]) then table.insert(heals,profile[i]) end end
+  for _,k in ipairs({"Bandage","Healing potion","Healthstone"}) do
+   if supplies[k] or opts.first==k or opts.last==k then table.insert(heals,k) end
+  end
+  if #heals==0 then heals[1]="Unavailable" end
+ end
+ local function action(name)
+  if supply(name) then return supplies[name] and ("/use [@player] item:"..supplies[name]) or "/stopmacro" end
+  if name=="Unavailable" then return "/stopmacro" end
+  if name=="Mend Pet" then return "/cast [@pet,exists,nodead] Mend Pet" end
+  if name=="Drain Life" or name=="Death Coil" then return "/cast [harm,nodead] "..name end
+  return "/cast [@player] "..name
+ end
+ local function settings()
+  ZFSoloLog=ZFSoloLog or {}
+  ZFSoloLog.fight=ZFSoloLog.fight or {}
+  opts=ZFSoloLog.fight
+  if opts.wardRevision~=2 then opts.ward=class=="DRUID" opts.wardRevision=2 end
+  opts.items=opts.items or {}
+  opts.minimum=opts.minimum or {}
+  if not opts.packsInitialized then
+   if class=="ROGUE" or class=="WARRIOR" then
+    opts.minimum[14530]=5 opts.minimum[3928]=3
+   elseif class=="WARLOCK" then opts.minimum[9421]=1 end
+   opts.packsInitialized=true
+  end
+  rebuild()
+  if not validKey(opts.key) then opts.key="F6" end
+  if opts.version~=25 then
+   if class=="DRUID" then
+    local old={"Rejuvenation","Regrowth","Healing Touch"}
+    opts.first=old[opts.heal or 2] opts.last=old[opts.rescue or 3]
+   end
+   opts.version=25
+  end
+  opts.heal=1 opts.rescue=math.min(2,#heals)
+  for i,n in ipairs(heals) do
+   if n==pref[3] then opts.heal=i end
+   if n==pref[4] then opts.rescue=i end
+  end
+  if class=="MAGE" and not trained("Ice Barrier") and trained("Mana Shield") then opts.heal=1 end
+  for i,n in ipairs(heals) do
+   if not opts.first and (class=="ROGUE" or class=="WARRIOR" or class=="HUNTER") and n=="Bandage" then opts.heal=i end
+   if not opts.last and (((class=="ROGUE" or class=="WARRIOR" or class=="HUNTER") and n=="Healing potion") or (class=="WARLOCK" and n=="Healthstone")) then opts.rescue=i end
+   if opts.first==n then opts.heal=i end
+   if opts.last==n then opts.rescue=i end
+  end
+  for k,v in pairs(defaults) do if opts[k]==nil then opts[k]=v end end
+ end
+ local function choose()
+  if UnitPowerMax("player",0)<=0 then return end
+  local best,cost
+  for _,id in ipairs(mana) do
+   if allowed(id) and C_Item.GetItemCount(id)>0 then
+    local name,_,_,_,lv,_,_,_,_,_,price=C_Item.GetItemInfo(id)
+    if name and lv and lv<=UnitLevel("player") and price and (not cost or price<cost) then best,cost=id,price end
+   end
+  end
+  return best
+ end
+ local modes={
+  DRUID={"Balance • Eclipse","Wrath • conserve","Wrath only"},
+  ROGUE={"Combat • sustained","Short pull • Eviscerate","Builder only"},
+  MAGE={"Frost • control","Fire • direct","Frostbolt only"},
+  HUNTER={"Pet • Sting and shots","Pet • save mana","Arcane Shot only"},
+  PALADIN={"Ret • Holy Strike","Holy Strike only","Judgement only"},
+  SHAMAN={"Elemental • Flame Shock","Melee • Flame Shock","Lightning Bolt only"},
+  WARLOCK={"Affliction • Wrack","Drain • recovery","Shadow Bolt only"},
+  PRIEST={"Shadow • channel","Holy • Smite","Smite only"},
+  WARRIOR={"Fury • Bloodthirst","Arms • Mortal Strike","Heroic Strike only"}
+ }
+ local function attacks()
+  local lines={}
+  local function add(s) lines[#lines+1]=s end
+  local function cast(name)
+   if trained(name) then add("/cast [harm,nodead] "..name) end
+  end
+  local function seq(names)
+   local ready={}
+   for _,n in ipairs(names) do if trained(n) then ready[#ready+1]=n end end
+   if #ready>1 then add("/castsequence [harm,nodead] reset=6/target/combat "..table.concat(ready,", "))
+   elseif ready[1] then cast(ready[1]) end
+  end
+  local m=opts.mode or 1
+  local spell=class=="DRUID" and trained("Moonfire") and "Moonfire" or profile[1]
+  if opts.ward and trained(spell) then
+   add("/cast [@mouseover,combat,harm,nodead] "..spell)
+   add("/stopmacro [@mouseover,combat,harm,nodead]")
+  end
+  local first=#lines
+  if m==3 and class=="WARRIOR" and trained("Heroic Strike") then add("/cast [harm,nodead] !Heroic Strike")
+  elseif m==3 then cast(profile[1])
+  elseif class=="DRUID" then
+   if m==1 and trained("Starfire") and trained("Wrath") then
+    seq({"Moonfire","Insect Swarm","Wrath","Starfire","Starfire","Wrath","Starfire","Starfire"})
+   else seq({"Moonfire","Insect Swarm","Wrath","Wrath","Wrath","Wrath"}) end
+  elseif class=="ROGUE" then
+   local b="Sinister Strike"
+   if trained(b) and trained("Eviscerate") then
+    if m==1 and trained("Slice and Dice") then
+     if opts.ward then seq({b,"Slice and Dice",b,b,"Eviscerate"}) else seq({b,"Slice and Dice",b,b,b,b,b,"Eviscerate"}) end
+    else seq({b,b,b,"Eviscerate"}) end
+   else cast(b) end
+  elseif class=="MAGE" then
+   if m==2 and trained("Fireball") then cast("Fireball")
+   elseif trained("Frostbolt") then cast("Frostbolt")
+   else cast("Fireball") end
+  elseif class=="PRIEST" then
+   if m==1 and trained("Mind Flay") then seq({"Shadow Word: Pain","Vampiric Embrace","Mind Flay","Mind Flay","Mind Flay","Mind Flay"})
+   elseif trained("Smite") then seq({"Shadow Word: Pain","Smite","Smite","Smite","Smite"}) end
+  elseif class=="WARLOCK" then
+   local filler=m==2 and trained("Drain Life") and "Drain Life" or trained("Wrack") and "Wrack" or "Shadow Bolt"
+   if trained(filler) then seq({"Corruption","Bane of Agony","Siphon Life",filler,filler}) end
+  elseif class=="HUNTER" then
+   add("/petattack [harm,nodead]")
+   if trained("Auto Shot") then add("/cast [harm,nodead] !Auto Shot") end
+   if m==1 then
+    if opts.ward then seq({"Serpent Sting","Arcane Shot"}) else seq({"Serpent Sting","Arcane Shot","Arcane Shot","Arcane Shot"}) end
+   end
+  elseif class=="SHAMAN" then
+   if m==2 then add("/startattack [harm,nodead]") cast("Flame Shock")
+   elseif trained("Lightning Bolt") then seq({"Flame Shock","Lightning Bolt","Lightning Bolt","Lightning Bolt","Lightning Bolt"}) end
+  elseif class=="WARRIOR" then
+   add("/startattack [harm,nodead]")
+   if m==2 and trained("Mortal Strike") then cast("Mortal Strike")
+   elseif trained("Bloodthirst") then cast("Bloodthirst")
+   elseif trained("Mortal Strike") then cast("Mortal Strike")
+   elseif trained("Heroic Strike") then add("/cast [harm,nodead] !Heroic Strike") end
+  elseif class=="PALADIN" then
+   add("/startattack [harm,nodead]")
+   if m==1 and trained("Holy Strike") and trained("Judgement") then seq({"Holy Strike","Judgement"})
+   elseif trained("Holy Strike") then cast("Holy Strike") else cast("Judgement") end
+  end
+  if #lines==first then cast(profile[1]) end
+  if #lines==first then add("/startattack [harm,nodead]") end
+  local macro=table.concat(lines,"\n")
+  if #guarded(macro)>255 then macro=macro:gsub(", ",",") end
+  return macro
+ end
+ local function recommend(h,m)
+  if h<=opts.crit then return 3 elseif h<=opts.hp then return 2 elseif m<=opts.mp and pot then return 4 end
+  return 1
+ end
+ local function read()
+  local hp,mp=UnitHealthMax("player"),UnitPowerMax("player",0)
+  if hp<=0 or UnitHealth("player")<=0 then return 1 end
+  return recommend(UnitHealth("player")*100/hp,mp>0 and UnitPower("player",0)*100/mp or 100)
+ end
+ local function castingHint()
+  if not active or not ZFSoloGuide or not ZFSoloGuide.castTip then return end
+  local tip=ZFSoloGuide.castTip
+  local spell,_,_,start,finish=UnitCastingInfo("player")
+  local channel=false
+  tip:SetText("")
+  if issecretvalue and issecretvalue(spell) then tip:SetText(spell) return end
+  if not spell then spell,_,_,start,finish=UnitChannelInfo("player") channel=true end
+  if spell then tip:SetText(spell) end
+  if not spell or not start or not finish or finish<=start then tip:SetText("") return end
+  local progress=math.max(0,math.min(1,(GetTime()*1000-start)/(finish-start)))
+  local hp=100*UnitHealth("player")/math.max(1,UnitHealthMax("player"))
+  local what=channel and "Channel protected" or (hp<=opts.hp and castAdvice(hp,opts.crit,progress) or "Casting")
+  tip:SetText(string.format("%s    %d%%    %s",spell,progress*100,what))
+ end
+ local function buildColor(i)
+  if not (C_CurveUtil and C_CurveUtil.CreateColorCurve and Enum.LuaCurveType) then return end
+  local curve=C_CurveUtil.CreateColorCurve()
+  curve:SetType(Enum.LuaCurveType.Step)
+  local dark=CreateColor(.035,.075,.11,1)
+  local green=CreateColor(.02,.32,.26,1)
+  local red=CreateColor(.76,.09,.08,1)
+  local blue=CreateColor(.07,.25,.68,1)
+  curve:AddPoint(0,i==3 and red or i==4 and blue or dark)
+  if i==2 or i==3 then curve:AddPoint(opts.crit/100+.0001,i==2 and green or dark) end
+  if i==1 or i==2 then curve:AddPoint(opts.hp/100+.0001,i==1 and green or dark) end
+  if i==4 then curve:AddPoint(opts.mp/100+.0001,dark) end
+  return curve
+ end
+ local function drawColor(b,i)
+  local value
+  if i==4 then value=UnitPowerPercent("player",0,true) else value=UnitHealthPercent("player",true) end
+  local c=b.curve:Evaluate(value)
+  b.bg:SetColorTexture(c:GetRGBA())
+ end
+ local function tint()
+  if not active then return end
+  pcall(castingHint)
+  local ok,idx=pcall(read)
+  if not ok then idx=0 end
+  for i,b in ipairs(tiles) do
+   if b:IsMouseOver() then b.bg:SetColorTexture(.07,.35,.45,1)
+   elseif i==4 and not pot then b.bg:SetColorTexture(.035,.075,.11,.98)
+   elseif not ok and b.curve and pcall(drawColor,b,i) then
+   elseif i~=idx then b.bg:SetColorTexture(.035,.075,.11,.98)
+   elseif i==3 then b.bg:SetColorTexture(.76,.09,.08,1)
+   elseif i==4 then b.bg:SetColorTexture(.07,.25,.68,1)
+   else b.bg:SetColorTexture(.02,.32,.26,1) end
+  end
+ end
+ local function create(i)
+  local b=CreateFrame("Button","ZFSoloKeyTile"..i,UIParent,"SecureActionButtonTemplate,SecureHandlerEnterLeaveTemplate")
+  tiles[i]=b
+  b:SetSize(86,38)
+  b:RegisterForClicks("AnyUp","AnyDown")
+  b:SetAttribute("type","macro")
+  if i>1 then
+   b:SetAttribute("_onenter",[[self:SetBindingClick(true,self:GetAttribute("hotkey"),self:GetName(),"LeftButton")]])
+   b:SetAttribute("_onleave",[[self:ClearBindings()]])
+  end
+  b.bg=b:CreateTexture(nil,"BACKGROUND")
+  b.bg:SetAllPoints()
+  b.txt=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+  b.txt:SetPoint("LEFT",27,0)
+  b.icon=b:CreateTexture(nil,"ARTWORK")
+  b.icon:SetSize(18,18) b.icon:SetPoint("LEFT",5,0)
+  b.icon:SetTexCoord(.08,.92,.08,.92)
+  b:HookScript("OnEnter",function(self)
+   GameTooltip:SetOwner(self,"ANCHOR_BOTTOM")
+   GameTooltip:SetText(self.hint)
+   GameTooltip:Show()
+  end)
+  b:HookScript("OnLeave",function() GameTooltip:Hide() end)
+ end
+ local function setup()
+  if InCombatLockdown() then return end
+  if ZFSoloGuide and not ZFSoloGuide.realign then
+   ZFSoloGuide.realign=function() C_Timer.After(.05,setup) end
+   ZFSoloGuide:HookScript("OnShow",ZFSoloGuide.realign)
+   ZFSoloGuide:HookScript("OnHide",ZFSoloGuide.realign)
+  end
+  if active then
+   active=false
+   ClearOverrideBindings(f)
+   for _,b in ipairs(tiles) do ClearOverrideBindings(b) b:Hide() end
+  end
+  if not profile then return end
+  settings()
+  stockNote()
+  if select(8,GetInstanceInfo())~=209 or IsInGroup() then return end
+  if not ZFSoloGuide or not ZFSoloGuide:IsShown() then return end
+  if not isFree(opts.key) then return end
+  pot=choose()
+  local a=ZFSoloLog.zfCard
+  local x=a and a[1]*UIParent:GetWidth() or -math.min(490,UIParent:GetWidth()*.29)
+  local y=a and a[2]*UIParent:GetHeight() or UIParent:GetHeight()/2-235
+  local label={opts.key.."  Hit","Sustain","Rescue",pot and "Mana" or "No potion"}
+  local icons={class=="DRUID" and "Moonfire" or profile[1],heals[opts.heal],heals[opts.rescue]}
+  local extra=""
+  if class=="DRUID" then
+   if heals[opts.rescue]~="Unavailable" and not supply(heals[opts.rescue]) and trained("Barkskin") then extra="/cast Barkskin\n" end
+   if heals[opts.rescue]~="Unavailable" and not supply(heals[opts.rescue]) and trained("Elune's Light") then extra=extra.."/cast Elune's Light\n" end
+  end
+  local actions={attacks(),action(heals[opts.heal]),extra..action(heals[opts.rescue]),pot and "/use item:"..pot or "/stopmacro"}
+  for i=1,4 do
+   if not tiles[i] then create(i) end
+   local b=tiles[i]
+   b:ClearAllPoints()
+   b:SetPoint("CENTER",UIParent,"CENTER",x+(i-2.5)*88,y-201)
+   b:SetClampedToScreen(true)
+   b.txt:SetText(supply(icons[i]) and not supplies[icons[i]] and "Empty" or label[i])
+   b.icon:SetTexture(i==4 and (pot and C_Item.GetItemIconByID(pot) or 134850) or (supplies[icons[i]] and C_Item.GetItemIconByID(supplies[icons[i]])) or C_Spell.GetSpellTexture(icons[i]) or 134400)
+   b.hint=i==4 and (pot and C_Item.GetItemInfo(pot) or "No mana potion available") or (i==1 and opts.key.."   •   "..(attacks():match("reset=%S+ (.+)") or profile[1]) or icons[i])
+   local success,curve=pcall(buildColor,i)
+   b.curve=success and curve or nil
+   b:SetAttribute("hotkey",opts.key)
+   b:SetAttribute("macrotext",guarded(actions[i]))
+   b:Show()
+  end
+  SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton")
+  active=true
+  tint()
+ end
+ local t=0
+ f:SetScript("OnUpdate",function(_,dt) if active then t=t+dt if t>.15 then t=0 tint() end end end)
+ for _,ev in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","GROUP_ROSTER_UPDATE","PLAYER_TALENT_UPDATE","PLAYER_REGEN_DISABLED","ZONE_CHANGED_NEW_AREA","BAG_UPDATE_DELAYED"}) do f:RegisterEvent(ev) end
+ f:SetScript("OnEvent",function(_,e)
+  if e=="PLAYER_REGEN_DISABLED" then if reminder then reminder:Hide() end if shopping then shopping:Hide() end return end
+  if e=="BAG_UPDATE_DELAYED" and InCombatLockdown() then return end
+  if e=="PLAYER_ENTERING_WORLD" then C_Timer.After(1.3,setup) return end
+  if f.pending then return end
+  f.pending=true
+  C_Timer.After(.4,function() f.pending=nil setup() end)
+ end)
+ local capture
+ local function config()
+  if not menu then
+   menu=CreateFrame("Frame","ZFSoloKeySettings",UIParent)
+   menu:SetSize(410,583)
+   menu:SetPoint("CENTER")
+   menu:SetFrameStrata("DIALOG")
+   menu:EnableMouse(true)
+   local function plate(o,r,g,b,layer)
+    local t=o:CreateTexture(nil,layer or "BACKGROUND")
+    t:SetAllPoints() t:SetColorTexture(r,g,b,1)
+   end
+   plate(menu,.014,.034,.058)
+   local function text(y,font)
+    local l=menu:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
+    l:SetPoint("TOPLEFT",22,y)
+    l:SetJustifyH("LEFT")
+    l:SetWidth(366)
+    return l
+   end
+   text(-19,"GameFontNormalLarge"):SetText("|cff56dfc6ZF|r   |cffffffffSolo controls|r")
+   menu.intro=text(-50)
+   local close=CreateFrame("Button",nil,menu)
+   close:SetSize(54,26) close:SetPoint("TOPRIGHT",-15,-15)
+   close:SetNormalFontObject("GameFontHighlightSmall") close:SetText("Close")
+   plate(close,.09,.17,.21)
+   close:SetScript("OnClick",function()menu:Hide()end)
+   menu.status=text(-405)
+   menu.stock=text(-454)
+   local pane=CreateFrame("Frame","ZFSoloSupplies",menu)
+   menu.supplies=pane
+   pane:SetSize(408,533) pane:SetPoint("CENTER") pane:SetFrameLevel(menu:GetFrameLevel()+10)
+   pane:EnableMouse(true) plate(pane,.014,.034,.058) pane:Hide()
+   local function txt(y,font)
+    local l=pane:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
+    l:SetPoint("TOPLEFT",18,-y) l:SetJustifyH("LEFT") l:SetWidth(376) return l
+   end
+   txt(17,"GameFontNormalLarge"):SetText("|cff56dfc6ZF|r   |cffffffffAllowed supplies|r")
+   txt(47):SetText("Check to allow use. Set pack targets with + / - (Shift for 5). Off silences reminders. Targets never authorize use.")
+   local function control(parent,x,y,w,h,name,fn)
+    local b=CreateFrame("Button",nil,parent)
+    b:SetSize(w,h) b:SetPoint("TOPLEFT",x,-y)
+    b:SetNormalFontObject("GameFontHighlight") b:SetText(name)
+    b:SetScript("OnClick",fn)
+    plate(b,.048,.16,.20) plate(b,.095,.32,.33,"HIGHLIGHT")
+    return b
+   end
+   local page,rows,tabs=1,{},{}
+   local function refresh()
+    for i,b in ipairs(tabs) do b:SetText(i==page and "|cff56dfc6"..titles[i].."|r" or titles[i]) end
+    for i,b in ipairs(rows) do
+     local id=lists[page][i]
+     b.id=id b:SetShown(id~=nil) b.less:SetShown(id~=nil) b.more:SetShown(id~=nil)
+     if id then
+      local n=C_Item.GetItemCount(id) or 0
+      local name=C_Item.GetItemInfo(id)
+      b.tick:SetText(allowed(id) and "|cff56dfc6[X]|r" or "[  ]")
+      b.name:SetText((n>0 and "|cffffffff" or "|cff9ab4c8")..(name or ("Item "..id)).."|r")
+      local target=opts.minimum[id] or 0
+      b.count:SetText((n<target and "|cffffbc62" or "|cff98b4c9")..n.."|r")
+      b.goal:SetText(target>0 and tostring(target) or "Off")
+      b.icon:SetTexture(C_Item.GetItemIconByID(id) or 134400)
+     end
+    end
+   end
+   for i=1,4 do
+    local j=i
+    tabs[i]=control(pane,18+94*(i-1),86,90,26,titles[i],function()page=j refresh()end)
+   end
+   for i=1,15 do
+    local b=control(pane,18,119+24*(i-1),275,22,"",function(self)
+     if InCombatLockdown() or not self.id then return end
+     opts.items[self.id]=not allowed(self.id)
+     if opts.items[self.id] and opts.minimum[self.id]==nil then
+      opts.minimum[self.id]=page==4 and 5 or (page==3 and 1 or 3)
+     end
+     settings() pot=choose() setup() refresh()
+    end)
+    rows[i]=b
+    b.tick=b:CreateFontString(nil,"OVERLAY","GameFontHighlight") b.tick:SetPoint("LEFT",9,0)
+    b.icon=b:CreateTexture(nil,"ARTWORK") b.icon:SetSize(18,18) b.icon:SetPoint("LEFT",37,0)
+    b.name=b:CreateFontString(nil,"OVERLAY","GameFontHighlight") b.name:SetPoint("LEFT",65,0)
+    b.count=b:CreateFontString(nil,"OVERLAY","GameFontHighlight") b.count:SetPoint("RIGHT",-10,0)
+    b.name:SetWidth(177) b.name:SetJustifyH("LEFT") b.name:SetWordWrap(false)
+    b.goal=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+    b.goal:SetPoint("LEFT",b,"RIGHT",31,0) b.goal:SetWidth(36)
+    local function adjust(delta)
+     if InCombatLockdown() or not b.id then return end
+     local id=b.id
+     opts.minimum[id]=math.max(0,math.min(999,(opts.minimum[id] or 0)+delta*(IsShiftKeyDown() and 5 or 1)))
+     stockNote() refresh()
+    end
+    b.less=control(pane,297,119+24*(i-1),24,22,"-",function()adjust(-1)end)
+    b.more=control(pane,366,119+24*(i-1),24,22,"+",function()adjust(1)end)
+    b:SetScript("OnEnter",function(self) GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetItemByID(self.id) GameTooltip:Show() end)
+    b:SetScript("OnLeave",function()GameTooltip:Hide()end)
+   end
+   pane:SetScript("OnUpdate",function(self,dt)
+    self.t=(self.t or 0)+dt
+    if self.t>.65 then self.t=0 refresh() end
+   end)
+   control(pane,18,488,372,31,"Done",function() pane:Hide() config() end)
+   control(menu,20,485,370,32,"Choose consumables",function()
+    if not InCombatLockdown() and not capture then pane:Show() refresh() end
+   end)
+   menu.mode=control(menu,20,528,370,34,"",function()
+    if InCombatLockdown() or capture then return end
+    opts.mode=(opts.mode or 1)%3+1
+    setup() config()
+   end)
+   menu.mode:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetText("Click to cycle attack plan")
+    GameTooltip:AddLine(attacks(),.65,.9,.85,true) GameTooltip:Show()
+   end)
+   menu.mode:SetScript("OnLeave",function()GameTooltip:Hide()end)
+   local keyButton=CreateFrame("Button",nil,menu)
+   keyButton:SetSize(370,35)
+   keyButton:SetPoint("TOP",0,-331)
+   keyButton:SetNormalFontObject("GameFontHighlight")
+   plate(keyButton,.035,.24,.24)
+   menu.keyButton=keyButton
+   menu.keyInfo=text(-377,"GameFontHighlightSmall")
+   local function release()
+    capture=nil
+    menu:EnableKeyboard(false)
+    menu:SetPropagateKeyboardInput(true)
+    keyButton:SetText("Change key     "..opts.key)
+   end
+   menu:SetScript("OnHide",function() pane:Hide() release() end)
+   menu:SetScript("OnKeyDown",function(self,k)
+    if not capture then return end
+    if k=="ESCAPE" or InCombatLockdown() then release() return end
+    if not validKey(k) or (IsShiftKeyDown() or IsControlKeyDown() or IsAltKeyDown()) then
+     menu.keyInfo:SetText("Use an unmodified letter, number or function key.")
+     return
+    end
+    if k~=opts.key and not isFree(k) then
+     menu.keyInfo:SetText(k.." is already assigned. Choose another key.")
+     return
+    end
+    opts.key=k release() setup() config()
+   end)
+   menu:EnableKeyboard(false)
+   keyButton:SetScript("OnClick",function()
+    if InCombatLockdown() then return end
+    if capture then release() return end
+    capture=true
+    menu:EnableKeyboard(true)
+    menu:SetPropagateKeyboardInput(false)
+    keyButton:SetText("Press a free key     •     Esc cancels")
+   end)
+   menu:RegisterEvent("PLAYER_REGEN_DISABLED")
+   menu:SetScript("OnEvent",function() menu:Hide() end)
+   menu.rows={}
+   for i,k in ipairs({"hp","heal","crit","rescue","mp","ward"}) do
+    local b=CreateFrame("Button",nil,menu)
+    b:SetSize(370,35)
+    b:SetPoint("TOP",0,-90-(i-1)*40)
+    plate(b,.038,.079,.115)
+    plate(b,.075,.19,.22,"HIGHLIGHT")
+    local l=b:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+    l:SetPoint("LEFT",12,0)
+    l:SetText(({"Sustain threshold","Sustain spell","Rescue threshold","Rescue spell","Mana threshold","Hostile mouseover"})[i])
+    local val=b:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+    val:SetPoint("RIGHT",-12,0)
+    val:SetTextColor(.35,.95,.81)
+    b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    menu.rows[i]=val
+    b:SetScript("OnClick",function(_,button)
+     if InCombatLockdown() then return end
+     local d=button=="RightButton" and -1 or 1
+     if k=="ward" then opts.ward=not opts.ward
+     elseif k=="heal" or k=="rescue" then opts[k]=(opts[k]-1+d)%#heals+1
+     else
+      local lo=k=="hp" and opts.crit+5 or 5
+      local hi=k=="crit" and opts.hp-5 or 95
+      opts[k]=math.max(lo,math.min(hi,opts[k]+5*d))
+     end
+     opts.first=heals[opts.heal] opts.last=heals[opts.rescue]
+     setup()
+     config()
+    end)
+   end
+   table.insert(UISpecialFrames,"ZFSoloKeySettings")
+  end
+  menu.intro:SetText("Hover a support tile and tap "..opts.key..". For normal attacks keep the pointer clear of tiles and enemy units.")
+  local low=shortages()
+  menu.mode:SetText("Attack plan    /    "..modes[class][opts.mode or 1])
+  menu.stock:SetText(low[1] and ("|cffffbc62"..low[1].."|r") or stock)
+  menu.keyButton:SetText("Change key     "..opts.key)
+  menu.keyInfo:SetText("Letters, numbers and F1 to F12. Existing bindings are preserved.")
+  local values={opts.hp.."%",heals[opts.heal],opts.crit.."%",heals[opts.rescue],opts.mp.."%",opts.ward and "On" or "Off"}
+  for i,v in ipairs(values) do menu.rows[i]:SetText(v) end
+  menu.status:SetText("|cff9ab4c8Left or right click a row to adjust out of combat.|r\n\n"..(active and "|cff56dfc6"..opts.key.." ready|r" or opts.key.." inactive").."     "..(pot and C_Item.GetItemInfo(pot) or "No mana potion"))
+  menu:Show()
+ end
+ SLASH_ZFSOLOCHECK1="/zfscheck"
+ SlashCmdList.ZFSOLOCHECK=function()
+  if InCombatLockdown() then return end
+  settings()
+  print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
+  print("Attack",attacks())
+  print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
+ end
+ SLASH_ZFSOLOKEY1="/zfskey"
+ SlashCmdList.ZFSOLOKEY=function(arg)
+  if InCombatLockdown() then print("ZFSolo - settings available after combat.") return end
+  settings()
+  pot=choose()
+  setup()
+  if arg=="supplies" then config() menu.supplies:Show()
+  elseif menu and menu:IsShown() then menu:Hide() else config() end
+ end
+ local function paint(o,r,g,b,a)
+  local t=o:CreateTexture(nil,"BACKGROUND")
+  t:SetAllPoints() t:SetColorTexture(r,g,b,a or .98)
+ end
+ local function caption(o,x,y,w,title)
+  local t=o:CreateFontString(nil,"OVERLAY",title and "GameFontHighlight" or "GameFontHighlightSmall")
+  t:SetPoint("TOPLEFT",x,-y) t:SetJustifyH("LEFT") t:SetWidth(w) t:SetWordWrap(false)
+  return t
+ end
+ local function control(o,x,y,w,h,title,fn)
+  local b=CreateFrame("Button",nil,o)
+  b:SetSize(w,h) b:SetPoint("TOPLEFT",x,-y)
+  paint(b,.045,.114,.155)
+  local t=b:CreateTexture(nil,"HIGHLIGHT") t:SetAllPoints() t:SetColorTexture(.15,.82,.74,.18)
+  b:SetNormalFontObject("GameFontHighlightSmall") b:SetText(title)
+  b:SetScript("OnClick",fn)
+  return b
+ end
+ local page=1
+ local function drawShop()
+  if not shopping then return end
+  local records=shoppingRows()
+  local size=5
+  page=math.max(1,math.min(page,math.ceil(#records/size)))
+  local shown=math.min(size,#records-(page-1)*size)
+  shopping:SetHeight(104+math.max(1,shown)*27)
+  shopping.subtitle:SetText(#records>0 and "|cff91afc3ITEM                                    BAG / GOAL       NEED|r" or "|cff91afc3PACK CHECK|r")
+  shopping.empty:SetShown(#records==0)
+  local any=false
+  for _,v in pairs(opts.minimum) do if v>0 then any=true break end end
+  shopping.empty:SetText(any and "|cff56dfc6Ready   •   All targets met|r" or "Choose your starting quantities below.")
+  for i,b in ipairs(shopping.rows) do
+   local r=records[(page-1)*size+i]
+   b:SetShown(r~=nil)
+   if r then
+    b.id=r.id b.icon:SetTexture(C_Item.GetItemIconByID(r.id) or 134400)
+    b.name:SetText(r.name)
+    b.have:SetText(r.have.." / "..r.target)
+    b.need:SetText((r.stone and "Make " or "Get ")..r.need)
+   end
+  end
+  local y=66+math.max(1,shown)*27
+  for i,b in ipairs(shopping.footer) do
+   b:ClearAllPoints() b:SetPoint("TOPLEFT",({12,168,264})[i],-y)
+   if i==2 then b:SetShown(#records>size) b:SetText("Next   "..page.."/"..math.ceil(#records/size)) end
+  end
+ end
+ local function makeShop()
+  shopping=CreateFrame("Frame","ZFSoloShopping",UIParent)
+  local s=shopping
+  s:Hide() s:SetWidth(320) s:SetClampedToScreen(true)
+  s:EnableMouse(true) s:SetMovable(true) s:RegisterForDrag("LeftButton")
+  local point=data().shopPoint
+  if point then s:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",point[1]*UIParent:GetWidth(),point[2]*UIParent:GetHeight())
+  else s:SetPoint("TOPLEFT",UIParent,"TOPLEFT",26,-124) end
+  s:SetScript("OnDragStart",function(self) self:StartMoving() end)
+  s:SetScript("OnDragStop",function(self)
+   self:StopMovingOrSizing()
+   data().shopPoint={self:GetLeft()/UIParent:GetWidth(),self:GetTop()/UIParent:GetHeight()}
+  end)
+  paint(s,.014,.034,.058)
+  caption(s,14,13,239,true):SetText("|cff56dfc6ZF|r    Shopping list")
+  s.subtitle=caption(s,14,40,300,false)
+  s.empty=caption(s,15,64,293,true)
+  control(s,259,8,49,22,"Hide",function() data().shopHidden=true s:Hide() end)
+  s.rows={}
+  for i=1,5 do
+   local b=CreateFrame("Frame",nil,s)
+   b:EnableMouse(true) b:SetSize(296,25) b:SetPoint("TOPLEFT",12,-(56+(i-1)*27))
+   s.rows[i]=b paint(b,.036,.074,.103)
+   b.icon=b:CreateTexture(nil,"ARTWORK") b.icon:SetPoint("LEFT",4,0) b.icon:SetSize(18,18)
+   b.name=caption(b,27,7,148,false)
+   b.have=caption(b,176,7,54,false) b.have:SetJustifyH("CENTER")
+   b.need=caption(b,228,7,61,false) b.need:SetJustifyH("RIGHT") b.need:SetTextColor(1,.79,.44)
+   b:SetScript("OnEnter",function(self)GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetItemByID(self.id) GameTooltip:Show()end)
+   b:SetScript("OnLeave",function()GameTooltip:Hide()end)
+  end
+  s.footer={control(s,12,0,141,25,"Set pack targets",function()SlashCmdList.ZFSOLOKEY("supplies")end),
+   control(s,168,0,88,25,"Next",function() page=page*5>=#shoppingRows() and 1 or page+1 drawShop() end),
+   control(s,264,0,44,25,"Menu",function()showHub()end)}
+  s:SetScript("OnUpdate",function(self,dt) self.delay=(self.delay or 0)+dt if self.delay>=2 then self.delay=0 drawShop() end end)
+ end
+ updateShop=function()
+  local d=data()
+  if InCombatLockdown() or IsInInstance() or d.shopHidden then
+   if shopping then shopping:Hide() end
+   return
+  end
+  if not shopping and #shoppingRows()==0 then return end
+  if not shopping then makeShop() end
+  drawShop() shopping:Show()
+ end
+ showShop=function()
+  if InCombatLockdown() then return end
+  settings()
+  if shopping and shopping:IsShown() then data().shopHidden=true shopping:Hide() return end
+  if not shopping then makeShop() end
+  data().shopHidden=false
+  drawShop() shopping:Show()
+ end
+ local hub
+ local function placeIcon()
+  local theta=math.rad(data().angle or 154)
+  local dx,dy=math.cos(theta),math.sin(theta)
+  local rect=GetMinimapShape and GetMinimapShape()=="SQUARE"
+  local scale=rect and 1/math.max(math.abs(dx),math.abs(dy)) or 1
+  iconButton:ClearAllPoints()
+  iconButton:SetPoint("CENTER",Minimap,"CENTER",dx*scale*(Minimap:GetWidth()/2+10),dy*scale*(Minimap:GetHeight()/2+10))
+ end
+ local function minimap()
+  if not Minimap then return end
+  if not iconButton then
+   local b=CreateFrame("Button","ZFSoloMinimapButton",UIParent)
+   iconButton=b b:SetSize(32,32) b:SetFrameStrata("MEDIUM") b:SetFrameLevel(Minimap:GetFrameLevel()+12)
+   b:RegisterForClicks("LeftButtonUp","RightButtonUp","MiddleButtonUp") b:RegisterForDrag("LeftButton")
+   local t=b:CreateTexture(nil,"BACKGROUND") t:SetAllPoints() t:SetTexture("Interface\\Buttons\\WHITE8X8") t:SetVertexColor(.015,.055,.08,1)
+   local mask=b:CreateMaskTexture() mask:SetAllPoints() mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask") t:AddMaskTexture(mask)
+   local edge=b:CreateTexture(nil,"ARTWORK") edge:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder") edge:SetSize(53,53) edge:SetPoint("TOPLEFT",-1,1)
+   local l=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall") l:SetPoint("CENTER",0,0) l:SetText("|cff64f9dbZF|r")
+   b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+   b:SetScript("OnClick",function(_,button)
+    if InCombatLockdown() then return end
+    if button=="RightButton" then showHub()
+    elseif button=="MiddleButton" then SlashCmdList.ZFSOLO("stats")
+    elseif select(8,GetInstanceInfo())==209 then SlashCmdList.ZFSOLO("")
+    else showShop() end
+   end)
+   b:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_LEFT") GameTooltip:SetText("Zul'Farrak Solo")
+    GameTooltip:AddLine("Left   •   Shopping list or ZF guide",.45,1,.86)
+    GameTooltip:AddLine("Right   •   Menu and commands",1,1,1)
+    GameTooltip:AddLine("Middle   •   Run ledger",1,1,1)
+    GameTooltip:AddLine("Drag to reposition",.62,.76,.85) GameTooltip:Show()
+   end)
+   b:SetScript("OnLeave",function()GameTooltip:Hide()end)
+   b:SetScript("OnDragStart",function(self)
+    GameTooltip:Hide()
+    self:SetScript("OnUpdate",function()
+     local mx,my=Minimap:GetCenter() local x,y=GetCursorPosition() local scale=Minimap:GetEffectiveScale()
+     data().angle=math.deg(math.atan2(y/scale-my,x/scale-mx))
+     placeIcon()
+    end)
+   end)
+   b:SetScript("OnDragStop",function(self)self:SetScript("OnUpdate",nil)end)
+   Minimap:HookScript("OnHide",function()b:Hide()end)
+   Minimap:HookScript("OnShow",function()b:SetShown(not data().hideIcon) placeIcon()end)
+  end
+  iconButton:SetShown(not data().hideIcon and Minimap:IsVisible())
+  placeIcon()
+ end
+ showHub=function()
+  if InCombatLockdown() then return end
+  if hub then hub:SetShown(not hub:IsShown()) return end
+  local h=CreateFrame("Frame","ZFSoloHub",UIParent)
+  hub=h h:SetSize(312,347) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
+  table.insert(UISpecialFrames,"ZFSoloHub")
+  paint(h,.014,.034,.058)
+  caption(h,15,15,238,true):SetText("|cff56dfc6ZF|r    Solo farm")
+  control(h,248,10,50,22,"Close",function()h:Hide()end)
+  for i,r in ipairs({
+   {"Shopping list","/zfs shop","shop"},{"Pack targets","/zfs supplies","supplies"},
+   {"Class and key","/zfskey","controls"},{"Run ledger","/zfs stats","stats"},
+   {"Route guide","/zfs",""},{"Wall jump","/zfs 4","4"},
+   {"Review loot in chat","/zfsvendor list","loot"},{"Toggle minimap icon","/zfs icon","icon"}
+  }) do
+   local cmd=r[3]
+   local b=control(h,14,43+(i-1)*34,284,31,"",function()
+    h:Hide()
+    if cmd=="loot" then SlashCmdList.ZFSOLOV("list") else SlashCmdList.ZFSOLO(cmd) end
+   end)
+   caption(b,9,9,148,true):SetText(r[1])
+   local text=caption(b,153,10,121,false) text:SetJustifyH("RIGHT") text:SetText("|cff56dfc6"..r[2].."|r")
+  end
+  caption(h,16,323,282,false):SetText("Open this menu anytime with /zfs menu")
+ end
+ SLASH_ZFSOLOSHOP1="/zfshop"
+ SlashCmdList.ZFSOLOSHOP=showShop
+ SLASH_ZFSOLOMENU1="/zfsmenu"
+ SlashCmdList.ZFSOLOMENU=function(arg)
+  if arg=="icon" then data().hideIcon=not data().hideIcon minimap() else showHub() end
+ end
+ local boot=CreateFrame("Frame")
+ boot:RegisterEvent("PLAYER_ENTERING_WORLD")
+ boot:RegisterEvent("UI_SCALE_CHANGED")
+ boot:SetScript("OnEvent",function() C_Timer.After(2,minimap) end)
+
+end
+do
+ local w=CreateFrame("Frame")
+ local hidden,watched={},{}
+ local pending,leaving,due=false,false,false
+ local names={"ForeverAIOInstTimer","ForeverDungeonRoutesMini","ForeverAIODungeonMiniMap"}
+ local function compact()
+  return not leaving and ZFSoloGuide and ZFSoloGuide:IsShown() and ZFSoloLog and ZFSoloLog.fullUI==false and select(8,GetInstanceInfo())==209 and not IsInGroup()
+ end
+ local function restore()
+  if InCombatLockdown() then due=true return end
+  for f,name in pairs(hidden) do
+   hidden[f]=nil
+   if _G[name]==f and not f:IsShown() then pcall(f.Show,f) end
+  end
+ end
+ local function quiet(f,name)
+  if InCombatLockdown() then due=true return end
+  if compact() and f:IsShown() then
+   hidden[f]=name
+   f:Hide()
+  end
+ end
+ local function manage(name)
+  local f=_G[name]
+  if not f or not f.IsShown or not f.HookScript then return end
+  if not watched[f] then
+   watched[f]=true
+   f:HookScript("OnShow",function(self)
+    if compact() then C_Timer.After(0,function() quiet(self,name) end) end
+   end)
+  end
+  quiet(f,name)
+ end
+ local function layout()
+  if not compact() then restore() return end
+  for _,name in ipairs(names) do pcall(manage,name) end
+ end
+ local function maintain()
+  if InCombatLockdown() then due=true return end
+  due=false
+  layout()
+ end
+ ZFSoloLayout=maintain
+ local function later()
+  if pending then return end
+  pending=true
+  C_Timer.After(.45,function() pending=false maintain() end)
+ end
+ for _,ev in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","ADDON_LOADED","GROUP_ROSTER_UPDATE","PLAYER_REGEN_ENABLED","ZONE_CHANGED_NEW_AREA"}) do w:RegisterEvent(ev) end
+ w:SetScript("OnEvent",function(_,ev,name)
+  if ev=="PLAYER_LEAVING_WORLD" then leaving=true restore() return end
+  if ev=="ADDON_LOADED" then
+   if not IsLoggedIn() or name~="ForeverAIO" then return end
+  elseif ev=="PLAYER_ENTERING_WORLD" or ev=="PLAYER_LOGIN" then
+   leaving=false
+   C_Timer.After(2.5,maintain)
+   C_Timer.After(7,maintain)
+  elseif ev=="PLAYER_REGEN_ENABLED" and not due and not next(hidden) then return end
+  later()
+ end)
+end
