@@ -25,7 +25,15 @@ Open **/zfsflow** and check **Pre-pull**. Hover it to inspect the learned steps.
 
 Preparation uses mana even at full health. It does not check existing buffs. A blocked spell or cooldown can allow a later action to fire instead. A long opener may use only the first attack to pull, then restart the damage chain upon entering combat. If combat begins early the guide switches to the combat action immediately. Check your form yourself if interrupted. Other profiles retain manual buffs and defenses. Legacy modes do not include the opener.
 
-**Recovery stays separate.** Hover Sustain or Rescue and press your key. A Druid direct heal or Rejuvenation cancels the current form first. Priest Renew, Flash Heal and Greater Heal leave Shadowform first. This can cost you the form even if the heal fails. Re-enter your desired form manually after healing in combat. Power Word: Shield and defensive items do not cancel form. Shield cooldowns or Weakened Soul can prevent an immediate second shield. Check the Rescue action instead. Neither support action interrupts an active channel. The addon never automatically selects a heal based on HP.
+**Recovery stays separate.** Hover Sustain or Rescue and press your key. A Druid direct heal or Rejuvenation cancels the current form first. Priest Renew, Flash Heal and Greater Heal leave Shadowform first. This can cost you the form even if the heal fails. Use the main key to return to form after healing. Power Word: Shield and defensive items do not cancel form. Shield cooldowns or Weakened Soul can prevent an immediate second shield. Check the Rescue action instead. Neither support action interrupts an active channel. The addon never automatically selects a heal based on HP.
+
+## Returning to form after a heal
+
+**Return On** is the default for trained Moonkin, Cat, Bear (Dire Bear preferred) and Shadowform profiles. Restoration stays in caster form. This setting is separate from Pre-pull. Change it in **/zfsflow** and Apply. Use **/zfscheck** to verify the selected spell.
+
+1. Keep a living enemy targeted. While healing, keep the pointer over Sustain or Rescue. The guide prioritizes those cues until you are above the configured thresholds.
+2. When ready, move clear of the tiles and enemy mouseovers. The main tile reads Shift when the next normal key press attempts your form. Press the usual key, without a modifier. Wait for the form change and global cooldown, then continue pressing for damage.
+3. The normal key uses combat, form and target conditions. Health controls the recommendation only. Moving off the heal tile early can shift you at low health. Any unshifted combat state qualifies, including an interrupted opener. If you lack mana the key continues to attempt the shift. Use an approved mana option or a regular action bar spell. An existing form is never toggled off by the return step. The damage sequence still obeys its usual timeout and target resets.
 
 ## Enemy count and the AoE tile
 

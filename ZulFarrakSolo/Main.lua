@@ -1725,22 +1725,35 @@ do
   end
   if #guarded(result)<=255 then return result end
  end
+ local function returnForm(i)
+  for _,s in ipairs(prepSteps(i)) do if s.rule=="shift" then return s.name end end
+ end
+ local function shiftAction()
+  if not flow or flow.reform==false or not RegisterStateDriver then return end
+  return returnForm(selected)
+ end
  local combatSwitch=[[
-  local macro=self:GetAttribute(newstate=="pull" and "zfpull" or "zffight")
+  local field=newstate=="pull" and "zfpull" or newstate=="unshifted" and "zfreturn" or "zffight"
+  local macro=self:GetAttribute(field)
   if macro then self:SetAttribute("macrotext",macro) end
  ]]
  local function armAttack(b,main,opening)
   local fight=guarded(main)
+  local form=shiftAction()
+  b.returnSpell=form
+  b:SetAttribute("zfreturn",form and guarded("/cast [combat,noform,harm,nodead] !"..form) or fight)
   b:SetAttribute("zffight",fight)
   b:SetAttribute("zfpull",opening and guarded(opening) or fight)
   b:SetAttribute("macrotext",fight)
   if RegisterStateDriver then
    b:SetAttribute("_onstate-zfphase",combatSwitch)
    if not b.phaseInstalled then
-    RegisterStateDriver(b,"zfphase","[combat] fight; [harm,nodead] pull; fight")
+    RegisterStateDriver(b,"zfphase","[combat,noform,harm,nodead] unshifted; [combat] fight; [harm,nodead] pull; fight")
     b.phaseInstalled=true
    end
-   if b:GetAttribute("state-zfphase")=="pull" then b:SetAttribute("macrotext",b:GetAttribute("zfpull")) end
+   local phase=b:GetAttribute("state-zfphase")
+   if phase=="pull" then b:SetAttribute("macrotext",b:GetAttribute("zfpull"))
+   elseif phase=="unshifted" then b:SetAttribute("macrotext",b:GetAttribute("zfreturn")) end
   end
  end
  local function recovery(name,rescue)
@@ -1967,12 +1980,25 @@ do
   local ok,idx=pcall(read)
   if not ok then idx=0 end
   if not InCombatLockdown() then packNow=false end
-  if idx==1 and packNow then idx=5 end
+  local hit=tiles[1]
+  local shift=false
+  if hit and hit.returnSpell then
+   local available,phase=pcall(hit.GetAttribute,hit,"state-zfphase")
+   shift=available and not (issecretvalue and issecretvalue(phase)) and phase=="unshifted" or false
+  end
+  if hit and hit.showShift~=shift then
+   hit.showShift=shift
+   hit.txt:SetText(shift and "Shift" or hit.baseLabel)
+   hit.icon:SetTexture(shift and hit.shiftTexture or hit.baseTexture)
+   hit.hint=shift and (opts.key.."   /   "..hit.returnSpell.."   /   Stay on a heal tile until ready") or hit.baseHint
+  end
+  local cuePack=packNow and not shift
+  if idx==1 and cuePack then idx=5 end
   for i,b in ipairs(tiles) do
    if b:IsMouseOver() then b.bg:SetColorTexture(.07,.35,.45,1)
    elseif i==4 and not pot then b.bg:SetColorTexture(.035,.075,.11,.98)
-   elseif not ok and i==1 and packNow then b.bg:SetColorTexture(.035,.075,.11,.98)
-   elseif not ok and (i~=5 or packNow) and b.curve and pcall(drawColor,b,i==5 and 1 or i) then
+   elseif not ok and i==1 and cuePack then b.bg:SetColorTexture(.035,.075,.11,.98)
+   elseif not ok and (i~=5 or cuePack) and b.curve and pcall(drawColor,b,i==5 and 1 or i) then
    elseif i~=idx then b.bg:SetColorTexture(.035,.075,.11,.98)
    elseif i==3 then b.bg:SetColorTexture(.76,.09,.08,1)
    elseif i==4 then b.bg:SetColorTexture(.07,.25,.68,1)
@@ -2060,7 +2086,12 @@ do
    local success,curve=pcall(buildColor,i==5 and 1 or i)
    b.curve=success and curve or nil
    b:SetAttribute("hotkey",opts.key)
-   if i==1 then armAttack(b,main,opening) else b:SetAttribute("macrotext",guarded(actions[i])) end
+   if i==1 then
+    armAttack(b,main,opening)
+    b.baseHint,b.baseLabel,b.baseTexture=b.hint,b.txt:GetText(),b.icon:GetTexture()
+    b.shiftTexture=b.returnSpell and C_Spell.GetSpellTexture(b.returnSpell) or nil
+    b.showShift=false
+   else b:SetAttribute("macrotext",guarded(actions[i])) end
    b:Show()
   end
   SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton")
@@ -2282,6 +2313,7 @@ do
   print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
   print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
   print("Attack",attacks())
+  print("Combat return",shiftAction() or "Off")
   print("Pre-pull",opts.mode==4 and RegisterStateDriver and pullMacro(selected,flow,attacks()) and prepLabel(selected) or "Off")
   print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))
   print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
@@ -2428,7 +2460,17 @@ do
     refresh()
    end)
    packButton:RegisterForClicks("LeftButtonUp","RightButtonUp")
-   local hotButton=control(w,225,13,159,26,"",function()
+   local reform=control(w,184,13,103,26,"",function()
+    a.reform=a.reform==false refresh()
+   end)
+   reform:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_TOP")
+    GameTooltip:SetText("Return to "..(returnForm(index) or "form"))
+    GameTooltip:AddLine("In combat, the main key shifts when unshifted with a living enemy selected. Stay on the healing tile until ready. Health controls the cue only.",1,.85,.54,true)
+    GameTooltip:Show()
+   end)
+   reform:SetScript("OnLeave",function() GameTooltip:Hide() end)
+   local hotButton=control(w,291,13,95,26,"",function()
     a.hot=not a.hot refresh()
    end)
    hotButton:SetScript("OnEnter",function(self)
@@ -2461,6 +2503,8 @@ do
     rows[1][1]:SetText("|cffff997eIf health <= "..a.crit.."%|r") rows[1][2]:SetText("Rescue   /   "..display(a.last))
     rows[2][1]:SetText("Else if health <= "..a.hp.."%") rows[2][2]:SetText("Sustain   /   "..display(a.first))
     rows[3][1]:SetText("Else if mana <= "..a.mp.."%") rows[3][2]:SetText("Approved potion   /   Open supplies")
+    reform:SetShown(returnForm(index)~=nil)
+    reform:SetText(a.reform==false and "Return   Off" or "Return   On")
     local hot=opener(index)
     hotButton:SetShown(hot~=nil)
     if hot then hotButton:SetText("Pre-pull    /    "..(a.hot and "On" or "Off")) end
@@ -2475,7 +2519,7 @@ do
    loadPlan=function(i,reset)
     index=i slot=talentGroup()
     local source=not reset and opts.builds[i] or preset(i)
-    a={steps={},mode=4,custom=source.custom or false,packAt=source.packAt,hot=source.hot}
+    a={steps={},mode=4,custom=source.custom or false,packAt=source.packAt,hot=source.hot,reform=source.reform}
     for _,k in ipairs(fields) do if k~="mode" then a[k]=source[k] end end
     for _,s in ipairs(source.steps) do a.steps[#a.steps+1]=s end
     if #a.steps==0 then a.steps=preset(i).steps end
