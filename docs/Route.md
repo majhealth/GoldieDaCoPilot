@@ -8,12 +8,16 @@ Warnings recommend actions by health, mana and cast progress. They cannot automa
 
 ## Learning the wall skip
 
-1. [Approach](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=177s) — mount after the graveyard. Ride past the scarabs to the barred gate. On stage 4, click **Pin gate** beside the gate to start recording. Turn right past the large pot into the slot between the blocks and rock.
-2. [Line up](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=202s) — climb the tilted carved slab onto the higher block. Face along the narrow seam with masonry on the left and rock on the right. Click **Mark** at the launch point. The earlier attempts in the recording return to the blocks.
-3. [Cross](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=204s) — ride off the lip with a jump. Dismount in the seam, then hop onto the flat wall. A detected dismount hides the return bearing. If you fall back, use **Retry**. This clears the pending attempt only. Pin the gate again for a fresh recording.
-4. [On top](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=209s) — click **Landed** while stationary on the flat wall. This confirms an initial takeoff or a newly pinned and marked approach. **Save** explicitly replaces an existing takeoff. Remount and drop through the opening between pillars. Ride past the jars to the two Shadowhunters. Keep the pyramid inactive.
+Stage 4 records automatically in a live solo run with Dungeon Maps Navigation running. You do not have to press any guide buttons for a detected crossing.
 
-The saved approach appears after returning to the gate on a later run. The ribbon follows recorded positions until close alignment takes over. Forward and sideways offsets use your current facing. The turn angle targets your saved facing. If a track is sparse, interrupted or too far away the guide uses bearings. The first run has no measured gate location. A crossing prompt is not proof of a successful landing. During stage 4 the ledger remains available via **/zfsbags**.
+1. [Approach](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=177s) — mount after the graveyard. Pass the scarabs, turn right at the barred gate and ride past the large pot into the slot.
+2. [Line up](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=202s) — climb the carved slab to the higher block. Keep the masonry left and rock right. The last reliable grounded position and facing before the jump are captured.
+3. [Cross](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=204s) — jump mounted and dismount in the seam. Hop onto the flat wall. Steady yourself there for about half a second before remounting. If you miss, remount and try again.
+4. [On top](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=209s) — look for stage 5. Remount, drop through the opening and follow the jars to the two Shadowhunters. Keep the pyramid inactive.
+
+The detector checks for a nearby launch, dismount, forward travel and several distinct stable height estimates. A previously learned landing can help confirm a repeat. A locator gap, ambiguous height, combat, death or early remount can prevent confirmation. The addon cannot directly identify the terrain beneath you. If detection misses, **Landed** is the manual fallback. **Pin gate**, **Mark** and **Save** remain available for manual calibration. **/zfsundojump** restores the last backup outside combat.
+
+The next run can replay a measured approach as you come within eight yards of it. The ribbon yields to close alignment near takeoff. During the crossing, the marker points to the learned landing. The initial bearing is approximate. Very short or interrupted recordings may yield only a takeoff. A significantly different manual calibration is preserved. Use **/zfsbags** for the ledger during stage 4.
 
 ## Balance route in Steady and Guard
 
@@ -21,7 +25,7 @@ Based on sampled frames and the description of [Steynn’s Forever run](https://
 
 - [0:30 Antu’sul](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=30s) — prepare a burst trinket manually if available. Stay in Moonkin with DoTs on the boss, stack adds and use Wrath. The boss cue requires a readable live target. Healing wards and interrupt alerts still take precedence. Use the AoE tile if the pack becomes dangerous.
 - [1:28 Theka](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=88s) — pass the scarabs and fight near the brazier. [2:09 Zum’rah](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=129s) — use the upper edge overlooking the pots. Check line of sight.
-- [3:05 Wall skip](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=185s) — mount on the carved block, mark before takeoff, jump into the seam and follow the wall to the gap. Save a successful takeoff. Keep the pyramid inactive.
+- [3:05 Wall skip](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=185s) — mount on the carved block, jump into the seam and steady yourself on the wall. Keep the pyramid inactive.
 - [4:25 Terrace pair](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=265s) — clear both guards by the gong before engaging. Burn Ruuzlu then Ukorz. The recommended cycle retains Starfire here. DoT a second target manually if needed.
 - [5:42 Pool](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=342s) — clear Velratha first. Ring the gong, enter the pool and face Gahz’rilla. Use Wrath in the water.
 - At lockout, review bag space and sales. The creator’s hourly estimate includes item value. It is not equivalent to confirmed cash.
@@ -33,7 +37,7 @@ The guide updates the sequence outside combat. Check **/zfsseq** after changing 
 | 1 Antu'sul | Prepare clear space. Stop heals, break wards, handle servants and broodlings. Keep the living enemy selected while handling a ward. |
 | 2 Theka | Stop Fevered Plague. Expect physical and shadow immunity during Transform. |
 | 3 Zum'rah | Leave graves shut, destroy the ward, stop heals and volleys. |
-| 4 Wall jump | Skip the pyramid. Line up on the block, Mark, jump late, dismount midair. Save on successful landing and select Landed. |
+| 4 Wall jump | Skip the pyramid. Jump mounted, dismount in the seam and steady yourself on the wall for automatic detection. |
 | 5 Ruuzlu | Clear the terrace safely. Kill Ruuzlu first. Avoid Execute range. |
 | 6 Ukorz | Avoid frontal attacks and defend during Enrage. |
 | 7 Velratha | Separate the patrol before the gong. Watch for heals and wards. |

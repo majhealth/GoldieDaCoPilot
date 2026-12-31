@@ -1,8 +1,8 @@
-# Profile validation for 0.1.0-beta.20
+# Profile validation for 0.1.0-beta.21
 
 **28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 7,585 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
 
-Main.lua SHA-256 `7ddea9ea9fbd31079160bf188c1d48263ece935991878e8f99464b38716a519d`
+Main.lua SHA-256 `5143a956e78c6bfed63a2d72c48a866a1ac05b16ced669e1c1f749bd236b53c1`
 
 | Profile | Offline | Checks | Live | Next in-game check |
 |---|---|---:|---|---|
@@ -83,3 +83,7 @@ Checked all nine stages across 28 simulated profiles. Balance keeps the schedule
 ## Beta 20 navigation
 
 Simulated a pinned gate, measured approach and mounted launch, dismount, landing confirmation, post-landing cue, return via a saved track, current-facing correction, retry and discontinuous position data. Actual terrain, locator accuracy and dismount timing remain unverified on a live character.
+
+## Beta 21 automatic learning
+
+A simulated mounted track advances without any button clicks after a dismount, second hop and stable elevated landing. The tests cover replay, undo, falling short, remounting, stale or missing altitude, repeated timestamps, interrupted tracking, combat and an existing manual calibration. The timing and elevation thresholds are estimates pending a live crossing.

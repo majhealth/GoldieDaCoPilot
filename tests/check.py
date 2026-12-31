@@ -169,7 +169,7 @@ flight.mount=false trackWall(flight)
 assert(wall.crossing and candidate.manual)
 function IsFalling()return false end
 guide(point(912,1650))
-assert(nav.txt:find("Confirm landing"))
+assert(nav.txt:find("Checking height"))
 confirm()
 here=point(910,1640)
 nextBtn.handlers.OnClick()
@@ -186,6 +186,72 @@ gateOrRetry()
 assert(not wall.crossing and not candidate and db.jump.x==912 and db.jumpApproach)
 wall.track={950,1662} recordApproach(point(910,1662)) assert(not wall.track)
 pos=actual
+-- No calls to gate, capture, confirm or Landed throughout these flights.
+do
+ local clock,oldtime=100,GetTime
+ function GetTime()return clock end
+ local function sample(x,y,z,mount,falling,dt,age,err)
+  clock=clock+(dt or .1)
+  local v=point(x,y,0)
+  v.at=clock v.z=z v.mount=mount v.age=age or 0 v.err=err or .2
+  IsFalling=function()return falling end
+  trackWall(v)
+  return v
+ end
+ local function start()
+  for y=1698,1662,-4 do sample(912,y,10,true,false) end
+  sample(912,1658,11,true,true)
+  sample(912,1654,12,false,true)
+  assert(wall.crossing)
+ end
+ local function flat(z,mount)
+  for i=1,6 do sample(912,1650,z,mount,false) end
+ end
+ db={} resetWall()
+ start() flat(7,false)
+ assert(step==4 and not wall.crossing and not db.jump)
+ start() flat(10,false)
+ assert(step==4 and not db.jump)
+ sample(912,1650,10,true,false)
+ assert(not wall.crossing)
+ start() flat(nil,false)
+ assert(step==4 and not db.jump)
+ start() sample(912,1650,14,false,false,.9) flat(14,false)
+ assert(step==4 and not db.jump)
+ start() for i=1,6 do sample(912,1650,14,false,false,.1,.45,3) end
+ assert(step==4 and not db.jump)
+ start() sample(912,1650,14,false,false)
+ for i=1,5 do sample(912,1650,14,false,false,.04,i*.04) end
+ assert(step==4 and not db.jump)
+ sample(912,1650,15,false,true)
+ flat(14,false)
+ assert(step==5 and run.stage==5 and db.jump.auto and db.jump.y==1662 and db.jumpLanding.z==14)
+ local good,route=db.jump,db.jumpApproach
+ assert(route and #route>=6 and route[#route]==1662)
+ stage(4)
+ guide(point(912,1694))
+ assert(nav.txt:find("Saved path"))
+ start() flat(5,false)
+ assert(step==4 and db.jump==good and db.jumpApproach==route)
+ start() guide(point(912,1653)) assert(nav.txt:find("Saved landing"))
+ flat(14,false)
+ assert(step==5)
+ SlashCmdList.ZFSUNDOJUMP()
+ assert(step==4 and db.jump==good and db.jumpApproach==route and not db.jumpBackup)
+ stage(4)
+ local manual=point(936,1660)
+ db.jump=manual db.jumpApproach=nil
+ start() flat(14,false)
+ assert(step==5 and db.jump==manual)
+ stage(4) db={} resetWall()
+ start() sample(912,1650,16,false,false)
+ function InCombatLockdown()return true end
+ flat(16,false)
+ function InCombatLockdown()return false end
+ assert(step==4 and not db.jump)
+ GetTime=oldtime
+ print("Hands-free wall learning, failed jumps, replay, stale fixes and manual calibration passed")
+end
 print("Passed all 9 stages, gate replay, dismount, retry, turn and gap rejection")
 """)
 L.execute("""local now=0

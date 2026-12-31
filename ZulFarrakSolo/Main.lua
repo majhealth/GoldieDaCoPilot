@@ -586,7 +586,7 @@ local steps={
  {"Antu'sul",8127,"Clear the ravine first. Fight on cleared ground.\nKill wards, then servants before Petrify."},
  {"Theka",7272,"Avoid fresh scarabs. Stop Fevered Plague.\nTransform blocks physical and shadow damage."},
  {"Zum'rah",7271,"Stay clear of graves. Break the summoning ward.\nStop Healing Wave, then Shadow Bolt Volley."},
- {"Wall jump",0,"Mount on the block. Mark before jumping late.\nDismount midair. Save on the terrace."},
+ {"Wall jump",0,"Mount on the block. Auto-recording.\nDismount midair. Steady on the wall."},
  {"Ruuzlu",7797,"Clear the terrace patrol first. Pull at full health.\nKill Ruuzlu first. Stay above Execute range."},
  {"Chief Ukorz",7267,"Keep distance from Wide Slash. Defend on\nEnrage. Loot both, then drop toward the pool."},
  {"Velratha",7795,"Isolate the patrol before ringing the gong.\nStop heals and volleys. Break the ward."},
@@ -967,7 +967,7 @@ local moonRoute={
   "Fight beside the brazier","Keep casting Wrath through Transform. Avoid nearby scarabs."},
  {"Stay on the graveyard edge above the pots.\nCast down at Zum'rah. Leave graves shut.",
   "Hold the upper edge","Check line of sight. Wrath on Zum'rah between wards and heals."},
- {"Mount on the carved block. Mark takeoff.\nJump into the wall seam. Save on success."},
+ {"Mount on the carved block. Auto-recording.\nJump into the seam. Steady on top."},
  {"Follow the seam to the gap in the wall.\nClear both guards by the gong first.",
   "Clear guards, then Ruuzlu","DoT both guards manually. Recover fully before engaging the pair."},
  {"Finish Ukorz on the cleared terrace.\nLoot both. Drop toward the pool.",
@@ -996,9 +996,9 @@ local function wallHint(phase)
  wall.phase=phase
  local hints={
   gate="Ride past scarabs to the barred gate.\nTurn right past the pot into the slot.",
-  climb="Climb the carved slab to the higher block.\nWall left, rock right. Mark while mounted.",
+  climb="Climb the carved slab to the higher block.\nWall left, rock right. Auto-recording.",
   launch="Ride down the seam. Jump off the lip.\nDismount in the gap. Hop onto the wall.",
-  seam="Hop out of the seam onto the flat top.\nOn top? Click Landed. Missed? Retry.",
+  seam="Hop out of the seam onto the flat top.\nHold still briefly on top. Auto-checking.",
   exit="Remount on top. Drop between the pillars.\nRide between the jars to the two guards."
  }
  panel.wallText=hints[phase]
@@ -1088,6 +1088,7 @@ local function confirm()
   db.jump=candidate
   db.jumpApproach=wall.markedPath
   if wall.markedPath then db.jumpGate=wall.gate end
+  db.jumpLanding=nil db.jumpBackup=nil
   wall.confirmed=true
   save:SetText("Save")
   candidate=nil
@@ -1305,16 +1306,30 @@ local function guide(p)
   end
   if wall.crossing or wall.confirmed then
    wallHint("seam")
+   if wall.confirmed or not wall.attempt then note:SetText("Already on top? Click Landed.\nIf below the wall, remount and retry.") end
    -- Never point back at takeoff during the crossing.
-   ribbon(p,p.x,p.y,0,nil,nil,nil,true)
-   plot.goal:Hide()
-   nav:SetText("Flat wall top   /   Confirm landing")
+   local dest=db.jumpLanding
+   if dest and wall.attempt and not wall.confirmed and distance(dest,p)<22 then
+    ribbon(p,dest.x,dest.y,0,nil,nil,nil,true)
+    nav:SetText(string.format("Saved landing   /   %.1f yd   /   Checking",distance(p,dest)))
+   else
+    ribbon(p,p.x,p.y,0,nil,nil,nil,true)
+    plot.goal:Hide()
+    nav:SetText(wall.attempt and not wall.confirmed and "Flat top   /   Checking height" or "Manual confirmation   /   Landed")
+   end
    return
   end
   if gate and distance(p,gate)<5 then wall.passed=true end
   if wall.passed then approach=true end
   local dest=j or block
   local path=db.jumpApproach
+  if j and path and not gate and not wall.passed and not wall.gate then
+   local _,_,off=nearest(path,p.x,p.y)
+   if off<=8 then wall.passed=true approach=true
+   elseif approach and distance(p,j)>18 then
+    gate={x=path[1],y=path[2]}
+   end
+  end
   if j and wall.passed and path and #path>=6 and not wall.gate and distance(p,j)>6 and not wall.aligned then
    local tx,ty,off,leg,sx,sy=nearest(path,p.x,p.y)
    if off<=10 then
@@ -1357,10 +1372,10 @@ local function guide(p)
  if step==4 then
   local direction=math.abs(turn)<.24 and "Ahead" or (turn>0 and "Left " or "Right ")..math.floor(math.abs(math.deg(turn))+.5).." deg"
   if not approach then text=direction.."  /  Graveyard exit"
-  elseif toGate then text=string.format("%s  /  Gate %.1f yd",direction,d)
+  elseif toGate then text=string.format("%s  /  %s %.1f yd",direction,db.jumpGate and "Gate" or "Join trail",d)
   elseif not j then
    if d<12 or (candidate and candidate.manual) then
-    nav:SetText(candidate and candidate.manual and "Marked   /   Jump along the seam" or "Higher block   /   Mark your facing")
+    nav:SetText(candidate and candidate.manual and "Marked   /   Jump along the seam" or "Higher block   /   Auto-recording")
     return
    end
    text=string.format("%s  /  Blocks ~%.0f yd",direction,d)
@@ -1391,21 +1406,146 @@ local function guide(p)
  end
  nav:SetText(text)
 end
+-- Stage 4 is the only place where movement can teach the guide.
+-- Retain a short, loop-erased approach. Freeze it at the last grounded fix.
+local function ride(p)
+ if not precise(p) or not p.mount or distance(p,block)>85 then return end
+ local t=wall.ride or {}
+ wall.ride=t
+ local n=#t
+ if n>0 then
+  local d=distance(p,t[n])
+  if d<1.5 then return end
+  if d>10 then t={} wall.ride=t
+  else
+   for i=n-2,1,-1 do
+    if distance(p,t[i])<2 and math.abs((p.z or 0)-(t[i].z or 0))<2 then
+     for k=n,i+1,-1 do t[k]=nil end
+     break
+    end
+   end
+  end
+ end
+ if #t>=80 then table.remove(t,1) end
+ t[#t+1]=p
+end
+local function trail(start)
+ local points=wall.ride
+ if not points or #points<3 or distance(points[#points],start)>10 then return end
+ local path={}
+ for _,p in ipairs(points) do
+  if distance(p,start)<2 then break end
+  path[#path+1]=p.x path[#path+1]=p.y
+ end
+ if #path<4 or distance(points[1],start)<8 then return end
+ path[#path+1]=start.x path[#path+1]=start.y
+ return path
+end
+local function abandon()
+ wall.crossing=nil wall.attempt=nil wall.departed=nil
+ if candidate and not candidate.manual then candidate=nil save:SetText("Save") end
+end
+local function learnLanding(p,a)
+ local start=a.start
+ local path=a.path
+ -- Preserve manual calibration and the previous good approach for recovery.
+ local old=db.jump
+ if old and not old.auto then
+  if distance(start,old)>4 or math.abs(wrap(start.f-old.f))>.55 then
+   wall.landing=p
+   stage(5)
+   print("ZF: crossing detected. Kept your different manual takeoff.")
+   return
+  end
+  start=old
+ end
+ if old and db.jumpApproach and distance(start,old)<3 and (not path or #path<#db.jumpApproach*.65 or start.err>old.err+.25) then
+  path=db.jumpApproach
+  start=old
+ end
+ if old and not path and distance(start,old)<3 then
+  path=db.jumpApproach
+  start=old
+ end
+ if old and old~=start and old.auto and db.jumpApproach and not path then
+  wall.landing=p stage(5) return
+ end
+ db.jumpBackup={jump=old,path=db.jumpApproach,gate=db.jumpGate,landing=db.jumpLanding}
+ if path then
+  if path~=db.jumpApproach then path[#path-1],path[#path]=start.x,start.y end
+  db.jumpApproach=path
+  if path==a.path then db.jumpGate=nil end
+ elseif start~=old then db.jumpApproach=nil db.jumpGate=nil end
+ if start~=old then start.auto=true db.jump=start end
+ db.jumpLanding={x=p.x,y=p.y,z=p.z,err=p.err}
+ wall.landing=p
+ stage(5)
+ print(path and "ZF: landing detected. Approach and takeoff saved." or "ZF: landing detected. Takeoff saved.")
+end
+SLASH_ZFSUNDOJUMP1="/zfsundojump"
+SlashCmdList.ZFSUNDOJUMP=function()
+ if InCombatLockdown() or not db or not db.jumpBackup then
+  print("ZF: no automatic crossing to undo or in combat.") return
+ end
+ local b=db.jumpBackup
+ db.jump,db.jumpApproach,db.jumpGate,db.jumpLanding=b.jump,b.path,b.gate,b.landing
+ db.jumpBackup=nil
+ if live and step==5 and wall.landing then stage(4)
+ elseif live and step==4 then resetWall() end
+ print("ZF: previous wall guidance restored.")
+end
+local function landing(p,falling)
+ local a=wall.attempt
+ if not a then return end
+ local now=GetTime()
+ local s=a.start
+ local d=distance(s,p)
+ if now-a.time>12 or d>22 or (a.prev and (now-a.prev.at>.65 or distance(p,a.prev)>9)) then abandon() return end
+ a.prev=p
+ if not wall.crossing then
+  if now-a.time>2.5 then abandon() end
+  return
+ end
+ if p.mount then abandon() return end
+ if falling or not precise(p) or not p.z or not s.z then a.flat=nil return end
+ local rise=p.z-s.z
+ if rise < -2 or (d<1.5 and now-a.time>2) then abandon() return end
+ local progress=(-(p.x-s.x)*math.sin(s.f)-(p.y-s.y)*math.cos(s.f))/2
+ local known=db.jumpLanding
+ local repeatHit=known and distance(p,known)<2.5 and math.abs(p.z-known.z)<1.25
+ -- Require movement away from the launch block and a clean, elevated plateau.
+ local minRise=math.max(1.25,1.5*(s.err+p.err))
+ if d<3 or progress<1.5 or (rise<minRise and not repeatHit) then a.flat=nil return end
+ if not a.flat or math.abs(a.flat.z-p.z)>.65 or distance(p,a.flat)>5 then
+  a.flat=p a.samples=1 a.fix=p.at-p.age
+  return
+ end
+ if p.at-p.age>a.fix+.015 then a.samples=a.samples+1 a.fix=p.at-p.age end
+ if now-a.flat.at>=.38 and a.samples>=3 then learnLanding(a.flat,a) end
+end
 local function trackWall(p)
  if step==4 then
   local falling=IsFalling()
-  if not falling then recordApproach(p,false) end
+  if not live or InCombatLockdown() or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then
+   abandon() last=nil air=false wall.ride=nil return
+  end
+  if not falling then recordApproach(p,false) ride(p) end
+  if not wall.confirmed and falling and not air and precise(last) and last.mount and nearBlocks(last) then
+   wall.crossing=nil
+   wall.attempt={start=last,path=trail(last),time=GetTime(),prev=last}
+  end
   if falling and last and last.mount then wall.departed=GetTime() end
   if wall.departed and GetTime()-wall.departed>1.5 then wall.departed=nil end
   if not wall.crossing and not wall.confirmed and falling and not air and precise(last) and nearBlocks(last) and last.mount and (not candidate or not candidate.manual or GetTime()-candidate.at>120) then
    candidate=last
    save:SetText("Save *")
   end
-  if not wall.confirmed and candidate and not p.mount and last and last.mount and (air or falling or wall.departed) and GetTime()-candidate.at<120 and distance(p,candidate)<22 then
+  if not wall.confirmed and wall.attempt and candidate and not p.mount and last and last.mount and (air or falling or wall.departed) and GetTime()-candidate.at<120 and distance(p,candidate)<22 then
    wall.crossing=true
   end
   air=falling
   if not falling then last=p end
+  if not wall.confirmed then landing(p,falling) end
  end
 end
 local function update(_,dt)
@@ -1436,6 +1576,7 @@ local function update(_,dt)
  local p=pos()
  if not p then
   last=nil
+  if step==4 then abandon() wall.ride=nil end
   clearMap() nav:SetText(DungeonNavLocator and "Locating player..." or "Install Dungeon Maps Navigation")
   return
  end

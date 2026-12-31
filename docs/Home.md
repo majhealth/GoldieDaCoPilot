@@ -6,7 +6,7 @@ Zul'Farrak Solo is an English WoW Forever addon for solo runs using the wall-jum
 1. [Install the beta](Installation.md) and Dungeon Maps Navigation.
 2. Right-click the round **ZF** minimap button and open **Pack targets**.
 3. Choose the ranks you will carry. Check only those you want your recovery actions to use.
-4. Choose a free combat key. Enter ZF solo, clear the bosses and use Mark and Save on the wall jump.
+4. Choose a free combat key. Enter ZF solo, clear the bosses and ride the wall approach in stage 4. The guide learns a successful mounted crossing automatically.
 5. Click the timer for cash and entry estimates. Review drops at a merchant after the run.
 
 ## Reference

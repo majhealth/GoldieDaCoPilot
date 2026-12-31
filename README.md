@@ -1,8 +1,8 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.20 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.21 targets interface 16001. The route takes the wall jump and skips the pyramid event.
 
-[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.20/ZulFarrakSolo-0.1.0-beta.20.zip)
+[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.21/ZulFarrakSolo-0.1.0-beta.21.zip)
 
 ## Install
 
@@ -24,7 +24,7 @@ Open **/zfsflow** to edit [28 solo profiles](docs/Class-plans.md), arrange learn
 6. **Shift + your key** attempts your learned emergency chain. Hold Shift and tap your key while the red prompt is visible. Stop on recovery, escape, immunity or exhausted defenses. Only return to ordinary attacks if safe. **Ctrl + your key** uses one approved Healthstone or healing potion. Check **/zfsseq** for conflicts, missing stock and the actual assignments. Alerts are local. Always check your health and resources before resuming attacks.
 
 **Field ledger** opens from the route card or **/zfsbags**. Compare cash and recorded vendor sales with the separate estimate for unsold loot. The rate uses time in the last five tracked runs, including idle time inside. It excludes expenses and unsold loot. General bag slots turn amber at three or fewer free slots. Up to five grey stacks are listed cheapest first by total vendor value. Check each bag and slot again before manually discarding anything. The ledger cannot move, delete or sell items.
-6. Follow the stage cues. Combat instructions use the selected stage, visible units and readable casts. Confirm your target yourself. Use Back or Next to correct the stage. At stage 4, line up on the block, press Mark, jump, then press Save on the terrace and Landed to continue. The initial block bearing is approximate. The route uses sparse waypoints and some direct bearings. It does not detect obstacles.
+6. Follow the stage cues. Combat instructions use the selected stage, visible units and readable casts. Confirm your target yourself. Use Back or Next to correct the stage. Stage 4 records your mounted approach, detects a stable wall landing and advances automatically. Use /zfsundojump outside combat to revert the latest automatic save. The initial block bearing is approximate. The route uses sparse waypoints and some direct bearings. It does not detect obstacles.
 7. Click the header timer for **Run ledger**. After leaving, reset through WoW. Successful English ZF reset messages separate runs. Reloads and immediate re-entry without a reset resume the prior run. The header counts remaining entries out of five in a rolling hour. It merges per-character ForeverAIO records and enabled Naowh tracker entries for ZF, de-duplicating matching times. The counter is an estimate, not a server query. Missed resets, previous sessions and long absences can cause discrepancies. It never resets an instance for you.
 8. At the merchant, click **Review ZF loot**. Uncheck anything to keep, then confirm. This addon never sells on merchant open. Other junk sellers may act independently. The list rechecks stack identity, quantity, price and eligibility. Items merged into old stacks are excluded. With no compatible Ellesmere bag protection data the fallback is grey items only. With the bag integration additional low-value goods and eligible bound gear can appear. Cancel to sell nothing.
 
