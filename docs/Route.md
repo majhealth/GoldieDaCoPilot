@@ -44,6 +44,12 @@ The guide updates the sequence outside combat. Check **/zfsseq** after changing 
 | 8 Gahz'rilla | Bring the mallet. Use the arch for Slam and recover before Freeze Solid. |
 | 9 Exit | Return to the entrance, leave and reset manually. |
 
+## Optional rares
+
+Zerillis, Sandarr Dunereaver and Dustwraith can appear as optional encounters. The guide checks your target, nearby visible nameplates outside combat (English names), and the visible RareScanner alert if available. A scanner alert is a lead. It does not give the current position of a patrol. Sightings are stored once per run with the time and route step. A confirmed corpse suppresses that rare for this run.
+
+Choose whether to pull. Target the rare yourself for combat guidance. The route stays on the same step, and wall instructions take priority over sighting notes. If the RareScanner alert overlaps the guide, the addon attempts to move it out of combat and restore its anchor when the guide closes.
+
 Positions and line segments are estimates. Some stages show a bearing only. Correct stages with Back or Next. A saved takeoff is more useful than the initial block estimate. The guide does not move or jump for you.
 
 [Dungeon mechanics](https://mobalytics.gg/wow-forever/dungeons/zul-farrak-dungeon-guide) · [Antu'sul](https://azeroth.wiki/forever/dungeons/zul-farrak/antu-sul)

@@ -980,11 +980,71 @@ local moonRoute={
 local function moonStage()
  return panel and panel.moonRoute==true and moonRoute[step]
 end
+-- Optional sightings never advance a boss or take control of targeting.
+local rare={names={[10080]="Sandarr Dunereaver",[10081]="Dustwraith",[10082]="Zerillis"}}
 local function routeNote()
  if not step or not note then return end
  if type(panel.wallText)=="string" and (step==4 or step==5) then note:SetText(panel.wallText) return end
+ if rare.id and step~=4 and step~=5 then
+  note:SetText("|cffffcc66Optional rare   /   "..rare.names[rare.id].."|r\n"..rare.source.."   /   Isolate or follow the route.")
+  return
+ end
  local row=moonStage()
  note:SetText(row and row[1] or steps[step][3])
+end
+function rare.unit(u)
+ if not UnitExists(u) then return end
+ local n=UnitName(u)
+ if (issecretvalue and issecretvalue(n)) or not n then return end
+ for id,name in pairs(rare.names) do
+  if n==name then
+   local dead=UnitIsDeadOrGhost(u)
+   if issecretvalue and issecretvalue(dead) then return end
+   return id,dead
+  end
+ end
+end
+function rare.check()
+ if not live or not run then return end
+ local scanner=_G.RARESCANNER_BUTTON
+ local id,dead=rare.unit("target")
+ if not id and not InCombatLockdown() then
+  for i=1,40 do
+   local ok,n,d=pcall(rare.unit,"nameplate"..i)
+   if ok and n and not d then id=n break end
+  end
+ end
+ local source=id and "Seen" or "Scanner"
+ if not id and scanner and scanner:IsShown() then id=tonumber(scanner.entityID) end
+ if not rare.names[id] then id=nil end
+ if id then
+  run.rares=run.rares or {}
+  local r=run.rares[id] or {stage=step,at=time()}
+  run.rares[id]=r
+  if dead then r.dead=true end
+  if r.dead then id=nil end
+ end
+ if rare.id~=id or rare.source~=source then
+  rare.id,rare.source=id,source
+  if step~=4 and step~=5 then routeNote() end
+ end
+end
+function rare.layout()
+ local b=_G.RARESCANNER_BUTTON
+ if not b or InCombatLockdown() then return end
+ if live and panel:IsShown() then
+  if rare.anchor or b:GetNumPoints()~=1 then return end
+  local x,y=b:GetCenter()
+  local a,c=panel:GetCenter()
+  if not x or not a or math.abs(x-a)>380 or math.abs(y-c)>430 then return end
+  rare.anchor={b:GetPoint(1)}
+  b:ClearAllPoints()
+  b:SetPoint("CENTER",UIParent,"CENTER",UIParent:GetWidth()*.15,UIParent:GetHeight()*.22)
+ elseif rare.anchor then
+  b:ClearAllPoints()
+  b:SetPoint(unpack(rare.anchor))
+  rare.anchor=nil
+ end
 end
 -- The gate, launch block and landing are distinct. Store only player-confirmed fixes.
 local wall={}
@@ -1288,6 +1348,11 @@ local function encounter(dt)
   headline:SetText(row and row[2] or focus[step][1]) detail:SetText(row and row[3] or focus[step][2]) nav:SetText(step==2 and tip[2] or tip[3]) vitals:SetText("")
   pcall(renderVitals)
   pcall(drawTarget)
+  local ok,id,dead=pcall(rare.unit,"target")
+  if ok and id and not dead then
+   headline:SetText("Rare   /   "..rare.names[id])
+   detail:SetText("Isolate from patrols. Finish the rare.\nLoot, then resume route "..step..".")
+  end
   pcall(observe)
  end
  return true
@@ -1553,6 +1618,8 @@ local function update(_,dt)
  slow=slow+dt
  if slow>=1 then
   slow=0
+  pcall(rare.layout)
+  pcall(rare.check)
   if not InCombatLockdown() then
    tally()
    local kills=DungeonNavCharDB and DungeonNavCharDB.run
@@ -1570,13 +1637,15 @@ local function update(_,dt)
   local l=DungeonNavLocator
   if l and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
  end
- if encounter(dt) then return end
+ local fighting=encounter(dt)
+ if fighting and step==4 then return end
  if elapsed<(step==4 and .025 or .065) then return end
  elapsed=0
  local p=pos()
  if not p then
   last=nil
   if step==4 then abandon() wall.ride=nil end
+  if fighting then return end
   clearMap() nav:SetText(DungeonNavLocator and "Locating player..." or "Install Dungeon Maps Navigation")
   return
  end
@@ -1587,11 +1656,17 @@ local function update(_,dt)
    trace[#trace+1]={math.floor(p.x+.5),math.floor(p.y+.5),step}
   end
  end
+ if fighting then return end
  trackWall(p)
  guide(p)
 end
+do
+ local reset=CreateFrame("Frame")
+ reset:RegisterEvent("PLAYER_REGEN_ENABLED")
+ reset:SetScript("OnEvent",function() pcall(rare.layout) end)
+end
 local function stop()
- if panel then resetWall() panel.routeStage=nil panel:Hide() end
+ if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() pcall(rare.layout) end
  frame:SetScript("OnUpdate",nil)
  if owned and DungeonNavLocator and DungeonNavLocator.IsRunning() and select(8,GetInstanceInfo())==209 and not (DungeonNavDB and DungeonNavDB.overlay and DungeonNavDB.overlay.on) then DungeonNavLocator.Stop() end
  if live then

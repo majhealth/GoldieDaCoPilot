@@ -123,6 +123,28 @@ stage(1) encounter(1) assert(headline.txt=="Destroy the healing ward")
 spell="Healing Wave" encounter(1) assert(headline.txt==spell)
 spell=nil enemy=nil
 panel.moonRoute=true
+do
+ local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time
+ live=true run={} time=function() return 10 end
+ for id,name in pairs(rare.names) do
+  enemy=name rare.check() encounter(1)
+  assert(rare.id==id and step==1 and run.rares[id].stage==1)
+  assert(headline.txt:find(name) and note.txt:find(name))
+ end
+ enemy="Zerillis" rare.check()
+ stage(4) assert(note.txt:find("seam"))
+ stage(1)
+ UnitIsDeadOrGhost=function() return true end
+ rare.check() assert(not rare.id and run.rares[10082].dead)
+ enemy=nil
+ RARESCANNER_BUTTON={entityID=10082,IsShown=function() return true end}
+ rare.check() assert(not rare.id)
+ RARESCANNER_BUTTON.entityID=10081
+ rare.check() assert(rare.id==10081 and rare.source=="Scanner")
+ RARESCANNER_BUTTON=nil rare.check() assert(not rare.id and step==1)
+ run,live,UnitIsDeadOrGhost,time=oldRun,oldLive,oldDead,oldTime
+ print("Rare targets, scanner fallback, wall priority and corpse suppression passed")
+end
 stage(4) assert(note.txt:find("seam"))
 stage(8) assert(note.txt:find("water"))
 stage(1) enemy="Antu'sul" encounter(1) assert(panel.onAntu and detail.txt:find("Wrath"))
