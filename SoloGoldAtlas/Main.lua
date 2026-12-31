@@ -1205,6 +1205,7 @@ local function showAlert(action,reason,color)
  alerts.box:Show()
 end
 local function clearAlert()
+ alerts.last=nil
  if alerts.box then alerts.box:Hide() end
  if next(alerts.events) then alerts.events={} end alerts.next=0 alerts.preview=nil
 end
@@ -1234,35 +1235,61 @@ local function enabled()
  return live and db and db.alerts~=false and InCombatLockdown() and not IsInGroup() and select(8,GetInstanceInfo())==209
 end
 local function onCast(_,event,unit,guid,id)
- if not enabled() or not readable(unit) or not readable(id) or
-  (unit~="target" and not unit:match("^nameplate%d+$")) then return end
- local name=({[8264]="Lava Spout Totem",[11899]="Healing Ward",[17843]="Flash Heal"})[id]
- if not name and C_Spell and C_Spell.GetSpellName then name=readable(C_Spell.GetSpellName(id)) end
- if not name then return end
- local now=GetTime()
- if event=="UNIT_SPELLCAST_START" then
-  local cue=castCue(name,false)
-  if cue then alerts.events[unit]={cue,now+1.4} end
- else
-  alerts.events[unit]=nil
-  if event=="UNIT_SPELLCAST_SUCCEEDED" and hazards[name] then
-   alerts.events[name]={hazards[name],now+2.5}
-  end
- end
+ if not enabled() or not readable(unit) or
+  (unit~="target" and not unit:match("^nameplate%d+$") and not unit:match("^boss%d+$")) then return end
  alerts.next=0
+ local now=GetTime()
+ alerts.events[unit]=nil
+ if event~="UNIT_SPELLCAST_START" and event~="UNIT_SPELLCAST_SUCCEEDED" and event~="UNIT_SPELLCAST_CHANNEL_START" then return end
+ if UnitIsFriend and readable(UnitIsFriend("player",unit)) then return end
+ local spell=readable(id)
+ local name=({[8264]="Lava Spout Totem",[11899]="Healing Ward",[17843]="Flash Heal"})[spell]
+ local display
+ if not name and C_Spell and C_Spell.GetSpellName then
+  local ok,text=pcall(C_Spell.GetSpellName,id)
+  if ok then display=text name=readable(text) end
+ end
+ if event=="UNIT_SPELLCAST_SUCCEEDED" then
+  if hazards[name] then alerts.events[name]={hazards[name],now+3} end
+  return
+ end
+ local cue=castCue(name,false)
+ if not name and not spell then
+  -- Restricted names may be rendered directly, never compared or saved.
+  local hint=step==1 and "Watch for heals and wards" or "Check the enemy cast bar"
+  cue={60,hint,"Enemy casting",nil,display}
+ end
+ if cue then alerts.events[unit]={cue,now+2.2} end
 end
 local watcher=CreateFrame("Frame")
-for _,ev in ipairs({"UNIT_SPELLCAST_START","UNIT_SPELLCAST_SUCCEEDED","UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_FAILED","UNIT_SPELLCAST_STOP"}) do
+for _,ev in ipairs({"UNIT_SPELLCAST_START","UNIT_SPELLCAST_SUCCEEDED","UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_FAILED","UNIT_SPELLCAST_STOP","UNIT_SPELLCAST_CHANNEL_START","UNIT_SPELLCAST_CHANNEL_STOP"}) do
  watcher:RegisterEvent(ev)
 end
 watcher:SetScript("OnEvent",function(...) pcall(onCast,...) end)
+local function scout()
+ alerts.doctors=0
+ if not live or not db or db.alerts==false then return end
+ for i=1,40 do
+  local u="nameplate"..i
+  if readable(UnitExists(u)) and readable(UnitName(u))=="Sandfury Witch Doctor" and not readable(UnitIsDeadOrGhost(u)) then
+   alerts.doctors=alerts.doctors+1
+  end
+ end
+end
 local function encounter()
  local now=GetTime()
  if not enabled() then
+  alerts.pull=nil
   if not alerts.preview and (alerts.next>0 or next(alerts.events)) then clearAlert() end
   return
  end
  if alerts.preview then clearAlert() end
+ if not alerts.pull then
+  alerts.pull=true
+  if (alerts.doctors or 0)>0 then
+   alerts.events.pull={{55,"Focus the Witch Doctors","Break healing wards  •  Move away from fire"},now+4}
+  end
+ end
  if now<alerts.next then return end
  alerts.next=now+.15
  local best
@@ -1270,11 +1297,11 @@ local function encounter()
   if v and (not best or v[1]>best[1]) then best=v end
  end
  local function scan(u)
-  if not readable(UnitExists(u)) or readable(UnitIsDeadOrGhost(u))~=false or not readable(UnitCanAttack("player",u)) then return end
+  if not readable(UnitExists(u)) or readable(UnitIsDeadOrGhost(u)) or readable(UnitCanAttack("player",u))==false then return end
   local name=readable(UnitName(u))
   local h=hazards[name]
   if h and (h[1]>=80 or readable(UnitAffectingCombat(u))) then offer(h) end
-  if u~="target" and not readable(UnitAffectingCombat(u)) then return end
+  if u~="target" and readable(UnitAffectingCombat(u))==false then return end
   local cast,_,_,_,_,_,_,locked=UnitCastingInfo(u)
   if readable(cast) then offer(castCue(cast,readable(locked))) end
  end
@@ -1283,8 +1310,15 @@ local function encounter()
  for k,v in pairs(alerts.events) do
   if now<v[2] then offer(v[1]) else alerts.events[k]=nil end
  end
- if best then showAlert(best[2],best[3],best[4])
- elseif alerts.box then alerts.box:Hide() end
+ if best then
+  showAlert(best[2],best[3],best[4])
+  if issecretvalue and issecretvalue(best[5]) then pcall(alerts.text.SetText,alerts.text,best[5]) end
+  if run and alerts.last~=best[2] then
+   run.cues=run.cues or {}
+   run.cues[best[2]]=(run.cues[best[2]] or 0)+1
+  end
+  alerts.last=best[2]
+ elseif alerts.box then alerts.last=nil alerts.box:Hide() end
 end
 local function previewAlert()
  if InCombatLockdown() then return end
@@ -1559,6 +1593,7 @@ local function update(_,dt)
   pcall(rare.check)
   if not InCombatLockdown() then
    tally()
+   pcall(scout)
    local kills=DungeonNavCharDB and DungeonNavCharDB.run
    if kills and kills.map==209 and kills.killed then
     while step<9 and step~=4 and kills.killed[steps[step][2]] do stage(step+1) end
@@ -1625,8 +1660,9 @@ local function start()
  preview=not inside()
  if not preview then
   live=true
-  baseline=inventory()
   run=newEntry(db,time(),GetMoney())
+  baseline=db.packRun==run.id and db.packStart or inventory()
+  db.packRun,db.packStart=run.id,baseline
   frame:SetScript("OnUpdate",update)
  end
  save:SetText("Save")
@@ -1641,11 +1677,20 @@ local function sync()
   if not live then start() end
  elseif live then stop() end
 end
+frame:RegisterEvent("PLAYER_MONEY")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LEAVING_WORLD")
 frame:RegisterEvent("GROUP_ROSTER_UPDATE")
 frame:SetScript("OnEvent",function(_,ev)
- if ev=="PLAYER_LEAVING_WORLD" then
+ if ev=="PLAYER_MONEY" then
+  if live and run and inside() then
+   local cash=GetMoney()
+   if cash and cash>0 then
+    delta=(run.baseCash or 0)+cash-run.start
+    run.raw=delta
+   end
+  end
+ elseif ev=="PLAYER_LEAVING_WORLD" then
   -- Do not read an unloaded character inventory during world transitions.
   if live then run.seconds=(run.baseTime or 0)+math.max(1,time()-run.time) end
   stop()

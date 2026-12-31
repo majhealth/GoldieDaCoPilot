@@ -1,3 +1,9 @@
+# Solo Gold Atlas 0.2.0-beta.2
+
+- Show a brief reminder when Witch Doctors were visible before combat. Cast warnings can now display a restricted spell label directly when the client allows it.
+- Count displayed warning types per run. Hidden spell details stay out of the saved history.
+- Preserve the inventory baseline when resuming a run and record wallet updates during combat.
+
 # Solo Gold Atlas 0.2.0-beta.1
 
 - Added a single encounter banner with interrupt, ward and movement warnings.

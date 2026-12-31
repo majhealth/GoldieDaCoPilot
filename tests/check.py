@@ -131,9 +131,25 @@ onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","nameplate1",nil,11899)
 tick() assert(alerts.title.txt=="Destroy the healing ward")
 db.alerts=false tick() assert(not next(alerts.events))
 db.alerts=true
+local hidden={}
+issecretvalue=function(v) return v==hidden end
+C_Spell={GetSpellName=function(id) return hidden end}
+onCast(nil,"UNIT_SPELLCAST_START","nameplate9",nil,hidden)
+tick() assert(alerts.box.visible and alerts.text.txt==hidden and run.cues["Watch for heals and wards"])
+onCast(nil,"UNIT_SPELLCAST_STOP","nameplate9",nil,hidden)
+tick() assert(not alerts.box.visible)
+issecretvalue=nil
+do
+ local exists=UnitExists
+ function UnitExists(u) return u=="nameplate2" or u=="nameplate4" end
+ enemy="Sandfury Witch Doctor"
+ alerts.pull=nil scout() tick()
+ assert(alerts.doctors==2 and alerts.title.txt=="Focus the Witch Doctors")
+ clearAlert() UnitExists=exists
+end
 local prev=UnitIsDeadOrGhost
 UnitIsDeadOrGhost=function()return true end
-enemy="Greater Healing Ward" tick() assert(alerts.title.txt=="Destroy the healing ward" and not alerts.box.visible)
+enemy="Greater Healing Ward" tick() assert(not alerts.box.visible)
 UnitIsDeadOrGhost=prev enemy=nil
 do
  local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time
@@ -299,4 +315,34 @@ local n,w,r,left=capacity() assert(n==2 and w==90 and left==3)
 now=5090 n,w,r,left=capacity() assert(n==1 and w==1510 and left==4)
 now=6600 n,w,r,left=capacity() assert(n==0 and left==5)
 print("Run resume, tracker merge, proceeds, reset deduplication and hourly expiry passed")
+""")
+
+# Reload while carrying loot, followed by another wallet gain in combat.
+L.execute(p[:p.index('local function confirmReset')] + """
+local db={entries={},history={}}
+local cash,count=3000,3
+local live,run,baseline,delta=true
+function time() return 102 end
+function GetMoney() return cash end
+function GetInventoryItemID()end
+C_Container={GetContainerNumSlots=function(b)return b==0 and 1 or 0 end,
+ GetContainerItemInfo=function()return {itemID=1,stackCount=count} end}
+C_Item={GetItemInfo=function() return nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,125 end}
+""" +p[p.index('local function inventory()'):p.index('local function summary(')] + """
+local frame={SetScript=function()end}
+local function enter()
+""" +p[p.index('  run=newEntry(db,time()'):p.index('  frame:SetScript("OnUpdate",update)')] + """
+end
+enter() cash=3100 count=5 tally()
+assert(run.raw==100 and run.vendor==250)
+enter() tally()
+assert(run.raw==100 and run.vendor==250 and #db.history==1)
+cash=3250
+local ev="PLAYER_MONEY"
+local function inside()return true end
+""" +p[p.index(' if ev=="PLAYER_MONEY"'):p.index(' elseif ev=="PLAYER_LEAVING_WORLD" then',p.index(' if ev=="PLAYER_MONEY"'))]+"""
+end
+assert(run.raw==250)
+db.openRun=nil enter() tally()
+assert(run.raw==0 and run.vendor==0)
 """)
