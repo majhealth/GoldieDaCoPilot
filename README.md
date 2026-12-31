@@ -1,12 +1,12 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.34 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.35 targets interface 16001. The route takes the wall jump and skips the pyramid event.
 
 On the approach to the first cave, the default full Balance sequence adds two Wraths between shifts. Guard and custom sequences keep their original timing. The mana reminder below the controls estimates the cost of another cycle plus a heal and form return. It cannot prevent spending that mana. An estimated pack count includes visible enemies in combat when solo threat data is unavailable. The AoE tile is a suggestion and requires a click outside the scripted cave opener.
 
 ### Put ZF Solo on your bar
 
-In numbered Steady mode on the Balance entrance route, a new target restarts the DoTs and postpones scheduled Rejuvenation. Use 2 for manual healing on fast swaps. Guard keeps recovery on its own cadence.
+**/zfsspread on** temporarily assigns **4** in numbered solo Balance. Hover an enemy already fighting you, press 4 for Moonfire, then press again after the global cooldown for Insect Swarm if learned. Finish the pair before moving the cursor. Four seconds without pressing 4 resets to Moonfire. The combat check applies to the player. Hovering an idle enemy can pull it. **/zfsspread off** restores 4. The card shows your target and hover timers where available.\n\nIn numbered Steady mode on the Balance entrance route, a new target restarts the DoTs and postpones scheduled Rejuvenation. Use 2 for manual healing on fast swaps. Guard keeps recovery on its own cadence.
 
 Use **/zfs123 on** outside combat for temporary solo ZF keys with the guide and sequence active. **1** runs the rotation, **2** uses the trained emergency action (direct self-Regrowth for non-Bear druids who know it), and **3** uses the available pack spell. These replace the regular number shortcuts while active. **/zfs123 off** restores them outside combat. Leaving solo ZF or hiding the guide releases overrides after combat.
 

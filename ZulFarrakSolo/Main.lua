@@ -1404,7 +1404,10 @@ local function encounter(dt)
    detail:SetText("Isolate from patrols. Finish the rare.\nLoot, then resume route "..step..".")
   end
   pcall(observe)
-  if type(panel.targetLabel)=="string" and not (ok and id and not dead) then
+  if panel.dotCard and not panel.priority and not panel.wardSeen and not (ok and id and not dead) and panel.targetLabel~="Ward > Servant" and panel.targetLabel~="Ward of Zum'rah" then
+   local safe,text=pcall(panel.dotCard)
+   if safe and text then note:SetText(text) end
+  elseif type(panel.targetLabel)=="string" and not (ok and id and not dead) then
    note:SetText("|cff56dfc6Targeting    /    "..panel.targetLabel.."|r\n"..(panel.targetLabel=="Ward > Servant" and "Keep tapping. Watch mana and stuns." or panel.targetLabel=="Manual" and "Select your next enemy." or "Check the target before continuing."))
   end
  end
@@ -2790,9 +2793,12 @@ do
    and ZFSoloGuide and ZFSoloGuide.routeStage==1 and not ZFSoloGuide.cavePull
    and form and heal and trained("Moonfire") and trained("Wrath") and trained("Starfire")
   if trash then
-   steps={"Moonfire"}
-   if trained("Insect Swarm") then steps[#steps+1]="Insect Swarm" end
+   -- The entrance log showed 15s Moonfire and 14s Swarm. Refresh
+   -- between the two Eclipse pairs without doubling the form changes.
+   steps={}
    for i=1,2 do
+    steps[#steps+1]="Moonfire"
+    if trained("Insect Swarm") then steps[#steps+1]="Insect Swarm" end
     for _,spell in ipairs({"Wrath","Wrath","Starfire","Starfire"}) do steps[#steps+1]=spell end
    end
   end
@@ -2821,7 +2827,7 @@ do
   local reset=trash and "target/combat" or (combo or not heal) and "6/target/combat" or "15/combat"
   add("/castsequence [harm,nodead] reset="..reset.." "..list)
   local macro=table.concat(rows,"\n")
-  local canHover=class=="DRUID" and selected<=2 and trained("Moonfire")
+  local canHover=class=="DRUID" and selected<=2 and trained("Moonfire") and not trash
   local named=targeting.mode()=="priority" and RegisterStateDriver and SecureHandlerWrapScript and ZFSoloGuide and
    (ZFSoloGuide.routeStage==3 or (ZFSoloGuide.routeStage==1 and ZFSoloGuide.cavePull==true))
   if canHover and named then
@@ -2833,6 +2839,8 @@ do
     list=table.concat(steps,",")
     macro="/castsequence [harm,nodead] reset="..reset.." "..list
    end
+  elseif canHover and opts.numbers and opts.spread and selected==1 then
+   canHover=false
   elseif canHover and opts.ward then
    macro="/castsequence [@mouseover,combat,harm,nodead] reset=4 Moonfire,null\n"..macro
   end
@@ -3237,6 +3245,7 @@ do
    PALADIN={34,32,30},WARLOCK={36,35,37},SHAMAN={43,44,39}
   }
   self.limit=limits[class][selected]
+  if self.numbers and class=="DRUID" and selected==1 and ZFSoloGuide and ZFSoloGuide.routeStage==1 and not ZFSoloGuide.cavePull then self.limit=55 end
   local lines,steps,names={},{},{}
   self.steps,self.names=steps,names
   local function add(s,conditional)
@@ -3313,7 +3322,8 @@ do
  end
  function SOS:bind(mod,body)
   local chord=self.numbers and mod=="SHIFT" and "2" or mod.."-"..opts.key
-  local free=chord=="2" or isFree(chord)
+  if mod=="SPREAD" then chord="4" end
+  local free=chord=="2" or mod=="SPREAD" or isFree(chord)
   if not body or (not free and not opts.useBar) then return false end
   local name="ZFSolo"..mod.."Key"
   local b=self.buttons[mod]
@@ -3327,8 +3337,50 @@ do
   end
   b:SetAttribute("*macrotext*",guarded(body))
   b:SetAttribute("macrotext",guarded(body))
-  if free then SetOverrideBindingClick(f,chord=="2",chord,name,"LeftButton") end
+  if free then SetOverrideBindingClick(f,chord=="2" or mod=="SPREAD",chord,name,"LeftButton") end
   return true
+ end
+ -- Read-only card. Never select or change a unit from aura data.
+ function SOS:dotRow(unit,label)
+  if not UnitExists(unit) or UnitIsDeadOrGhost(unit) or not UnitCanAttack("player",unit) then return end
+  if unit=="mouseover" and not UnitAffectingCombat(unit) then return "Hover    /    Check aggro first" end
+  local mf,is="--","--"
+  if not C_UnitAuras or not C_UnitAuras.GetAuraDataByIndex then return end
+  for i=1,40 do
+   local a=C_UnitAuras.GetAuraDataByIndex(unit,i,"HARMFUL|PLAYER")
+   if not a then break end
+   local name=plain(a.name)
+   if not name then return end
+   if name=="Moonfire" or name=="Insect Swarm" then
+    local expiry=plain(a.expirationTime)
+    local left=expiry and math.ceil(expiry-GetTime())
+    local text=not left and "up" or left<=0 and "--" or left.."s"
+    if name=="Moonfire" then mf=text else is=text end
+   end
+  end
+  return label.."    /    Moonfire "..mf..(self.swarm and "    Swarm "..is or "")
+ end
+ function SOS:expiringThorns()
+  if not C_UnitAuras or not C_UnitAuras.GetAuraDataByIndex then return end
+  for i=1,80 do
+   local a=C_UnitAuras.GetAuraDataByIndex("player",i,"HELPFUL")
+   if not a then return end
+   if plain(a.name)=="Thorns" then
+    local expiry=plain(a.expirationTime)
+    local left=expiry and math.ceil(expiry-GetTime())
+    if left and left>0 and left<=90 then return left end
+    return
+   end
+  end
+ end
+ function SOS:dotCard()
+  local ok,target=pcall(self.dotRow,self,"target","Target")
+  local second
+  if self.spread then
+   local safe,row=pcall(self.dotRow,self,"mouseover","Hover")
+   second=safe and row or "4    /    Hover an engaged enemy"
+  end
+  return (ok and target or "Check target debuffs").."\n"..(second or "1    /    Focus current target")
  end
  function SOS:hide()
   for _,t in pairs(self.lines) do t:Hide() end
@@ -3336,6 +3388,7 @@ do
  end
  function SOS:arm()
   self:hide()
+  self.nextBuffCheck,self.expiring=nil,nil
   self.saved=false
   self.enabled=cycle~=nil
   self.SHIFT,self.CTRL,self.untilTime,self.used=nil,nil,nil,nil
@@ -3492,7 +3545,29 @@ do
  end
  function SOS:refresh()
   self:hide()
-  if not self.enabled or not InCombatLockdown() or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return end
+  if not self.enabled or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return end
+  if not InCombatLockdown() then
+   if self.numbers and class=="DRUID" and selected==1 then
+    if not self.nextBuffCheck or GetTime()>=self.nextBuffCheck then
+     self.nextBuffCheck=GetTime()+1
+     local left=self:expiringThorns()
+     if left then
+      local t=self.lines[11]
+      if not t then
+       t=tiles[1]:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+       t:SetPoint("TOP",tiles[1].strip,"BOTTOM",0,-6)
+       t:SetShadowOffset(1,-2)
+       t:SetTextColor(1,.82,.4)
+       self.lines[11]=t
+      end
+      t:SetText("Thorns   /   "..left.."s left   /   Refresh before pull")
+     end
+     self.expiring=left
+    end
+    if self.expiring and self.lines[11] then self.lines[11]:Show() end
+   end
+   return
+  end
   pcall(self.manaWarning,self)
   if self.ctrl and self.CTRL and not self.used and GetTime()-self.CTRL<3 and plain(C_Item.GetItemCount(self.item))<self.count then
    self.used=true self.untilTime=GetTime()+2.5 self.saved=false
@@ -3633,6 +3708,7 @@ do
   end
   if active then
    if ZFSoloGuide then
+    ZFSoloGuide.dotCard=nil
     ZFSoloGuide.packCue=nil ZFSoloGuide.moonRoute=false ZFSoloGuide.targetLabel=nil ZFSoloGuide.wardSeen=nil
     if ZFSoloGuide.updateRouteNote then ZFSoloGuide.updateRouteNote() end
    end
@@ -3757,13 +3833,23 @@ do
    b:Show()
   end
   SOS:arm()
+  SOS.spread=false
+  if SOS.numbers and class=="DRUID" and selected==1 and trained("Moonfire") then
+   SOS.swarm=trained("Insect Swarm")
+   if opts.spread then
+    local unit="[@mouseover,combat,harm,nodead] "
+    local body=SOS.swarm and "/castsequence "..unit.."reset=4 Moonfire,Insect Swarm" or "/cast "..unit.."Moonfire"
+    SOS.spread=SOS:bind("SPREAD",body)
+   end
+   ZFSoloGuide.dotCard=function() return SOS:dotCard() end
+  end
   pcall(SOS.locate,SOS)
   if SOS.enabled then
    tiles[1].baseHint=tiles[1].baseHint.."\n"..SOS.summary.."\nNo health trigger on the normal key"
    tiles[1].notice:SetText("|cff66e2cb"..SOS:key().."|r  "..(cycle.cave or "Rotation").."    |cff547181/|r    "..(SOS.shift and ("|cffffab91"..(SOS.numbers and "2" or "Shift + "..SOS:key()).."|r  Rescue  "..SOS.limit.."%") or "Rescue unavailable"))
   end
   if SOS.numbers then
-   tiles[1].notice:SetText("|cff66e2cb1  Rotation|r     "..(SOS.shift and ("|cffffab912  Rescue  "..SOS.limit.."%|r") or "No rescue")..(pack and "     |cff82cdff3  AoE|r" or ""))
+   tiles[1].notice:SetText("|cff66e2cb1  Rotation|r     "..(SOS.shift and ("|cffffab912  Rescue  "..SOS.limit.."%|r") or "No rescue")..(pack and "     |cff82cdff3  AoE|r" or "")..(SOS.spread and "     |cff91f2b04  DoTs|r" or ""))
   end
   tiles[1]:SetAttribute("type","macro")
   if SOS.numbers then
@@ -4019,6 +4105,7 @@ do
      local d=button=="RightButton" and -1 or 1
      local current=sequencePlan()
      if k=="ward" and current and current.named and current.canHover then print("ZF Solo - Priority targeting handles wards. Choose Replace for mouseover.") return end
+     if k=="ward" and current and not current.canHover and SOS.numbers and class=="DRUID" and selected==1 then print("Use /zfsspread on for separate mouseover DoTs on 4.") return end
      if k=="ward" and current and not current.canHover then print("ZF Solo - /zfsseq off restores hover controls.") return end
      if k=="ward" then opts.ward=not opts.ward
      elseif k=="heal" or k=="rescue" then opts[k]=(opts[k]-1+d)%#heals+1
@@ -4068,6 +4155,13 @@ do
   print("Pre-pull",opts.mode==4 and RegisterStateDriver and pullMacro(selected,flow,attacks()) and prepLabel(selected) or "Off")
   print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))
   print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
+ end
+ SLASH_ZFSOLOSPREAD1="/zfsspread"
+ SlashCmdList.ZFSOLOSPREAD=function(arg)
+  if InCombatLockdown() then print("ZF Solo - change spread outside combat.") return end
+  settings()
+  if arg=="on" or arg=="off" then opts.spread=arg=="on" setup() end
+  print("ZF Solo",SOS.numbers and SOS.spread and "4 active. Hover an engaged enemy for Moonfire. Tap again for trained Swarm. /zfsspread off restores 4." or opts.spread and "Spread armed for numbered Balance. /zfs123 on" or "Spread off. /zfsspread on temporarily replaces 4 in numbered Balance.")
  end
  SLASH_ZFSOLO1231="/zfs123"
  SlashCmdList.ZFSOLO123=function(arg)

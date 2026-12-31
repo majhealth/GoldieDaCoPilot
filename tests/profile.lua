@@ -591,8 +591,29 @@ do
  if cls=="DRUID" and index<=2 then
   if index==1 then
    ZFSoloGuide.routeStage=1 ZFSoloGuide.cavePull=false refresh()
-   check(has(damage(),"reset=target/combat Moonfire,Insect Swarm,Wrath,Wrath,Starfire,Starfire,Wrath,Wrath,Starfire,Starfire,Rejuvenation") and #tile(1).attr.zffight<=255,"number trash DoT reset "..damage())
-   blocked["Insect Swarm"]=true refresh() check(has(damage(),"target/combat Moonfire,Wrath") and not has(damage(),"Insect Swarm"),"optional DoT")
+   check(has(damage(),"reset=target/combat Moonfire,Insect Swarm,Wrath,Wrath,Starfire,Starfire,Moonfire,Insect Swarm,Wrath,Wrath,Starfire,Starfire,Rejuvenation") and #tile(1).attr.zffight<=255,"number trash DoT reset "..damage())
+   check(not boundKeys["4"] and not has(damage(),"@mouseover"),"spread must be optional")
+   SlashCmdList.ZFSOLOSPREAD("on")
+   local spread=ZFSoloSPREADKey.attr.macrotext
+   check(boundKeys["4"]=="ZFSoloSPREADKey" and has(spread,"[@mouseover,combat,harm,nodead] reset=4 Moonfire,Insect Swarm") and not has(spread,"/target") and has(spread,"/stopmacro [channeling]"),"spread requires a live hover")
+   check(boundKeys["3"]=="ZFSoloKeyTile5" and has(tile(5).attr.macrotext,"[@player] Hurricane"),"Hurricane preserved")
+   local ex,dead,attack,engaged,auras=UnitExists,UnitIsDeadOrGhost,UnitCanAttack,UnitAffectingCombat,C_UnitAuras
+   UnitExists=function()return true end UnitIsDeadOrGhost=function()return false end UnitCanAttack=UnitExists UnitAffectingCombat=UnitExists
+   C_UnitAuras={GetAuraDataByIndex=function(unit,i,filter) if i==1 and filter=="HARMFUL|PLAYER" then return {name=unit=="target" and "Moonfire" or "Insect Swarm",expirationTime=now+8} end end}
+   check(has(ZFSoloGuide.dotCard(),"Moonfire 8s") and has(ZFSoloGuide.dotCard(),"Swarm 8s"),"distinct target and hover")
+   C_UnitAuras.GetAuraDataByIndex=function(unit,i) if unit=="player" and i==1 then return {name="Thorns",expirationTime=now+30} end end
+   now=now+2 tick(100,100) check(showing("Refresh before pull"),"pre-pull thorns")
+   combat=true tick(100,100) check(not showing("Refresh before pull"),"thorns in combat") combat=false
+   C_UnitAuras.GetAuraDataByIndex=function()error("restricted")end
+   check(has(ZFSoloGuide.dotCard(),"Check target"),"restricted auras")
+   UnitExists,UnitIsDeadOrGhost,UnitCanAttack,UnitAffectingCombat,C_UnitAuras=ex,dead,attack,engaged,auras
+   combat=true SlashCmdList.ZFSOLOSPREAD("off") tick(52,100)
+   check(boundKeys["4"] and showing("Self heal"),"early rescue and combat guard")
+   combat=false
+   blocked["Insect Swarm"]=true refresh()
+   check(not has(ZFSoloSPREADKey.attr.macrotext,"Insect Swarm"),"no missing spread talent")
+   SlashCmdList.ZFSOLOSPREAD("off") check(not boundKeys["4"],"release 4")
+   check(has(damage(),"target/combat Moonfire,Wrath") and not has(damage(),"Insect Swarm"),"optional DoT")
    blocked["Insect Swarm"]=nil ZFSoloGuide.cavePull=true refresh()
    check(has(damage(),"Hurricane,null") and has(damage(),"15/combat"),"cave sustain preserved")
    ZFSoloGuide.routeStage=nil ZFSoloGuide.cavePull=false refresh()
