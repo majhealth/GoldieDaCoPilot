@@ -1,3 +1,7 @@
+# Solo Gold Atlas 0.2.0-beta.5
+
+- Replace recurring servant timers with health checks when readable. Keep 75% and 25% visible in combat and flag the final 15% as a caution zone.
+
 # Solo Gold Atlas 0.2.0-beta.4
 
 - Quiet ZF temporarily pauses DBM, active BigWigs ZF modules and the Naowh run panel while Atlas tracks a solo run. Use `/goldatlas quiet off` to opt out.

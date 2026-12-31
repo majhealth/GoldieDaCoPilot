@@ -583,7 +583,7 @@ local paths={entrance,{1850,1706,1711,1708,1586,1723,1530,1734,1493,1794,1462,17
  {1462,1767,1412,1755,1385,1700,1332,1661,1275,1634,1215,1589,1165,1576,1166,1507},
  {1166,1507,1166,1575},{1162,1871},{1158,1871},{850,1947},{850,1947,853,1934,814,1943,774,1943},exit}
 local steps={
- {"Antu'sul",8127,"Clear the ravine first. Fight on cleared ground.\nSave burst for wards and servants. Heal early."},
+ {"Antu'sul",8127,"Clear the ravine first. Fight on cleared ground.\nWard first, then servant, then boss. Heal early."},
  {"Theka",7272,"Avoid fresh scarabs. Stop Fevered Plague.\nTransform blocks physical and shadow damage."},
  {"Zum'rah",7271,"Stay clear of graves. Break the summoning ward.\nStop Healing Wave, then Shadow Bolt Volley."},
  {"Wall jump",0,"Mount on the block. Jump into the seam.\nDismount midair. Steady on the wall."},
@@ -1237,7 +1237,7 @@ end
 local function onCast(_,event,unit,guid,id,difficultySize,success)
  if event=="ENCOUNTER_START" or event=="ENCOUNTER_END" then
   if not live or select(8,GetInstanceInfo())~=209 then return end
-  alerts.opening=nil
+  alerts.opening=nil alerts.checkpoint=nil alerts.events.servants=nil
   if event=="ENCOUNTER_START" then
    if readable(unit)==595 then alerts.opening=GetTime() end
   else
@@ -1318,13 +1318,23 @@ local function encounter()
   if age<7 then offer({64,"Group the broodlings","Use area damage when they reach you"})
   elseif age>=14 and (age-14)%29<7 then
    offer({64,"Check for healing wards","Estimated timing  •  Destroy any active ward"})
-  elseif age>=25 and (age-25)%29<8 then
-   offer({74,"Check for servants","Kill active servants before attacking the boss","red"})
+
   end
  end
  local function scan(u)
   if not readable(UnitExists(u)) or readable(UnitIsDeadOrGhost(u)) or readable(UnitCanAttack("player",u))==false then return end
   local name=readable(UnitName(u))
+  if alerts.opening and name=="Antu'sul" then
+   local hp,mx=readable(UnitHealth(u)),readable(UnitHealthMax(u))
+   if hp and mx and mx>0 and hp>0 then
+    local pct=100*hp/mx
+    local n=pct<=15 and 3 or pct<=25 and 2 or pct<=75 and 1 or 0
+    if n>(alerts.checkpoint or 0) then
+     alerts.checkpoint=n
+     alerts.events.servants={{79,"Check for servants","Kill active servants before attacking the boss","red"},now+6}
+    end
+   end
+  end
   local h=hazards[name]
   if h and (h[1]>=80 or readable(UnitAffectingCombat(u))) then offer(h) end
   if u~="target" and readable(UnitAffectingCombat(u))==false then return end
@@ -1425,7 +1435,7 @@ local function guide(p)
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
  if step~=4 and InCombatLockdown() then
   if alerts.opening and db.alerts~=false then
-   nav:SetText("Ward first   /   Servant   /   Antu'sul")
+   nav:SetText("Servants at 75% and 25%   /   Watch below 15%")
   else nav:SetText("In combat    /    Guidance resumes after combat") end
   return
  end

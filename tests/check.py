@@ -143,7 +143,16 @@ tick() assert(alerts.title.txt=="Group the broodlings")
 alerts.opening=GetTime()-16
 tick() assert(alerts.title.txt=="Check for healing wards")
 alerts.opening=GetTime()-28
-tick() assert(alerts.title.txt=="Check for servants")
+enemy="Antu'sul"
+local oldHP=UnitHealth
+local pct=76
+function UnitHealth()return pct end
+tick() assert(not alerts.checkpoint)
+for i,v in ipairs({74,24,11}) do
+ pct=v tick() assert(alerts.title.txt=="Check for servants" and alerts.checkpoint==i)
+ alerts.events.servants=nil tick() assert(not alerts.events.servants)
+end
+enemy=nil UnitHealth=oldHP
 alerts.opening=GetTime()-45
 tick() assert(alerts.title.txt=="Check for healing wards")
 onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)
