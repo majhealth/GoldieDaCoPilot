@@ -1,6 +1,15 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.27 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.28 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+
+### Put ZF Solo on your bar
+
+Outside combat, use **/zfsbar** or the pickup button in **/zfskey**. Drop the character macro onto an empty slot that stays visible across forms. Tap the slot key for the rotation, hold Shift with it for emergency actions, or hold Ctrl with it for an approved health item. Check modifier conflicts first. The normal key remains available. **/zfsbar off** restores the original prompt labels. If the addon cannot identify the slot, prompts say BAR.
+
+With the recommended Steady or Guard sequence, choose your first target manually. **Priority** checks for named enemies between attacks near the Antu'sul cave and on the Zum'rah stage. The normal key alternates rotation and targeting passes. At the cave, look for Ward on the tile before pulling. Watch for Find ward, then Finish ward. If the target frame does not switch, select the ward manually. Priority tries Greater Healing Ward before Servant of Antu'sul and then the boss on target loss. The game can return a corpse or fail to find a unit. Nearest-enemy fallback can select an unengaged mob. **Replace** only seeks after losing a valid target. **Off** leaves selection to you. Cycle these choices under **/zfskey** outside combat.
+
+Emergency prompts take precedence. The addon reads visible units for prompts. Combat commands use preset names and secure conditions. Enemy count and health do not rewrite the next protected action. The action-bar highlight needs a recognized standard button and a matching macro. If you change the client's action-on-key-down setting, rename the previous macro and pick up a fresh copy.
+
 
 [Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.21/ZulFarrakSolo-0.1.0-beta.21.zip)
 

@@ -173,7 +173,8 @@ units.nameplate3="dead" assert(packCount()==2)
 units={target="Antu'sul",nameplate1="Greater Healing Ward"}
 function UnitAffectingCombat(u) return u=="target" end
 encounter(1) assert(headline.txt=="Destroy the healing ward")
-units.nameplate1="dead" encounter(1) assert(headline.txt~="Destroy the healing ward")
+assert(panel.wardSeen=="Greater Healing Ward" and not panel.wardSelected)
+units.nameplate1="dead" encounter(1) assert(headline.txt~="Destroy the healing ward" and type(panel.wardSeen)~="string")
 units={} print("Pack counts, target duplicate, unrelated enemy, ward, idle and corpses passed")
 for i=1,9 do stage(i) encounter(1) if i~=4 then assert(headline.txt==focus[i][1]) end end
 function InCombatLockdown() return false end
@@ -448,7 +449,7 @@ if pack then assert(packCue(3,0,false) and not packCue(2,0,false)) end
   assert(loadstring("return function(self,newstate) "..b["_onstate-zfphase"].." end"))()(b,state)
  end
  function RegisterStateDriver(b,key,rule)
-  assert(key=="zfphase" and rule=="[combat,noform,harm,nodead] unshifted; [combat] fight; [harm,nodead] pull; fight")
+  assert(key=="zfphase" and rule=="[combat,noform,harm,nodead] unshifted; [combat,harm,nodead] fight; [combat] seek; [harm,nodead] pull; fight")
   phase(b,"pull")
  end
  local attackTile=button()

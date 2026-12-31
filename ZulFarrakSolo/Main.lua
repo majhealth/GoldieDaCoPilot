@@ -1298,6 +1298,7 @@ local function packCount()
 end
 local function observe()
  local score,h,d,advice=0,focus[step][1],focus[step][2],step==2 and tip[2] or tip[3]
+ panel.wardSeen=nil panel.wardSelected=false
  panel.onAntu=false
  if moonStage() and step==1 then
   pcall(function()
@@ -1311,6 +1312,8 @@ local function observe()
   if issecretvalue and issecretvalue(n) then return end
   -- Passive healing wards may have no combat flag or cast bar.
   if n=="Greater Healing Ward" or n=="Healing Ward" or n=="Ward of Zum'rah" then
+   panel.wardSeen=n
+   if u=="target" then panel.wardSelected=true end
    local cue=urgent[n]
    if score<cue[1] then score,h,d=cue[1],cue[2],cue[3] end
   elseif u~="target" and UnitAffectingCombat and not UnitAffectingCombat(u) then return end
@@ -1337,7 +1340,13 @@ local function observe()
  if score>0 then headline:SetText(h) detail:SetText(d) nav:SetText(advice) end
 end
 local function drawTarget()
- if UnitIsDeadOrGhost("target") then headline:SetText("Choose a living enemy") return end
+ if not UnitExists("target") or UnitIsDeadOrGhost("target") or not UnitCanAttack("player","target") then
+  if type(panel.targetLabel)~="string" then return end
+  local auto=panel.targetLabel~="Manual"
+  headline:SetText(auto and "Next press finds an enemy" or "Choose a living enemy")
+  detail:SetText(auto and "Check the new target before continuing." or "Select a hostile target to resume.")
+  return
+ end
  local n=UnitName("target")
  if n then
   headline:SetText(n)
@@ -1354,6 +1363,8 @@ local function drawTarget()
 end
 local function encounter(dt)
  local inFight=InCombatLockdown() and step~=4
+ if not inFight and panel.wasFighting==true then routeNote() end
+ panel.wasFighting=inFight and true or false
  combatCard:SetShown(inFight and true or false)
  plot:SetShown(not inFight)
  rateText:SetShown(not inFight)
@@ -1374,6 +1385,9 @@ local function encounter(dt)
    detail:SetText("Isolate from patrols. Finish the rare.\nLoot, then resume route "..step..".")
   end
   pcall(observe)
+  if type(panel.targetLabel)=="string" and not (ok and id and not dead) then
+   note:SetText("|cff56dfc6Targeting    /    "..panel.targetLabel.."|r\n"..(panel.targetLabel=="Ward > Servant" and "Keep tapping. Watch mana and stuns." or panel.targetLabel=="Manual" and "Select your next enemy." or "Check the target before continuing."))
+  end
  end
  return true
 end
@@ -2323,14 +2337,73 @@ do
   if not flow or flow.reform==false or not RegisterStateDriver then return end
   return returnForm(selected)
  end
+ -- Only the secure click handler advances the target pass. It never reads
+ -- combat logs, enemy counts, spell costs or health to decide a protected action.
+ local targeting={names={priority="Priority",replace="Replace",off="Off"}}
+ function targeting.mode()
+  return targeting.names[opts.targetMode] and opts.targetMode or "priority"
+ end
+ function targeting.build(plan)
+  if not plan or targeting.mode()=="off" or not RegisterStateDriver then return end
+  local prefix="/stopmacro [channeling][nocombat]\n"
+  local any=prefix.."/targetenemy [noexists][dead][noharm]"
+  if targeting.mode()=="replace" or not ZFSoloGuide then return any end
+  local stage=ZFSoloGuide.routeStage
+  local cave=stage==1 and ZFSoloGuide.cavePull==true
+  if not cave and stage~=3 then return any end
+  local ward=cave and "Greater Healing Ward" or "Ward of Zum'rah"
+  local pick=prefix
+  if cave then
+   pick=pick.."/targetexact Servant of Antu'sul\n/targetlasttarget [dead]\n"
+  end
+  pick=pick.."/targetexact "..ward.."\n/targetlasttarget [dead]"
+  if class=="DRUID" and selected<=2 and trained("Moonfire") then
+   pick=pick.."\n/castsequence [harm,nodead] reset=target/combat Moonfire,null"
+  end
+  local seek=prefix.."/cleartarget\n/targetexact "..ward.."\n/cleartarget [dead]\n"
+  if cave then seek=seek.."/targetexact [noexists] Servant of Antu'sul\n/cleartarget [dead]\n" end
+  seek=seek.."/targetexact [noexists] "..(cave and "Antu'sul" or "Witch Doctor Zum'rah").."\n/targetenemy [dead][noexists]"
+  if #seek>255 or #pick>255 then return any end
+  return seek,pick,cave and "Ward > Servant" or "Ward of Zum'rah"
+ end
+ targeting.click=[[
+  if down then self:SetAttribute("zfheld",true)
+  elseif self:GetAttribute("zfheld") then
+   self:SetAttribute("zfheld",nil)
+   return
+  end
+  local phase=self:GetAttribute("state-zfphase")
+  if phase~="fight" and not (phase=="unshifted" and not self:GetAttribute("zfform")) then return end
+  local pick=self:GetAttribute("zfpick")
+  if pick then
+   local scan=self:GetAttribute("zfscan")
+   self:SetAttribute("macrotext",scan and pick or self:GetAttribute("zffight"))
+   self:SetAttribute("zfscan",not scan)
+  end
+ ]]
  local combatSwitch=[[
   local field=newstate=="pull" and "zfpull" or newstate=="unshifted" and "zfreturn" or "zffight"
+  if newstate=="seek" and self:GetAttribute("zfseek") then field="zfseek" end
+  self:SetAttribute("zfscan",false)
   local macro=self:GetAttribute(field)
   if macro then self:SetAttribute("macrotext",macro) end
  ]]
- local function armAttack(b,main,opening,back)
+ local function armAttack(b,main,opening,back,plan)
   local fight=guarded(main)
   local form=shiftAction()
+  local seek,pick,label=targeting.build(plan)
+  if pick and not b.targetWrapped and SecureHandlerWrapScript then
+   local ok,result=pcall(SecureHandlerWrapScript,b,"OnClick",b,targeting.click)
+   b.targetWrapped=ok and result~=false
+  end
+  if not b.targetWrapped then pick=nil end
+  b:SetAttribute("zfform",form or false)
+  b:SetAttribute("zfseek",seek)
+  b:SetAttribute("zfpick",pick)
+  b:SetAttribute("zfscan",false)
+  b:SetAttribute("zfheld",nil)
+  b.targetLabel=pick and label or seek and "Replace" or "Manual"
+  if ZFSoloGuide then ZFSoloGuide.targetLabel=b.targetLabel end
   b.returnSpell=form
   b:SetAttribute("zfreturn",form and guarded(back or "/cast [combat,noform,harm,nodead] !"..form) or fight)
   b:SetAttribute("zffight",fight)
@@ -2339,11 +2412,12 @@ do
   if RegisterStateDriver then
    b:SetAttribute("_onstate-zfphase",combatSwitch)
    if not b.phaseInstalled then
-    RegisterStateDriver(b,"zfphase","[combat,noform,harm,nodead] unshifted; [combat] fight; [harm,nodead] pull; fight")
+    RegisterStateDriver(b,"zfphase","[combat,noform,harm,nodead] unshifted; [combat,harm,nodead] fight; [combat] seek; [harm,nodead] pull; fight")
     b.phaseInstalled=true
    end
    local phase=b:GetAttribute("state-zfphase")
-   if phase=="pull" then b:SetAttribute("macrotext",b:GetAttribute("zfpull"))
+   if phase=="seek" and seek then b:SetAttribute("macrotext",seek)
+   elseif phase=="pull" then b:SetAttribute("macrotext",b:GetAttribute("zfpull"))
    elseif phase=="unshifted" then b:SetAttribute("macrotext",b:GetAttribute("zfreturn")) end
   end
  end
@@ -2699,7 +2773,18 @@ do
   add("/castsequence [harm,nodead] reset="..reset.." "..list)
   local macro=table.concat(rows,"\n")
   local canHover=class=="DRUID" and selected<=2 and trained("Moonfire")
-  if canHover and opts.ward then
+  local named=targeting.mode()=="priority" and RegisterStateDriver and SecureHandlerWrapScript and ZFSoloGuide and
+   (ZFSoloGuide.routeStage==3 or (ZFSoloGuide.routeStage==1 and ZFSoloGuide.cavePull==true))
+  if canHover and named then
+   -- The target pass already tags a new unit. Preserve the independent heal
+   -- timer when the boss, ward and servant trade places.
+   if steps[1]=="Moonfire" and #steps>2 then
+    local once=table.remove(steps,1)
+    table.insert(steps,heal and #steps or #steps+1,once)
+    list=table.concat(steps,",")
+    macro="/castsequence [harm,nodead] reset="..reset.." "..list
+   end
+  elseif canHover and opts.ward then
    macro="/castsequence [@mouseover,combat,harm,nodead] reset=4 Moonfire,null\n"..macro
   end
   if cave then
@@ -2717,7 +2802,7 @@ do
    if #guarded(first..macro)+extra<=255 then macro=first..macro else cave=nil end
   end
   if #guarded(macro)>255 then return end
-  local info={cave=cave,canHover=canHover,steps=steps,macro=macro,mode=mode,heal=heal,note=heal or why or "No scheduled heal",list=list}
+  local info={cave=cave,named=named,canHover=canHover,steps=steps,macro=macro,mode=mode,heal=heal,note=heal or why or "No scheduled heal",list=list}
   if mode=="guard" and class=="DRUID" and heal=="Rejuvenation" and trained("Regrowth") then
    if form then
     info.back="/castsequence [combat,noform,harm,nodead] reset=combat Regrowth,!"..form
@@ -2974,7 +3059,63 @@ do
   t:Show()
  end
  -- Fixed secure clicks. Only the presentation layer reads health.
- local SOS={buttons={},lines={},curves={}}
+ local SOS={buttons={},lines={},curves={},marks={}}
+ function SOS:key()
+  return opts.useBar and (self.slotKey or "BAR") or opts.key
+ end
+ function SOS:locate()
+  self.slotKey=nil
+  if self.overlay then self.overlay:Hide() end
+  if not opts.useBar or not GetMacroIndexByName then return end
+  local id=GetMacroIndexByName("ZF Solo")
+  if not id or id<=0 or GetMacroBody(id)~=self:barBody() then return end
+  local info=GetActionInfo or (C_ActionBar and C_ActionBar.GetActionInfo)
+  if not info then return end
+  for _,bar in ipairs({{"ActionButton","ACTIONBUTTON"},{"MultiBarBottomLeftButton","MULTIACTIONBAR1BUTTON"},{"MultiBarBottomRightButton","MULTIACTIONBAR2BUTTON"},{"MultiBarRightButton","MULTIACTIONBAR3BUTTON"},{"MultiBarLeftButton","MULTIACTIONBAR4BUTTON"}}) do
+   for i=1,12 do
+    local button=_G[bar[1]..i]
+    if button and button:IsVisible() and button.action then
+     local kind,action=info(button.action)
+     if kind=="macro" and action==id then
+      local key=GetBindingKey(bar[2]..i)
+      if key and not key:find("-",1,true) then self.slotKey=key end
+      local overlay=self.overlay or CreateFrame("Frame",nil,UIParent)
+      self.overlay=overlay
+      overlay:SetFrameStrata("DIALOG")
+      overlay:EnableMouse(false)
+      overlay:ClearAllPoints()
+      overlay:SetAllPoints(button)
+      overlay:Show()
+      return
+     end
+    end
+   end
+  end
+ end
+ function SOS:barBody()
+  local down=C_CVar and C_CVar.GetCVar("ActionButtonUseKeyDown")
+  local edge=(down=="1" or down==true) and " LeftButton 1" or ""
+  return "/click [mod:shift] ZFSoloSHIFTKey"..edge.."\n/click [mod:ctrl,nomod:shift] ZFSoloCTRLKey"..edge.."\n/click [nomod] ZFSoloKeyTile1"..edge
+ end
+ function SOS:bar()
+  if InCombatLockdown() then return end
+  if GetCursorInfo and GetCursorInfo() then print("ZF Solo - clear the cursor first.") return end
+  local name,body="ZF Solo",self:barBody()
+  local id=GetMacroIndexByName(name)
+  if id and id>0 then
+   if GetMacroBody(id)~=body then
+    print("ZF Solo - existing macro differs. Rename it before trying again.")
+    return
+   end
+  else
+   local ok,new=pcall(CreateMacro,name,132337,body,true)
+   if not ok or not new or new<=0 then print("ZF Solo - free a character macro slot.") return end
+   id=new
+  end
+  PickupMacro(id)
+  opts.useBar=true
+  print("ZF Solo - drop on an empty non-paging slot. BAR means its key. Check Shift and Ctrl bindings.")
+ end
  function SOS:plan()
   local limits={
    DRUID={45,41,42,28},ROGUE={17,16,15},HUNTER={18,19,17},
@@ -3056,7 +3197,8 @@ do
   return steps[1],body
  end
  function SOS:bind(mod,body)
-  if not body or not isFree(mod.."-"..opts.key) then return false end
+  local free=isFree(mod.."-"..opts.key)
+  if not body or (not free and not opts.useBar) then return false end
   local name="ZFSolo"..mod.."Key"
   local b=self.buttons[mod]
   if not b then
@@ -3069,11 +3211,12 @@ do
   end
   b:SetAttribute("*macrotext*",guarded(body))
   b:SetAttribute("macrotext",guarded(body))
-  SetOverrideBindingClick(f,false,mod.."-"..opts.key,name,"LeftButton")
+  if free then SetOverrideBindingClick(f,false,mod.."-"..opts.key,name,"LeftButton") end
   return true
  end
  function SOS:hide()
   for _,t in pairs(self.lines) do t:Hide() end
+  for _,t in pairs(self.marks) do t:Hide() if t.bar then t.bar:Hide() end end
  end
  function SOS:arm()
   self:hide()
@@ -3092,8 +3235,8 @@ do
   self.count=self.item and C_Item.GetItemCount(self.item)
   self.itemName=self.item and (C_Item.GetItemInfo(self.item) or "Healing item")
   self.high=cycle.heal and self.limit or math.max(self.limit+5,math.min(70,opts.hp))
-  self.summary="Shift+"..opts.key.."   "..(self.shift and (table.concat(self.steps," > ").."  "..self.limit.."%") or (spell and "key busy" or "no trained save"))..
-   "\nCtrl+"..opts.key.."   "..(self.ctrl and self.itemName or (self.item and "key busy" or "no approved stock"))
+  self.summary="Shift+"..self:key().."   "..(self.shift and (table.concat(self.steps," > ").."  "..self.limit.."%") or (spell and "key busy" or "no trained save"))..
+   "\nCtrl+"..self:key().."   "..(self.ctrl and self.itemName or (self.item and "key busy" or "no approved stock"))
   if not self.listener then
    self.listener=CreateFrame("Frame","ZFSoloRescueEvents")
    self.listener:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED","player")
@@ -3128,13 +3271,32 @@ do
     self.banner=CreateFrame("Frame",nil,UIParent)
     self.banner:SetSize(1,1)
     self.banner:SetFrameStrata("DIALOG")
-    self.banner:SetPoint("CENTER",UIParent,"CENTER",0,350)
+    self.banner:SetPoint("CENTER",UIParent,"CENTER",0,168)
    end
    t=self.banner:CreateFontString(nil,"OVERLAY","GameFontNormalHuge")
    t:SetPoint("CENTER")
    t:SetShadowOffset(2,-2)
    t:Hide()
    self.lines[i]=t
+  end
+  local marker=self.marks[i]
+  if not marker and tiles[1] then
+   marker=tiles[1]:CreateTexture(nil,"OVERLAY")
+   marker:SetPoint("BOTTOMLEFT",tiles[1],"BOTTOMLEFT",0,0)
+   marker:SetPoint("BOTTOMRIGHT",tiles[1],"BOTTOMRIGHT",0,0)
+   marker:SetHeight(4)
+   marker:SetColorTexture(1,1,1,1)
+   marker:Hide()
+   self.marks[i]=marker
+  end
+  if marker and self.overlay and not marker.bar then
+   local glow=self.overlay:CreateTexture(nil,"OVERLAY")
+   glow:SetAllPoints()
+   glow:SetColorTexture(1,1,1,1)
+   glow:SetAlpha(.46)
+   glow:SetBlendMode("ADD")
+   glow:Hide()
+   marker.bar=glow
   end
   if t.last~=text then t:SetText(text) t.last=text end
   local key=i..":"..lo..":"..hi
@@ -3149,13 +3311,17 @@ do
     if hi<100 then c:AddPoint(hi/100+.000001,clear) end
     self.curves[key]=c
    end
-   t:SetTextColor(UnitHealthPercent("player",true,c):GetRGBA())
+   local color=UnitHealthPercent("player",true,c)
+   t:SetTextColor(color:GetRGBA())
+   if marker and marker.SetVertexColor then marker:SetVertexColor(color:GetRGBA()) if marker.bar then marker.bar:SetVertexColor(color:GetRGBA()) end end
   else
    local hp=100*plain(UnitHealth("player"))/plain(UnitHealthMax("player"))
    if hp<=lo or hp>hi then return end
    t:SetTextColor(r,g,b,1)
+   if marker and marker.SetVertexColor then marker:SetVertexColor(r,g,b,1) if marker.bar then marker.bar:SetVertexColor(r,g,b,1) end end
   end
   t:Show()
+  if marker then marker:Show() if marker.bar then marker.bar:Show() end end
  end
  -- Keep this advisory independent of the health alert and secure bindings.
  function SOS:manaWarning()
@@ -3195,6 +3361,9 @@ do
   end
   t:Show()
  end
+ function SOS:lost()
+  return not UnitExists("target") or UnitIsDeadOrGhost("target") or not UnitCanAttack("player","target")
+ end
  function SOS:refresh()
   self:hide()
   if not self.enabled or not InCombatLockdown() or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return end
@@ -3222,17 +3391,25 @@ do
    return
   end
   if ready then
-   self:line(1,"SHIFT + "..opts.key.."    /    Emergency    /    Keep tapping",0,limit,1,.29,.2)
+   self:line(1,"SHIFT + "..self:key().."    /    Emergency    /    Keep tapping",0,limit,1,.29,.2)
   elseif not item then
-   self:line(5,self.shift and ("Defenses on cooldown   /   "..opts.key.." if safe, otherwise retreat") or "Emergency unavailable   /   Retreat if unsafe",0,limit,1,.52,.22)
+   self:line(5,self.shift and ("Defenses on cooldown   /   "..self:key().." if safe, otherwise retreat") or "Emergency unavailable   /   Retreat if unsafe",0,limit,1,.52,.22)
   end
   local high=item and not (self.saved and done) and self.high or limit
   if item and (not ready or high>limit) then
-   local hint=self.shift and not ready and ("   /   Defenses spent • "..opts.key.." if safe") or ""
-   self:line(2,"CTRL + "..opts.key.."    /    "..self.itemName..hint,ready and limit or 0,high,1,.78,.23)
+   local hint=self.shift and not ready and ("   /   Defenses spent • "..self:key().." if safe") or ""
+   self:line(2,"CTRL + "..self:key().."    /    "..self.itemName..hint,ready and limit or 0,high,1,.78,.23)
   end
   if done or (self.shift and not ready and self.SHIFT and GetTime()-self.SHIFT<6) then
-   self:line(3,opts.key.."    /    Resume rotation",high,100,.32,1,.78)
+   self:line(3,self:key().."    /    Resume rotation",high,100,.32,1,.78)
+  elseif ZFSoloGuide and type(ZFSoloGuide.wardSeen)=="string" then
+   local name=ZFSoloGuide.wardSeen
+   local armed=(name=="Greater Healing Ward" and ZFSoloGuide.targetLabel=="Ward > Servant") or (name=="Ward of Zum'rah" and ZFSoloGuide.targetLabel==name)
+   local cue=ZFSoloGuide.wardSelected and "Finish ward" or armed and "Find ward" or "Target ward manually"
+   self:line(8,(armed or ZFSoloGuide.wardSelected) and (self:key().."    /    "..cue) or cue,high,100,1,.79,.26)
+  elseif ZFSoloGuide and ZFSoloGuide.targetLabel and ZFSoloGuide.targetLabel~="Manual" then
+   local ok,lost=pcall(self.lost,self)
+   if ok and lost then self:line(9,self:key().."    /    Find next enemy",high,100,.32,1,.78) end
   end
  end
  local function tint()
@@ -3326,20 +3503,26 @@ do
   end
   if active then
    if ZFSoloGuide then
-    ZFSoloGuide.packCue=nil ZFSoloGuide.moonRoute=false
+    ZFSoloGuide.packCue=nil ZFSoloGuide.moonRoute=false ZFSoloGuide.targetLabel=nil ZFSoloGuide.wardSeen=nil
     if ZFSoloGuide.updateRouteNote then ZFSoloGuide.updateRouteNote() end
    end
    active=false
+   tiles[1]:SetAttribute("type",nil)
    SOS:hide()
    ClearOverrideBindings(f)
    for _,b in ipairs(tiles) do ClearOverrideBindings(b) b:Hide() end
+  end
+  for _,button in pairs(SOS.buttons) do
+   button:SetAttribute("*macrotext*","/stopmacro")
+   button:SetAttribute("macrotext","/stopmacro")
   end
   if not profile then return end
   settings()
   stockNote()
   if select(8,GetInstanceInfo())~=209 or IsInGroup() then return end
   if not ZFSoloGuide or not ZFSoloGuide:IsShown() then return end
-  if not isFree(opts.key) then return end
+  if not isFree(opts.key) and not opts.useBar then return end
+  pcall(SOS.locate,SOS)
   pot=choose()
   local a=ZFSoloLog.zfCard
   local x=a and a[1]*UIParent:GetWidth() or -math.min(490,UIParent:GetWidth()*.29)
@@ -3352,7 +3535,7 @@ do
    packNow,cue=packCue(n,brood,urgent)
    return cue
   end
-  local label={opts.key,"Sustain","Rescue",pot and "Mana" or "Empty","AoE"}
+  local label={SOS:key(),"Sustain","Rescue",pot and "Mana" or "Empty","AoE"}
   cycle=sequencePlan()
   ZFSoloGuide.moonRoute=cycle~=nil and class=="DRUID" and selected==1
   if ZFSoloGuide.updateRouteNote then ZFSoloGuide.updateRouteNote() end
@@ -3415,10 +3598,12 @@ do
      b.notice:SetText(opts.key.."  •  "..cycle.note.."  /  No health trigger")
      b.hint=(opening and ("Pull   /   "..prepLabel(selected).."\n") or "")..opts.key.."   •   "..cycle.list..(cycle.back and ",Regrowth" or "")..(cycle.heal and shiftAction() and ", "..shiftAction() or "")
     end
-    if cycle and cycle.canHover and opts.ward then
+    if cycle and cycle.canHover and opts.ward and not cycle.named then
      b.hint=b.hint.."\nIn combat, hover a live enemy for Moonfire. Move clear to resume."
     end
-    armAttack(b,main,opening,cycle and cycle.back)
+    armAttack(b,main,opening,cycle and cycle.back,cycle)
+    if cycle and b.targetLabel=="Ward > Servant" then b.txt:SetText("Ward") end
+    if cycle then b.hint=b.hint.."\nTargeting   /   "..b.targetLabel end
     b.baseHint,b.baseLabel,b.baseTexture=b.hint,b.txt:GetText(),b.icon:GetTexture()
     b.shiftTexture=b.returnSpell and C_Spell.GetSpellTexture(b.returnSpell) or nil
     b.showShift=false b.opening=opening b.preWait=nil
@@ -3428,9 +3613,10 @@ do
   SOS:arm()
   if SOS.enabled then
    tiles[1].baseHint=tiles[1].baseHint.."\n"..SOS.summary.."\nNo health trigger on the normal key"
-   tiles[1].notice:SetText(opts.key.."   "..(cycle.cave and (cycle.cave.." opener") or (ZFSoloGuide.cavePull==true and not pack and "Focus adds" or cycle.note)).."    |cff69869e/|r    "..(SOS.shift and ("Shift+"..opts.key.."   Emergency  "..SOS.limit.."%") or "Check /zfsseq"))
+   tiles[1].notice:SetText(SOS:key().."   "..(cycle.cave and (cycle.cave.." opener") or (ZFSoloGuide.cavePull==true and not pack and "Focus adds" or cycle.note)).."    |cff69869e/|r    "..(SOS.shift and ("Shift+"..SOS:key().."   Emergency  "..SOS.limit.."%") or "Check /zfsseq"))
   end
-  SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton")
+  tiles[1]:SetAttribute("type","macro")
+  if isFree(opts.key) then SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton") end
   active=true
   tint()
  end
@@ -3440,7 +3626,10 @@ do
  f:RegisterUnitEvent("UNIT_AURA","player")
  for _,event in ipairs({"TRAIT_CONFIG_UPDATED","ACTIVE_TALENT_GROUP_CHANGED","PLAYER_LEVEL_UP","UPDATE_SHAPESHIFT_FORM"}) do pcall(f.RegisterEvent,f,event) end
  f:RegisterEvent("CVAR_UPDATE")
+ f:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+ f:RegisterEvent("UPDATE_BINDINGS")
  f:SetScript("OnEvent",function(_,e,...)
+  if (e=="ACTIONBAR_SLOT_CHANGED" or e=="UPDATE_BINDINGS") and (not opts or not opts.useBar or InCombatLockdown()) then return end
   budget=nil
   if e=="CVAR_UPDATE" then
    if InCombatLockdown() then return end
@@ -3476,7 +3665,7 @@ do
  local function config()
   if not menu then
    menu=CreateFrame("Frame","ZFSoloKeySettings",UIParent)
-   menu:SetSize(410,583)
+   menu:SetSize(410,664)
    menu:SetPoint("CENTER")
    menu:SetFrameStrata("DIALOG")
    menu:EnableMouse(true)
@@ -3574,6 +3763,23 @@ do
     if self.t>.65 then self.t=0 refresh() end
    end)
    control(pane,18,488,372,31,"Done",function() pane:Hide() config() end)
+   menu.bar=control(menu,20,612,370,32,"Pick up action bar macro    /    /zfsbar",function()
+    if capture or InCombatLockdown() then return end
+    menu:Hide() SOS:bar() setup()
+   end)
+   menu.target=control(menu,20,573,370,32,"",function()
+    if capture or InCombatLockdown() then return end
+    opts.targetMode=({priority="replace",replace="off",off="priority"})[targeting.mode()]
+    setup() config()
+   end)
+   menu.target:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+    GameTooltip:SetText("Combat targeting   /   Recommended sequences")
+    GameTooltip:AddLine("Priority checks for wards and cave servants between attacks. Replace only picks a new enemy after target loss. Off leaves targeting to you.",.8,.93,1,true)
+    GameTooltip:AddLine("Select your first pull. A nearby enemy may be unengaged. Switch off near neutral packs.",1,.77,.38,true)
+    GameTooltip:Show()
+   end)
+   menu.target:SetScript("OnLeave",function() GameTooltip:Hide() end)
    menu.seq=control(menu,210,485,180,32,"",function()
     if InCombatLockdown() or capture then return end
     opts.sequence=opts.sequence=="guard" and "off" or opts.sequence=="off" and "steady" or "guard"
@@ -3659,6 +3865,7 @@ do
      if InCombatLockdown() then return end
      local d=button=="RightButton" and -1 or 1
      local current=sequencePlan()
+     if k=="ward" and current and current.named and current.canHover then print("ZF Solo - Priority targeting handles wards. Choose Replace for mouseover.") return end
      if k=="ward" and current and not current.canHover then print("ZF Solo - /zfsseq off restores hover controls.") return end
      if k=="ward" then opts.ward=not opts.ward
      elseif k=="heal" or k=="rescue" then opts[k]=(opts[k]-1+d)%#heals+1
@@ -3675,6 +3882,7 @@ do
    table.insert(UISpecialFrames,"ZFSoloKeySettings")
   end
   local plan=sequencePlan()
+  menu.target:SetText("Auto target    /    "..targeting.names[targeting.mode()]..(plan and "" or "   (inactive)"))
   menu.seq:SetText("Sequence    "..(opts.sequence or "steady"))
   if plan then
    menu.intro:SetText(opts.key.." fixed sequence   /   "..plan.note.."\n/zfsseq steady | guard | off   •   Rescue stays manual")
@@ -3684,7 +3892,7 @@ do
   menu.stock:SetText(low[1] and ("|cffffbc62"..low[1].."|r") or stock)
   menu.keyButton:SetText("Change key     "..opts.key)
   menu.keyInfo:SetText("Letters, numbers and F1 to F12. Existing bindings are preserved.")
-  local values={opts.hp.."%",heals[opts.heal],opts.crit.."%",heals[opts.rescue],opts.mp.."%",plan and not plan.canHover and "Fixed target" or opts.ward and "On" or "Off"}
+  local values={opts.hp.."%",heals[opts.heal],opts.crit.."%",heals[opts.rescue],opts.mp.."%",plan and plan.named and plan.canHover and "Auto priority" or plan and not plan.canHover and "Fixed target" or opts.ward and "On" or "Off"}
   for i,v in ipairs(values) do menu.rows[i]:SetText(v) end
   menu.status:SetText("|cff9ab4c8Left or right click a row to adjust out of combat.|r\n\n"..(active and "|cff56dfc6"..opts.key.." active • manual recovery|r" or opts.key.." inactive").."     "..(pot and C_Item.GetItemInfo(pot) or "No mana potion"))
   menu:Show()
@@ -3696,6 +3904,7 @@ do
   print("ZF Solo",class,opts.key,GetBindingAction(opts.key,true) or "inactive")
   print("Plan",plans[class][selected][1],"Group",group,detection,flow.custom and "Custom" or "Recommended")
   local plan=sequencePlan()
+  print("Targeting",active and tiles[1].targetLabel or "Inactive")
   print("Attack",plan and plan.macro or attacks())
   print("Sustain HoT",hotStatus() or "None detected")
   local ok,costs=pcall(costSnapshot)
@@ -3706,6 +3915,13 @@ do
   print("Pre-pull",opts.mode==4 and RegisterStateDriver and pullMacro(selected,flow,attacks()) and prepLabel(selected) or "Off")
   print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))
   print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
+ end
+ SLASH_ZFSOLOBAR1="/zfsbar"
+ SlashCmdList.ZFSOLOBAR=function(arg)
+  if InCombatLockdown() then print("ZF Solo - set up your bar outside combat.") return end
+  settings()
+  if arg=="off" then opts.useBar=nil else SOS:bar() end
+  setup()
  end
  SLASH_ZFSOLOKEY1="/zfskey"
  SlashCmdList.ZFSOLOKEY=function(arg)

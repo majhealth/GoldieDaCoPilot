@@ -56,6 +56,10 @@ boundKeys={}
 function GetBindingAction(key)return (conflict or busyKey==key) and "OTHER" or "" end
 function SetOverrideBindingClick(owner,_,key,name)assert(not combat) binding=key bound=name boundKeys[key]=name end
 function ClearOverrideBindings(owner)assert(not combat) if owner==controller then boundKeys={} end binding=nil end
+function SecureHandlerWrapScript(b,script,owner,body)
+ assert(script=="OnClick" and owner==b and not combat and not b.testClick)
+ b.testClick=assert(loadstring("return function(self,button,down) "..body.." end"))()
+end
 function RegisterStateDriver(b,key,rule)b.rule=rule end
 C_Timer={After=function(_,fn)fn()end}
 Enum={SpellBookSpellBank={Player=1},SpellBookItemType={FutureSpell=99}}

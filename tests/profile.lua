@@ -326,12 +326,14 @@ do
  local steady=damage()
  for route=1,9 do
   ZFSoloGuide.routeStage=route refresh()
-  if cls=="DRUID" and index==1 then
+  if route==3 and cls=="DRUID" and index<=2 then
+   check(has(tile(1).attr.zfpick,"/targetexact Ward of Zum'rah") and has(damage(),"Rejuvenation"),"graveyard priority")
+  elseif cls=="DRUID" and index==1 then
    check(has(damage(),"Moonfire,Insect Swarm,Wrath,Starfire,Starfire,Wrath,Rejuvenation"),"route "..route)
    if route==1 then
     ZFSoloGuide.cavePull=true refresh()
     check(has(damage(),"/stopmacro [channeling]\n/castsequence [@player,combat] reset=combat Hurricane,null"),"one cave channel")
-    check(#tile(1).attr.zffight<=255 and has(damage(),"@mouseover") and has(damage(),"Starfire,Starfire,Rejuvenation"),"cave actions")
+    check(#tile(1).attr.zffight<=255 and not has(damage(),"@mouseover") and has(damage(),"Starfire,Starfire,Moonfire,Rejuvenation"),"cave actions")
     check(not has(tile(1).attr.zfpull,"Hurricane") and not has(tile(1).attr.zfreturn,"Hurricane"),"early AoE")
     blocked.Hurricane=true refresh() check(not has(damage(),"Hurricane"),"untrained AoE")
     blocked.Hurricane=nil ZFSoloGuide.cavePull=false refresh()
@@ -349,6 +351,51 @@ do
   local original=damage()
   local rescueBody=ZFSoloSHIFTKey and ZFSoloSHIFTKey.attr.macrotext
   ZFSoloGuide.cavePull=true refresh()
+  do
+   local b=tile(1)
+   local a=b.attr
+   check(a.zfpick and a.zfseek and #a.zfpick<=255 and #a.zfseek<=255,"priority budget")
+   check(has(a.zfpick,"/targetexact Greater Healing Ward") and has(a.zfpick,"/targetexact Servant of Antu'sul"),"named targeting")
+   check(has(a.zfpick,"/stopmacro [channeling][nocombat]") and has(a.zfseek,"/stopmacro [channeling][nocombat]"),"guard targeting")
+   -- Model only the target commands, assuming absent names leave the target alone.
+   local ward,servant,boss="Greater Healing Ward","Servant of Antu'sul","Antu'sul"
+   local function aim(body,current,units,channel,pull)
+    local previous
+    for line in body:gmatch("[^\n]+") do
+     local cmd,arg=line:match("^/(%a+)%s*(.*)")
+     local condition=arg:match("^%[.-%]")
+     local applies=not condition or (has(arg,"[dead]") and units[current]=="dead") or (has(arg,"[noexists]") and not current)
+     if cmd=="stopmacro" and ((channel and has(arg,"[channeling]")) or (pull and has(arg,"[nocombat]"))) then break end
+     if applies then
+      local name=arg:gsub("^%[.-%] ","")
+      if cmd=="targetexact" and units[name] then previous,current=current,name
+      elseif cmd=="targetlasttarget" then current=previous
+      elseif cmd=="cleartarget" then current=nil
+      elseif cmd=="targetenemy" then current="nearest" end
+     end
+    end
+    return current
+   end
+   local units={[ward]=true,[servant]=true,[boss]=true}
+   check(aim(a.zfpick,boss,units)==ward and aim(a.zfseek,nil,units)==ward,"live ward first")
+   check(aim(a.zfpick,boss,units,true)==boss and aim(a.zfseek,nil,units,false,true)==nil,"no channel or pull retarget")
+   units[ward]="dead"
+   check(aim(a.zfpick,boss,units)==servant and aim(a.zfseek,ward,units)==servant,"skip dead ward")
+   units[servant]="dead"
+   check(aim(a.zfpick,boss,units)==boss and aim(a.zfseek,servant,units)==boss,"skip dead servant")
+   check(aim(a.zfseek,nil,{})=="nearest","replacement fallback")
+   local driver=assert(loadstring("return function(self,newstate) "..a["_onstate-zfphase"].." end"))()
+   local function state(s) a["state-zfphase"]=s driver(b,s) end
+   local function tap() b:testClick("LeftButton",true) b:testClick("LeftButton",false) return a.macrotext end
+   state("seek") check(tap()==a.zfseek and not has(a.zfseek,"/cast"),"target loss")
+   state("fight") check(tap()==a.zffight and tap()==a.zfpick and tap()==a.zffight,"priority cadence")
+   state("unshifted") tap() check(tap()==(a.zfform and a.zfreturn or a.zfpick),"form protection")
+   state("pull") check(tap()==a.zfpull,"no auto pull")
+   state("fight")
+   prefs.targetMode="off" refresh() check(not a.zfpick and not a.zfseek,"manual targeting")
+   prefs.targetMode="replace" refresh() check(not a.zfpick and has(a.zfseek,"/targetenemy"),"replace")
+   prefs.targetMode=nil refresh()
+  end
   local body=damage()
   check(#tile(1).attr.zffight<=255 and has(body,"/stopmacro [channeling]"),"cave guard "..choice)
   check(not rescueBody or ZFSoloSHIFTKey.attr.macrotext==rescueBody,"rescue changed")
@@ -431,6 +478,42 @@ do
   blocked[pair[1]]=nil
   while #book>original do table.remove(book) end
   refresh()
+ end
+ do
+  local macro,picked,created=nil,nil,0
+  GetMacroIndexByName=function() return macro and 121 or 0 end
+  GetMacroBody=function() return macro end
+  CreateMacro=function(name,icon,body,char) assert(char and name=="ZF Solo") created=created+1 macro=body return 121 end
+  PickupMacro=function(id) picked=id end
+  local function bar(arg)
+   local old=print print=function()end SlashCmdList.ZFSOLOBAR(arg) print=old
+  end
+  cvar.ActionButtonUseKeyDown="1"
+  bar("") bar("")
+  check(created==1 and picked==121 and has(macro,"[nomod] ZFSoloKeyTile1 LeftButton 1"),"bar create or reuse")
+  check(has(macro,"[mod:shift] ZFSoloSHIFTKey") and has(macro,"[mod:ctrl,nomod:shift] ZFSoloCTRLKey"),"modifier dispatch")
+  macro="private" picked=nil bar("") check(not picked and macro=="private","macro collision")
+  grouped=true refresh()
+  check(not tile(1).attr.type and ZFSoloCTRLKey.attr.macrotext=="/stopmacro","bar disabled outside solo")
+  grouped=false refresh()
+  ZFSoloGuide.targetLabel="Ward > Servant" ZFSoloGuide.wardSeen="Greater Healing Ward"
+  combat=true tick(95,100)
+  check(showing("BAR    /    Find ward"),"bar priority prompt")
+  ZFSoloGuide.wardSelected=true tick(95,100)
+  check(showing("Finish ward"),"ward confirmation")
+  tick(10,100) check(not showing("Finish ward"),"emergency takes precedence")
+  combat=false
+  ActionButton2={IsVisible=function()return true end,action=2}
+  GetBindingKey=function(k) if k=="ACTIONBUTTON2" then return "2" end end
+  GetActionInfo=function(slot) if slot==2 then return "macro",121 end end
+  ZFSoloGuide.wardSelected=false macro=nil bar("")
+  ZFSoloGuide.wardSeen="Greater Healing Ward" ZFSoloGuide.targetLabel="Ward > Servant"
+  combat=true tick(95,100) check(showing("2    /    Find ward"),"slot detection")
+  ActionButton2=nil
+  combat=false ZFSoloGuide.wardSelected=false ZFSoloGuide.wardSeen=nil
+  macro=nil cvar.ActionButtonUseKeyDown="0" bar("")
+  check(not has(macro,"LeftButton 1"),"key up dispatch")
+  bar("off")
  end
  if cls=="DRUID" and index<=2 then
   combat=true tick(20,100)
