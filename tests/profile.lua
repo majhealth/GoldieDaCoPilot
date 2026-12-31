@@ -324,6 +324,71 @@ do
  local heal=expected and expected[index]
  prefs.sequence=nil refresh()
  local steady=damage()
+ -- The emergency builder must work with both full and partial spellbooks.
+ do
+  local additions={
+   WARRIOR={"Defensive Stance","Disarm","Enraged Regeneration"},
+   WARLOCK={"Shadow Ward"},HUNTER={"Deterrence"},MAGE={"Ice Barrier","Ice Block"},
+   SHAMAN={"Nature's Swiftness"},ROGUE={"Sprint"},DRUID={"Nature's Swiftness"}
+  }
+  local original=#book
+  for _,name in ipairs(additions[cls] or {}) do
+   local found=false
+   for _,s in ipairs(book) do if s==name then found=true end end
+   if not found then book[#book+1]=name end
+  end
+  refresh()
+  local pair=({
+   DRUID=index==4 and {"Frenzied Regeneration","Barkskin"} or {"Regrowth","Rejuvenation"},
+   ROGUE={"Vanish","Evasion"},MAGE={"Ice Barrier","Ice Block"},
+   PRIEST={"Power Word: Shield","Flash Heal"},HUNTER={"Feign Death","Deterrence"},
+   WARRIOR=index==3 and {"Last Stand","Shield Wall"} or {"Disarm","Enraged Regeneration"},
+   SHAMAN={"Nature's Swiftness",index==3 and "Healing Wave" or "Lesser Healing Wave"},
+   PALADIN={"Divine Shield","Flash of Light"},WARLOCK={"Shadow Ward","Drain Life"}
+  })[cls]
+  check(boundKeys["SHIFT-F6"]=="ZFSoloSHIFTKey","missing emergency binding")
+  local body=ZFSoloSHIFTKey.attr.macrotext
+  check(#body<=255 and has(body,"/stopmacro [channeling]") and not has(body,"/stopcasting") and not has(body,"/use "),"unsafe key")
+  check(has(body,pair[1]) and has(body,pair[2]) and body:find(pair[1],1,true)<body:find(pair[2],1,true),"order "..body)
+  if cls=="DRUID" and index==4 then check(not has(body,"cancelform"),"bear dropped armor") end
+  if cls=="WARRIOR" and index~=3 then check(not has(body,"Shield Wall"),"shieldless wall") end
+  local function success(name)
+   for id,s in ipairs(book) do
+    if s==name then ZFSoloRescueEvents.scripts.OnEvent(nil,nil,"player",nil,id) return end
+   end
+   error(name)
+  end
+  combat=true
+  local available=pair[2]
+  C_Spell.GetSpellCooldown=function(id)
+   return {startTime=now,duration=book[id]==available and 1.5 or 60}
+  end
+  tick(10,100)
+  check(showing("SHIFT + F6"),"one cooling spell hid chain")
+  ZFSoloSHIFTKey.scripts.PreClick()
+  success(pair[2]) tick(10,100)
+  if cls=="MAGE" then
+   check(showing("Ice Block") and not showing("Resume rotation"),"immunity broken")
+   now=now+11
+  else
+   check(not showing("Resume rotation"),"early release")
+   tick(95,100) check(showing("Resume rotation"),"later spell ignored")
+  end
+  available=nil
+  C_Item.GetItemCooldown=function()return now,120 end
+  tick(10,100)
+  check(showing("Defenses on cooldown") and not showing("SHIFT + F6"),"exhaustion")
+  if cls=="ROGUE" or cls=="HUNTER" then
+   ZFSoloSHIFTKey.scripts.PreClick() success(pair[1]) tick(95,100)
+   check(showing("Hold attacks") and not showing("Resume rotation"),"escape broken")
+  end
+  combat=false C_Spell.GetSpellCooldown=nil C_Item.GetItemCooldown=nil
+  blocked[pair[1]]=true refresh()
+  check(not has(ZFSoloSHIFTKey.attr.macrotext,pair[1]) and has(ZFSoloSHIFTKey.attr.macrotext,pair[2]),"untrained spell retained")
+  blocked[pair[1]]=nil
+  while #book>original do table.remove(book) end
+  refresh()
+ end
  if cls=="DRUID" and index<=2 then
   combat=true tick(20,100)
   check(showing("SHIFT + F6"),"missing emergency")
@@ -371,7 +436,7 @@ do
  check(not boundKeys["SHIFT-F6"] and boundKeys["CTRL-F6"],"collision")
  busyKey=nil refresh()
  if cls=="DRUID" and index<=2 then
-  check(boundKeys["SHIFT-F6"] and has(ZFSoloSHIFTKey.attr.macrotext,"[@player] Regrowth"),"self rescue")
+  check(boundKeys["SHIFT-F6"] and has(ZFSoloSHIFTKey.attr.macrotext,"[@player] reset=7/combat Regrowth"),"self rescue")
  end
  if cls=="ROGUE" and boundKeys["SHIFT-F6"] then
   check(has(ZFSoloSHIFTKey.attr.macrotext,"Vanish") or has(ZFSoloSHIFTKey.attr.macrotext,"Evasion"),"rogue escape")

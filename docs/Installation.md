@@ -1,5 +1,5 @@
 # Installation
-Download **ZulFarrakSolo-0.1.0-beta.17.zip** from the [release](https://github.com/majhealth/ZF-Solo-Farm/releases/tag/v0.1.0-beta.17). Choose the named addon file. GitHub's automatic source downloads include development files.
+Download **ZulFarrakSolo-0.1.0-beta.18.zip** from the [release](https://github.com/majhealth/ZF-Solo-Farm/releases/tag/v0.1.0-beta.18). Choose the named addon file. GitHub's automatic source downloads include development files.
 
 Extract it into `World of Warcraft/_forever_/Interface/AddOns/`. Verify the path ends in `ZulFarrakSolo/ZulFarrakSolo.toc`. Avoid a second enclosing folder. No desktop executable, login or personal UI profile is required.
 

@@ -2536,32 +2536,84 @@ do
  -- Fixed secure clicks. Only the presentation layer reads health.
  local SOS={buttons={},lines={},curves={}}
  function SOS:plan()
-  local sets={
-   DRUID={{45,41,42,28},"Regrowth","Healing Touch","Rejuvenation"},
-   ROGUE={{17,16,15},"Vanish","Evasion"},
-   HUNTER={{18,19,17},"Feign Death","Deterrence"},
-   PRIEST={{43,38,40},"Flash Heal","Heal","Renew"},
-   MAGE={{26,27,25},"Ice Block","Ice Barrier","Mana Shield"},
-   WARRIOR={{28,29,32},"Last Stand","Shield Wall","Enraged Regeneration"},
-   PALADIN={{34,32,30},"Divine Shield","Divine Protection","Flash of Light","Holy Light"},
-   WARLOCK={{36,35,37},"Drain Life"},
-   SHAMAN={{43,44,39},"Lesser Healing Wave","Healing Wave"}
+  local limits={
+   DRUID={45,41,42,28},ROGUE={17,16,15},HUNTER={18,19,17},
+   PRIEST={43,38,40},MAGE={26,27,25},WARRIOR={28,29,32},
+   PALADIN={34,32,30},WARLOCK={36,35,37},SHAMAN={43,44,39}
   }
-  if class=="DRUID" and selected==4 then sets.DRUID={{28,28,28,28},"Frenzied Regeneration","Barkskin"} end
-  local set=sets[class]
-  self.limit=set[1][selected] or 35
-  for i=2,#set do
-   local s=set[i]
-   if trained(s) and (s~="Shield Wall" or trained("Defensive Stance")) then
-    local text=recovery(s,true)
-    if s=="Vanish" then text="/stopattack\n/cast [combat,nostealth] Vanish"
-    elseif s=="Feign Death" then text="/stopattack\n/petfollow [@pet,exists]\n/cast [combat] !Feign Death"
-    elseif s=="Ice Block" then text="/cast [combat] !Ice Block"
-    elseif s=="Shield Wall" then text="/cast Defensive Stance\n/cast Shield Wall"
-    elseif s=="Drain Life" then text="/cast [harm,nodead] Drain Life" end
-    return s,text
-   end
+  self.limit=limits[class][selected]
+  local lines,steps,names={},{},{}
+  self.steps,self.names=steps,names
+  local function add(s,conditional)
+   if not trained(s) then return false end
+   lines[#lines+1]="/cast "..(conditional or "[combat,@player] ")..s
+   steps[#steps+1]=s names[s]=true
+   return true
   end
+  local function heals(...)
+   local list={}
+   for _,s in ipairs({...}) do
+    if trained(s) then
+     list[#list+1]=s steps[#steps+1]=s names[s]=true
+    end
+   end
+   if #list>0 then lines[#lines+1]="/castsequence [@player] reset=7/combat "..table.concat(list,",") end
+  end
+  -- Never put a limited cooldown ahead of a repeatable heal in /castsequence.
+  if class=="DRUID" then
+   if selected==4 then
+    add("Frenzied Regeneration","[combat,form:1] ")
+    add("Barkskin")
+   else
+    lines[1]="/cancelform [form]"
+    add("Nature's Swiftness")
+    if trained("Regrowth") then heals("Regrowth","Rejuvenation","Regrowth")
+    else heals("Healing Touch","Rejuvenation") end
+   end
+  elseif class=="SHAMAN" then
+   add("Nature's Swiftness")
+   if selected==3 then heals("Healing Wave","Lesser Healing Wave")
+   else heals("Lesser Healing Wave","Healing Wave") end
+  elseif class=="PRIEST" then
+   lines[1]="/cancelaura Shadowform"
+   add("Power Word: Shield")
+   if trained("Flash Heal") then heals("Flash Heal","Renew","Flash Heal")
+   else heals("Heal","Renew") end
+  elseif class=="PALADIN" then
+   if not add("Divine Shield") then add("Divine Protection") end
+   heals("Flash of Light","Holy Light")
+  elseif class=="ROGUE" then
+   lines[1]="/stopattack"
+   lines[2]="/stopmacro [stealth]"
+   add("Vanish","[combat,nostealth] ")
+   add("Evasion","[combat,nostealth] ")
+   add("Sprint","[combat,nostealth] ")
+  elseif class=="HUNTER" then
+   lines[1]="/stopattack"
+   lines[2]="/petfollow [combat,@pet,exists]"
+   add("Feign Death","[combat] !")
+   add("Deterrence")
+  elseif class=="MAGE" then
+   add("Ice Barrier")
+   add("Ice Block","[combat] !")
+   if #steps==0 then add("Mana Shield") end
+  elseif class=="WARRIOR" then
+   add("Last Stand")
+   if trained("Defensive Stance") and (trained("Shield Wall") or trained("Disarm")) then
+    lines[#lines+1]="/cast [combat,nostance:2] Defensive Stance"
+    add("Shield Wall","[combat,stance:2] ")
+    add("Disarm","[combat,stance:2,harm,nodead] ")
+   end
+   add("Enraged Regeneration")
+   if #steps==0 then add("Hamstring","[combat,harm,nodead] ") end
+  elseif class=="WARLOCK" then
+   -- Avoid fear effects in crowded packs. Only use a trained defensive cooldown.
+   add("Shadow Ward")
+   add("Drain Life","[harm,nodead] ")
+  end
+  local body=table.concat(lines,"\n")
+  if #steps==0 or #guarded(body)>255 then return end
+  return steps[1],body
  end
  function SOS:bind(mod,body)
   if not body or not isFree(mod.."-"..opts.key) then return false end
@@ -2592,14 +2644,14 @@ do
   if not self.enabled then return end
   local spell,body=self:plan()
   self.spell=spell
-  self.escape=spell=="Vanish" or spell=="Feign Death"
+  self.escape=nil self.blockedUntil=nil
   self.shift=self:bind("SHIFT",body)
   self.item=supplies.Healthstone or supplies["Healing potion"]
   self.ctrl=self:bind("CTRL",self.item and "/use [@player] item:"..self.item)
   self.count=self.item and C_Item.GetItemCount(self.item)
   self.itemName=self.item and (C_Item.GetItemInfo(self.item) or "Healing item")
   self.high=cycle.heal and self.limit or math.max(self.limit+5,math.min(70,opts.hp))
-  self.summary="Shift+"..opts.key.."   "..(self.shift and (spell.."  "..self.limit.."%") or (spell and "key busy" or "no trained save"))..
+  self.summary="Shift+"..opts.key.."   "..(self.shift and (table.concat(self.steps," > ").."  "..self.limit.."%") or (spell and "key busy" or "no trained save"))..
    "\nCtrl+"..opts.key.."   "..(self.ctrl and self.itemName or (self.item and "key busy" or "no approved stock"))
   if not self.listener then
    self.listener=CreateFrame("Frame","ZFSoloRescueEvents")
@@ -2607,20 +2659,22 @@ do
    self.listener:SetScript("OnEvent",function(_,_,unit,cast,id)
     if not active or not self.enabled or not self.SHIFT or GetTime()-self.SHIFT>6 or not plain(id) then return end
     local ok,name=pcall(C_Spell.GetSpellName,id)
-    if ok and plain(name)==self.spell then
-     self.untilTime=GetTime()+2.5 self.saved=true self.SHIFT=nil
+    if ok and plain(name) and self.names[name] then
+     self.escape=name=="Vanish" or name=="Feign Death"
+     if name=="Ice Block" then self.blockedUntil=GetTime()+10 end
+     self.untilTime=GetTime()+5 self.saved=true
     end
    end)
   end
  end
- function SOS:cool(item)
+ function SOS:cool(item,spell)
   local start,duration
   if item then
    local fn=C_Item.GetItemCooldown or C_Container.GetItemCooldown or GetItemCooldown
    if not fn then return end
    start,duration=fn(self.item)
   else
-   local info=C_Spell.GetSpellCooldown(activeSpellID(self.spell) or self.spell)
+   local info=C_Spell.GetSpellCooldown(activeSpellID(spell) or spell)
    if not info then return end
    start,duration=info.startTime,info.duration
   end
@@ -2662,28 +2716,37 @@ do
   if self.ctrl and self.CTRL and not self.used and GetTime()-self.CTRL<3 and plain(C_Item.GetItemCount(self.item))<self.count then
    self.used=true self.untilTime=GetTime()+2.5 self.saved=false
   end
-  local ok,cd=false,false
-  if self.shift then ok,cd=pcall(self.cool,self) end
-  local ready=self.shift and not (ok and cd)
+  local ready=false
+  if self.shift then
+   for _,spell in ipairs(self.steps) do
+    local ok,cd=pcall(self.cool,self,false,spell)
+    if not ok or not cd then ready=true break end
+   end
+  end
   local good,locked=false,false
   if self.ctrl then good,locked=pcall(self.cool,self,true) end
   local item=self.ctrl and not self.used and not (good and locked)
   local limit=self.limit
   local done=self.untilTime and GetTime()<self.untilTime
-  if self.escape and done and self.saved then
+  if self.escape and done then
    self:line(4,"Disengage   /   Hold attacks",0,100,.4,1,.93)
+   return
+  elseif self.blockedUntil and GetTime()<self.blockedUntil then
+   self:line(6,"Ice Block   /   Check immunity before resuming",0,100,.4,1,.93)
    return
   end
   if ready then
-   self:line(1,"SHIFT + "..opts.key.."    /    "..self.spell..(self.escape and "    /    Stop attacking" or "    /    Repeat if needed"),0,limit,1,.29,.2)
+   self:line(1,"SHIFT + "..opts.key.."    /    Emergency    /    Keep tapping",0,limit,1,.29,.2)
   elseif not item then
-   self:line(5,self.shift and "Emergency on cooldown   /   Retreat if unsafe" or "Emergency unavailable   /   Retreat if unsafe",0,limit,1,.52,.22)
+   self:line(5,self.shift and ("Defenses on cooldown   /   "..opts.key.." if safe, otherwise retreat") or "Emergency unavailable   /   Retreat if unsafe",0,limit,1,.52,.22)
   end
-  if item and (not ready or self.high>limit) then
-   self:line(2,"CTRL + "..opts.key.."    /    "..self.itemName,ready and limit or 0,self.high,1,.78,.23)
+  local high=item and not (self.saved and done) and self.high or limit
+  if item and (not ready or high>limit) then
+   local hint=self.shift and not ready and ("   /   Defenses spent • "..opts.key.." if safe") or ""
+   self:line(2,"CTRL + "..opts.key.."    /    "..self.itemName..hint,ready and limit or 0,high,1,.78,.23)
   end
-  if done and (not self.saved or (not self.escape and self.spell~="Ice Block")) then
-   self:line(3,opts.key.."    /    Resume rotation",item and self.high or limit,100,.32,1,.78)
+  if done or (self.shift and not ready and self.SHIFT and GetTime()-self.SHIFT<6) then
+   self:line(3,opts.key.."    /    Resume rotation",high,100,.32,1,.78)
   end
  end
  local function tint()
@@ -2871,7 +2934,7 @@ do
   SOS:arm()
   if SOS.enabled then
    tiles[1].baseHint=tiles[1].baseHint.."\n"..SOS.summary.."\nNo health trigger on the normal key"
-   tiles[1].notice:SetText(opts.key.."   "..cycle.note.."    |cff69869e/|r    "..(SOS.shift and ("Shift+"..opts.key.."   "..SOS.spell.."  "..SOS.limit.."%") or "Check /zfsseq"))
+   tiles[1].notice:SetText(opts.key.."   "..cycle.note.."    |cff69869e/|r    "..(SOS.shift and ("Shift+"..opts.key.."   Emergency  "..SOS.limit.."%") or "Check /zfsseq"))
   end
   SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton")
   active=true

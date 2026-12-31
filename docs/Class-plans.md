@@ -12,19 +12,23 @@ Choose **Sequence** under **/zfskey** outside combat. **/zfsseq** prints the act
 
 For Steady and Guard, use **/zfsseq** to verify the keys before a pull. A red prompt means hold Shift and tap the indicated key. Let the spell finish. Repeat direct healing only if needed. An amber Ctrl prompt recommends an approved Healthstone first, otherwise an approved healing potion. The priority is fixed before combat. A missing supply or conflicting shortcut leaves that chord unassigned by this addon. Native bindings may still fire.
 
-| Profile order | Shift warning threshold | Preferred response if learned |
+| Profile order | Shift warning threshold | Emergency plan, filtered by spellbook |
 |---|---|---|
-| Balance, Restoration, Cat, Bear | 45, 41, 42, 28% | Self Regrowth, except Bear uses Frenzied Regeneration or Barkskin |
-| Combat, Assassination, Subtlety | 17, 16, 15% | Vanish, otherwise Evasion |
-| Beast Mastery, Marksmanship, Survival | 18, 19, 17% | Feign Death or Deterrence |
-| Frost, Arcane, Fire | 26, 27, 25% | Ice Block or barrier |
-| Shadow, Discipline, Holy | 43, 38, 40% | Flash Heal, leaves Shadowform |
-| Elemental, Enhancement, Restoration | 43, 44, 39% | Lesser Healing Wave or Healing Wave |
-| Retribution, Protection, Holy | 34, 32, 30% | Divine Shield or Divine Protection |
-| Fury, Arms, Protection | 28, 29, 32% | Last Stand or Shield Wall with a shield and Defensive Stance |
-| Affliction, Demonology, Destruction | 36, 35, 37% | Drain Life on a living enemy |
+| Balance, Restoration, Cat, Bear | 45, 41, 42, 28% | Leave form, try Nature’s Swiftness, then cycle Regrowth, Rejuvenation, Regrowth. Healing Touch substitutes if Regrowth is missing. Bear stays armored with Frenzied Regeneration and Barkskin. |
+| Combat, Assassination, Subtlety | 17, 16, 15% | Stop attacks, Vanish, Evasion, Sprint. Stop pressing on escape. |
+| Beast Mastery, Marksmanship, Survival | 18, 19, 17% | Stop attacks, recall pet, Feign Death, Deterrence. Hold attacks after escape. |
+| Frost, Arcane, Fire | 26, 27, 25% | Ice Barrier then Ice Block. Mana Shield only when both are missing. Wait through immunity. |
+| Shadow, Discipline, Holy | 43, 38, 40% | Leave Shadowform. Try Power Word: Shield, then Flash Heal, Renew, Flash Heal. Heal substitutes when needed. |
+| Elemental, Enhancement, Restoration | 43, 44, 39% | Nature’s Swiftness then alternate Lesser Healing Wave and Healing Wave. Restoration starts with Healing Wave. |
+| Retribution, Protection, Holy | 34, 32, 30% | Divine Shield or trained Divine Protection, then Flash of Light and Holy Light. |
+| Fury, Arms, Protection | 28, 29, 32% | Last Stand, Defensive Stance for Shield Wall with shield and/or Disarm, Enraged Regeneration if learned. Hamstring fallback. Check your stance afterward. |
+| Affliction, Demonology, Destruction | 36, 35, 37% | Shadow Ward for shadow damage then Drain Life on a living enemy. Fear effects are excluded to reduce extra pulls. |
 
-These are starting points, independent of the clickable tiles. For profiles without a scheduled heal, Ctrl warnings start at the sustain setting capped at 70% and at least five points above emergency. A visible long cooldown suppresses the corresponding request. A confirmed heal can briefly show Resume above the danger band. Never break a successful escape to restart damage. Missing reagents, insufficient power, protected data, range, immunities and interrupted casts can prevent a save or its confirmation. Shift has one assigned action, not a queue that spends every cooldown.
+The key attempts cooldowns in the order shown. Off-global abilities can fire together. Repeatable healing uses a separate native sequence that resets after seven idle seconds or a combat transition. Keep tapping while the warning is red. Stay still for cast-time heals. Do not keep pressing after the prompt changes. Pressing Shift manually still runs the macro at full health.
+
+Class thresholds are starting points independent of clickable tiles. Ctrl remains a separate approved supply action. For profiles without a scheduled heal, Ctrl warnings start at the sustain setting capped at 70% and at least five points above emergency. After an observed save, the green resume prompt appears above the threshold for up to five seconds. A cooldown-only plan can run out of defenses while danger remains. Check health before resuming. Never resume attacks just because Vanish, Ice Block or Feign Death succeeded.
+
+Cooldown checks ignore the short global cooldown. Hidden data can leave a prompt active. A spell with no cooldown may remain recommended even if mana, range, form, a missing reagent, or a blocked target prevents it. Use the actual cast bar and health display. Only learned abilities are included, so some characters may have one step or none. No automatic target selection or supply use.
 
 **There is no health-based emergency cast.** If the next step is damage, F6 can still attack at critical health. Treat red as a warning to intervene immediately. Healing, shifts and cooldowns require separate presses. A failed cast can hold a sequence at that step. Avoid moving during cast-time spells. Do not rely on a health warning to cancel another cast. No sequence spends consumables or automatically pulls another enemy.
 

@@ -1,8 +1,8 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.17 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.18 targets interface 16001. The route takes the wall jump and skips the pyramid event.
 
-[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.17/ZulFarrakSolo-0.1.0-beta.17.zip)
+[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.18/ZulFarrakSolo-0.1.0-beta.18.zip)
 
 ## Install
 
@@ -21,7 +21,7 @@ Open **/zfsflow** to edit [28 solo profiles](docs/Class-plans.md), arrange learn
 3. Use the shopping list outside instances. Left-click the ZF minimap icon to reopen it, right-click for all commands or middle-click for the ledger. In ZF, an amber line flags shortages out of combat. No chat or sound reminder. Only eligible checked mana potions compete on vendor price. Recheck bandage skill, item requirements, shared cooldowns and stock before a pull. Protected item choices refresh outside combat.
 4. The detected class and trained spells determine the choices. Click a setting to cycle forward, right click to reverse. Check your choices after learning spells. Rogue and warrior profiles can use bandages and healing potions. Warlocks can use a Healthstone. Pet heals heal the pet. Some options are defensive abilities without healing.
 5. Start unshifted with a live enemy selected. Tap F6 to advance the [one-key sequence](docs/Class-plans.md#one-key-combat). **Health warnings do not trigger emergency casts.** Steady schedules recovery for supported specs. Guard adds extra Druid healing or Rogue Evasion at a higher cost. Check **/zfsseq** before each new build. Off restores hover controls. Saved custom rotations remain separate.
-6. **Shift + your key** uses the first supported emergency spell learned for your profile. **Ctrl + your key** uses one approved Healthstone or healing potion. Check **/zfsseq** for conflicts, missing stock and the actual assignments. Alerts are local. Always check your health and resources before resuming attacks.
+6. **Shift + your key** attempts your learned emergency chain. Hold Shift and tap your key while the red prompt is visible. Stop on recovery, escape, immunity or exhausted defenses. Only return to ordinary attacks if safe. **Ctrl + your key** uses one approved Healthstone or healing potion. Check **/zfsseq** for conflicts, missing stock and the actual assignments. Alerts are local. Always check your health and resources before resuming attacks.
 
 **Field ledger** opens from the route card or **/zfsbags**. Compare cash and recorded vendor sales with the separate estimate for unsold loot. The rate uses time in the last five tracked runs, including idle time inside. It excludes expenses and unsold loot. General bag slots turn amber at three or fewer free slots. Up to five grey stacks are listed cheapest first by total vendor value. Check each bag and slot again before manually discarding anything. The ledger cannot move, delete or sell items.
 6. Follow the stage cues. Combat instructions use the selected stage, visible units and readable casts. Confirm your target yourself. Use Back or Next to correct the stage. At stage 4, line up on the block, press Mark, jump, then press Save on the terrace and Landed to continue. The initial block bearing is approximate. The route uses sparse waypoints and some direct bearings. It does not detect obstacles.
