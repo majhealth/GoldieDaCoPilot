@@ -12,4 +12,4 @@ Atlas pauses DBM during solo ZF tracking, disables active BigWigs modules for ma
 
 Antu'sul ward reminders use estimated encounter time. Servant checks depend on readable boss health. Watch the boss frame at 75%, 25% and below 15%. Look for an actual target before switching.
 
-For Balance, cast Wrath followed by two Starfires while Eclipse is available. Switch to active healing wards first and servants second. The 55% heal and 35% emergency cues are conservative reminders, available only when player health is readable during Antu'sul. Always monitor your health and enemy nameplates. The guide never targets or casts for you.
+For Balance, cast Wrath followed by two Starfires while Eclipse is available. Switch to active healing wards first and servants second. The 55% heal and 35% emergency cues are conservative reminders, shown during Antu'sul when the client supports readable health or display curves. The separate health banner uses WoW’s rendering API when numbers are restricted. A mid-fight yell prompts a servant check even when the speaker is unknown. Always monitor your health and enemy nameplates. The guide never targets or casts for you.

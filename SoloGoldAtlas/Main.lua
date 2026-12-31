@@ -1197,6 +1197,7 @@ local function showAlert(action,reason,color)
  alerts.box:Show()
 end
 local function clearAlert()
+ if alerts.layer then alerts.layer:Hide() end
  alerts.last=nil
  if alerts.box then alerts.box:Hide() end
  if next(alerts.events) then alerts.events={} end alerts.next=0 alerts.preview=nil
@@ -1227,6 +1228,13 @@ local function enabled()
  return live and db and db.alerts~=false and InCombatLockdown() and not IsInGroup() and select(8,GetInstanceInfo())==209
 end
 local function onCast(_,event,unit,guid,id,difficultySize,success)
+ if event=="CHAT_MSG_MONSTER_YELL" then
+  if alerts.opening and enabled() and GetTime()-alerts.opening>8 then
+   alerts.events.servants={{98,"Check for a servant","Switch if present  •  Kill healing wards first","red"},GetTime()+5}
+   alerts.next=0
+  end
+  return
+ end
  if event=="ENCOUNTER_START" or event=="ENCOUNTER_END" then
   if not live or select(8,GetInstanceInfo())~=209 then return end
   alerts.opening=nil alerts.checkpoint=nil alerts.events.servants=nil
@@ -1267,7 +1275,7 @@ local function onCast(_,event,unit,guid,id,difficultySize,success)
  if cue then alerts.events[unit]={cue,now+2.2} end
 end
 local watcher=CreateFrame("Frame")
-for _,ev in ipairs({"ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_START","UNIT_SPELLCAST_SUCCEEDED","UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_FAILED","UNIT_SPELLCAST_STOP","UNIT_SPELLCAST_CHANNEL_START","UNIT_SPELLCAST_CHANNEL_STOP"}) do
+for _,ev in ipairs({"CHAT_MSG_MONSTER_YELL","ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_START","UNIT_SPELLCAST_SUCCEEDED","UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_FAILED","UNIT_SPELLCAST_STOP","UNIT_SPELLCAST_CHANNEL_START","UNIT_SPELLCAST_CHANNEL_STOP"}) do
  watcher:RegisterEvent(ev)
 end
 watcher:SetScript("OnEvent",function(...) pcall(onCast,...) end)
@@ -1280,6 +1288,43 @@ local function scout()
    alerts.doctors=alerts.doctors+1
   end
  end
+end
+-- WoW can render restricted health as opacity even when Lua cannot compare it.
+-- Only the renderer receives these values. No protected health is stored.
+function alerts.healthLayer()
+ if not (C_CurveUtil and C_CurveUtil.CreateCurve and UnitHealthPercent and Enum and Enum.LuaCurveType) then return end
+ local function band(y,title,r,g,b,points)
+  local curve=C_CurveUtil.CreateCurve()
+  curve:SetType(Enum.LuaCurveType.Step)
+  for i=1,#points,2 do curve:AddPoint(points[i],points[i+1]) end
+  local f=CreateFrame("Frame",nil,alerts.layer)
+  f:SetPoint("CENTER",0,y) f:SetSize(360,33) f:EnableMouse(false)
+  fill(f,.025,.035,.053,.96)
+  local t=f:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
+  t:SetPoint("CENTER") t:SetTextColor(r,g,b) t:SetText(title)
+  f:SetAlpha(0)
+  return {frame=f,curve=curve}
+ end
+ if not alerts.layer then
+  local layer=CreateFrame("Frame",nil,UIParent)
+  layer:SetSize(360,75) layer:SetFrameStrata("HIGH") layer:EnableMouse(false)
+  layer:SetPoint("CENTER",UIParent,"CENTER",0,math.min(300,UIParent:GetHeight()*.26)+71)
+  alerts.layer=layer
+  alerts.heal=band(0,"Heal now  •  Regrowth",1,.78,.24,{0,0,.35001,1,.55001,0})
+  alerts.rescue=band(0,"Emergency  •  Barkskin + Regrowth",1,.37,.3,{0,0,.00001,1,.35001,0})
+  alerts.add=band(36,"Check for a servant  •  Switch if up",1,.77,.28,{0,0,.00001,1,.15001,0,.19,1,.25001,0,.68,1,.75001,0})
+ end
+ alerts.layer:Show()
+ local function paint(band,unit)
+  band.frame:SetAlpha(UnitHealthPercent(unit,false,band.curve))
+ end
+ if panel.balance and not readable(UnitHealth("player")) then
+  paint(alerts.heal,"player") paint(alerts.rescue,"player")
+ else
+  alerts.heal.frame:SetAlpha(0) alerts.rescue.frame:SetAlpha(0)
+ end
+ if readable(UnitExists("boss1")) then paint(alerts.add,"boss1")
+ else alerts.add.frame:SetAlpha(0) end
 end
 function alerts.sustain(offer)
  if not panel.balance or readable(UnitIsDeadOrGhost("player")) then return end
@@ -1316,11 +1361,12 @@ local function encounter()
   if v and (not best or v[1]>best[1]) then best=v end
  end
  if alerts.opening then
+  pcall(alerts.healthLayer)
   pcall(alerts.sustain,offer)
   local age=now-alerts.opening
   if age<7 then offer({64,"Group the broodlings","Use area damage when they reach you"})
   elseif age>=14 and (age-14)%29<7 then
-   offer({64,"Check for healing wards","Estimated timing  •  Destroy any active ward"})
+   offer({64,"Check for healing wards",panel.balance and "If present, Moonfire now  •  Then servants" or "Estimated timing  •  Destroy any active ward"})
 
   end
  end

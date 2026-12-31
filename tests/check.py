@@ -172,7 +172,27 @@ function UnitHealth()return 35 end
 tick() assert(alerts.title.txt=="Emergency heal")
 function UnitHealth()return hidden end
 tick() assert(alerts.title.txt=="Switch to the healing ward")
-UnitExists=exists UnitHealth=oldHP enemy=nil panel.balance=false C_SpecializationInfo=nil
+UnitExists=exists enemy=nil
+onCast(nil,"CHAT_MSG_MONSTER_YELL",hidden)
+tick() assert(alerts.title.txt=="Check for a servant")
+alerts.events.servants=nil
+do
+ Enum={LuaCurveType={Step=1}}
+ local pct=.45
+ C_CurveUtil={CreateCurve=function()
+  return {SetType=function()end,AddPoint=function(s,x,y)table.insert(s,{x,y})end}
+ end}
+ function m:SetAlpha(a)self.opacity=a end
+ function UnitHealthPercent(u,_,curve)
+  local a=0 for _,v in ipairs(curve) do if pct>=v[1] then a=v[2] end end return a
+ end
+ tick() assert(alerts.heal.frame.opacity==1 and alerts.rescue.frame.opacity==0)
+ pct=.35 tick() assert(alerts.heal.frame.opacity==0 and alerts.rescue.frame.opacity==1)
+ pct=.56 tick() assert(alerts.heal.frame.opacity==0 and alerts.rescue.frame.opacity==0)
+ pct=.55 tick() assert(alerts.heal.frame.opacity==1)
+ C_CurveUtil=nil UnitHealthPercent=nil
+end
+UnitHealth=oldHP panel.balance=false C_SpecializationInfo=nil
 alerts.opening=GetTime()-45
 tick() assert(alerts.title.txt=="Check for healing wards")
 onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)

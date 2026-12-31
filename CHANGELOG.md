@@ -1,3 +1,7 @@
+# Solo Gold Atlas 0.2.0-beta.8
+
+- Add separate health warnings using the game's display curves and a servant check after mid-fight yells.
+
 # Solo Gold Atlas 0.2.0-beta.7
 
 - Count confirmed ZF resets separately from entries. Show five status dots and individual ledger countdowns. Keep the same run through deaths and re-entry.
