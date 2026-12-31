@@ -160,6 +160,10 @@ function UnitThreatSituation(w,u) if units[u]~="other" then return 0 end end
 local total,brood,unknown=packCount()
 assert(total==3 and brood==2 and not unknown)
 units.nameplate3="dead" assert(packCount()==2)
+units={target="Antu'sul",nameplate1="Greater Healing Ward"}
+function UnitAffectingCombat(u) return u=="target" end
+encounter(1) assert(headline.txt=="Destroy the healing ward")
+units.nameplate1="dead" encounter(1) assert(headline.txt~="Destroy the healing ward")
 units={} print("Pack counts, target duplicate, unrelated enemy, ward, idle and corpses passed")
 for i=1,9 do stage(i) encounter(1) if i~=4 then assert(headline.txt==focus[i][1]) end end
 function InCombatLockdown() return false end

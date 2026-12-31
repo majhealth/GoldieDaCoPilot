@@ -4,7 +4,7 @@
 
 Choose **Sequence** under **/zfskey** outside combat. **/zfsseq** prints the active plan, binding and estimated cycle cost. This setting follows the character. It applies to recommended plans while solo with the ZF guide open. Legacy modes and saved custom chains keep their original controls. Use the studio to edit a base attack chain. Once customized it no longer receives scheduled additions.
 
-* **/zfsseq steady** is the default. Select one live hostile, start unshifted, then tap the configured key. The game runs the opener and advances the native combat sequence. Hovering a tile or enemy no longer redirects the key. Select the next target yourself.
+* **/zfsseq steady** is the default. Select one live hostile, start unshifted, then tap the configured key. The game runs the opener and advances the native combat sequence. For Balance and Restoration with **Hostile mouseover** enabled, hover a living hostile during combat and tap once for Moonfire. Move clear immediately to resume. Keeping the pointer there repeats Moonfire and delays scheduled healing. The return shift may take one press first. The emergency binding stays separate. Other specs and support tiles keep a fixed key. Select the next target yourself.
 * **/zfsseq guard** adds Regrowth after scheduled Rejuvenation for eligible Druids and Evasion on engagement for Rogues. Other plans retain Steady behavior. Regrowth requires standing still. Guard can consume a long cooldown early or spend mana even at full health.
 * **/zfsseq off** restores the previous attack and hover behavior. Hover instructions below apply only with the sequencer off or a custom or legacy plan. Direct clicks are always available.
 

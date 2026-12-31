@@ -1297,12 +1297,18 @@ local function observe()
  end
  local function scan(u)
   if not UnitExists(u) or UnitIsDeadOrGhost(u) or not UnitCanAttack("player",u) then return end
-  if u~="target" and UnitAffectingCombat and not UnitAffectingCombat(u) then return end
   local n=UnitName(u)
-  local cast,_,_,_,_,_,_,locked=UnitCastingInfo(u)
+  if issecretvalue and issecretvalue(n) then return end
+  -- Passive healing wards may have no combat flag or cast bar.
+  if n=="Greater Healing Ward" or n=="Healing Ward" or n=="Ward of Zum'rah" then
+   local cue=urgent[n]
+   if score<cue[1] then score,h,d=cue[1],cue[2],cue[3] end
+  elseif u~="target" and UnitAffectingCombat and not UnitAffectingCombat(u) then return end
   local v=urgent[n]
   if moonStage() and step==1 and panel.onAntu and (n=="Servant of Antu'sul" or n=="Sul'lithuz Broodling" or n=="Earthgrab Totem") then v=nil end
   if v and score<v[1] then score,h,d=v[1],v[2],v[3] end
+  local cast,_,_,_,_,_,_,locked=UnitCastingInfo(u)
+  if issecretvalue and issecretvalue(cast) then return end
   if cast and priority[cast] and score<priority[cast] then
    score=priority[cast]
    h=cast
@@ -2674,8 +2680,12 @@ do
   local reset=(combo or not heal) and "6/target/combat" or "15/combat"
   add("/castsequence [harm,nodead] reset="..reset.." "..list)
   local macro=table.concat(rows,"\n")
+  local canHover=class=="DRUID" and selected<=2 and trained("Moonfire")
+  if canHover and opts.ward then
+   macro="/cast [@mouseover,combat,harm,nodead] Moonfire\n/stopmacro [@mouseover,combat,harm,nodead]\n"..macro
+  end
   if #guarded(macro)>255 then return end
-  local info={steps=steps,macro=macro,mode=mode,heal=heal,note=heal or why or "No scheduled heal",list=list}
+  local info={canHover=canHover,steps=steps,macro=macro,mode=mode,heal=heal,note=heal or why or "No scheduled heal",list=list}
   if mode=="guard" and class=="DRUID" and heal=="Rejuvenation" and trained("Regrowth") then
    if form then
     info.back="/castsequence [combat,noform,harm,nodead] reset=combat Regrowth,!"..form
@@ -3081,8 +3091,14 @@ do
  function SOS:line(i,text,lo,hi,r,g,b)
   local t=self.lines[i]
   if not t then
-   t=UIParent:CreateFontString(nil,"OVERLAY","GameFontNormalHuge")
-   t:SetPoint("CENTER",UIParent,"CENTER",0,146)
+   if not self.banner then
+    self.banner=CreateFrame("Frame",nil,UIParent)
+    self.banner:SetSize(1,1)
+    self.banner:SetFrameStrata("DIALOG")
+    self.banner:SetPoint("CENTER",UIParent,"CENTER",0,285)
+   end
+   t=self.banner:CreateFontString(nil,"OVERLAY","GameFontNormalHuge")
+   t:SetPoint("CENTER")
    t:SetShadowOffset(2,-2)
    t:Hide()
    self.lines[i]=t
@@ -3327,6 +3343,9 @@ do
      b.notice:SetText(opts.key.."  •  "..cycle.note.."  /  No health trigger")
      b.hint=(opening and ("Pull   /   "..prepLabel(selected).."\n") or "")..opts.key.."   •   "..cycle.list..(cycle.back and ",Regrowth" or "")..(cycle.heal and shiftAction() and ", "..shiftAction() or "")
     end
+    if cycle and cycle.canHover and opts.ward then
+     b.hint=b.hint.."\nIn combat, hover a live enemy for Moonfire. Move clear to resume."
+    end
     armAttack(b,main,opening,cycle and cycle.back)
     b.baseHint,b.baseLabel,b.baseTexture=b.hint,b.txt:GetText(),b.icon:GetTexture()
     b.shiftTexture=b.returnSpell and C_Spell.GetSpellTexture(b.returnSpell) or nil
@@ -3567,7 +3586,8 @@ do
     b:SetScript("OnClick",function(_,button)
      if InCombatLockdown() then return end
      local d=button=="RightButton" and -1 or 1
-     if k=="ward" and sequencePlan() then print("ZF Solo - /zfsseq off restores hover controls.") return end
+     local current=sequencePlan()
+     if k=="ward" and current and not current.canHover then print("ZF Solo - /zfsseq off restores hover controls.") return end
      if k=="ward" then opts.ward=not opts.ward
      elseif k=="heal" or k=="rescue" then opts[k]=(opts[k]-1+d)%#heals+1
      else
@@ -3592,7 +3612,7 @@ do
   menu.stock:SetText(low[1] and ("|cffffbc62"..low[1].."|r") or stock)
   menu.keyButton:SetText("Change key     "..opts.key)
   menu.keyInfo:SetText("Letters, numbers and F1 to F12. Existing bindings are preserved.")
-  local values={opts.hp.."%",heals[opts.heal],opts.crit.."%",heals[opts.rescue],opts.mp.."%",plan and "Fixed target" or opts.ward and "On" or "Off"}
+  local values={opts.hp.."%",heals[opts.heal],opts.crit.."%",heals[opts.rescue],opts.mp.."%",plan and not plan.canHover and "Fixed target" or opts.ward and "On" or "Off"}
   for i,v in ipairs(values) do menu.rows[i]:SetText(v) end
   menu.status:SetText("|cff9ab4c8Left or right click a row to adjust out of combat.|r\n\n"..(active and "|cff56dfc6"..opts.key.." active • manual recovery|r" or opts.key.." inactive").."     "..(pot and C_Item.GetItemInfo(pot) or "No mana potion"))
   menu:Show()

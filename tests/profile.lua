@@ -455,7 +455,12 @@ do
   check(has(ZFSoloSHIFTKey.attr.macrotext,"Vanish") or has(ZFSoloSHIFTKey.attr.macrotext,"Evasion"),"rogue escape")
  end
  check(tile(1).attr.fixed and tile(4).attr.fixed and binding=="F6","plain F6, no hover remapping")
- check(has(steady,"/castsequence [harm,nodead]") and not has(steady,"mouseover"),"hostile hover stole key")
+ local hoverDruid=cls=="DRUID" and index<=2
+ check(has(steady,"/castsequence [harm,nodead]") and has(steady,"mouseover")==hoverDruid,"hover eligibility")
+ if hoverDruid then
+  check(has(steady,"/cast [@mouseover,combat,harm,nodead] Moonfire\n/stopmacro [@mouseover,combat,harm,nodead]\n/castsequence"),"ward bypass or corpse guard")
+  check(not has(tile(1).attr.zfpull,"mouseover"),"hover pull")
+ end
  check(has(tile(1).baseHint,"No health trigger"),"scheduled limitation")
  if heal then
   check(has(steady,","..heal),"missing sustain "..steady)
