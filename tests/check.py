@@ -135,7 +135,22 @@ local hidden={}
 issecretvalue=function(v) return v==hidden end
 C_Spell={GetSpellName=function(id) return hidden end}
 onCast(nil,"UNIT_SPELLCAST_START","nameplate9",nil,hidden)
-tick() assert(alerts.box.visible and alerts.text.txt==hidden and run.cues["Watch for heals and wards"])
+tick() assert(alerts.box.visible and alerts.text.txt==hidden and run.cues["Check the enemy cast bar"])
+DBMWarning1Updater={IsShown=function() return true end}
+tick() assert(not alerts.box.visible)
+onCast(nil,"ENCOUNTER_START",595,"Antu'sul",1,5)
+tick() assert(alerts.title.txt=="Group the broodlings")
+alerts.opening=GetTime()-16
+tick() assert(alerts.title.txt=="Check for healing wards")
+alerts.opening=GetTime()-28
+tick() assert(alerts.title.txt=="Watch for servants")
+alerts.opening=GetTime()-45
+tick() assert(alerts.title.txt=="Check for healing wards")
+onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)
+assert(not alerts.completed and not alerts.box.visible)
+onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,1)
+assert(alerts.completed==1)
+alerts.completed=nil DBMWarning1Updater=nil
 onCast(nil,"UNIT_SPELLCAST_STOP","nameplate9",nil,hidden)
 tick() assert(not alerts.box.visible)
 issecretvalue=nil

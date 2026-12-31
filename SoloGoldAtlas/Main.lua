@@ -1234,7 +1234,20 @@ end
 local function enabled()
  return live and db and db.alerts~=false and InCombatLockdown() and not IsInGroup() and select(8,GetInstanceInfo())==209
 end
-local function onCast(_,event,unit,guid,id)
+local function onCast(_,event,unit,guid,id,difficultySize,success)
+ if event=="ENCOUNTER_START" or event=="ENCOUNTER_END" then
+  if not live or select(8,GetInstanceInfo())~=209 then return end
+  alerts.opening=nil
+  if event=="ENCOUNTER_START" then
+   if readable(unit)==595 then alerts.opening=GetTime() end
+  else
+   if readable(success)==1 and step~=4 and step<9 and (readable(guid)==steps[step][1] or (step==1 and readable(unit)==595)) then
+    alerts.completed=step
+   end
+   clearAlert()
+  end
+  return
+ end
  if not enabled() or not readable(unit) or
   (unit~="target" and not unit:match("^nameplate%d+$") and not unit:match("^boss%d+$")) then return end
  alerts.next=0
@@ -1256,13 +1269,13 @@ local function onCast(_,event,unit,guid,id)
  local cue=castCue(name,false)
  if not name and not spell then
   -- Restricted names may be rendered directly, never compared or saved.
-  local hint=step==1 and "Watch for heals and wards" or "Check the enemy cast bar"
+  local hint="Check the enemy cast bar"
   cue={60,hint,"Enemy casting",nil,display}
  end
  if cue then alerts.events[unit]={cue,now+2.2} end
 end
 local watcher=CreateFrame("Frame")
-for _,ev in ipairs({"UNIT_SPELLCAST_START","UNIT_SPELLCAST_SUCCEEDED","UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_FAILED","UNIT_SPELLCAST_STOP","UNIT_SPELLCAST_CHANNEL_START","UNIT_SPELLCAST_CHANNEL_STOP"}) do
+for _,ev in ipairs({"ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_START","UNIT_SPELLCAST_SUCCEEDED","UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_FAILED","UNIT_SPELLCAST_STOP","UNIT_SPELLCAST_CHANNEL_START","UNIT_SPELLCAST_CHANNEL_STOP"}) do
  watcher:RegisterEvent(ev)
 end
 watcher:SetScript("OnEvent",function(...) pcall(onCast,...) end)
@@ -1294,7 +1307,20 @@ local function encounter()
  alerts.next=now+.15
  local best
  local function offer(v)
+  if v and v[1]==60 then
+   local f=_G.DBMWarning1Updater
+   if f and f.IsShown and readable(f:IsShown()) then return end
+  end
   if v and (not best or v[1]>best[1]) then best=v end
+ end
+ if alerts.opening then
+  local age=now-alerts.opening
+  if age<7 then offer({64,"Group the broodlings","Use area damage when they reach you"})
+  elseif age>=14 and (age-14)%29<7 then
+   offer({64,"Check for healing wards","Estimated timing  •  Destroy any active ward"})
+  elseif age>=27 and age<32 then
+   offer({64,"Watch for servants","Kill any servant before Petrify"})
+  end
  end
  local function scan(u)
   if not readable(UnitExists(u)) or readable(UnitIsDeadOrGhost(u)) or readable(UnitCanAttack("player",u))==false then return end
@@ -1594,6 +1620,10 @@ local function update(_,dt)
   if not InCombatLockdown() then
    tally()
    pcall(scout)
+   if alerts.completed then
+    if step==alerts.completed then stage(step+1) end
+    alerts.completed=nil
+   end
    local kills=DungeonNavCharDB and DungeonNavCharDB.run
    if kills and kills.map==209 and kills.killed then
     while step<9 and step~=4 and kills.killed[steps[step][2]] do stage(step+1) end
@@ -1640,6 +1670,7 @@ do
  reset:SetScript("OnEvent",function() pcall(rare.layout) end)
 end
 local function stop()
+ alerts.opening=nil alerts.completed=nil alerts.pull=nil
  clearAlert()
  if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() pcall(rare.layout) end
  frame:SetScript("OnUpdate",nil)

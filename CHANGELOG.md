@@ -1,3 +1,8 @@
+# Solo Gold Atlas 0.2.0-beta.3
+
+- Add opening reminders for Antu'sul and advance matching stages after a successful encounter.
+- Keep unknown casts neutral and defer generic cast notices to visible DBM warnings.
+
 # Solo Gold Atlas 0.2.0-beta.2
 
 - Show a brief reminder when Witch Doctors were visible before combat. Cast warnings can now display a restricted spell label directly when the client allows it.
