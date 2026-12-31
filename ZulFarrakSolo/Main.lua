@@ -982,6 +982,15 @@ local function moonStage()
 end
 -- Optional sightings never advance a boss or take control of targeting.
 local rare={names={[10080]="Sandarr Dunereaver",[10081]="Dustwraith",[10082]="Zerillis"}}
+function rare.cave(p)
+ if InCombatLockdown() or not panel then return end
+ local armed=step==1 and p~=nil and p.age<.55 and p.err<=3 and
+  (p.x-1850)^2+(p.y-1706)^2<=(panel.cavePull==true and 84 or 72)^2
+ if (panel.cavePull==true)~=armed then
+  panel.cavePull=armed
+  if panel.realign then panel.realign() end
+ end
+end
 local function routeNote()
  if not step or not note then return end
  if type(panel.wallText)=="string" and (step==4 or step==5) then note:SetText(panel.wallText) return end
@@ -1120,7 +1129,8 @@ local function stage(s)
  local changed=panel.routeStage~=step
  panel.routeStage=step
  routeNote()
- if changed and panel.moonRoute==true and panel.realign then panel.realign() end
+ if changed and step~=1 then panel.cavePull=false end
+ if changed and panel.realign and not InCombatLockdown() then panel.realign() end
  mark:SetShown(step==4)
  save:SetShown(step==4)
  nextBtn:SetText(step==4 and "Landed" or "Next")
@@ -1331,7 +1341,11 @@ local function drawTarget()
  local n=UnitName("target")
  if n then
   headline:SetText(n)
-  detail:SetText("Face your target. Check for healing wards.\nKeep the main enemy selected.")
+  if step==1 and panel.cavePull==true then
+   detail:SetText("Watch for Greater Healing Ward.\nKill it first, then return to boss.")
+  else
+   detail:SetText("Face your target. Check for healing wards.\nKeep the main enemy selected.")
+  end
   if not (issecretvalue and issecretvalue(n)) and (n==steps[step][1] or n:find(steps[step][1],1,true)) then
    local row=moonStage()
    detail:SetText(row and row[3] or focus[step][2])
@@ -1651,6 +1665,7 @@ local function update(_,dt)
  if not p then
   last=nil
   if step==4 then abandon() wall.ride=nil end
+  rare.cave(nil)
   if fighting then return end
   clearMap() nav:SetText(DungeonNavLocator and "Locating player..." or "Install Dungeon Maps Navigation")
   return
@@ -1663,6 +1678,7 @@ local function update(_,dt)
   end
  end
  if fighting then return end
+ rare.cave(p)
  trackWall(p)
  guide(p)
 end
@@ -1672,7 +1688,7 @@ do
  reset:SetScript("OnEvent",function() pcall(rare.layout) end)
 end
 local function stop()
- if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() pcall(rare.layout) end
+ if panel then resetWall() panel.routeStage=nil panel.cavePull=false rare.id=nil panel:Hide() pcall(rare.layout) end
  frame:SetScript("OnUpdate",nil)
  if owned and DungeonNavLocator and DungeonNavLocator.IsRunning() and select(8,GetInstanceInfo())==209 and not (DungeonNavDB and DungeonNavDB.overlay and DungeonNavDB.overlay.on) then DungeonNavLocator.Stop() end
  if live then
@@ -2496,15 +2512,14 @@ do
  local pack,packNow
  local function packCue(n,brood,priority)
   if priority then return false,"Focus priority" end
+  if pack and n>=(flow.packAt or packLimit(selected)) then return true,pack end
+  if ZFSoloGuide and ZFSoloGuide.cavePull==true and ZFSoloGuide.routeStage==1 then return false,"Watch wards" end
   if n<2 and ZFSoloGuide and ZFSoloGuide.incomplete then return false,"Check pack" end
   if n<2 then return false,"Single" end
   if ZFSoloGuide and ZFSoloGuide.moonRoute==true and ZFSoloGuide.routeStage==1 and ZFSoloGuide.onAntu==true and n>=2 then
    return false,"Boss • stack adds"
   end
   if not pack then return false,"Focus adds" end
-  if n>= (flow.packAt or packLimit(selected)) then
-   return true,pack
-  end
   return false,class=="DRUID" and selected<=2 and "Spread Moonfire" or "Focus adds"
  end
  local function ownHot()
@@ -2614,6 +2629,8 @@ do
   if #steps==0 then return end
   local form=shiftAction()
   local heal,why,defense
+  local cave=ZFSoloGuide and ZFSoloGuide.routeStage==1 and ZFSoloGuide.cavePull==true and packSpell(selected)
+  if class=="DRUID" and selected==1 and trained("Moonkin Form") and not form then cave=nil end
   local combo=class=="ROGUE" or (class=="DRUID" and selected==3)
   local function extend(n,filler)
    if trained(filler) then while #steps<n do steps[#steps+1]=filler end end
@@ -2625,7 +2642,7 @@ do
     local stars=0
     for _,spell in ipairs(steps) do if spell=="Starfire" then stars=stars+1 end end
     if stars>=2 then
-     local limit=6
+     local limit=cave and 5 or 6
      if not trained("Insect Swarm") then limit=limit-1 end
      if not trained("Moonfire") then limit=limit-1 end
      while #steps>limit do table.remove(steps) end
@@ -2676,16 +2693,31 @@ do
    why=defense.." on engagement"
   end
   if steps[1]=="Heroic Strike" then return end
+  if cave=="Blade Flurry" and mode=="guard" and selected==1 and #steps==6 and steps[5]=="Sinister Strike" then table.remove(steps,5) end
   local list=table.concat(steps,",")
   local reset=(combo or not heal) and "6/target/combat" or "15/combat"
   add("/castsequence [harm,nodead] reset="..reset.." "..list)
   local macro=table.concat(rows,"\n")
   local canHover=class=="DRUID" and selected<=2 and trained("Moonfire")
   if canHover and opts.ward then
-   macro="/cast [@mouseover,combat,harm,nodead] Moonfire\n/stopmacro [@mouseover,combat,harm,nodead]\n"..macro
+   macro="/castsequence [@mouseover,combat,harm,nodead] reset=4 Moonfire,null\n"..macro
+  end
+  if cave then
+   local cond=ground[cave] and "@player,combat" or "combat,harm,nodead"
+   local first="/castsequence ["..cond.."] reset=combat "..(cave=="Cleave" and "!Cleave" or cave)..",null\n"
+   local extra=mode=="guard" and class=="DRUID" and selected==2 and heal and trained("Regrowth") and 9 or 0
+   if #guarded(first..macro)+extra>255 then
+    -- Omit the redundant melee start when both rogue openers are enabled.
+    if class=="ROGUE" then
+     first=first:gsub("combat,harm,nodead","combat")
+     macro=macro:gsub("/startattack %[%w+,nodead%]\n","")
+     macro=macro:gsub("(%[combat),harm,nodead%] reset=combat Evasion","%1] reset=combat Evasion")
+    end
+   end
+   if #guarded(first..macro)+extra<=255 then macro=first..macro else cave=nil end
   end
   if #guarded(macro)>255 then return end
-  local info={canHover=canHover,steps=steps,macro=macro,mode=mode,heal=heal,note=heal or why or "No scheduled heal",list=list}
+  local info={cave=cave,canHover=canHover,steps=steps,macro=macro,mode=mode,heal=heal,note=heal or why or "No scheduled heal",list=list}
   if mode=="guard" and class=="DRUID" and heal=="Rejuvenation" and trained("Regrowth") then
    if form then
     info.back="/castsequence [combat,noform,harm,nodead] reset=combat Regrowth,!"..form
@@ -3096,7 +3128,7 @@ do
     self.banner=CreateFrame("Frame",nil,UIParent)
     self.banner:SetSize(1,1)
     self.banner:SetFrameStrata("DIALOG")
-    self.banner:SetPoint("CENTER",UIParent,"CENTER",0,285)
+    self.banner:SetPoint("CENTER",UIParent,"CENTER",0,350)
    end
    t=self.banner:CreateFontString(nil,"OVERLAY","GameFontNormalHuge")
    t:SetPoint("CENTER")
@@ -3347,7 +3379,7 @@ do
     local price=spellCost(icons[i],0)
     b.hint=b.hint..(price and "  •  "..price.." mana" or "").."  /  Leaves form even if short"
    end
-   if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action")..(cycle and "   /   Click" or "   /   Hover + "..opts.key) end
+   if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action")..(cycle and (cycle.cave and "   /   First combat "..opts.key.." or click" or "   /   Click") or "   /   Hover + "..opts.key) end
    if i==2 or i==3 then
     if not b.message then
      b.message=b:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
@@ -3396,7 +3428,7 @@ do
   SOS:arm()
   if SOS.enabled then
    tiles[1].baseHint=tiles[1].baseHint.."\n"..SOS.summary.."\nNo health trigger on the normal key"
-   tiles[1].notice:SetText(opts.key.."   "..cycle.note.."    |cff69869e/|r    "..(SOS.shift and ("Shift+"..opts.key.."   Emergency  "..SOS.limit.."%") or "Check /zfsseq"))
+   tiles[1].notice:SetText(opts.key.."   "..(cycle.cave and (cycle.cave.." opener") or (ZFSoloGuide.cavePull==true and not pack and "Focus adds" or cycle.note)).."    |cff69869e/|r    "..(SOS.shift and ("Shift+"..opts.key.."   Emergency  "..SOS.limit.."%") or "Check /zfsseq"))
   end
   SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton")
   active=true

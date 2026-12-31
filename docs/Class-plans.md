@@ -4,9 +4,27 @@
 
 Choose **Sequence** under **/zfskey** outside combat. **/zfsseq** prints the active plan, binding and estimated cycle cost. This setting follows the character. It applies to recommended plans while solo with the ZF guide open. Legacy modes and saved custom chains keep their original controls. Use the studio to edit a base attack chain. Once customized it no longer receives scheduled additions.
 
-* **/zfsseq steady** is the default. Select one live hostile, start unshifted, then tap the configured key. The game runs the opener and advances the native combat sequence. For Balance and Restoration with **Hostile mouseover** enabled, hover a living hostile during combat and tap once for Moonfire. Move clear immediately to resume. Keeping the pointer there repeats Moonfire and delays scheduled healing. The return shift may take one press first. The emergency binding stays separate. Other specs and support tiles keep a fixed key. Select the next target yourself.
+* **/zfsseq steady** is the default. Select one live hostile, start unshifted, then tap the configured key. The game runs the opener and advances the native combat sequence. For Balance and Restoration with **Hostile mouseover** enabled, hover a living hostile during combat and tap once for Moonfire. Move clear immediately to resume. The extra Moonfire is followed by a null step so the main sequence can continue. Give the hover sequence four seconds of inactivity to reset. The return shift may take one press first. The emergency binding stays separate. Other specs and support tiles keep a fixed key. Select the next target yourself.
 * **/zfsseq guard** adds Regrowth after scheduled Rejuvenation for eligible Druids and Evasion on engagement for Rogues. Other plans retain Steady behavior. Regrowth requires standing still. Guard can consume a long cooldown early or spend mana even at full health.
 * **/zfsseq off** restores the previous attack and hover behavior. Hover instructions below apply only with the sequencer off or a custom or legacy plan. Direct clicks are always available.
+
+### Antu'sul pack opener
+
+On stage 1 the guide arms the opener before combat near the cave, within about 36 yards of its estimated endpoint. Check the label below the tiles before pulling. A nearby trash pull can also trigger it. The opener attempts one successful cast per combat, then the regular sequence continues. A failed opener can retry. The key does not select a spell from the live count. The count controls recommendations only. If positions are unavailable or the label is absent, the AoE tile remains available for learned spells. A sustained channel blocks further normal-key casts until the channel ends.
+
+| Class | Default pack action by specialization |
+| --- | --- |
+| Druid | Balance and Restoration use Hurricane at your feet. Bear uses Swipe. Cat focuses one target. |
+| Hunter | Beast Mastery and Marksmanship use Multi-Shot or Volley. Survival uses the melee chain. |
+| Mage | Frost prefers Blizzard, Fire prefers Flamestrike and Arcane prefers Arcane Explosion. |
+| Paladin | All three use Consecration if learned. |
+| Priest | Holy and Discipline use Holy Nova if learned. Shadow stays in form and focuses one target. |
+| Rogue | All three check for Blade Flurry. Otherwise use the normal builder and finisher chain. |
+| Shaman | All three use Chain Lightning if learned. |
+| Warlock | All three use Rain of Fire at your feet if learned. |
+| Warrior | Fury prefers Whirlwind, Arms prefers Cleave and Protection prefers Thunder Clap. Check stance and rage. |
+
+Any missing pack spell with no learned alternative leaves the normal chain in place. Watch for nearby unengaged enemies. Custom plans retain their saved sequences.
 
 ### Emergency keys
 

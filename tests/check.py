@@ -124,6 +124,16 @@ spell="Healing Wave" encounter(1) assert(headline.txt==spell)
 spell=nil enemy=nil
 panel.moonRoute=true
 do
+ local old=InCombatLockdown
+ InCombatLockdown=function() return false end
+ rare.cave({x=1793,y=1710,err=1,age=.1}) assert(panel.cavePull==true)
+ InCombatLockdown=function() return true end
+ rare.cave(nil) assert(panel.cavePull==true)
+ InCombatLockdown=function() return false end
+ rare.cave({x=1646,y=1711,err=1,age=.1}) assert(panel.cavePull==false)
+ InCombatLockdown=old
+end
+do
  local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time
  live=true run={} time=function() return 10 end
  for id,name in pairs(rare.names) do

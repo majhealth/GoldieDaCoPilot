@@ -329,13 +329,43 @@ do
   if cls=="DRUID" and index==1 then
    check(has(damage(),"Moonfire,Insect Swarm,Wrath,Starfire,Starfire,Wrath,Rejuvenation"),"route "..route)
    if route==1 then
+    ZFSoloGuide.cavePull=true refresh()
+    check(has(damage(),"/stopmacro [channeling]\n/castsequence [@player,combat] reset=combat Hurricane,null"),"one cave channel")
+    check(#tile(1).attr.zffight<=255 and has(damage(),"@mouseover") and has(damage(),"Starfire,Starfire,Rejuvenation"),"cave actions")
+    check(not has(tile(1).attr.zfpull,"Hurricane") and not has(tile(1).attr.zfreturn,"Hurricane"),"early AoE")
+    blocked.Hurricane=true refresh() check(not has(damage(),"Hurricane"),"untrained AoE")
+    blocked.Hurricane=nil ZFSoloGuide.cavePull=false refresh()
+    check(damage()==steady,"disarm cave")
+
     ZFSoloGuide.onAntu=true
-    check(has(ZFSoloGuide.packCue(4,3,false),"Boss"),"boss focus")
+    check(has(ZFSoloGuide.packCue(4,3,false),"Hurricane"),"pack overrides boss")
     check(has(ZFSoloGuide.packCue(4,3,true),"priority"),"healing ward")
     ZFSoloGuide.onAntu=false
    end
   else check(damage()==steady,"Balance routing leaked") end
  end
+ for _,choice in ipairs({"steady","guard"}) do
+  prefs.sequence=choice ZFSoloGuide.routeStage=1 ZFSoloGuide.cavePull=false refresh()
+  local original=damage()
+  local rescueBody=ZFSoloSHIFTKey and ZFSoloSHIFTKey.attr.macrotext
+  ZFSoloGuide.cavePull=true refresh()
+  local body=damage()
+  check(#tile(1).attr.zffight<=255 and has(body,"/stopmacro [channeling]"),"cave guard "..choice)
+  check(not rescueBody or ZFSoloSHIFTKey.attr.macrotext==rescueBody,"rescue changed")
+  if pack=="-" then
+   check(body==original,"no pack fallback")
+  else
+   check(has(body,pack..",null"),"missing cave "..choice.." "..pack.." "..body)
+   check(has(ZFSoloGuide.packCue(4,1,false),pack) and not has(ZFSoloGuide.packCue(3,1,false),pack),"count switch")
+   check(has(ZFSoloGuide.packCue(4,1,true),"priority"),"priority lost to pack")
+   if heal then check(has(body,heal),"pack displaced sustain") end
+   blocked[pack]=true refresh() check(not has(damage(),pack..",null"),"untrained pack action")
+   blocked[pack]=nil
+  end
+  ZFSoloGuide.routeStage=2 refresh() check(damage()==original,"cave leaked")
+  ZFSoloGuide.cavePull=false
+ end
+ prefs.sequence=nil
  ZFSoloGuide.routeStage=nil refresh()
  -- The emergency builder must work with both full and partial spellbooks.
  do
@@ -460,7 +490,7 @@ do
  local hoverDruid=cls=="DRUID" and index<=2
  check(has(steady,"/castsequence [harm,nodead]") and has(steady,"mouseover")==hoverDruid,"hover eligibility")
  if hoverDruid then
-  check(has(steady,"/cast [@mouseover,combat,harm,nodead] Moonfire\n/stopmacro [@mouseover,combat,harm,nodead]\n/castsequence"),"ward bypass or corpse guard")
+  check(has(steady,"/castsequence [@mouseover,combat,harm,nodead] reset=4 Moonfire,null\n/castsequence"),"ward bypass or corpse guard")
   check(not has(tile(1).attr.zfpull,"mouseover"),"hover pull")
  end
  check(has(tile(1).baseHint,"No health trigger"),"scheduled limitation")

@@ -1,39 +1,39 @@
-# Profile validation for 0.1.0-beta.21
+# Profile validation for 0.1.0-beta.26
 
-**28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 7,585 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
+**28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 7,986 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
 
-Main.lua SHA-256 `5143a956e78c6bfed63a2d72c48a866a1ac05b16ced669e1c1f749bd236b53c1`
+Main.lua SHA-256 `d91fbea736a3948bb2c3616ebcae45910a4d96635c649950bf8268cb3aa39d70`
 
 | Profile | Offline | Checks | Live | Next in-game check |
 |---|---|---:|---|---|
-| Druid Balance | PASS | 298 | PENDING | Check Eclipse charges, interrupted Starfire and returning to Moonkin once Regrowth ticks. |
-| Druid Restoration | PASS | 285 | PENDING | Check HoT expiry, mana cost and staying in caster form after Rescue. |
-| Druid Feral Cat | PASS | 279 | PENDING | Miss a builder, change target and check energy, combo points and re-entry after healing. |
-| Druid Feral Bear | PASS | 284 | PENDING | Check the Bear selection after a respec and rage available for Frenzied Regeneration. |
-| Rogue Combat | PASS | 277 | PENDING | Verify energy after Slice and Dice and use Blade Flurry once per cooldown. |
-| Rogue Assassination | PASS | 264 | PENDING | Test two daggers, a non-dagger swap, poison uptime and excess combo points. |
-| Rogue Subtlety | PASS | 266 | PENDING | Open from stealth manually and check combo points after switching targets. |
-| Mage Frost | PASS | 264 | PENDING | Verify Barrier cooldown after prep, Blizzard channel and safe Ice Block exit. |
-| Mage Arcane | PASS | 260 | PENDING | Check Mana Shield drain, Missile Barrage and repeated presses during Missiles. |
-| Mage Fire | PASS | 269 | PENDING | Spend Hot Streak manually and check Flamestrike placement near patrols. |
-| Hunter Beast Mastery | PASS | 265 | PENDING | Check pet path, pet death, Auto Shot and minimum range. |
-| Hunter Marksmanship | PASS | 275 | PENDING | Check Aimed Shot timing and shared cooldowns after Multi-Shot. |
-| Hunter Survival | PASS | 263 | PENDING | Use the melee build and test Strider Kick after switching from ranged attacks. |
-| Priest Shadow | PASS | 271 | PENDING | Test Weakened Soul, Mind Flay channels and leaving Shadowform to heal. |
-| Priest Discipline | PASS | 268 | PENDING | Verify re-shield timing and fallback to Flash Heal during Weakened Soul. |
-| Priest Holy | PASS | 277 | PENDING | Check Renew expiry, Flash Heal and Holy Nova radius. |
-| Shaman Elemental | PASS | 266 | PENDING | Check shared shock cooldown before interrupting and avoid extra Chain Lightning pulls. |
-| Shaman Enhancement | PASS | 275 | PENDING | Check imbues, shock cooldowns and manual Maelstrom spending. |
-| Shaman Restoration | PASS | 268 | PENDING | Check mana remaining after damage and fast healing under pushback. |
-| Paladin Retribution | PASS | 267 | PENDING | Check the seal before Judgement and Forbearance before Divine Shield. |
-| Paladin Protection | PASS | 276 | PENDING | Test shield removal, resealing and Holy Shield charges. |
-| Paladin Holy | PASS | 265 | PENDING | Check Holy Shock availability for healing and the seal before Judgement. |
-| Warrior Fury | PASS | 270 | PENDING | Check rage starvation and stance requirements for Whirlwind. Shout mitigates, it does not heal. |
-| Warrior Arms | PASS | 261 | PENDING | Confirm queued Cleave and rage for Mortal Strike. Shout is mitigation. |
-| Warrior Protection | PASS | 260 | PENDING | Check shield swap, Defensive Stance and rage before Shield Wall. |
-| Warlock Affliction | PASS | 267 | PENDING | Check Wrack and Drain Life channels plus healthstone availability. |
-| Warlock Demonology | PASS | 276 | PENDING | Send the demon manually, then test pet loss and threat transfer. |
-| Warlock Destruction | PASS | 269 | PENDING | Check Immolate expiry before Conflagrate and avoid fear pulls with Death Coil. |
+| Druid Balance | PASS | 323 | PENDING | Check Eclipse charges, interrupted Starfire and returning to Moonkin once Regrowth ticks. |
+| Druid Restoration | PASS | 305 | PENDING | Check HoT expiry, mana cost and staying in caster form after Rescue. |
+| Druid Feral Cat | PASS | 287 | PENDING | Miss a builder, change target and check energy, combo points and re-entry after healing. |
+| Druid Feral Bear | PASS | 298 | PENDING | Check the Bear selection after a respec and rage available for Frenzied Regeneration. |
+| Rogue Combat | PASS | 291 | PENDING | Verify energy after Slice and Dice and use Blade Flurry once per cooldown. |
+| Rogue Assassination | PASS | 272 | PENDING | Test two daggers, a non-dagger swap, poison uptime and excess combo points. |
+| Rogue Subtlety | PASS | 274 | PENDING | Open from stealth manually and check combo points after switching targets. |
+| Mage Frost | PASS | 278 | PENDING | Verify Barrier cooldown after prep, Blizzard channel and safe Ice Block exit. |
+| Mage Arcane | PASS | 274 | PENDING | Check Mana Shield drain, Missile Barrage and repeated presses during Missiles. |
+| Mage Fire | PASS | 283 | PENDING | Spend Hot Streak manually and check Flamestrike placement near patrols. |
+| Hunter Beast Mastery | PASS | 279 | PENDING | Check pet path, pet death, Auto Shot and minimum range. |
+| Hunter Marksmanship | PASS | 289 | PENDING | Check Aimed Shot timing and shared cooldowns after Multi-Shot. |
+| Hunter Survival | PASS | 271 | PENDING | Use the melee build and test Strider Kick after switching from ranged attacks. |
+| Priest Shadow | PASS | 279 | PENDING | Test Weakened Soul, Mind Flay channels and leaving Shadowform to heal. |
+| Priest Discipline | PASS | 284 | PENDING | Verify re-shield timing and fallback to Flash Heal during Weakened Soul. |
+| Priest Holy | PASS | 293 | PENDING | Check Renew expiry, Flash Heal and Holy Nova radius. |
+| Shaman Elemental | PASS | 282 | PENDING | Check shared shock cooldown before interrupting and avoid extra Chain Lightning pulls. |
+| Shaman Enhancement | PASS | 291 | PENDING | Check imbues, shock cooldowns and manual Maelstrom spending. |
+| Shaman Restoration | PASS | 284 | PENDING | Check mana remaining after damage and fast healing under pushback. |
+| Paladin Retribution | PASS | 283 | PENDING | Check the seal before Judgement and Forbearance before Divine Shield. |
+| Paladin Protection | PASS | 292 | PENDING | Test shield removal, resealing and Holy Shield charges. |
+| Paladin Holy | PASS | 281 | PENDING | Check Holy Shock availability for healing and the seal before Judgement. |
+| Warrior Fury | PASS | 284 | PENDING | Check rage starvation and stance requirements for Whirlwind. Shout mitigates, it does not heal. |
+| Warrior Arms | PASS | 275 | PENDING | Confirm queued Cleave and rage for Mortal Strike. Shout is mitigation. |
+| Warrior Protection | PASS | 274 | PENDING | Check shield swap, Defensive Stance and rage before Shield Wall. |
+| Warlock Affliction | PASS | 283 | PENDING | Check Wrack and Drain Life channels plus healthstone availability. |
+| Warlock Demonology | PASS | 292 | PENDING | Send the demon manually, then test pet loss and threat transfer. |
+| Warlock Destruction | PASS | 285 | PENDING | Check Immolate expiry before Conflagrate and avoid fear pulls with Death Coil. |
 
 ## Reproduce
 
@@ -78,7 +78,7 @@ All 28 synthetic profiles check spell order, missing spells, guarded key length,
 
 ## Beta 19 route
 
-Checked all nine stages across 28 simulated profiles. Balance keeps the scheduled HoT, selects Wrath-heavy stages and retains terrace Starfire. Checked the live-target boss cue, ward priority and restored general route notes. No live combat or exact jump calibration was performed on this build.
+Checked all nine stages across 28 simulated profiles. The Balance loop retains paired Starfires. Each profile also checks the cave opener or single-target fallback in Steady and Guard, unchanged emergency bindings and disarming on stage two. Checked the live-target boss cue, ward priority and restored general route notes. No live combat or exact jump calibration was performed on this build.
 
 ## Beta 20 navigation
 
