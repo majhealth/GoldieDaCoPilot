@@ -838,8 +838,8 @@ local function clearMap()
  used=0
  hud:Hide()
 end
-local function ribbon(p,tx,ty,gap,k,ax,ay,free)
- local path=bends[step]
+local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
+ local path=recorded or bends[step]
  local previous=jcount
  jcount=0
  local z=db.zfWide and .38 or 1.05
@@ -982,12 +982,74 @@ local function moonStage()
 end
 local function routeNote()
  if not step or not note then return end
+ if type(panel.wallText)=="string" and (step==4 or step==5) then note:SetText(panel.wallText) return end
  local row=moonStage()
  note:SetText(row and row[1] or steps[step][3])
+end
+-- The gate, launch block and landing are distinct. Store only player-confirmed fixes.
+local wall={}
+local function distance(a,b)
+ return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)/2
+end
+local function wallHint(phase)
+ if wall.phase==phase then return end
+ wall.phase=phase
+ local hints={
+  gate="Ride past scarabs to the barred gate.\nTurn right past the pot into the slot.",
+  climb="Climb the carved slab to the higher block.\nWall left, rock right. Mark while mounted.",
+  launch="Ride down the seam. Jump off the lip.\nDismount in the gap. Hop onto the wall.",
+  seam="Hop out of the seam onto the flat top.\nOn top? Click Landed. Missed? Retry.",
+  exit="Remount on top. Drop between the pillars.\nRide between the jars to the two guards."
+ }
+ panel.wallText=hints[phase]
+ note:SetText(panel.wallText)
+ if panel.space then
+  panel.space:SetText(phase=="exit" and "Field ledger" or (phase=="seam" or phase=="launch") and "Retry" or "Pin gate")
+ end
+end
+local function resetWall()
+ wall={} panel.wallText=nil
+ candidate,last,air=nil,nil,false
+ save:SetText("Save")
+ if panel.space then panel.space:SetText("Field ledger") end
+end
+local function gateOrRetry()
+ if not live or step~=4 then return ZFV.toggleDesk() end
+ if InCombatLockdown() or IsFalling() then return end
+ if wall.phase=="seam" or wall.phase=="launch" then
+  local gate=wall.gate
+  resetWall() wall.gate=gate wall.passed=true
+  wallHint("climb")
+  return
+ end
+ local p=pos()
+ if not p or p.age>=.25 or p.err>1.5 or distance(p,block)>85 then
+  print("ZF: wait for a stable position at the barred gate.") return
+ end
+ wall.gate=p wall.passed=true wall.track={p.x,p.y} wall.markedPath=nil
+ wallHint("climb")
+ print("ZF: gate pinned for this attempt. Landed saves the approach.")
+end
+local function recordApproach(p,finish)
+ local path=wall.track
+ if not path or not p or not live or wall.confirmed or wall.crossing then return end
+ if p.err>1.5 or p.age>=.25 then return end
+ local n=#path
+ local ds=(path[n-1]-p.x)^2+(path[n]-p.y)^2
+ if ds>24^2 or n>=160 then wall.track=nil return end
+ if ds>=16 or (finish and ds>.04) then
+  path[n+1]=p.x path[n+2]=p.y
+ end
+ if finish and #path>=6 then wall.markedPath=path wall.track=nil end
 end
 local function stage(s)
  step=math.min(9,math.max(1,s))
  if live then run.stage=step end
+ if step==4 and panel.routeStage~=4 then resetWall() if live then panel.space:SetText("Pin gate") end end
+ if step~=4 and panel.routeStage==4 then
+  local landed=step==5 and wall.landing
+  resetWall() wall.landing=landed
+ elseif step~=4 and step~=5 then wall.landing=nil panel.wallText=nil end
  title:SetText("|cff56dfc6"..string.format("%02d",step).."|r   "..steps[step][1])
  if options then options:SetShown(step~=4) end
  for i,t in ipairs(bars) do
@@ -1012,8 +1074,11 @@ end
 local function capture()
  local p=pos()
  if live and step==4 and precise(p) and not IsFalling() then
+  wall.markedPath=nil
+  recordApproach(p,true)
   candidate=p
   candidate.manual=true
+  wall.passed=true wall.crossing=nil wall.confirmed=nil wallHint("launch")
   save:SetText("Save *")
   print("ZF: manual point pinned for 120s. Mark again to replace it. Save after success.")
  else print("ZF: stand at takeoff in step 4 and wait for a stable fix.") end
@@ -1021,6 +1086,9 @@ end
 local function confirm()
  if live and step==4 and candidate and not IsFalling() and GetTime()-candidate.at<120 then
   db.jump=candidate
+  db.jumpApproach=wall.markedPath
+  if wall.markedPath then db.jumpGate=wall.gate end
+  wall.confirmed=true
   save:SetText("Save")
   candidate=nil
   print("ZF: takeoff and facing saved.")
@@ -1063,7 +1131,7 @@ local function build()
  clockText:SetText("ZUL'FARRAK")
  panel.castTip=label(15,300,320,"GameFontHighlightSmall")
  panel.castTip:SetTextColor(1,.82,.52)
- panel.space=button("Field ledger",14,295,119,ZFV.toggleDesk)
+ panel.space=button("Field ledger",14,295,119,gateOrRetry)
  panel.space:SetHeight(19)
  rateText=label(140,300,190,"GameFontHighlightSmall")
  rateText:SetJustifyH("RIGHT")
@@ -1078,7 +1146,13 @@ local function build()
  stats:SetScript("OnClick",function() dashboard() end)
  button("Back",14,316,49,function() stage(step-1) end)
  nextBtn=button("Next",67,316,62,function()
-  if step==4 and live and not db.jump and candidate and (candidate.manual or nearBlocks(candidate)) and GetTime()-candidate.at<120 and not IsFalling() then
+  if step==4 and live then
+   if IsFalling() or InCombatLockdown() then return end
+   local p=pos()
+   if precise(p) then wall.landing=p end
+   if wall.gate and distance(wall.gate,db.jump or candidate or block)>5 and not db.jumpApproach then db.jumpGate=wall.gate end
+  end
+  if step==4 and live and (not db.jump or (wall.markedPath and candidate and candidate.manual)) and candidate and (candidate.manual or nearBlocks(candidate)) and GetTime()-candidate.at<120 and not IsFalling() then
    confirm()
   end
   stage(step+1)
@@ -1222,9 +1296,56 @@ local function guide(p)
  if p.err>3 or p.age>.55 then clearMap() nav:SetText("Waiting for a stronger position fix") return end
  local x,y,gap,k,ax,ay=nearest(paths[step],p.x,p.y)
  local j=step==4 and db.jump
- local approach=step==4 and not j and (p.y>=1550 or p.x<1120)
- if j then x,y=j.x,j.y elseif approach then x,y=block.x,block.y end
- ribbon(p,x,y,gap,k,ax,ay,j or approach or not k)
+ local approach=step==4 and (p.y>=1550 or p.x<1120 or wall.passed)
+ local gate=step==4 and db.jumpGate
+ local toGate=false
+ if step==4 then
+  if candidate and GetTime()-candidate.at>=120 then
+   candidate=nil wall.markedPath=nil wall.crossing=nil save:SetText("Save")
+  end
+  if wall.crossing or wall.confirmed then
+   wallHint("seam")
+   -- Never point back at takeoff during the crossing.
+   ribbon(p,p.x,p.y,0,nil,nil,nil,true)
+   plot.goal:Hide()
+   nav:SetText("Flat wall top   /   Confirm landing")
+   return
+  end
+  if gate and distance(p,gate)<5 then wall.passed=true end
+  if wall.passed then approach=true end
+  local dest=j or block
+  local path=db.jumpApproach
+  if j and wall.passed and path and #path>=6 and not wall.gate and distance(p,j)>6 and not wall.aligned then
+   local tx,ty,off,leg,sx,sy=nearest(path,p.x,p.y)
+   if off<=10 then
+    ribbon(p,tx,ty,off,leg,sx,sy,false,path)
+    local angle=math.deg(wrap(math.atan2(p.x-tx,p.y-ty)-p.f))
+    local steer=math.abs(angle)<14 and "Ahead" or (angle>0 and "Left " or "Right ")..math.floor(math.abs(angle)+.5).." deg"
+    wallHint("climb")
+    nav:SetText(string.format("%s  /  Saved path   %.1f yd to block",steer,distance(p,j)))
+    return
+   end
+  end
+  if distance(p,dest)<(j and 6 or 10) then wall.passed=true approach=true wall.aligned=true end
+  if not approach then wallHint("gate")
+  elseif gate and not wall.passed and distance(p,gate)<distance(p,dest)+10 then
+   x,y=gate.x,gate.y toGate=true wallHint("gate")
+  else
+   x,y=dest.x,dest.y
+   local aligned=j and precise(p) and distance(p,j)<=2.5 and math.abs(wrap(j.f-p.f))<.16 and math.abs((p.z or 0)-(j.z or 0))<=5
+   wallHint((aligned or candidate and candidate.manual) and "launch" or (wall.passed or distance(p,dest)<18) and "climb" or "gate")
+  end
+ elseif step==5 and wall.landing then
+  if distance(p,wall.landing)<14 then
+   wallHint("exit")
+   ribbon(p,p.x,p.y,0,nil,nil,nil,true)
+   plot.goal:Hide()
+   nav:SetText("Through the opening   /   Follow the jars")
+   return
+  end
+  wall.landing=nil panel.wallText=nil routeNote()
+ end
+ ribbon(p,x,y,gap,k,ax,ay,approach or not k)
  if step~=4 and InCombatLockdown() then
   nav:SetText("In combat    /    Guidance resumes after combat")
   return
@@ -1234,22 +1355,24 @@ local function guide(p)
  local turn=wrap(math.atan2(-dx,-dy)-p.f)
  local text=string.format("%.0f yd  %s",d,gap>30 and "Bearing only" or "Next point")
  if step==4 then
-  if candidate and GetTime()-candidate.at>120 then candidate=nil save:SetText("Save") end
-  if not j then
-   if (approach and d<12) or candidate then
-    nav:SetText(candidate and (moonStage() and "Follow seam to gap. Save if landed." or "Takeoff captured. Save if good.") or "At blocks? Mark facing before jump.")
+  local direction=math.abs(turn)<.24 and "Ahead" or (turn>0 and "Left " or "Right ")..math.floor(math.abs(math.deg(turn))+.5).." deg"
+  if not approach then text=direction.."  /  Graveyard exit"
+  elseif toGate then text=string.format("%s  /  Gate %.1f yd",direction,d)
+  elseif not j then
+   if d<12 or (candidate and candidate.manual) then
+    nav:SetText(candidate and candidate.manual and "Marked   /   Jump along the seam" or "Higher block   /   Mark your facing")
     return
    end
-   text=approach and string.format("Blocks ~%.0f yd (bearing)",d) or "Graveyard exit"
+   text=string.format("%s  /  Blocks ~%.0f yd",direction,d)
   elseif d<15 then
    if not precise(p) or math.abs((p.z or 0)-(j.z or 0))>5 then nav:SetText("Check height or wait for a better fix.") return end
    turn=wrap(j.f-p.f)
-   local along=-dx*math.sin(j.f)-dy*math.cos(j.f)
-   local side=dx*math.cos(j.f)-dy*math.sin(j.f)
+   local along=-dx*math.sin(p.f)-dy*math.cos(p.f)
+   local side=dx*math.cos(p.f)-dy*math.sin(p.f)
    text=string.format("%s %.1f yd   %s %.1f yd\n%s %.0f deg   +/- %.1f yd",
       along>=0 and "Fwd" or "Back",math.abs(along),side>=0 and "Right" or "Left",math.abs(side),
       turn>=0 and "Turn L" or "Turn R",math.abs(math.deg(turn)),p.err+j.err)
-  else text=string.format("Saved takeoff  %.1f yd",d) end
+  else text=string.format("%s  /  Takeoff %.1f yd",direction,d) end
  elseif d<5 and #paths[step]<=2 then
   nav:SetText("At boss area") return
  end
@@ -1267,6 +1390,23 @@ local function guide(p)
   else text=string.format("%s     /     %.1f yd ahead",steer,d) end
  end
  nav:SetText(text)
+end
+local function trackWall(p)
+ if step==4 then
+  local falling=IsFalling()
+  if not falling then recordApproach(p,false) end
+  if falling and last and last.mount then wall.departed=GetTime() end
+  if wall.departed and GetTime()-wall.departed>1.5 then wall.departed=nil end
+  if not wall.crossing and not wall.confirmed and falling and not air and precise(last) and nearBlocks(last) and last.mount and (not candidate or not candidate.manual or GetTime()-candidate.at>120) then
+   candidate=last
+   save:SetText("Save *")
+  end
+  if not wall.confirmed and candidate and not p.mount and last and last.mount and (air or falling or wall.departed) and GetTime()-candidate.at<120 and distance(p,candidate)<22 then
+   wall.crossing=true
+  end
+  air=falling
+  if not falling then last=p end
+ end
 end
 local function update(_,dt)
  elapsed=elapsed+dt
@@ -1306,19 +1446,11 @@ local function update(_,dt)
    trace[#trace+1]={math.floor(p.x+.5),math.floor(p.y+.5),step}
   end
  end
- if step==4 then
-  local falling=IsFalling()
-  if falling and not air and precise(last) and nearBlocks(last) and last.mount and (not candidate or not candidate.manual or GetTime()-candidate.at>120) then
-   candidate=last
-   save:SetText("Save *")
-  end
-  air=falling
-  if not falling then last=p end
- end
+ trackWall(p)
  guide(p)
 end
 local function stop()
- if panel then panel:Hide() end
+ if panel then resetWall() panel.routeStage=nil panel:Hide() end
  frame:SetScript("OnUpdate",nil)
  if owned and DungeonNavLocator and DungeonNavLocator.IsRunning() and select(8,GetInstanceInfo())==209 and not (DungeonNavDB and DungeonNavDB.overlay and DungeonNavDB.overlay.on) then DungeonNavLocator.Stop() end
  if live then

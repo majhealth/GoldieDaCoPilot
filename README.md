@@ -1,8 +1,8 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.19 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.20 targets interface 16001. The route takes the wall jump and skips the pyramid event.
 
-[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.19/ZulFarrakSolo-0.1.0-beta.19.zip)
+[Wiki](https://github.com/majhealth/ZF-Solo-Farm/wiki) · [Guide](docs/Home.md) · [Rogue testing](docs/Rogue-testing.md) · [Beta ZIP](https://github.com/majhealth/ZF-Solo-Farm/releases/download/v0.1.0-beta.20/ZulFarrakSolo-0.1.0-beta.20.zip)
 
 ## Install
 

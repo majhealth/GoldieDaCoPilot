@@ -1,8 +1,8 @@
-# Profile validation for 0.1.0-beta.19
+# Profile validation for 0.1.0-beta.20
 
 **28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 7,585 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
 
-Main.lua SHA-256 `ab097fdc82411f5b0ada90e2c43d0e6bef055cf77b8eb963e479eb420fec84a5`
+Main.lua SHA-256 `7ddea9ea9fbd31079160bf188c1d48263ece935991878e8f99464b38716a519d`
 
 | Profile | Offline | Checks | Live | Next in-game check |
 |---|---|---:|---|---|
@@ -79,3 +79,7 @@ All 28 synthetic profiles check spell order, missing spells, guarded key length,
 ## Beta 19 route
 
 Checked all nine stages across 28 simulated profiles. Balance keeps the scheduled HoT, selects Wrath-heavy stages and retains terrace Starfire. Checked the live-target boss cue, ward priority and restored general route notes. No live combat or exact jump calibration was performed on this build.
+
+## Beta 20 navigation
+
+Simulated a pinned gate, measured approach and mounted launch, dismount, landing confirmation, post-landing cue, return via a saved track, current-facing correction, retry and discontinuous position data. Actual terrain, locator accuracy and dismount timing remain unverified on a live character.

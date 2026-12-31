@@ -6,6 +6,15 @@ Open **Class and key** out of combat. Choose a free letter, digit or F1–F12. E
 
 Warnings recommend actions by health, mana and cast progress. They cannot automatically change the next combat action based on health. The macros guard channels and do not issue stopcasting. An emergency prompt does not interrupt an existing cast. Verify your selected abilities and their cooldowns. Check your specialization with /zfsflow. With hostile mouseover on, a living hostile mouseover takes precedence in combat. Hover the ward to Moonfire it without changing your target. Corpses do not match. Move the cursor clear of enemies and controls for your normal sequence. Use the visual editor for spec plans. A profile does not guarantee a solo clear.
 
+## Learning the wall skip
+
+1. [Approach](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=177s) — mount after the graveyard. Ride past the scarabs to the barred gate. On stage 4, click **Pin gate** beside the gate to start recording. Turn right past the large pot into the slot between the blocks and rock.
+2. [Line up](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=202s) — climb the tilted carved slab onto the higher block. Face along the narrow seam with masonry on the left and rock on the right. Click **Mark** at the launch point. The earlier attempts in the recording return to the blocks.
+3. [Cross](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=204s) — ride off the lip with a jump. Dismount in the seam, then hop onto the flat wall. A detected dismount hides the return bearing. If you fall back, use **Retry**. This clears the pending attempt only. Pin the gate again for a fresh recording.
+4. [On top](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=209s) — click **Landed** while stationary on the flat wall. This confirms an initial takeoff or a newly pinned and marked approach. **Save** explicitly replaces an existing takeoff. Remount and drop through the opening between pillars. Ride past the jars to the two Shadowhunters. Keep the pyramid inactive.
+
+The saved approach appears after returning to the gate on a later run. The ribbon follows recorded positions until close alignment takes over. Forward and sideways offsets use your current facing. The turn angle targets your saved facing. If a track is sparse, interrupted or too far away the guide uses bearings. The first run has no measured gate location. A crossing prompt is not proof of a successful landing. During stage 4 the ledger remains available via **/zfsbags**.
+
 ## Balance route in Steady and Guard
 
 Based on sampled frames and the description of [Steynn’s Forever run](https://www.youtube.com/watch?v=oU_XcqlYT1o). The demonstration uses 33/0/18. No talent changes are required. The sequence is an adaptation with scheduled sustain. The recording does not establish an exact spell queue or world coordinates.

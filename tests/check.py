@@ -148,7 +148,45 @@ nextBtn.handlers.OnClick()
 assert(step==5 and db.jump)
 stage(4)
 guide({x=914,y=1663,err=1,age=.1,f=0,at=100})
-print("Passed all 9 stages, drag, reset, saved jump, approach guidance")
+resetWall()
+local actual=pos
+local function point(x,y,face)
+ return {x=x,y=y,z=5,f=face or 0,age=.05,err=.25,at=100,mount=true}
+end
+local here=point(950,1662)
+pos=function()return here end
+gateOrRetry()
+recordApproach(point(938,1662))
+recordApproach(point(926,1664))
+here=point(912,1662)
+capture()
+assert(wall.markedPath and #wall.markedPath==8)
+here.mount=true trackWall(here)
+local flight=point(912,1656)
+function IsFalling()return true end
+trackWall(flight)
+flight.mount=false trackWall(flight)
+assert(wall.crossing and candidate.manual)
+function IsFalling()return false end
+guide(point(912,1650))
+assert(nav.txt:find("Confirm landing"))
+confirm()
+here=point(910,1640)
+nextBtn.handlers.OnClick()
+assert(step==5 and db.jumpGate.x==950 and db.jumpApproach[7]==912)
+guide(here) assert(nav.txt:find("opening"))
+guide(point(950,1640)) assert(not wall.landing)
+stage(4)
+guide(point(974,1662)) assert(nav.txt:find("Gate"))
+guide(point(950,1662)) assert(nav.txt:find("Saved path"))
+guide(point(912,1662)) assert(wall.phase=="launch")
+guide(point(914,1662,math.pi/2)) assert(nav.txt:find("Fwd 1.0") and nav.txt:find("Turn R 90"))
+wall.crossing=true guide(point(910,1640))
+gateOrRetry()
+assert(not wall.crossing and not candidate and db.jump.x==912 and db.jumpApproach)
+wall.track={950,1662} recordApproach(point(910,1662)) assert(not wall.track)
+pos=actual
+print("Passed all 9 stages, gate replay, dismount, retry, turn and gap rejection")
 """)
 L.execute("""local now=0
 function time() return now end
