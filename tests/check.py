@@ -190,6 +190,12 @@ do
  pct=.35 tick() assert(alerts.heal.frame.opacity==0 and alerts.rescue.frame.opacity==1)
  pct=.56 tick() assert(alerts.heal.frame.opacity==0 and alerts.rescue.frame.opacity==0)
  pct=.55 tick() assert(alerts.heal.frame.opacity==1)
+ function UnitExists(u) return u=="boss1" end
+ pct=.74 tick() assert(alerts.add.frame.opacity==1 and alerts.final.frame.opacity==0)
+ pct=.25 tick() assert(alerts.add.frame.opacity==0 and alerts.final.frame.opacity==1)
+ pct=.12 tick() assert(alerts.final.frame.opacity==1)
+ pct=0 tick() assert(alerts.final.frame.opacity==0)
+ UnitExists=exists
  C_CurveUtil=nil UnitHealthPercent=nil
 end
 UnitHealth=oldHP panel.balance=false C_SpecializationInfo=nil
@@ -200,6 +206,15 @@ assert(not alerts.completed and not alerts.box.visible)
 onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,1)
 assert(alerts.completed==1)
 alerts.completed=nil DBMWarning1Updater=nil
+onCast(nil,"ENCOUNTER_START",595,"Antu'sul",1,5)
+alerts.opening=GetTime()-10
+onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","softenemy",nil,hidden)
+tick() assert(alerts.text.txt==hidden and alerts.title.txt=="Enemy ability")
+onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","boss1",nil,11894)
+tick() assert(alerts.title.txt=="Switch to the servant")
+onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)
+stage(2) onCast(nil,"ENCOUNTER_END",596,"Theka the Martyr",1,5,1)
+assert(alerts.completed==2) alerts.completed=nil stage(1)
 onCast(nil,"UNIT_SPELLCAST_STOP","nameplate9",nil,hidden)
 tick() assert(not alerts.box.visible)
 issecretvalue=nil

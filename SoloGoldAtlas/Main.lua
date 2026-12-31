@@ -1227,6 +1227,8 @@ end
 local function enabled()
  return live and db and db.alerts~=false and InCombatLockdown() and not IsInGroup() and select(8,GetInstanceInfo())==209
 end
+-- Map 209 encounter IDs. The chief event does not confirm a separate Ruuzlu kill.
+local encounterStage={[595]=1,[596]=2,[597]=3,[600]=6,[593]=7,[594]=8}
 local function onCast(_,event,unit,guid,id,difficultySize,success)
  if event=="CHAT_MSG_MONSTER_YELL" then
   if alerts.opening and enabled() and GetTime()-alerts.opening>8 then
@@ -1237,11 +1239,11 @@ local function onCast(_,event,unit,guid,id,difficultySize,success)
  end
  if event=="ENCOUNTER_START" or event=="ENCOUNTER_END" then
   if not live or select(8,GetInstanceInfo())~=209 then return end
-  alerts.opening=nil alerts.checkpoint=nil alerts.events.servants=nil
+  alerts.nextInstant=nil alerts.opening=nil alerts.checkpoint=nil alerts.events.servants=nil
   if event=="ENCOUNTER_START" then
    if readable(unit)==595 then alerts.opening=GetTime() end
   else
-   if readable(success)==1 and step~=4 and step<9 and (readable(guid)==steps[step][1] or (step==1 and readable(unit)==595)) then
+   if readable(success)==1 and step~=4 and step<9 and (readable(guid)==steps[step][1] or encounterStage[readable(unit)]==step) then
     alerts.completed=step
    end
    clearAlert()
@@ -1249,21 +1251,31 @@ local function onCast(_,event,unit,guid,id,difficultySize,success)
   return
  end
  if not enabled() or not readable(unit) or
-  (unit~="target" and not unit:match("^nameplate%d+$") and not unit:match("^boss%d+$")) then return end
+  (unit~="target" and unit~="softenemy" and not unit:match("^nameplate%d+$") and not unit:match("^boss%d+$")) then return end
  alerts.next=0
  local now=GetTime()
+ local previous=alerts.events[unit]
  alerts.events[unit]=nil
  if event~="UNIT_SPELLCAST_START" and event~="UNIT_SPELLCAST_SUCCEEDED" and event~="UNIT_SPELLCAST_CHANNEL_START" then return end
  if UnitIsFriend and readable(UnitIsFriend("player",unit)) then return end
  local spell=readable(id)
- local name=({[4971]="Healing Ward",[8376]="Earthgrab Totem",[11895]="Healing Wave of Antu'sul",[11894]="Servant of Antu'sul",[8264]="Lava Spout Totem",[11899]="Healing Ward",[17843]="Flash Heal"})[spell]
+ local name=({[4971]="Healing Ward",[8376]="Earthgrab Totem",[15982]="Healing Wave",[11895]="Healing Wave of Antu'sul",[11894]="Servant of Antu'sul",[8264]="Lava Spout Totem",[11899]="Healing Ward",[17843]="Flash Heal"})[spell]
  local display
  if not name and C_Spell and C_Spell.GetSpellName then
   local ok,text=pcall(C_Spell.GetSpellName,id)
   if ok then display=text name=readable(text) end
  end
  if event=="UNIT_SPELLCAST_SUCCEEDED" then
-  if hazards[name] then alerts.events[name]={hazards[name],now+3} end
+  if spell==11894 then
+   alerts.events.servants={{101,"Switch to the servant","Kill healing wards first  •  Watch for Petrify","red"},now+5}
+  elseif hazards[name] then
+   alerts.events[name]={hazards[name],now+3}
+  elseif alerts.opening and not spell and not name and issecretvalue and issecretvalue(display)
+    and not previous and now>=(alerts.nextInstant or 0) then
+   -- Pass the client label straight to a FontString. Never infer a hidden spell ID.
+   alerts.nextInstant=now+1.25
+   alerts.events.instant={{61,"Enemy ability","Check the nameplates",nil,display},now+1.65}
+  end
   return
  end
  local cue=castCue(name,false)
@@ -1312,7 +1324,8 @@ function alerts.healthLayer()
   alerts.layer=layer
   alerts.heal=band(0,"Heal now  •  Regrowth",1,.78,.24,{0,0,.35001,1,.55001,0})
   alerts.rescue=band(0,"Emergency  •  Barkskin + Regrowth",1,.37,.3,{0,0,.00001,1,.35001,0})
-  alerts.add=band(36,"Check for a servant  •  Switch if up",1,.77,.28,{0,0,.00001,1,.15001,0,.19,1,.25001,0,.68,1,.75001,0})
+  alerts.add=band(36,"Check for a servant  •  Switch if up",1,.77,.28,{0,0,.68,1,.75001,0})
+  alerts.final=band(36,"25%  •  Watch for a second servant",1,.47,.28,{0,0,.00001,1,.25001,0})
  end
  alerts.layer:Show()
  local function paint(band,unit)
@@ -1323,8 +1336,9 @@ function alerts.healthLayer()
  else
   alerts.heal.frame:SetAlpha(0) alerts.rescue.frame:SetAlpha(0)
  end
- if readable(UnitExists("boss1")) then paint(alerts.add,"boss1")
- else alerts.add.frame:SetAlpha(0) end
+ if readable(UnitExists("boss1")) then
+  paint(alerts.add,"boss1") paint(alerts.final,"boss1")
+ else alerts.add.frame:SetAlpha(0) alerts.final.frame:SetAlpha(0) end
 end
 function alerts.sustain(offer)
  if not panel.balance or readable(UnitIsDeadOrGhost("player")) then return end
@@ -1354,7 +1368,7 @@ local function encounter()
  alerts.next=now+.15
  local best
  local function offer(v)
-  if v and v[1]==60 then
+  if v and (v[1]==60 or v[1]==61) then
    local f=_G.DBMWarning1Updater
    if f and f.IsShown and readable(f:IsShown()) then return end
   end
@@ -1380,7 +1394,9 @@ local function encounter()
     local n=pct<=15 and 3 or pct<=25 and 2 or pct<=75 and 1 or 0
     if n>(alerts.checkpoint or 0) then
      alerts.checkpoint=n
-     alerts.events.servants={{79,"Check for servants","Kill active servants before attacking the boss","red"},now+6}
+     local cue=n==1 and {79,"Check for servants","Kill active servants before attacking the boss","red"}
+      or {100,"Check for servants","Another can follow the 25% summon by ~6s","red"}
+     alerts.events.servants={cue,now+6}
     end
    end
   end
@@ -1492,7 +1508,7 @@ local function guide(p)
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
  if step~=4 and InCombatLockdown() then
   if alerts.opening and db.alerts~=false then
-   nav:SetText("Servants at 75% and 25%   /   Watch below 15%")
+   nav:SetText("75% + 25% servants   /   25% may repeat in ~6s")
   else nav:SetText("In combat    /    Guidance resumes after combat") end
   return
  end

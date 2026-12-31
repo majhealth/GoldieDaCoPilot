@@ -1,3 +1,11 @@
+# Solo Gold Atlas 0.2.0-beta.10
+
+- Include soft targets and instant enemy ability labels during Antu'sul. Announce readable minion summons directly and match ZF encounter completions by ID.
+
+# Solo Gold Atlas 0.2.0-beta.9
+
+- Warn about a possible extra servant roughly six seconds after the 25% summon.
+
 # Solo Gold Atlas 0.2.0-beta.8
 
 - Add separate health warnings using the game's display curves and a servant check after mid-fight yells.
