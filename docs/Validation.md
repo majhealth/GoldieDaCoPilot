@@ -1,14 +1,14 @@
-# Profile validation for 0.1.0-beta.33
+# Profile validation for 0.1.0-beta.34
 
-**28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 9,227 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
+**28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 9,230 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
 
-Balance self-cast drill outside combat on Ellesmere passed with the revised button. Sword click cast Rejuvenation, Backtick entered Moonkin, Shift + Backtick cast Regrowth and the sword returned to Moonkin. The opener also produced a cooldown warning. In beta.29, a three-enemy entrance pull confirmed replacement after both deaths, both DoTs on each successive target, ten Starfires, five Rejuvenations and five form returns. Three mana failures prompted the beta.30 changes. Beta.31 number mode cleared a Blood Drinker, Witch Doctor and Shadowcaster. The guide tracked four through one, including a summoned unit. Hurricane and self-Rejuvenation worked. Regrowth only landed before combat and Moonkin failed twice before mana recovery. Beta.33 adds direct Regrowth on 2 and separate request and success prompts. The updated heal, 45% warning and boss ward priority still need live checks.
+Balance self-cast drill outside combat on Ellesmere passed with the revised button. Sword click cast Rejuvenation, Backtick entered Moonkin, Shift + Backtick cast Regrowth and the sword returned to Moonkin. The opener also produced a cooldown warning. In beta.29, a three-enemy entrance pull confirmed replacement after both deaths, both DoTs on each successive target, ten Starfires, five Rejuvenations and five form returns. Three mana failures prompted the beta.30 changes. Beta.31 number mode cleared a Blood Drinker, Witch Doctor and Shadowcaster. The guide tracked four through one, including a summoned unit. Hurricane and self-Rejuvenation worked. Regrowth only landed before combat and Moonkin failed twice before mana recovery. Beta.33 adds direct Regrowth on 2 and separate request and success prompts. Beta.34 restarts DoTs on target swaps in numbered Steady Balance entrance pulls. Verify time to kill, healing gaps and mana use against the prior build. The updated heal, 45% warning and boss ward priority still need live checks.
 
-Main.lua SHA-256 `73323fd98d0511a66836fbdc1b866568fa1def823a1b3cc5595689450aff770e`
+Main.lua SHA-256 `03804fdea4a293a6062e91b1d78ace67e4008091a94f18aa2b38169162254553`
 
 | Profile | Offline | Checks | Live | Next in-game check |
 |---|---|---:|---|---|
-| Druid Balance | PASS | 373 | PENDING | Check Eclipse charges, interrupted Starfire and returning to Moonkin once Regrowth ticks. |
+| Druid Balance | PASS | 376 | PENDING | Check Eclipse charges, interrupted Starfire and returning to Moonkin once Regrowth ticks. |
 | Druid Restoration | PASS | 352 | PENDING | Check HoT expiry, mana cost and staying in caster form after Rescue. |
 | Druid Feral Cat | PASS | 331 | PENDING | Miss a builder, change target and check energy, combo points and re-entry after healing. |
 | Druid Feral Bear | PASS | 342 | PENDING | Check the Bear selection after a respec and rage available for Frenzied Regeneration. |

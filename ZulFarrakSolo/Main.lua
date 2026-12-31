@@ -2784,6 +2784,18 @@ do
      #steps==6 and steps[6]=="Wrath" and trained("Wrath") then
    extend(8,"Wrath")
   end
+  -- Numbered entrance pulls have a separate rescue key. Reopen on a
+  -- fresh target instead of carrying a nearly due form change across kills.
+  local trash=opts.numbers and class=="DRUID" and selected==1 and mode=="steady"
+   and ZFSoloGuide and ZFSoloGuide.routeStage==1 and not ZFSoloGuide.cavePull
+   and form and heal and trained("Moonfire") and trained("Wrath") and trained("Starfire")
+  if trash then
+   steps={"Moonfire"}
+   if trained("Insect Swarm") then steps[#steps+1]="Insect Swarm" end
+   for i=1,2 do
+    for _,spell in ipairs({"Wrath","Wrath","Starfire","Starfire"}) do steps[#steps+1]=spell end
+   end
+  end
   if heal and not trained(heal) then why="Heal not learned" heal=nil end
   if heal and class~="WARLOCK" and not enabled("autoSelfCast") then why="Check Auto Self Cast" heal=nil end
   if heal then
@@ -2806,7 +2818,7 @@ do
   if steps[1]=="Heroic Strike" then return end
   if cave=="Blade Flurry" and mode=="guard" and selected==1 and #steps==6 and steps[5]=="Sinister Strike" then table.remove(steps,5) end
   local list=table.concat(steps,",")
-  local reset=(combo or not heal) and "6/target/combat" or "15/combat"
+  local reset=trash and "target/combat" or (combo or not heal) and "6/target/combat" or "15/combat"
   add("/castsequence [harm,nodead] reset="..reset.." "..list)
   local macro=table.concat(rows,"\n")
   local canHover=class=="DRUID" and selected<=2 and trained("Moonfire")

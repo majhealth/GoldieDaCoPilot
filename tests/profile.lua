@@ -589,6 +589,14 @@ do
  check(boundKeys["1"]=="ZFSoloKeyTile1" and boundKeys["2"]==rescueBefore and not boundKeys["SHIFT-F6"],"number rotation and rescue")
  check(not tile(5) or not tile(5):IsShown() or boundKeys["3"]=="ZFSoloKeyTile5","number area")
  if cls=="DRUID" and index<=2 then
+  if index==1 then
+   ZFSoloGuide.routeStage=1 ZFSoloGuide.cavePull=false refresh()
+   check(has(damage(),"reset=target/combat Moonfire,Insect Swarm,Wrath,Wrath,Starfire,Starfire,Wrath,Wrath,Starfire,Starfire,Rejuvenation") and #tile(1).attr.zffight<=255,"number trash DoT reset "..damage())
+   blocked["Insect Swarm"]=true refresh() check(has(damage(),"target/combat Moonfire,Wrath") and not has(damage(),"Insect Swarm"),"optional DoT")
+   blocked["Insect Swarm"]=nil ZFSoloGuide.cavePull=true refresh()
+   check(has(damage(),"Hurricane,null") and has(damage(),"15/combat"),"cave sustain preserved")
+   ZFSoloGuide.routeStage=nil ZFSoloGuide.cavePull=false refresh()
+  end
   check(has(ZFSoloSHIFTKey.attr.macrotext,"/cast [@player] Regrowth"),"direct number heal")
   combat=true ZFSoloSHIFTKey.scripts.PreClick() tick(80,100)
   check(showing("Regrowth requested"),"missing key acknowledgement")
