@@ -3049,6 +3049,7 @@ do
   self.enabled=cycle~=nil
   self.SHIFT,self.CTRL,self.untilTime,self.used=nil,nil,nil,nil
   self.curves={}
+  self.manaChecked,self.manaCurve=nil,nil
   if not self.enabled then return end
   local spell,body=self:plan()
   self.spell=spell
@@ -3124,9 +3125,48 @@ do
   end
   t:Show()
  end
+ -- Keep this advisory independent of the health alert and secure bindings.
+ function SOS:manaWarning()
+  if class~="DRUID" or selected>2 or not self.shift or not self.banner then return end
+  if not self.manaChecked then
+   local max=plain(UnitPowerMax("player",0))
+   if not max or max<=0 then return end
+   local reg=trained("Regrowth") and spellCost("Regrowth",0)
+   local hot=trained("Rejuvenation") and spellCost("Rejuvenation",0)
+   local a=costsNow()
+   if not reg or not hot or not a.known then return end
+   self.manaLimit=math.min(.65,math.max(opts.mp/100,(reg+hot+a.shift+a.peak)/max))
+   self.manaChecked=true
+  end
+  local t=self.lines[7]
+  if not t then
+   t=self.banner:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
+   t:SetPoint("CENTER",self.banner,"CENTER",0,-30)
+   t:SetShadowOffset(1,-2)
+   t:SetText("Low mana   /   Check mana recovery before shifting")
+   t:Hide()
+   self.lines[7]=t
+  end
+  if UnitPowerPercent and C_CurveUtil and C_CurveUtil.CreateColorCurve then
+   if not self.manaCurve then
+    local c=C_CurveUtil.CreateColorCurve()
+    c:SetType(Enum.LuaCurveType.Step)
+    c:AddPoint(0,CreateColor(.5,.85,1,1))
+    c:AddPoint(self.manaLimit+.000001,CreateColor(1,1,1,0))
+    self.manaCurve=c
+   end
+   t:SetTextColor(UnitPowerPercent("player",0,true,self.manaCurve):GetRGBA())
+  else
+   local current=plain(UnitPower("player",0))
+   if not current or current>self.manaLimit*plain(UnitPowerMax("player",0)) then return end
+   t:SetTextColor(.5,.85,1,1)
+  end
+  t:Show()
+ end
  function SOS:refresh()
   self:hide()
   if not self.enabled or not InCombatLockdown() or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return end
+  pcall(self.manaWarning,self)
   if self.ctrl and self.CTRL and not self.used and GetTime()-self.CTRL<3 and plain(C_Item.GetItemCount(self.item))<self.count then
    self.used=true self.untilTime=GetTime()+2.5 self.saved=false
   end

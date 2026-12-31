@@ -405,6 +405,8 @@ do
  if cls=="DRUID" and index<=2 then
   combat=true tick(20,100)
   check(showing("SHIFT + F6"),"missing emergency")
+  tick(20,1) check(showing("Low mana") and showing("SHIFT + F6"),"mana and rescue coexist")
+  tick(20,100) check(not showing("Low mana"),"mana warning cleared")
   ZFSoloSHIFTKey.scripts.PreClick()
   tick(95,100) check(not showing("Resume rotation"),"failed cast confirmed")
   for id,s in ipairs(book) do if s=="Regrowth" then ZFSoloRescueEvents.scripts.OnEvent(nil,nil,"player",nil,id) break end end
