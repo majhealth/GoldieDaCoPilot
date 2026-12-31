@@ -324,6 +324,20 @@ do
  local heal=expected and expected[index]
  prefs.sequence=nil refresh()
  local steady=damage()
+ for route=1,9 do
+  ZFSoloGuide.routeStage=route refresh()
+  if cls=="DRUID" and index==1 then
+   local quick=route==1 or route==2 or route==3 or route==8
+   check(has(damage(),"Starfire")~=quick and has(damage(),"Wrath") and has(damage(),"Rejuvenation"),"route "..route)
+   if route==1 then
+    ZFSoloGuide.onAntu=true
+    check(has(ZFSoloGuide.packCue(4,3,false),"Boss"),"boss focus")
+    check(has(ZFSoloGuide.packCue(4,3,true),"priority"),"healing ward")
+    ZFSoloGuide.onAntu=false
+   end
+  else check(damage()==steady,"Balance routing leaked") end
+ end
+ ZFSoloGuide.routeStage=nil refresh()
  -- The emergency builder must work with both full and partial spellbooks.
  do
   local additions={

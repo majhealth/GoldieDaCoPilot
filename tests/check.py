@@ -122,6 +122,12 @@ function UnitHealth()return 80 end
 stage(1) encounter(1) assert(headline.txt=="Destroy the healing ward")
 spell="Healing Wave" encounter(1) assert(headline.txt==spell)
 spell=nil enemy=nil
+panel.moonRoute=true
+stage(4) assert(note.txt:find("seam"))
+stage(8) assert(note.txt:find("water"))
+stage(1) enemy="Antu'sul" encounter(1) assert(panel.onAntu and detail.txt:find("Wrath"))
+enemy="Greater Healing Ward" encounter(1) assert(headline.txt=="Destroy the healing ward")
+panel.moonRoute=false enemy=nil stage(1) assert(note.txt==steps[1][3])
 local units={target="Antu sul",nameplate1="Antu sul",nameplate2="Sul'lithuz Broodling",nameplate3="Sul'lithuz Broodling",nameplate4="dead",nameplate5="idle",nameplate6="other",nameplate7="Greater Healing Ward"}
 function UnitExists(u)return units[u]~=nil end
 function UnitName(u)return units[u] end

@@ -6,6 +6,19 @@ Open **Class and key** out of combat. Choose a free letter, digit or F1–F12. E
 
 Warnings recommend actions by health, mana and cast progress. They cannot automatically change the next combat action based on health. The macros guard channels and do not issue stopcasting. An emergency prompt does not interrupt an existing cast. Verify your selected abilities and their cooldowns. Check your specialization with /zfsflow. With hostile mouseover on, a living hostile mouseover takes precedence in combat. Hover the ward to Moonfire it without changing your target. Corpses do not match. Move the cursor clear of enemies and controls for your normal sequence. Use the visual editor for spec plans. A profile does not guarantee a solo clear.
 
+## Balance route in Steady and Guard
+
+Based on sampled frames and the description of [Steynn’s Forever run](https://www.youtube.com/watch?v=oU_XcqlYT1o). The demonstration uses 33/0/18. No talent changes are required. The sequence is an adaptation with scheduled sustain. The recording does not establish an exact spell queue or world coordinates.
+
+- [0:30 Antu’sul](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=30s) — prepare a burst trinket manually if available. Stay in Moonkin with DoTs on the boss, stack adds and use Wrath. The boss cue requires a readable live target. Healing wards and interrupt alerts still take precedence. Use the AoE tile if the pack becomes dangerous.
+- [1:28 Theka](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=88s) — pass the scarabs and fight near the brazier. [2:09 Zum’rah](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=129s) — use the upper edge overlooking the pots. Check line of sight.
+- [3:05 Wall skip](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=185s) — mount on the carved block, mark before takeoff, jump into the seam and follow the wall to the gap. Save a successful takeoff. Keep the pyramid inactive.
+- [4:25 Terrace pair](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=265s) — clear both guards by the gong before engaging. Burn Ruuzlu then Ukorz. The recommended cycle retains Starfire here. DoT a second target manually if needed.
+- [5:42 Pool](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=342s) — clear Velratha first. Ring the gong, enter the pool and face Gahz’rilla. Use Wrath in the water.
+- At lockout, review bag space and sales. The creator’s hourly estimate includes item value. It is not equivalent to confirmed cash.
+
+The guide updates the sequence outside combat. Check **/zfsseq** after changing stages. Saved custom chains keep their own plan. The following table covers the general route.
+
 | Stage | Priority |
 | --- | --- |
 | 1 Antu'sul | Prepare clear space. Stop heals, break wards, handle servants and broodlings. Keep the living enemy selected while handling a ward. |

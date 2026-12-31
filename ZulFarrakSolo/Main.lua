@@ -959,6 +959,32 @@ local block={x=912,y=1662}
 local function nearBlocks(p)
  return p and (p.x-block.x)^2+(p.y-block.y)^2<70^2
 end
+-- Landmark cues only. A recording cannot establish world coordinates.
+local moonRoute={
+ {"Enter the cave in Moonkin. Prep trinket.\nStack adds on boss. Watch healing wards.",
+  "Stay on Antu'sul","Keep DoTs on the boss and cast Wrath. Use area damage if the pack builds."},
+ {"Travel past the scarabs to the brazier.\nAvoid new pulls. Use Wrath on Theka.",
+  "Fight beside the brazier","Keep casting Wrath through Transform. Avoid nearby scarabs."},
+ {"Stay on the graveyard edge above the pots.\nCast down at Zum'rah. Leave graves shut.",
+  "Hold the upper edge","Check line of sight. Wrath on Zum'rah between wards and heals."},
+ {"Mount on the carved block. Mark takeoff.\nJump into the wall seam. Save on success."},
+ {"Follow the seam to the gap in the wall.\nClear both guards by the gong first.",
+  "Clear guards, then Ruuzlu","DoT both guards manually. Recover fully before engaging the pair."},
+ {"Finish Ukorz on the cleared terrace.\nLoot both. Drop toward the pool.",
+  "Wrath and Starfire","Use Starfire while planted. Recover before the final burst."},
+ {"Clear the patrol from the pool rim.\nFinish Velratha before the gong."},
+ {"Ring the gong with the mallet. Enter pool.\nStay in the water and face Gahz'rilla.",
+  "Fight in the pool","Keep DoTs up and cast Wrath in the water. Heal before Freeze Solid."},
+ {"Exit and reset outside. Check free slots.\nAt lockout, vendor before starting again."}
+}
+local function moonStage()
+ return panel and panel.moonRoute==true and moonRoute[step]
+end
+local function routeNote()
+ if not step or not note then return end
+ local row=moonStage()
+ note:SetText(row and row[1] or steps[step][3])
+end
 local function stage(s)
  step=math.min(9,math.max(1,s))
  if live then run.stage=step end
@@ -969,7 +995,10 @@ local function stage(s)
   elseif i==step then t:SetColorTexture(.28,1,.81,1)
   else t:SetColorTexture(.16,.23,.30,1) end
  end
- note:SetText(steps[step][3])
+ local changed=panel.routeStage~=step
+ panel.routeStage=step
+ routeNote()
+ if changed and panel.moonRoute==true and panel.realign then panel.realign() end
  mark:SetShown(step==4)
  save:SetShown(step==4)
  nextBtn:SetText(step==4 and "Landed" or "Next")
@@ -1013,6 +1042,7 @@ local function button(txt,x,y,w,fn)
 end
 local function build()
  panel=CreateFrame("Frame","ZFSoloGuide",UIParent)
+ panel.updateRouteNote=routeNote
  panel:SetSize(350,354)
  local function syncExtra() if ZFSoloLayout then ZFSoloLayout() end end
  panel:HookScript("OnShow",syncExtra)
@@ -1092,6 +1122,13 @@ local function renderVitals()
 end
 local function packCount()
  local count,brood,unclear=0,0,false
+ panel.onAntu=false
+ if moonStage() and step==1 then
+  pcall(function()
+   local name=UnitName("target")
+   if not (issecretvalue and issecretvalue(name)) and name==steps[1][1] and not UnitIsDeadOrGhost("target") then panel.onAntu=true end
+  end)
+ end
  local function scan(u)
   if not UnitExists(u) or UnitIsDeadOrGhost(u) or not UnitCanAttack("player",u) or not UnitAffectingCombat(u) then return end
   if u~="target" and UnitIsUnit(u,"target") then return end
@@ -1116,12 +1153,20 @@ local function packCount()
 end
 local function observe()
  local score,h,d,advice=0,focus[step][1],focus[step][2],step==2 and tip[2] or tip[3]
+ panel.onAntu=false
+ if moonStage() and step==1 then
+  pcall(function()
+   local name=UnitName("target")
+   if not (issecretvalue and issecretvalue(name)) and name==steps[1][1] and not UnitIsDeadOrGhost("target") then panel.onAntu=true end
+  end)
+ end
  local function scan(u)
   if not UnitExists(u) or UnitIsDeadOrGhost(u) or not UnitCanAttack("player",u) then return end
   if u~="target" and UnitAffectingCombat and not UnitAffectingCombat(u) then return end
   local n=UnitName(u)
   local cast,_,_,_,_,_,_,locked=UnitCastingInfo(u)
   local v=urgent[n]
+  if moonStage() and step==1 and panel.onAntu and (n=="Servant of Antu'sul" or n=="Sul'lithuz Broodling" or n=="Earthgrab Totem") then v=nil end
   if v and score<v[1] then score,h,d=v[1],v[2],v[3] end
   if cast and priority[cast] and score<priority[cast] then
    score=priority[cast]
@@ -1147,7 +1192,8 @@ local function drawTarget()
   headline:SetText(n)
   detail:SetText("Face your target. Check for healing wards.\nKeep the main enemy selected.")
   if not (issecretvalue and issecretvalue(n)) and (n==steps[step][1] or n:find(steps[step][1],1,true)) then
-   detail:SetText(focus[step][2])
+   local row=moonStage()
+   detail:SetText(row and row[3] or focus[step][2])
   end
  end
 end
@@ -1163,7 +1209,8 @@ local function encounter(dt)
  if pulse<=0 then
   pulse=.18
   tag:SetText("IN COMBAT     /     ROUTE  "..step.."  OF  9")
-  headline:SetText(focus[step][1]) detail:SetText(focus[step][2]) nav:SetText(tip[3]) vitals:SetText("")
+  local row=moonStage()
+  headline:SetText(row and row[2] or focus[step][1]) detail:SetText(row and row[3] or focus[step][2]) nav:SetText(step==2 and tip[2] or tip[3]) vitals:SetText("")
   pcall(renderVitals)
   pcall(drawTarget)
   pcall(observe)
@@ -1190,7 +1237,7 @@ local function guide(p)
   if candidate and GetTime()-candidate.at>120 then candidate=nil save:SetText("Save") end
   if not j then
    if (approach and d<12) or candidate then
-    nav:SetText(candidate and "Takeoff captured. Save if good." or "At blocks? Mark facing before jump.")
+    nav:SetText(candidate and (moonStage() and "Follow seam to gap. Save if landed." or "Takeoff captured. Save if good.") or "At blocks? Mark facing before jump.")
     return
    end
    text=approach and string.format("Blocks ~%.0f yd (bearing)",d) or "Graveyard exit"
@@ -1637,7 +1684,7 @@ do
  end
  local plans={
  DRUID={
- {"Balance","Moonkin Form","Moonfire|Insect Swarm|Wrath|Starfire|Starfire|Wrath|Starfire|Starfire",65,30,"Regrowth","Healing Touch","ranged","Eclipse pairs. Use Wrath for short pulls. Keep the cursor clear unless targeting a live ward."},
+ {"Balance","Moonkin Form","Moonfire|Insect Swarm|Wrath|Starfire|Starfire|Wrath|Starfire|Starfire",65,30,"Regrowth","Healing Touch","ranged","Steady: Wrath on Antu, Theka, Zum and Gahz. Starfire on the terrace."},
  {"Restoration","Swiftmend","Moonfire|Wrath|Wrath|Wrath|Wrath",75,40,"Rejuvenation","Regrowth","ranged","Keep mana for healing. Refresh HoTs during movement."},
  {"Feral Cat","Predatory Strikes","Claw|Claw|Claw|Claw|Ferocious Bite",65,35,"Barkskin","Regrowth","melee","Cat Form. Use Shred from behind. Leave form to heal if needed."},
  {"Feral Bear","Frenzied Regeneration","Lacerate|Maul",55,30,"Frenzied Regeneration","Barkskin","melee","Bear Form. Reserve rage for recovery. Swipe only on safe packs."}},
@@ -2097,6 +2144,9 @@ do
   if priority then return false,"Focus priority" end
   if n<2 and ZFSoloGuide and ZFSoloGuide.incomplete then return false,"Check pack" end
   if n<2 then return false,"Single" end
+  if ZFSoloGuide and ZFSoloGuide.moonRoute==true and ZFSoloGuide.routeStage==1 and ZFSoloGuide.onAntu==true and n>=2 then
+   return false,"Boss • stack adds"
+  end
   if not pack then return false,"Focus adds" end
   if n>= (flow.packAt or packLimit(selected)) then
    return true,pack
@@ -2216,8 +2266,9 @@ do
   end
   if class=="DRUID" then
    if selected==1 and trained("Wrath") then
-    -- Keep one Starfire and lengthen the cheap filler portion. No repeated DoTs.
-    local kept=false
+    -- Wrath-heavy stages. Keep Starfire for the terrace pair and general play.
+    local stage=ZFSoloGuide and ZFSoloGuide.routeStage
+    local kept=stage==1 or stage==2 or stage==3 or stage==8
     for i,s in ipairs(steps) do
      if s=="Starfire" then
       if kept then steps[i]="Wrath" end
@@ -2839,7 +2890,10 @@ do
    ZFSoloGuide:HookScript("OnHide",ZFSoloGuide.realign)
   end
   if active then
-   if ZFSoloGuide then ZFSoloGuide.packCue=nil end
+   if ZFSoloGuide then
+    ZFSoloGuide.packCue=nil ZFSoloGuide.moonRoute=false
+    if ZFSoloGuide.updateRouteNote then ZFSoloGuide.updateRouteNote() end
+   end
    active=false
    SOS:hide()
    ClearOverrideBindings(f)
@@ -2865,6 +2919,8 @@ do
   end
   local label={opts.key,"Sustain","Rescue",pot and "Mana" or "Empty","AoE"}
   cycle=sequencePlan()
+  ZFSoloGuide.moonRoute=cycle~=nil and class=="DRUID" and selected==1
+  if ZFSoloGuide.updateRouteNote then ZFSoloGuide.updateRouteNote() end
   local main=cycle and cycle.macro or attacks()
   local lead=cycle and cycle.steps[1] or main:match("reset=6/target/combat ([^,]+)") or main:match("/cast %[[^%]]+%] !?([^\n]+)$") or profile[1]
   local icons={lead,heals[opts.heal],heals[opts.rescue]}

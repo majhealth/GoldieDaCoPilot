@@ -34,7 +34,7 @@ Cooldown checks ignore the short global cooldown. Hidden data can leave a prompt
 
 | Class | What changes from the base recommendations below |
 |---|---|
-| Druid | Balance keeps one trained Starfire and uses cheaper Wraths, then Rejuvenation and a return shift. Restoration uses Rejuvenation after six attacks. Cat schedules Rejuvenation with a trained return form and sufficient attack steps. Bear stays armored in both modes. |
+| Druid | Balance uses Wrath on stages 1–3 and 8 and keeps one trained Starfire elsewhere. Rejuvenation and a return shift follow. See [route details](Route.md). Restoration uses Rejuvenation after six attacks. Cat schedules Rejuvenation with a trained return form and sufficient attack steps. Bear stays armored in both modes. |
 | Rogue | Builds and spends combo points. Guard tries Evasion once per combat when available and shortens the Combat finisher by one builder. |
 | Mage | Uses trained Barrier on prep when enabled. No forced Mana Shield or Ice Block. |
 | Hunter | Keeps the pet and weapon actions of the base build. No forced threat reset or pet heal in the player recovery slot. |
