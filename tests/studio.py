@@ -113,6 +113,7 @@ b.GetAttribute=function(self,k)return self.phase end
 b.returnSpell="Moonkin Form" b.phase="unshifted" b.shiftTexture=2 b.baseTexture=1 b.baseLabel="F6"
 ''' + p[p.index(' local function tint()'):p.index(' local function create(i)')] + '''
 tint() assert(b.txt.value=="Shift" and b.icon.value==2 and tiles[3].bg.red==.76)
+opts.numbers=true b.showShift=false tint() assert(b.txt.value=="1 Form") opts.numbers=nil
 idx=2 tint() assert(tiles[2].bg.red==.02 and b.bg.red==.035)
 tiles[2].baseLabel="Sustain"
 mockHot="Regrowth" remaining=7

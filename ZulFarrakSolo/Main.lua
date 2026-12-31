@@ -3250,7 +3250,8 @@ do
    else
     lines[1]="/stopattack\n/cancelform [form]"
     add("Nature's Swiftness")
-    if trained("Regrowth") then heals("Regrowth","Rejuvenation","Regrowth")
+    if self.numbers and trained("Regrowth") then add("Regrowth","[@player] ")
+    elseif trained("Regrowth") then heals("Regrowth","Rejuvenation","Regrowth")
     else heals("Healing Touch","Rejuvenation") end
    end
   elseif class=="SHAMAN" then
@@ -3314,7 +3315,7 @@ do
   end
   b:SetAttribute("*macrotext*",guarded(body))
   b:SetAttribute("macrotext",guarded(body))
-  if free then SetOverrideBindingClick(f,false,chord,name,"LeftButton") end
+  if free then SetOverrideBindingClick(f,chord=="2",chord,name,"LeftButton") end
   return true
  end
  function SOS:hide()
@@ -3347,6 +3348,7 @@ do
     if not active or not self.enabled or not self.SHIFT or GetTime()-self.SHIFT>6 or not plain(id) then return end
     local ok,name=pcall(C_Spell.GetSpellName,id)
     if ok and plain(name) and self.names[name] then
+     if self.numbers and self.names.Regrowth and name~="Regrowth" then return end
      self.escape=name=="Vanish" or name=="Feign Death"
      if name=="Ice Block" then self.blockedUntil=GetTime()+10 end
      self.untilTime=GetTime()+5 self.saved=true
@@ -3455,6 +3457,7 @@ do
    if duration and duration<=1.6 then hint="Low mana   /   Use Innervate"
    elseif not duration then hint="Low mana   /   Check Innervate" end
   end
+  if self.numbers and tiles[1].showShift then hint="Low mana   /   Recover mana before 1 Form" end
   t:SetText(hint)
   if UnitPowerPercent and C_CurveUtil and C_CurveUtil.CreateColorCurve then
    if not self.manaCurve then
@@ -3494,6 +3497,10 @@ do
   local item=self.ctrl and not self.used and not (good and locked)
   local limit=self.limit
   local done=self.untilTime and GetTime()<self.untilTime
+  if self.numbers and self.names.Regrowth and self.SHIFT and not done and GetTime()-self.SHIFT<4 then
+   self:line(10,"2    /    Regrowth requested • Stand still and tap until cast",0,100,1,.76,.34)
+   return
+  end
   if self.escape and done then
    self:line(4,"Disengage   /   Hold attacks",0,100,.4,1,.93)
    return
@@ -3512,7 +3519,7 @@ do
    self:line(2,"CTRL + "..(self.numbers and opts.key or self:key()).."    /    "..self.itemName..hint,ready and limit or 0,high,1,.78,.23)
   end
   if done or (self.shift and not ready and self.SHIFT and GetTime()-self.SHIFT<6) then
-   self:line(3,self:key().."    /    Resume rotation",high,100,.32,1,.78)
+   self:line(3,(self.numbers and self.saved and self.names.Regrowth and "Regrowth landed   /   1  Resume rotation" or self:key().."    /    Resume rotation"),high,100,.32,1,.78)
   elseif ZFSoloGuide and type(ZFSoloGuide.wardSeen)=="string" then
    local name=ZFSoloGuide.wardSeen
    local armed=(name=="Greater Healing Ward" and ZFSoloGuide.targetLabel=="Ward > Servant") or (name=="Ward of Zum'rah" and ZFSoloGuide.targetLabel==name)
@@ -3551,7 +3558,7 @@ do
   if hit and (hit.showShift~=shift or hit.preWait~=wait) then
    hit.preWait=wait
    hit.showShift=shift
-   hit.txt:SetText(wait and "Wait" or shift and "Shift" or hit.baseLabel)
+   hit.txt:SetText(wait and "Wait" or shift and (opts.numbers and "1 Form" or "Shift") or hit.baseLabel)
    hit.icon:SetTexture(shift and hit.shiftTexture or hit.baseTexture)
    hit.hint=wait and ("Suggested starting mana   /   "..wait) or shift and ((opts.numbers and "1" or opts.key).."   /   "..(cycle and cycle.back and "Regrowth then " or "")..hit.returnSpell) or hit.baseHint
   end
@@ -3648,6 +3655,10 @@ do
   ZFSoloGuide.packCue=function(n,brood,urgent)
    local cue
    packNow,cue=packCue(n,brood,urgent)
+   if packNow then
+    local ok,cooling=pcall(SOS.cool,SOS,false,pack)
+    if ok and cooling then packNow=false return "AoE cooldown" end
+   end
    return cue
   end
   local label={SOS:key(),"Sustain","Rescue",pot and "Mana" or "Empty","AoE"}
@@ -3677,7 +3688,7 @@ do
     local price=spellCost(icons[i],0)
     b.hint=b.hint..(price and "  •  "..price.." mana" or "").."  /  Leaves form even if short"
    end
-   if i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action")..(cycle and (cycle.cave and "   /   First combat "..opts.key.." or click" or "   /   Click") or "   /   Hover + "..opts.key) end
+   if i==5 and SOS.numbers then b.hint="3   /   "..pack..(ground[pack] and "   /   At your feet" or "") elseif i==5 then b.hint=pack..(ground[pack] and "   /   At your feet" or "   /   Pack action")..(cycle and (cycle.cave and "   /   First combat "..opts.key.." or click" or "   /   Click") or "   /   Hover + "..opts.key) end
    if i==2 or i==3 then
     if not b.message then
      b.message=b:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
@@ -3744,8 +3755,8 @@ do
   end
   tiles[1]:SetAttribute("type","macro")
   if SOS.numbers then
-   SetOverrideBindingClick(f,false,"1","ZFSoloKeyTile1","LeftButton")
-   if pack then SetOverrideBindingClick(f,false,"3","ZFSoloKeyTile5","LeftButton") end
+   SetOverrideBindingClick(f,true,"1","ZFSoloKeyTile1","LeftButton")
+   if pack then SetOverrideBindingClick(f,true,"3","ZFSoloKeyTile5","LeftButton") end
   elseif isFree(opts.key) then SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton") end
   active=true
   tint()

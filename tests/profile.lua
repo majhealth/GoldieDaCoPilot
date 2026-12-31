@@ -588,6 +588,13 @@ do
  SlashCmdList.ZFSOLO123("on")
  check(boundKeys["1"]=="ZFSoloKeyTile1" and boundKeys["2"]==rescueBefore and not boundKeys["SHIFT-F6"],"number rotation and rescue")
  check(not tile(5) or not tile(5):IsShown() or boundKeys["3"]=="ZFSoloKeyTile5","number area")
+ if cls=="DRUID" and index<=2 then
+  check(has(ZFSoloSHIFTKey.attr.macrotext,"/cast [@player] Regrowth"),"direct number heal")
+  combat=true ZFSoloSHIFTKey.scripts.PreClick() tick(80,100)
+  check(showing("Regrowth requested"),"missing key acknowledgement")
+  for id,s in ipairs(book) do if s=="Regrowth" then ZFSoloRescueEvents.scripts.OnEvent(nil,nil,"player",nil,id) break end end
+  tick(80,100) check(showing("Regrowth landed"),"no direct heal confirmation")
+ end
  combat=true SlashCmdList.ZFSOLO123("off") combat=false
  check(boundKeys["1"] and ZFSoloLog.fight.numbers,"combat guard")
  SlashCmdList.ZFSOLO123("off")
