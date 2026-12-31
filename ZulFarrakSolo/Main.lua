@@ -2502,7 +2502,7 @@ do
   end
  end
  local function packLimit(index)
-  return 4
+  return 3
  end
  local function packAction(s)
   if not s then return "/stopmacro" end

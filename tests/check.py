@@ -396,12 +396,12 @@ if pack then
  assert(packCue(5,0,false) and not packCue(1,0,false) and not packCue(5,2,true))
  assert(#guarded(packAction(pack))<=255)
  if name=="DRUID" and i==1 then
-  assert(packCue(4,0,false) and not packCue(3,2,false))
+  assert(packCue(3,0,false) and not packCue(2,1,false))
   assert(packAction(pack)=="/cast [@player] Hurricane")
-  flow.packAt=3 assert(packCue(3,0,false))
+  flow.packAt=5 assert(not packCue(4,0,false) and packCue(5,0,false)) flow.packAt=nil
  end
 else assert(not packCue(8,2,false)) end
-if pack then assert(packCue(4,0,false) and not packCue(3,0,false) or flow.packAt==3) end
+if pack then assert(packCue(3,0,false) and not packCue(2,0,false)) end
  if name=="PRIEST" then assert(not attacks():find("Renew") and pullMacro(i,flow,attacks()):find("Renew,null",1,true)) end
  if name=="PALADIN" and i==2 then
   GetInventoryItemID=function()return 42 end

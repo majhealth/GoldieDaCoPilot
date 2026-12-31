@@ -356,7 +356,7 @@ do
    check(body==original,"no pack fallback")
   else
    check(has(body,pack..",null"),"missing cave "..choice.." "..pack.." "..body)
-   check(has(ZFSoloGuide.packCue(4,1,false),pack) and not has(ZFSoloGuide.packCue(3,1,false),pack),"count switch")
+   check(has(ZFSoloGuide.packCue(3,1,false),pack) and not has(ZFSoloGuide.packCue(2,1,false),pack),"count switch")
    check(has(ZFSoloGuide.packCue(4,1,true),"priority"),"priority lost to pack")
    if heal then check(has(body,heal),"pack displaced sustain") end
    blocked[pack]=true refresh() check(not has(damage(),pack..",null"),"untrained pack action")

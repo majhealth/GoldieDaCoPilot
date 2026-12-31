@@ -115,7 +115,7 @@ The combat header counts visible living enemies engaged with you or your pet. Ke
 
 Open **/zfsflow** outside combat. Click the Pack row to raise the threshold or right-click to lower it (2–10). Apply to save for the spec. Your damage chain stays separate. Check **/zfscheck** for the learned pack ability. If none is available, kill the adds individually.
 
-- The default pack cue starts at four visible engaged enemies and clears at three. Existing custom thresholds are preserved. Spread Moonfire on smaller pulls. Balance can continue Wrath and paired Starfires. Urgent wards, dangerous casts and priority servants take precedence.
+- The default pack cue starts at three visible engaged enemies and clears at two. Existing custom thresholds are preserved. Spread Moonfire on smaller pulls. Balance can continue Wrath and paired Starfires. Urgent wards, dangerous casts and priority servants take precedence.
 - Group the enemies near you, hover **AoE**, and press your configured key. Hurricane, Blizzard, Flamestrike, Rain of Fire and Volley are aimed at your feet. The channel guard prevents the macro from breaking a channel. Move the pointer clear to resume the regular chain. Health and mana alerts still apply.
 - Other profiles use learned attacks or cleave cooldowns. Blade Flurry strikes an additional enemy. Use it once when ready and return to normal attacks. Cooldowns, range, stance and forms remain player checks. The tile is manual and may be used below the threshold.
 

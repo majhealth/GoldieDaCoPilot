@@ -1,8 +1,8 @@
-# Profile validation for 0.1.0-beta.26
+# Profile validation for 0.1.0-beta.27
 
 **28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 7,986 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
 
-Main.lua SHA-256 `d91fbea736a3948bb2c3616ebcae45910a4d96635c649950bf8268cb3aa39d70`
+Main.lua SHA-256 `5c54e1fbeb217a60fa9ad597d8c9899fa2e826923da7909b38704d4455963fb7`
 
 | Profile | Offline | Checks | Live | Next in-game check |
 |---|---|---:|---|---|

@@ -40,8 +40,8 @@ assert(editor.visible and selected==1)
 for _,b in ipairs(buttons)do if b.OnDragStart then table.insert(nodes,b)end end
 assert(#nodes==18)
 click("Return   On") click("Pre-pull    /    On")
-click("Pack   /   4+ seen    >    Hurricane at feet")
-click("Apply to this group") assert(flow.reform==false and flow.packAt==5 and not pullMacro(selected,flow,attacks()))
+click("Pack   /   3+ seen    >    Hurricane at feet")
+click("Apply to this group") assert(flow.reform==false and flow.packAt==4 and not pullMacro(selected,flow,attacks()))
 openFlow()
 local first=nodes[1].name
 nodes[1]:OnDragStart() nodes[3].over=true nodes[1]:OnDragStop() nodes[3].over=false
