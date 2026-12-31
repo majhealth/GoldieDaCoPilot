@@ -1,18 +1,17 @@
-# Player controls
+# Loot and vendor controls
 
-You handle movement, targeting, healing and attacks. Alerts rely on readable casts, targets and visible nameplates. English names are used for some checks. A silent banner does not mean the pull is safe.
+**Automatic sales are enabled by default.** To check every batch, use `/goldatlas vendor review` before visiting a merchant. Use `/goldatlas vendor off` to pause and `/goldatlas vendor auto` to resume. Holding Shift when the merchant opens skips the automatic pass. Independent sellers have their own rules.
 
-Automatic sales are enabled by default for tracked solo ZF greys and bound-on-pickup equipment below epic quality. This can include upgrades. Atlas checks new item identities against loot receipts and skips missing stacks, quest items, excluded bags and recognized equipment sets. It respects detected Ellesmere protections and Naowh bag locks. Unknown addons may have protections Atlas cannot read. Use `/goldatlas vendor review` before visiting a merchant for manual confirmation or `/goldatlas vendor off` to pause. Hold Shift when opening a merchant to skip one automatic pass. Check other addons for independent junk sales. Keep backups of character data and redact chat, player names and account paths before sharing reports.
+Atlas matches solo ZF loot receipts to bag item identities. At the merchant it checks identity, quantity, binding and value again. It skips missing, changed, equipped, locked, quest, refundable, protected and mixed inventory. A tracked stack that grows through verified farm receipts can span runs. Atlas attributes the proceeds by quantity. Unverified changes can drop that stack from tracking. Vendor records expire after seven days.
 
-When the client restricts spell details, the banner may show a general cast reminder. A Witch Doctor reminder means one was visible before combat and can refer to a nearby pack.
+## ZF auction list
 
-## Quiet ZF
+The dungeon whitelist reserves tradable cloth, crafting materials, bags, gems, reagents, recipes, quivers, BoEs, uncommon or better tradable items, and selected consumables and rare drops. This covers random affixes and world drops beyond fixed boss tables. A tradable item also stays off the vendor queue when a supported price source shows a premium after an assumed 5% cut. A flagged stack keeps that protection even if its quote disappears. Missing prices show **Check**. The whitelist is conservative. Compare actual prices before posting.
 
-Atlas pauses DBM during solo ZF tracking, disables active BigWigs modules for map 209 when supported and closes the current Naowh Journal run panel. DungeonNav stays loaded for positioning. Other trackers and unknown versions may still display. Use `/goldatlas quiet off` to restore normal alerts, or `/goldatlas quiet on` to resume suppression. Leaving, joining a group or using `/goldatlas off` releases suppression. Hiding the guide keeps tracking active. Changes are temporary. A timer already stopped may not resume mid-fight.
+Other eligible items default to vendor, including bound-on-pickup equipment through rare quality. Check for upgrades before visiting a merchant. A missing quote cannot protect an ordinary item outside the list. Atlas respects recognized equipment sets, Ellesmere protections and Naowh locks. It cannot read every bag addon.
 
-Antu'sul ward reminders use estimated encounter time. Servant checks depend on readable boss health. Watch the boss frame at 75% and 25%. A further servant appeared about six seconds after the 25% summon in observed fights. This is an estimate. Look for an actual target before switching.
+The [Forever ZF loot tables](https://wowgoldfarms.com/farm/dungeons/zul-farrak/) and [recorded auctionable drops](https://bootybaybroker.com/forever/dungeons/zulfarrak) inform these rules. Realm prices vary. Only ZF currently has a route and sale policy.
 
-For Balance, cast Wrath followed by two Starfires while Eclipse is available. Switch to active healing wards first and servants second. The configurable 55% recovery and 35% emergency cues are reminders for every class in solo ZF when the client supports readable health or display curves. The separate health banner uses WoW’s rendering API when numbers are restricted. A mid-fight yell prompts a servant check even when the speaker is unknown. Always monitor your health and enemy nameplates. The guide never targets or casts for you.
+## Historical records
 
-
-Atlas checks the active talent tree, specialization and known spells. It rechecks after changes and during idle time in the dungeon. Feral tanks have their own profile. Ambiguous builds can use `/goldatlas spec` and select a numbered override. Use `/goldatlas spec auto` to resume detection. Named spells are suggestions. Check cooldowns, resources and stance yourself. The last pull records cue titles and the rendering method. A submitted health curve cannot prove the warning was visible.
+History can read the current character's ZF drops through Naowh Forever Dungeon Journal when enabled. Duplicate journal records are combined. The older journal can omit common items and stack quantities. **Verify** indicates that a bag item matches a historical drop by item ID and name. That match alone never authorizes a sale or contributes to earnings. Atlas does not import party members, chat or account paths.

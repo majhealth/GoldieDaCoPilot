@@ -57,7 +57,21 @@ put(6,983,3,4,1) receipt(983)
 put(7,925,1,0,0) items[7].q={isQuestItem=true} receipt(925)
 put(8,100,0,4,0)
 assert(ZFV.category(18082,0,2)=="vendor" and not ZFV.category(18082,0,1))
-assert(ZFV.category(4338,0,4)=="hold")
+assert(ZFV.category(4338,0,4)=="AH")
+TSM_API={GetCustomPriceValue=function(source,key)
+ if key=="i:4338" then return 100 end
+ if key=="i:9906" then return source=="dbmarket" and 1000 or 10 end
+end}
+assert(ZFV.category(4338,0,4)=="AH" and ZFV.category(9906,0,3)=="AH")
+local pending,ah=ZFV.stock(7)
+assert(pending==120 and ah==769)
+items[4].stackCount=10 receipt(4338,2)
+assert(ZFV.category(4338,0,4)=="AH")
+local _,after=ZFV.stock(7) assert(after==959)
+items[4].stackCount=11
+handler(nil,"BAG_UPDATE_DELAYED")
+assert(not ZFV.category(4338,0,4))
+TSM_API=nil
 C_Container.GetContainerNumFreeSlots=function(b) return b==0 and 3 or 5,b==0 and 0 or 32 end
 put(9,121,0,15,0) receipt(121)
 local free,rows,value=ZFV.space()
@@ -95,7 +109,7 @@ assert(ZFV.category(12470,0,10)=="hold")
 C_EquipmentSet=nil
 assert(ZFV.category(12470,0,10)=="vendor")
 put(11,155,0,15,0) receipt(155)
-put(12,156,1,4,0) receipt(156)
+put(12,156,1,9,0) receipt(156)
 local delayed
 C_Timer.After=function(t,f) if t==1.8 then delayed=f else f() end end
 handler(nil,"MERCHANT_SHOW") handler(nil,"MERCHANT_CLOSED") delayed()
@@ -109,7 +123,59 @@ put(10,157,2,2,1) items[10].g="new10" receipt(157)
 put(11,158,0,15,0) items[11].g="new11" receipt(158)
 handler(nil,"MERCHANT_SHOW") delayed()
 assert(gold==280 and not items[10] and not items[11] and items[12] and items[3])
-print("Simulated vendor protections passed")
+handler(nil,"MERCHANT_CLOSED")
+put(11,159,1,15,0,3) items[11].g="mat11" receipt(159,3)
+put(10,160,2,4,2) items[10].g="boe10" receipt(160)
+NaowhForever={AuctionPrice=function(id)return id==159 and 12 or 900 end,Market={Decisions={Baseline=function()return 15 end}}}
+assert(ZFV.category(159,0,11)=="vendor" and ZFV.category(160,0,10)=="AH")
+handler(nil,"MERCHANT_SHOW") delayed()
+assert(gold==370 and not items[11] and items[10])
+handler(nil,"MERCHANT_CLOSED")
+NaowhForever=nil
+assert(ZFV.category(160,0,10)=="AH")
+assert(#ZFV.auctions()==1 and ZFV.auctions()[1].id==160)
+items[10]=nil
+assert(#ZFV.auctions()==0)
+put(10,4338,1,7,0,5) items[10].g="merged"
+handler(nil,"PLAYER_ENTERING_WORLD")
+items[10].stackCount=8 receipt(4338,3)
+assert(#ZFV.auctions()==1 and ZFV.auctions()[1].where=="x3")
+handler(nil,"MERCHANT_SHOW") delayed()
+assert(items[10].stackCount==8 and gold==370)
+handler(nil,"MERCHANT_CLOSED")
+put(11,777,1,15,0) items[11].g="premium"
+receipt(777)
+TSM_API={GetCustomPriceValue=function() return 500 end}
+assert(ZFV.category(777,0,11)=="AH")
+TSM_API=nil
+handler(nil,"MERCHANT_SHOW") delayed()
+assert(items[11] and gold==370)
+handler(nil,"MERCHANT_CLOSED")
+data().openRun=8
+items[10].stackCount=11 receipt(4338,3)
+TSM_API={GetCustomPriceValue=function()return 100 end}
+local _,ah8=ZFV.stock(8) assert(ah8==285)
+assert(ZFV.auctions()[1].where=="x6")
+TSM_API=nil
+put(9,222,0,15,0,2) items[9].g="cross" receipt(222,2)
+data().history={{id=8},{id=9}}
+data().openRun=9
+items[9].stackCount=5 receipt(222,3)
+handler(nil,"MERCHANT_SHOW") delayed()
+assert(not items[9] and data().history[1].sold==60 and data().history[2].sold==90)
+assert(gold==520 and items[10] and items[11])
+handler(nil,"MERCHANT_CLOSED")
+local found={id=7777,at=1,link="|Hitem:7777:0|h[Example]|h",dungeon="ZulFarrak"}
+local other={id=7778,at=2,link="|Hitem:7778:0|h[Other]|h",dungeon="Other"}
+NaowhForever={Journal={Looted={Latest=function()return {found,other} end},Runs={List=function()return {{dungeon="ZulFarrak",loot={found}}} end}}}
+handler(nil,"PLAYER_ENTERING_WORLD") handler(nil,"PLAYER_ENTERING_WORLD")
+local matches=0
+for _,row in ipairs(ZFV.history()) do
+ if row.id==7777 then assert(row.found==1 and row.carried==0) matches=matches+1 end
+ assert(row.id~=7778)
+end
+assert(matches==1)
+print("Simulated vendor, historical import, market checks, mixed stacks and cross-run attribution passed")
 """)
 L.execute("""function UnitClass() return "Druid","DRUID" end local m={}
 local function stub() return setmetatable({handlers={}}, {__index=function(_,k) return m[k] or function() end end}) end
@@ -135,139 +201,21 @@ assert(db.zfCard)
 resetLayout()
 assert(not db.zfCard)
 function InCombatLockdown() return true end
-local enemy="Greater Healing Ward" local spell
-function UnitName() return enemy end
-function UnitExists(u) return u=="target" end
-function UnitCanAttack()return true end
-function UnitIsDeadOrGhost() return false end
-function UnitCastingInfo() return spell end
-function UnitPowerMax()return 100 end
-function UnitPower()return 70 end
-function UnitHealthMax()return 100 end
-function UnitHealth()return 80 end
-function IsInGroup() return false end
-local function tick() alerts.next=0 encounter() end
-stage(1) tick() assert(alerts.title.txt=="Destroy the healing ward")
-enemy="Sandfury Witch Doctor" spell="Flash Heal" tick() assert(alerts.title.txt=="Interrupt Flash Heal")
-spell=nil enemy=nil
-onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","nameplate2",nil,8264)
-tick() assert(alerts.title.txt=="Move out of the fire")
-onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","nameplate1",nil,11899)
-tick() assert(alerts.title.txt=="Destroy the healing ward")
-db.alerts=false tick() assert(not next(alerts.events))
-db.alerts=true
-local hidden={}
-issecretvalue=function(v) return v==hidden end
-C_Spell={GetSpellName=function(id) return hidden end}
-onCast(nil,"UNIT_SPELLCAST_START","nameplate9",nil,hidden)
-tick() assert(alerts.box.visible and alerts.text.txt==hidden and run.cues["Check the enemy cast bar"])
-DBMWarning1Updater={IsShown=function() return true end}
-tick() assert(not alerts.box.visible)
-onCast(nil,"ENCOUNTER_START",595,"Antu'sul",1,5)
-tick() assert(alerts.title.txt=="Group the broodlings")
-alerts.opening=GetTime()-16
-tick() assert(alerts.title.txt=="Check for healing wards")
-alerts.opening=GetTime()-28
-enemy="Antu'sul"
-local oldHP=UnitHealth
-local pct=76
-function UnitHealth(u)if u=="player" then return 90 end return pct end
-tick() assert(not alerts.checkpoint)
-for i,v in ipairs({74,24,11}) do
- pct=v tick() assert(alerts.title.txt=="Check for servants" and alerts.checkpoint==i)
- alerts.events.servants=nil tick() assert(not alerts.events.servants)
-end
-enemy=nil UnitHealth=oldHP
-C_SpecializationInfo={GetSpecialization=function()return 1 end,GetSpecializationInfo=function()return 105 end}
-assert(detectBuild().name=="Restoration")
-C_SpecializationInfo.GetSpecializationInfo=function()return 102 end
-C_Spell.GetSpellInfo=function(name)return {spellID=name} end
-IsPlayerSpell=function(id)return id=="Wrath" or id=="Starfire" end
-buildInfo=detectBuild() routeNote()
-assert(buildInfo.name=="Balance" and note.txt:find("Wrath") and note.txt:find("55%%"))
-alerts.opening=GetTime()-34
-tick() assert(alerts.title.txt=="Check health before the ward")
-alerts.opening=GetTime()-42
-tick() assert(alerts.title.txt=="Check for healing wards")
-alerts.opening=GetTime()-28
-enemy="Servant of Antu'sul"
-tick() assert(alerts.title.txt=="Finish the servant")
-local exists=UnitExists
-function UnitExists(u) return u=="nameplate1" end
-function UnitAffectingCombat()return true end
-tick() assert(alerts.title.txt=="Switch to the servant")
-enemy="Greater Healing Ward"
-tick() assert(alerts.title.txt=="Switch to the healing ward")
-function UnitHealth()return 55 end
-tick() assert(alerts.title.txt=="Recover now")
-function UnitHealth()return 35 end
-tick() assert(alerts.title.txt=="Emergency")
-function UnitHealth()return hidden end
-tick() assert(alerts.title.txt=="Switch to the healing ward")
-UnitExists=exists enemy=nil
-onCast(nil,"CHAT_MSG_MONSTER_YELL",hidden)
-tick() assert(alerts.title.txt=="Check for a servant")
-alerts.events.servants=nil
-do
- Enum={LuaCurveType={Step=1}}
- local pct=.45
- C_CurveUtil={CreateCurve=function()
-  return {SetType=function()end,AddPoint=function(s,x,y)table.insert(s,{x,y})end}
- end}
- function m:SetAlpha(a)self.opacity=a end
- function UnitHealthPercent(u,_,curve)
-  local a=0 for _,v in ipairs(curve) do if pct>=v[1] then a=v[2] end end return a
- end
- tick() assert(alerts.heal.frame.opacity==1 and alerts.rescue.frame.opacity==0)
- assert(run.lastPull.health=="curve submitted" and #run.lastPull.cues>0)
- pct=.35 tick() assert(alerts.heal.frame.opacity==0 and alerts.rescue.frame.opacity==1)
- pct=.56 tick() assert(alerts.heal.frame.opacity==0 and alerts.rescue.frame.opacity==0)
- pct=.55 tick() assert(alerts.heal.frame.opacity==1)
- function UnitExists(u) return u=="boss1" end
- pct=.74 tick() assert(alerts.add.frame.opacity==1 and alerts.final.frame.opacity==0)
- pct=.25 tick() assert(alerts.add.frame.opacity==0 and alerts.final.frame.opacity==1)
- pct=.12 tick() assert(alerts.final.frame.opacity==1)
- pct=0 tick() assert(alerts.final.frame.opacity==0)
- UnitExists=exists
- C_CurveUtil=nil UnitHealthPercent=nil
-end
-UnitHealth=oldHP C_SpecializationInfo=nil buildInfo=detectBuild()
-alerts.opening=GetTime()-45
-tick() assert(alerts.title.txt=="Check for healing wards")
-onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)
-assert(not alerts.completed and not alerts.box.visible)
-onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,1)
-assert(alerts.completed==1)
-alerts.completed=nil DBMWarning1Updater=nil
-onCast(nil,"ENCOUNTER_START",595,"Antu'sul",1,5)
-alerts.opening=GetTime()-10
-onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","softenemy",nil,hidden)
-tick() assert(alerts.spell.txt==hidden and alerts.title.txt=="Check for healing wards")
-onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","boss1",nil,11894)
-tick() assert(alerts.title.txt=="Switch to the servant")
-onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)
-stage(2) onCast(nil,"ENCOUNTER_END",596,"Theka the Martyr",1,5,1)
-assert(alerts.completed==2) alerts.completed=nil stage(1)
-onCast(nil,"UNIT_SPELLCAST_STOP","nameplate9",nil,hidden)
-tick() assert(not alerts.box.visible)
-issecretvalue=nil
-do
- local exists=UnitExists
- function UnitExists(u) return u=="nameplate2" or u=="nameplate4" end
- enemy="Sandfury Witch Doctor"
- alerts.pull=nil scout() tick()
- assert(alerts.doctors==2 and alerts.title.txt=="Focus the Witch Doctors")
- clearAlert() UnitExists=exists
-end
-local prev=UnitIsDeadOrGhost
-UnitIsDeadOrGhost=function()return true end
-enemy="Greater Healing Ward" tick() assert(not alerts.box.visible)
-UnitIsDeadOrGhost=prev enemy=nil
+local enemy
+function UnitName()return enemy end
+function UnitExists(u)return u=="target" end
+function UnitIsDeadOrGhost()return false end
+function GetInstanceInfo()return nil,nil,nil,nil,nil,nil,nil,209 end
+stage(1)
+watcher.handlers.OnEvent(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)
+assert(not completed)
+watcher.handlers.OnEvent(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,1)
+assert(completed==1) completed=nil
 do
  local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time
  live=true run={} time=function() return 10 end
  for id,name in pairs(rare.names) do
-  enemy=name rare.check() encounter(1)
+  enemy=name rare.check()
   assert(rare.id==id and step==1 and run.rares[id].stage==1)
   assert(note.txt:find(name))
  end
@@ -289,62 +237,22 @@ stage(4) assert(note.txt:find("seam"))
 stage(8) assert(note.txt==steps[8][3])
 stage(1) assert(note.txt==steps[1][3])
 do
- local oldClass,oldHealth=UnitClass,UnitHealth
- local id,cls,points,form
- local expect={DRUID={102,103,105,104},HUNTER={253,254,255},MAGE={62,63,64},
- PALADIN={65,66,70},PRIEST={256,257,258},ROGUE={259,260,261},
- SHAMAN={262,263,264},WARLOCK={265,266,267},WARRIOR={71,72,73}}
- function UnitClass()return cls,cls end
- function GetShapeshiftFormID()return form end
- C_SpecializationInfo={GetSpecialization=function()return 1 end,GetSpecializationInfo=function()return id end}
- local total=0
- for c,ids in pairs(expect) do
-  cls=c
-  for i,n in ipairs(ids) do
-   id=n
-   IsPlayerSpell=function()return false end
-   buildInfo=detectBuild()
-   assert(buildInfo.name==builds[c][i][2] and buildInfo.source=="specialization")
-   assert(not buildInfo.heal and not buildInfo.rescue and not buildInfo.interrupt)
-   routeNote() assert(note.txt:find(buildInfo.tactic,1,true))
-   IsPlayerSpell=function()return true end
-   buildInfo=detectBuild()
-   if id~=102 then assert(not buildInfo.tactic:find("Wrath")) end
-   if id==104 then assert(buildInfo.ward=="Melee" and buildInfo.heal=="Frenzied Regeneration") end
-   local cue
-   for _,hp in ipairs({55,35}) do
-    UnitHealth=function()return hp end
-    alerts.sustain(function(v)cue=v end)
-    assert(cue[1]==(hp==55 and 120 or 140))
-   end
-   print(c,buildInfo.name,"passed")
-   total=total+1
-  end
- end
- assert(total==28)
- C_ClassTalents={GetActiveConfigID=function()return 1 end}
- C_Traits={GetConfigInfo=function()return {treeIDs={7}} end,
- GetGroupDisplayInfoByTreeID=function()return {{groupID=10},{groupID=20},{groupID=30}} end,
- GetGroupCurrencyInfo=function()
-  local r={} for i=3,1,-1 do table.insert(r,{traitNodeGroupID=i*10,currencyInfos={{spent=points[i]}}}) end return r
- end}
- id=0
- for c in pairs(expect) do
-  cls=c
-  for i=1,3 do points={1,1,1} points[i]=30 assert(detectBuild().name==builds[c][i][2]) end
- end
- cls="DRUID" points={10,10,0} assert(detectBuild().name=="General")
- points={0,30,1} form=5 assert(detectBuild().name=="Feral Tank")
- form=nil assert(detectBuild().name=="Feral")
- db.profile=3 assert(detectBuild().name=="Restoration") db.profile=nil
- points={31,0,0} assert(detectBuild().name=="Balance")
- points={0,0,31} assert(detectBuild().name=="Restoration")
- UnitClass,UnitHealth=oldClass,oldHealth
- C_Traits=nil C_ClassTalents=nil C_SpecializationInfo=nil GetShapeshiftFormID=nil
- buildInfo=detectBuild()
+ local oldRun,oldTime=run,time
+ local now=100
+ time=function()return now end
+ run={time=100}
+ stage(1) now=150 stage(2)
+ assert(run.splits[1]==50)
+ now=170 stage(2)
+ run.baseTime=70 run.time=250 now=250 stage(2)
+ now=265 stage(3)
+ assert(run.splits[2]==35)
+ now=280 stage(5,true) assert(not run.splits[3])
+ run,time=oldRun,oldTime
 end
 function InCombatLockdown() return false end
-print("Tested ward alert, cast priority, route phases")\nfor pass=1,2 do db.zfWide=pass==2 for s,path in ipairs(paths) do stage(s) demo() for i=1,#path,2 do guide({x=path[i],y=path[i+1],err=.2,age=.1,f=0,at=100}) end end end
+print("Checkpoints, reload continuity and leg splits passed")
+for pass=1,2 do db.zfWide=pass==2 for s,path in ipairs(paths) do stage(s) demo() for i=1,#path,2 do guide({x=path[i],y=path[i+1],err=.2,age=.1,f=0,at=100}) end end end
 stage(4)
 candidate={x=912,y=1662,f=0,err=1,at=98}
 nextBtn.handlers.OnClick()
@@ -521,25 +429,19 @@ db.openRun=nil enter() tally()
 assert(run.raw==0 and run.vendor==0)
 """)
 
-L.execute(p[p.index('local quiet={'):p.index('local function update(_,dt)')]+'''
-local function mod(on)
- return {IsEnabled=function(s)return s.on end, on=on,Disable=function(s)s.on=false end,Enable=function(s)s.on=true end}
-end
-local a,b=mod(true),mod(false)
-DBM=mod(true)
-BigWigs=mod(true)
-function BigWigs:GetBossModulesForInstanceID(id) assert(id==209) return {a,b} end
-local show=true
-local function yes() return true end
-NaowhForever={Journal={RunPanel={IsShown=function()return show end},Runs={Open=function()return {start=9}end,Inside=yes,On=yes}},ToggleRunPanel=function() show=not show end}
-quiet.apply(true) quiet.apply(true)
-assert(not show and not DBM.on and not a.on and not b.on)
-quiet.apply(false)
-assert(show and DBM.on and a.on and not b.on)
-DBM.on=false show=false
-quiet.apply(true) quiet.apply(false)
-assert(not show and not DBM.on)
-DBM=nil BigWigs=nil NaowhForever=nil
-quiet.apply(true) quiet.apply(false)
-print("Quiet ZF suppression and restoration passed")
-''')
+L.execute(p[p.index("local function duration(s)"):p.index("local function redraw()")]+"""
+local avg,n,s=averages({{resetAt=1,stage=9,seconds=100,splits={10,50}},{stage=1,seconds=12},{resetAt=2,stage=9,seconds=200,splits={30}}})
+assert(avg==150 and n==2 and s[1]==20 and s[2]==50 and duration(avg)=="2:30")
+""")
+
+L.execute("""
+local owned,map,stopped=true,1448,0
+function GetInstanceInfo()return nil,nil,nil,nil,nil,nil,nil,map end
+DungeonNavLocator={Stop=function()stopped=stopped+1 end,IsRunning=function()return true end}
+""" +p[p.index("local function releaseLocator()"):p.index("local function update(_,dt)")]+"""
+releaseLocator() releaseLocator() assert(stopped==1 and not owned)
+map=209 DungeonNavDB={overlay={on=true}} owned=true releaseLocator() assert(stopped==1)
+map=1448 owned=true releaseLocator() assert(stopped==2)
+owned=false releaseLocator() assert(stopped==2)
+print("Released Atlas locator after map change without stopping other owners")
+""")

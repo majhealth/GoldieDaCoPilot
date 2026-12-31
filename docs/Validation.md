@@ -4,10 +4,6 @@ Install the Python dependencies with `python -m pip install -r tests/requirement
 
 ## Live test plan
 
-- Open the menu and preview a warning. Check readability at your UI scale.
-- Enter solo, enable enemy nameplates and compare a visible heal, ward and hazard with the banner. Confirm normal keys work and warnings clear.
-- Miss the wall once and verify stage 4 stays active. Land, pause, reach stage 5 and check the next run after reloading.
-- Compare the ledger with wallet changes and one confirmed reset. Verify a reload creates no duplicate entry.
-- Set `/goldatlas vendor review` before visiting a merchant. Then uncheck a stack, cancel and verify inventory. Test stale stacks independently before approving a real sale.
-
-- Check `/goldatlas spec` after a talent swap. Check both Feral roles, early ward reminders and threshold warnings with a safe pull. Verify auto-sale separately with expendable tracked drops only.
+- Verify the optional spec line, Shopping, Sale list and Drop history. Check matching bag counts before and after reload.
+- Run the route, compare stage splits with elapsed time, check a missed and successful jump, then confirm the exit and manual reset. Check normal boss mods.
+- Test review mode before a merchant. Cancel a batch and verify that no items moved. Check mixed bags, missing stacks and protected gear. Test automatic sales separately with expendable drops and compare actual wallet changes to recorded sales.

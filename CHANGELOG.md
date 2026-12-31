@@ -1,3 +1,9 @@
+# Solo Gold Atlas 0.2.0-beta.13\n\n- Stop the Atlas position sampler when leaving ZF even when the zone ID has changed. Prevent it from cycling minimap pins outdoors.\n\n# Solo Gold Atlas 0.2.0-beta.12
+
+- Focus on routes, time splits, resets, bag space and earnings. Remove combat coaching and boss mod suppression. Keep an optional solo spec suggestion in the menu.
+- Add a ZF auction whitelist, shopping window Sale list, drop history and optional Naowh journal import. Automatic sales now include eligible drops outside the AH list. Use `/goldatlas vendor review` for confirmation.
+- Compare potential and realized income. Split confirmed sale proceeds between contributing runs.
+
 # Solo Gold Atlas 0.2.0-beta.11
 
 - Automatic merchant sales are enabled by default for eligible tracked solo ZF greys and bound-on-pickup equipment below epic quality. Use `/goldatlas vendor review` or `/goldatlas vendor off` before visiting a merchant to opt out.

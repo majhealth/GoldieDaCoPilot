@@ -47,7 +47,7 @@ function IsInInstance()return false end
 function IsInGroup()return false end
 function InCombatLockdown()return false end
 function IsShiftKeyDown()return false end
-function GetTime()return 100 end time=GetTime
+function CStub()return 0 end\nC_Container={GetContainerNumSlots=CStub}\nfunction GetTime()return 100 end time=GetTime
 function GetMoney()return 123 end
 C_Timer={After=function(_,f)f()end}
 C_Item={GetItemCount=function()return 0 end,GetItemInfo=function(id)return tostring(id)end,GetItemIconByID=function()return 1 end}
@@ -56,20 +56,25 @@ SoloGoldAtlasLog={fight={minimum={[3928]=3}},jump={x=1}}
     L.execute(src)
     L.execute("""
 event("PLAYER_ENTERING_WORLD")
+assert(not SoloGoldAtlasLog.profile and not SoloGoldAtlasLog.healAt)
 assert(SoloGoldAtlasLog.jump.x==1 and SoloGoldAtlasLog.minimum[3928]==3 and not SoloGoldAtlasLog.fight)
 assert(SoloGoldAtlasShopping.visible and SoloGoldAtlasMinimapButton.visible)
 local cmd=SlashCmdList.SGA
 assert(SLASH_SGA1=="/goldatlas")
 cmd("menu") assert(SoloGoldAtlasHub.visible)
 cmd("menu") assert(not SoloGoldAtlasHub.visible)
-cmd("spec 2") assert(SoloGoldAtlasLog.profile==2)
-cmd("spec auto") assert(SoloGoldAtlasLog.profile==nil)
-cmd("health 68 40") assert(SoloGoldAtlasLog.healAt==68 and SoloGoldAtlasLog.rescueAt==40)
-cmd("health 20 40") assert(SoloGoldAtlasLog.healAt==68)
-event("PLAYER_SPECIALIZATION_CHANGED") event("TRAIT_CONFIG_UPDATED") event("UPDATE_SHAPESHIFT_FORM")
-cmd("alerts off") assert(SoloGoldAtlasLog.alerts==false)
-cmd("alerts on") assert(SoloGoldAtlasLog.alerts)
-cmd("test")
+cmd("spec")
+click(SoloGoldAtlasShopping,"Sale list")
+assert(SoloGoldAtlasShopping.heading.text:find("Sale list"))
+click(SoloGoldAtlasShopping,"Shopping")
+cmd("sales") assert(SoloGoldAtlasShopping.heading.text:find("Sale list"))
+click(SoloGoldAtlasShopping,"Drop history")
+assert(SoloGoldAtlasShopping.heading.text:find("History"))
+cmd("sales") assert(SoloGoldAtlasShopping.heading.text:find("Sale list"))
+cmd("history") assert(SoloGoldAtlasShopping.heading.text:find("History"))
+cmd("shop") assert(SoloGoldAtlasShopping.heading.text:find("Shopping"))
+cmd("stats") assert(SoloGoldAtlasLedger.visible)
+cmd("stats") assert(not SoloGoldAtlasLedger.visible)
 cmd("supplies")
 for _,s in ipairs({"Mana","Health","Stones","Next","Back","Bandages","Close"}) do click(SoloGoldAtlasTargets,s) end
 cmd("shop") assert(not SoloGoldAtlasShopping.visible)
@@ -78,4 +83,4 @@ cmd("icon") assert(not SoloGoldAtlasMinimapButton.visible)
 cmd("icon") assert(SoloGoldAtlasMinimapButton.visible)
 event("PLAYER_REGEN_DISABLED") assert(not SoloGoldAtlasShopping.visible)
 """)
-print("Menu, pack targets, alert switches, migration and shopping passed across nine classes")
+print("Menu, pack targets, ledger, migration and shopping passed across nine classes")

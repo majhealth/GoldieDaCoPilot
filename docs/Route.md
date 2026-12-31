@@ -1,18 +1,18 @@
 # Zul'Farrak wall route
 
-Follow the nine stages below. For live bearing and jump recording, enable Dungeon Maps Navigation. Watch for the warning banner when an enemy starts a heal or summons a ward. Enemy nameplates improve coverage.
+Follow the nine stages below. For live bearing and jump recording, enable Dungeon Maps Navigation.
 
-| Stage | Priority |
+| Stage | Route |
 | --- | --- |
-| 1 Antu'sul | Prepare clear space. Stop heals, break wards, handle servants and broodlings. |
-| 2 Theka | Stop Fevered Plague. Expect physical and shadow immunity during Transform. |
-| 3 Zum'rah | Leave graves shut, destroy the ward, stop heals and volleys. |
-| 4 Wall jump | Skip the pyramid. Jump mounted, dismount in the seam and steady yourself on the wall for automatic detection. |
-| 5 Ruuzlu | Clear the terrace safely. Kill Ruuzlu first. Avoid Execute range. |
-| 6 Ukorz | Avoid frontal attacks and defend during Enrage. |
-| 7 Velratha | Separate the patrol before the gong. Watch for heals and wards. |
-| 8 Gahz'rilla | Bring the mallet. Use the arch for Slam and recover before Freeze Solid. |
-| 9 Exit | Return to the entrance, leave and reset manually. |
+| 1 Antu'sul | Follow the ravine to the eastern cave. |
+| 2 Theka | Return to the fork, then continue northwest. |
+| 3 Zum'rah | Continue to the graveyard. |
+| 4 Wall jump | Follow the approach below to skip the pyramid. |
+| 5 Ruuzlu | Leave the ledge for the terrace. |
+| 6 Ukorz | Cross the terrace. |
+| 7 Velratha | Drop toward the pool. |
+| 8 Gahz'rilla | Bring the mallet to the gong. |
+| 9 Exit | Ride south, leave the instance and reset manually. |
 
 ## Learning the wall skip
 

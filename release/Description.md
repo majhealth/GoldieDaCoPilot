@@ -10,10 +10,15 @@ Open **/goldatlas menu** or use the minimap icon. Set supply targets by item ran
 
 Follow the route through the graveyard and over the wall to skip the pyramid. Install **Dungeon Maps Navigation (DungeonNav)** separately for position guidance and recording successful jumps. You can correct a missed landing manually.
 
-Watch for rare sightings and a single warning banner for dangerous casts, wards and hazards. Try **/goldatlas test** to preview it. Enable enemy nameplates for better detection. Some warnings rely on English names and visible units. You control every combat action.
+The menu offers one optional solo spec for your class. All routes work with any build. Atlas records checkpoints, wall crossings and rare sightings. Your boss mods stay active.
 
 ## After a run
 
-Open **/goldatlas stats** to compare active time, cash, tracked sales and estimated entry slots. Unsold loot has a separate vendor estimate. Rates may exclude downtime and expenses. **Automatic sales are on by default.** Opening a merchant sells eligible tracked solo ZF greys and bound-on-pickup equipment through rare quality. Use `/goldatlas vendor review` before visiting a vendor to require confirmation, or `/goldatlas vendor off` to pause. Other junk-selling addons operate independently.
+- **/goldatlas stats** compares recent cash, tracked sales, stage splits and potential gold per hour. The five dots estimate reset availability.
+- **/goldatlas history** shows recorded ZF drops and how many matching items are in your bags. Older records can come from Naowh Forever Dungeon Journal.
+- **/goldatlas sales** opens the Sale list beside the shopping list. Check auction candidates and estimated proceeds. Atlas never posts auctions.
+- **/goldatlas loot** lists tracked items and their current disposition.
 
-Use `/goldatlas spec` to see the current guidance and options. All nine classes have talent-based advice, including separate Feral damage and tank profiles. Health prompts default to 55% and 35%. Change them with `/goldatlas health 60 40`.
+**Automatic sales are on by default.** Opening a merchant sells eligible tracked ZF loot outside the auction whitelist. This includes bound gear through rare quality and can include upgrades. Use `/goldatlas vendor review` before a merchant to require confirmation or `/goldatlas vendor off` to pause. Hold Shift when opening a merchant to skip that visit.
+
+[Player guide](docs/Home.md) · [Loot rules](docs/Safety.md) · [Validation](docs/Validation.md) · [Changes](CHANGELOG.md)

@@ -9,12 +9,12 @@
 | Game | World of Warcraft Forever 1.60.1 (Interface 16001) |
 | Type | Addon, Beta |
 | Categories | Maps & Minimap, Dungeons |
-| Summary | Guide solo Zul'Farrak runs with wall-skip navigation, encounter warnings, supply checks, gold tracking and automatic loot sales. |
+| Summary | Guide solo Zul'Farrak runs with wall-skip navigation, stage splits, supply checks, gold tracking and automatic loot sales. |
 | Logo | SoloGoldAtlas.png (512 × 512) |
 | Description | Description.md |
 | Change notes | CHANGELOG.md |
 | Optional dependency | Dungeon Maps Navigation (DungeonNav) |
-| Game file | SoloGoldAtlas-0.2.0-beta.11.zip |
+| Game file | SoloGoldAtlas-0.2.0-beta.13.zip |
 
 1. Complete the live checks in docs/Validation.md. Confirm the name and slug remain available in the author portal.
 2. Confirm ownership and select a license. All Rights Reserved is suggested pending the owner's decision.
