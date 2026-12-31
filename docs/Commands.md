@@ -1,23 +1,19 @@
-# Controls and commands
-Left-click the **ZF** button for shopping outside or the route in ZF. Right-click for quick actions and slash commands. Middle-click for the ledger. Drag the button around the minimap. You can also drag the route and shopping window.
+# Command reference
 
-| Command | Action |
+Start with `/goldatlas menu`. Append one option below to `/goldatlas`.
+
+| Option | What it does |
 | --- | --- |
-| `/zfscosts` | Outside combat, inspect learned spell IDs, current costs and recovery reserve. |
-| `/zfs menu`, `/zfsmenu`, `/zfs help` | Launcher |
-| `/zfs shop`, `/zfshop`, `/zfs list` | Toggle shopping |
-| `/zfs supplies` | Item permissions and minimum counts |
-| `/zfskey`, `/zfs controls` | Class spells, thresholds and key |
-| `/zfsflow` | Edit a spec, attack chain and recovery conditions |
-| `/zfscheck` | Show the loaded attack and support choices outside combat |
-| `/zfs icon` | Hide or restore minimap button |
-| `/zfs` | Toggle guide or preview |
-| `/zfs 4` | Jump stage. Substitute any stage number 1–9 |
-| `/zfs mark`, `/zfs save` | Capture takeoff and confirm success |
-| `/zfs resetui` | Reset guide position |
-| `/zfs clean`, `/zfs full` | Suppress duplicate ForeverAIO dungeon panels or restore |
-| `/zfs stats` | Run ledger |
-| `/zfs off` | Pause until requested again or after re-entry |
-| `/zfsvendor preview` | Harmless example checklist |
-| `/zfsvendor list`, `/zfsvendor sales` | Current classifications or recent confirmed sales |
-| `/zfsvendor off`, `/zfsvendor on` | Disable or re-enable manual sale review |
+| menu | Open the main controls |
+| shop / supplies | View shortages or edit targets |
+| guide / off | Show the route or pause it |
+| 1 through 9 | Jump to a stage, including 4 for the wall |
+| mark / save / undojump | Capture a position, confirm it or restore the previous calibration |
+| test | Preview the encounter banner |
+| alerts on / alerts off | Enable or silence warnings |
+| stats / bags | Review runs or inspect bag space |
+| loot / vendor preview | List tracked drops or preview the review panel |
+| vendor on / vendor off | Enable or disable merchant review |
+| vendor sales | Inspect sales |
+| clean / full | Choose the reduced or full interface |
+| resetui / icon | Reset layout or toggle the minimap icon |

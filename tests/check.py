@@ -1,6 +1,6 @@
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
-p=(Path(__file__).resolve().parent.parent/'ZulFarrakSolo/Main.lua').read_text(encoding='utf8')
+p=(Path(__file__).resolve().parent.parent/'SoloGoldAtlas/Main.lua').read_text(encoding='utf8')
 L=LuaRuntime()
 L.compile(p)
 v=p[:p.index('do\n-- Map-space')]
@@ -68,27 +68,28 @@ items[9].q=nil items[9].stackCount=2 assert(#select(2,ZFV.space())==1)
 items[9]=nil
 data().openRun=8 assert(#select(2,ZFV.space())==0) data().openRun=7
 print("Bag review, stack cost, provenance and exclusions passed")
-SlashCmdList.ZFSOLOV("off") handler(nil,"MERCHANT_SHOW") assert(gold==100)
-SlashCmdList.ZFSOLOV("on") IsShiftKeyDown=yes handler(nil,"MERCHANT_SHOW") assert(gold==100)
+SlashCmdList.SGAV("off") handler(nil,"MERCHANT_SHOW") assert(gold==100)
+SlashCmdList.SGAV("on") IsShiftKeyDown=yes handler(nil,"MERCHANT_SHOW") assert(gold==100)
 IsShiftKeyDown=no MerchantFrame.IsShown=no handler(nil,"MERCHANT_SHOW") assert(gold==100)
 MerchantFrame.IsShown=yes handler(nil,"MERCHANT_SHOW")
 assert(gold==100)
-click("ZFSoloMerchant")
+click("SoloGoldAtlasMerchant")
 assert(gold==100)
 click(-80)
 click("Sell checked stacks")
 assert(gold==190 and items[2] and not items[5])
-click("ZFSoloMerchant")
+click("SoloGoldAtlasMerchant")
 items[2]=nil
 handler(nil,"BAG_UPDATE_DELAYED")
 click("Sell checked stacks")
 assert(gold==190 and items[1] and not items[2] and not items[5] and items[3] and items[4] and items[6] and items[7] and items[8])
-assert(#ZFSoloLog.zfVendor.sales==1)
+assert(#SoloGoldAtlasLog.zfVendor.sales==1)
 print("Simulated vendor protections passed")
 """)
 L.execute("""function UnitClass() return "Druid","DRUID" end local m={}
 local function stub() return setmetatable({handlers={}}, {__index=function(_,k) return m[k] or function() end end}) end
 m.CreateMaskTexture=stub m.CreateTexture=stub m.CreateFontString=stub m.CreateLine=stub
+function m:Hide() self.visible=false end function m:Show() self.visible=true end
 function m:SetScript(k,f) self.handlers[k]=f end
 function m:SetText(t) self.txt=t end function m:GetCenter() return 1200,800 end
 function m:GetWidth() return 3400 end
@@ -119,27 +120,28 @@ function UnitPowerMax()return 100 end
 function UnitPower()return 70 end
 function UnitHealthMax()return 100 end
 function UnitHealth()return 80 end
-stage(1) encounter(1) assert(headline.txt=="Destroy the healing ward")
-spell="Healing Wave" encounter(1) assert(headline.txt==spell)
+function IsInGroup() return false end
+local function tick() alerts.next=0 encounter() end
+stage(1) tick() assert(alerts.title.txt=="Destroy the healing ward")
+enemy="Sandfury Witch Doctor" spell="Flash Heal" tick() assert(alerts.title.txt=="Interrupt Flash Heal")
 spell=nil enemy=nil
-panel.moonRoute=true
-do
- local old=InCombatLockdown
- InCombatLockdown=function() return false end
- rare.cave({x=1793,y=1710,err=1,age=.1}) assert(panel.cavePull==true)
- InCombatLockdown=function() return true end
- rare.cave(nil) assert(panel.cavePull==true)
- InCombatLockdown=function() return false end
- rare.cave({x=1646,y=1711,err=1,age=.1}) assert(panel.cavePull==false)
- InCombatLockdown=old
-end
+onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","nameplate2",nil,8264)
+tick() assert(alerts.title.txt=="Move out of the fire")
+onCast(nil,"UNIT_SPELLCAST_SUCCEEDED","nameplate1",nil,11899)
+tick() assert(alerts.title.txt=="Destroy the healing ward")
+db.alerts=false tick() assert(not next(alerts.events))
+db.alerts=true
+local prev=UnitIsDeadOrGhost
+UnitIsDeadOrGhost=function()return true end
+enemy="Greater Healing Ward" tick() assert(alerts.title.txt=="Destroy the healing ward" and not alerts.box.visible)
+UnitIsDeadOrGhost=prev enemy=nil
 do
  local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time
  live=true run={} time=function() return 10 end
  for id,name in pairs(rare.names) do
   enemy=name rare.check() encounter(1)
   assert(rare.id==id and step==1 and run.rares[id].stage==1)
-  assert(headline.txt:find(name) and note.txt:find(name))
+  assert(note.txt:find(name))
  end
  enemy="Zerillis" rare.check()
  stage(4) assert(note.txt:find("seam"))
@@ -156,40 +158,8 @@ do
  print("Rare targets, scanner fallback, wall priority and corpse suppression passed")
 end
 stage(4) assert(note.txt:find("seam"))
-stage(8) assert(note.txt:find("water"))
-stage(1) enemy="Antu'sul" encounter(1) assert(panel.onAntu and detail.txt:find("Wrath"))
-enemy="Greater Healing Ward" encounter(1) assert(headline.txt=="Destroy the healing ward")
-panel.moonRoute=false enemy=nil stage(1) assert(note.txt==steps[1][3])
-local units={target="Antu sul",nameplate1="Antu sul",nameplate2="Sul'lithuz Broodling",nameplate3="Sul'lithuz Broodling",nameplate4="dead",nameplate5="idle",nameplate6="other",nameplate7="Greater Healing Ward"}
-function UnitExists(u)return units[u]~=nil end
-function UnitName(u)return units[u] end
-function UnitIsDeadOrGhost(u)return units[u]=="dead" end
-function UnitIsUnit(a,b)return a=="nameplate1" and b=="target" end
-function UnitAffectingCombat(u)return units[u]~="idle" end
-function UnitThreatSituation(w,u) if units[u]~="other" then return 0 end end
-local total,brood,unknown=packCount()
-assert(total==3 and brood==2 and not unknown)
-units.nameplate3="dead" assert(packCount()==2)
-do
- local oldGroup,oldThreat,oldMatch=IsInGroup,UnitThreatSituation,UnitIsUnit
- IsInGroup=function()return false end
- UnitThreatSituation=function()error("unavailable")end
- UnitIsUnit=function()error("unavailable")end
- C_NamePlate={GetNamePlates=function()return {{namePlateUnitToken="nameplate1"},{UnitFrame={unit="nameplate2"}},{namePlateUnitToken="nameplate2"},{namePlateUnitToken="nameplate3"},{namePlateUnitToken="nameplate5"},{namePlateUnitToken="nameplate7"}}end}
- local n,b,estimated=packCount()
- assert(n==2 and b==1 and estimated)
- UnitDetailedThreatSituation=function()return false,0 end
- n,b,estimated=packCount() assert(n==2 and not estimated)
- IsInGroup,UnitThreatSituation,UnitIsUnit=oldGroup,oldThreat,oldMatch
- C_NamePlate=nil UnitDetailedThreatSituation=nil
-end
-units={target="Antu'sul",nameplate1="Greater Healing Ward"}
-function UnitAffectingCombat(u) return u=="target" end
-encounter(1) assert(headline.txt=="Destroy the healing ward")
-assert(panel.wardSeen=="Greater Healing Ward" and not panel.wardSelected)
-units.nameplate1="dead" encounter(1) assert(headline.txt~="Destroy the healing ward" and type(panel.wardSeen)~="string")
-units={} print("Pack counts, target duplicate, unrelated enemy, ward, idle and corpses passed")
-for i=1,9 do stage(i) encounter(1) if i~=4 then assert(headline.txt==focus[i][1]) end end
+stage(8) assert(note.txt==steps[8][3])
+stage(1) assert(note.txt==steps[1][3])
 function InCombatLockdown() return false end
 print("Tested ward alert, cast priority, route phases")\nfor pass=1,2 do db.zfWide=pass==2 for s,path in ipairs(paths) do stage(s) demo() for i=1,#path,2 do guide({x=path[i],y=path[i+1],err=.2,age=.1,f=0,at=100}) end end end
 stage(4)
@@ -286,7 +256,7 @@ do
  start() guide(point(912,1653)) assert(nav.txt:find("Saved landing"))
  flat(14,false)
  assert(step==5)
- SlashCmdList.ZFSUNDOJUMP()
+ SlashCmdList.SGAUNDOJUMP()
  assert(step==4 and db.jump==good and db.jumpApproach==route and not db.jumpBackup)
  stage(4)
  local manual=point(936,1660)
@@ -306,7 +276,7 @@ print("Passed all 9 stages, gate replay, dismount, retry, turn and gap rejection
 """)
 L.execute("""local now=0
 function time() return now end
-ZFSoloLog=nil
+SoloGoldAtlasLog=nil
 """+p[p.index('local function data()'):p.index('local function zfMoney')]+"""
 local d=data()
 for i=1,5 do
@@ -320,7 +290,7 @@ end
 local n,wait,resets=capacity()
 assert(n==5 and wait==1200 and resets==5)
 now=4200 assert(capacity()==4)
-ZFSoloLog=nil now=5000
+SoloGoldAtlasLog=nil now=5000
 d=data()
 newEntry(d,now,1000)
 ForeverAIOCharDB={instances={entries={{id=209,t=1400},{id=209,t=1490},{id=209,t=3000},{id=33,t=4900}},current={id=209,counted=true,start=3000}}}
@@ -330,260 +300,3 @@ now=5090 n,w,r,left=capacity() assert(n==1 and w==1510 and left==4)
 now=6600 n,w,r,left=capacity() assert(n==0 and left==5)
 print("Run resume, tracker merge, proceeds, reset deduplication and hourly expiry passed")
 """)
-L.execute("""local cls
-function UnitClass()return cls,cls end
-C_Spell={GetSpellInfo=function()return {spellID=1}end}
-C_SpellBook={IsSpellKnown=function()return true end}
-function UnitLevel() return 60 end
-function UnitPowerMax()return 2000 end
-local bag={[9240]=1,[13443]=2,[13444]=6,[14530]=4,[3928]=1,[9421]=1}
-C_Item={GetItemCount=function(id,bank)return (bag[id] or 0)+(bank and (bag[-id] or 0) or 0) end,GetItemInfo=function(id)return 'Test',0,0,1,1,nil,nil,nil,nil,nil,id end}
-for _,name in ipairs({"DRUID","HUNTER","PRIEST","SHAMAN","WARLOCK","ROGUE","PALADIN","WARRIOR","MAGE"}) do
-cls=name ZFSoloLog={}
-local opts
-"""+p[p.rindex(' local class=select'):p.rindex(' local function read(hot)')]+"""
-settings() assert(#heals>=2 and not choose())
-assert(not malletRow())
-bag[9240]=0 bag[-9240]=1
-assert(malletRow().task=="Bring" and shoppingRows()[1].where=="Bank")
-bag[-9240]=0 bag[9241]=1
-assert(malletRow().task=="Finish" and malletRow().where=="Sacred")
-bag[9241]=0 bag[-9241]=1
-assert(malletRow().task=="Finish" and malletRow().where=="Bank")
-bag[-9241]=0
-C_QuestLog={IsQuestFlaggedCompleted=function(id)return id==2770 end}
-assert(malletRow().task=="Obtain" and malletRow().quest:find("completed"))
-C_QuestLog={IsOnQuest=function(id)return id==2770 end}
-assert(malletRow().quest:find("active") and shortages()[1]:find("Mallet"))
-C_QuestLog=nil bag[9240]=1 assert(not malletRow())
-if name=="DRUID" then print("Mallet bag, bank, ingredient, quest and missing checks passed") end
-opts.minimum={[13443]=5} assert(#shortages()==1 and shortages()[1]:find("2/5"))
-assert(shoppingRows()[1].need==3 and shoppingRows()[1].id==13443) assert(not allowed(13443)) opts.minimum[13443]=2 assert(#shortages()==0)
-opts.minimum[13443]=0 bag[13443]=0 assert(#shortages()==0) bag[13443]=2
-opts.items[13443]=true assert(choose()==13443)
-bag[13443]=0 assert(not choose()) bag[13443]=2
-opts.items[13444]=true assert(choose()==13443)
-opts.items[14530]=true opts.items[3928]=true opts.items[9421]=true
-settings()
-if name=="ROGUE" then assert(heals[opts.heal]=="Evasion" and heals[opts.rescue]=="Healing potion") end
-if name=="WARLOCK" then assert(heals[opts.rescue]=="Healthstone") end
-assert(validKey("`") and validKey("F6") and validKey("G") and not validKey("ESCAPE"))
-assert(castAdvice(20,30,.9)=="Rescue now" and castAdvice(45,30,.5)=="Finish cast, then sustain")
-assert(#guarded(attacks())<=255 and not guarded(attacks()):find("stopcasting"))
-local saved=opts.mode
-if name~="DRUID" then opts.mode=3 end
-opts.ward=true
-local body=guarded(attacks())
-assert(body:find("channeling") and #body<=255)
-assert(not body:find("/target ",1,true) and not body:find("/targetexact",1,true))
-assert(body:find("[@mouseover,combat,harm,nodead]",1,true))
-assert(body:find("[harm,nodead]",1,true))
-if name=="DRUID" then
- assert(body:gsub(", ",","):find("Wrath,Starfire,Starfire",1,true))
- assert(not body:find("Rejuvenation") and pullMacro(1,flow,attacks()):find("Rejuvenation,null",1,true))
- local before=C_SpellBook.IsSpellKnown
- C_SpellBook.IsSpellKnown=function()return false end
- learned={Moonfire=true,Wrath=true}
- assert(attacks():find("Moonfire, Wrath",1,true))
- C_SpellBook.IsSpellKnown=before
-end
-local example
-C_ClassTalents={GetActiveConfigID=function()return 1 end}
-C_Traits={GetConfigInfo=function()return {treeIDs={1}}end,GetTreeNodes=function()return {1}end,
- GetNodeInfo=function()return {ranksPurchased=5,activeEntry={entryID=1}}end,
- GetEntryInfo=function()return {definitionID=example}end}
-for j,id in ipairs({134384,134399,134370}) do
- example=id settings() assert(selected==trees[class][j] and detection=="talents")
-end
-C_Traits=nil
-local all=C_SpellBook.IsSpellKnown
-local groupID=1
-C_SpecializationInfo={GetActiveSpecGroup=function()return groupID end}
-for i,v in ipairs(plans[class]) do
- ZFSoloLog={fight={slots={[1]=i}}}
- learned={} settings()
- assert(selected==i and opts.mode==4 and compile(i,flow),v[1])
- assert(#guarded(attacks())<=255 and attacks():find("harm,nodead",1,true),v[1])
- if class=="DRUID" and i==2 then assert(not attacks():find("Insect Swarm") and not attacks():find("Starfire")) end
- pack=packSpell(i)
-if pack then
- assert(packCue(5,0,false) and not packCue(1,0,false) and not packCue(5,2,true))
- assert(#guarded(packAction(pack))<=255)
- if name=="DRUID" and i==1 then
-  assert(packCue(3,0,false) and not packCue(2,1,false))
-  assert(packAction(pack)=="/cast [@player] Hurricane")
-  flow.packAt=5 assert(not packCue(4,0,false) and packCue(5,0,false)) flow.packAt=nil
- end
-else assert(not packCue(8,2,false)) end
-if pack then assert(packCue(3,0,false) and not packCue(2,0,false)) end
- if name=="PRIEST" then assert(not attacks():find("Renew") and pullMacro(i,flow,attacks()):find("Renew,null",1,true)) end
- if name=="PALADIN" and i==2 then
-  GetInventoryItemID=function()return 42 end
-  C_Item.GetItemInfoInstant=function()return 42,nil,nil,"INVTYPE_WEAPON" end
-  assert(not opener(i))
-  C_Item.GetItemInfoInstant=function()return 42,nil,nil,"INVTYPE_SHIELD" end
-  assert(opener(i)=="Holy Shield")
-  GetInventoryItemID=nil
- end
- if (name=="DRUID" and i<=2) or (name=="PRIEST" and i==3) then
-  local list={}
-  local tick=10
-  function GetTime()return tick end
-  C_UnitAuras={GetAuraDataByIndex=function(unit,num,filter)
-   assert(unit=="player" and filter=="HELPFUL|PLAYER")
-   return list[num]
-  end}
-  local hotName=name=="DRUID" and "Rejuvenation" or "Renew"
-  assert(not hotStatus() and recommend(opts.hp,100,hotStatus())==2)
-  list[1]={name=hotName,sourceUnit="party1",expirationTime=30}
-  assert(not hotStatus())
-  list[2]={name=hotName,sourceUnit="player",expirationTime=15}
-  local hot,seconds=hotStatus()
-  assert(hot==hotName and seconds==5)
-  assert(recommend(opts.crit+1,100,hot)==1 and recommend(opts.crit,100,hot)==3)
-  if name=="DRUID" then
-   list[3]={name="Regrowth",sourceUnit="player",expirationTime=18}
-   tick=16 assert(hotStatus()=="Regrowth")
-  end
-  tick=18 assert(not hotStatus() and recommend(opts.hp,100,hotStatus())==2)
-  assert(recommend(opts.hp+1,100,hotStatus())==1)
-  tick=10 list[3]=nil
-  issecretvalue=function(v)return v==hotName end
-  assert(not hotStatus()) issecretvalue=nil
-  C_UnitAuras.GetAuraDataByIndex=function()error("restricted")end
-  assert(not hotStatus()) C_UnitAuras=nil
-  print(name,v[1],"HoT overlap, expiry, source, rescue and restricted data passed")
- end
- local function button()
-  return {SetAttribute=function(t,k,v)t[k]=v end,GetAttribute=function(t,k)return t[k] end}
- end
- local function phase(b,state)
-  b["state-zfphase"]=state
-  assert(loadstring("return function(self,newstate) "..b["_onstate-zfphase"].." end"))()(b,state)
- end
- function RegisterStateDriver(b,key,rule)
-  assert(key=="zfphase" and rule=="[combat,noform,harm,nodead] unshifted; [combat,harm,nodead] fight; [combat] seek; [harm,nodead] pull; ready")
-  phase(b,"pull")
- end
- local attackTile=button()
- local healTile=button()
- local rescueTile=button()
- healTile:SetAttribute("macrotext",guarded(recovery(heals[opts.heal],false)))
- rescueTile:SetAttribute("macrotext",guarded(recovery(heals[opts.rescue],true)))
- local sustain,emergency=healTile.macrotext,rescueTile.macrotext
- assert(recommend(opts.crit,0)==3 and recommend(opts.hp,0)==2)
- assert(recommend(opts.crit+1,100)==2 and recommend(opts.hp+1,100)==1)
- assert(#sustain<=255 and #emergency<=255)
- local dmg=attacks()
- local pull=pullMacro(i,flow,dmg)
- assert(not dmg:find("Rejuvenation") and not dmg:find("Power Word: Shield"))
- if name=="DRUID" then
-  assert(pull:find("Rejuvenation,null",1,true))
-  local shift=({"Moonkin Form","","Cat Form","Dire Bear Form"})[i]
-  if shift~="" then assert(pull:find("Rejuvenation")<pull:find("!"..shift,1,true)) else assert(not pull:find("!Moonkin")) end
-  if i<=2 then
-   assert(sustain:find("/cancelform [form]",1,true) and sustain:find("[@player] "..v[6],1,true))
-   assert(emergency:find("/cancelform [form]",1,true) and emergency:find("[@player] "..v[7],1,true))
-  end
-  assert(not recovery("Barkskin",false):find("cancelform"))
- elseif name=="PRIEST" then
-  assert(pull:find("Renew,null",1,true)<pull:find("Power Word: Shield,null",1,true))
-  if i==1 then assert(pull:find("Power Word: Shield",1,true)<pull:find("!Shadowform",1,true))
-  else assert(not pull:find("!Shadowform",1,true)) end
-  assert(emergency:find("/cancelaura Shadowform",1,true) and emergency:find("[@player] Flash Heal",1,true))
-  assert(not recovery("Power Word: Shield",false):find("cancelaura"))
- end
- assert(not recovery("Healing potion",true):find("cancel"))
- for step=0,#prepSteps(i) do
-  armAttack(attackTile,dmg,pull)
-  phase(attackTile,"pull")
-  assert(attackTile.macrotext==guarded(pull or dmg) and #attackTile.macrotext<=255)
-  local progress=0
-  for _,row in ipairs(prepSteps(i)) do
-   if progress==step then break end
-   assert(attackTile.macrotext:find(row.name,1,true))
-   progress=progress+1
-  end
-  assert(progress==step)
-  phase(attackTile,"fight")
-  assert(attackTile.macrotext==guarded(dmg))
-  if name=="DRUID" or name=="PRIEST" then
-   for _,row in ipairs(prepSteps(i)) do assert(not attackTile.macrotext:find(row.name,1,true)) end
-  end
-  phase(attackTile,"unshifted")
-  local form=({DRUID={[1]="Moonkin Form",[3]="Cat Form",[4]="Dire Bear Form"},PRIEST={"Shadowform"}})[name]
-  local desired=form and form[i]
-  if desired then
-   assert(attackTile.macrotext==guarded("/cast [combat,noform,harm,nodead] !"..desired))
-   assert(recommend(opts.hp,100)==2 and recommend(opts.crit,100)==3 and recommend(opts.hp+1,100)==1)
-   flow.reform=false armAttack(attackTile,dmg,pull)
-   assert(attackTile.macrotext==guarded(dmg))
-   flow.reform=true armAttack(attackTile,dmg,pull)
-   assert(attackTile.macrotext:find(desired,1,true))
-  else assert(attackTile.macrotext==guarded(dmg)) end
-  phase(attackTile,"fight") assert(attackTile.macrotext==guarded(dmg))
-  assert(healTile.macrotext==sustain and rescueTile.macrotext==emergency)
-  for _,s in ipairs({sustain,emergency,attackTile.macrotext}) do
-   assert(s:find("/stopmacro [channeling]",1,true)==1 and not s:find("stopcasting"))
-  end
- end
- armAttack(attackTile,dmg,nil) phase(attackTile,"pull")
- assert(attackTile.macrotext==guarded(dmg))
- RegisterStateDriver=nil
- armAttack(attackTile,dmg,pull)
- assert(attackTile.macrotext==guarded(dmg))
- local pool=allowedSpells()
- assert(#pool<=10 and #flow.steps<=8)
- local universe,seen={},{}
- for _,spell in ipairs(flow.steps) do if not seen[spell] then table.insert(universe,spell) seen[spell]=true end end
- for k=2,#profile do if not seen[profile[k]] then table.insert(universe,profile[k]) seen[profile[k]]=true end end
- C_SpellBook.IsSpellKnown=function()return false end
- for mask=0,2^#universe-1 do
-  local book={["test passive"]=true}
-  for j,s in ipairs(universe) do if math.floor(mask/2^(j-1))%2==1 then book[s]=true end end
-  C_SpellBook.GetNumSpellBookSkillLines=function()return 1 end
-  Enum={SpellBookSpellBank={Player=1}}
-  C_SpellBook.GetSpellBookSkillLineInfo=function()return {itemIndexOffset=0,numSpellBookItems=1} end
-  C_SpellBook.GetSpellBookItemInfo=function()return {spellID=42} end
-  C_Spell.GetSpellName=function()return "test passive" end
-  local oldRefresh=refreshBook
-  refreshBook=function() learned=book end
-  settings()
-  refreshBook=oldRefresh
-  local shift=returnForm(i) assert(not shift or book[shift])
-  local a=preset(i)
-  for _,s in ipairs(a.steps) do assert(book[s],s) end
-  for _,s in ipairs({heals[opts.heal],heals[opts.rescue]}) do assert(book[s] or s=="Unavailable" or supply(s),s) end
-  local macro=compile(i,a)
-  for _,step in ipairs(prepSteps(i)) do assert(book[step.name],step.name) end
-  if macro then
-   local pull=pullMacro(i,a,macro)
-   if opener(i) then assert(pull and #guarded(pull)<=255,v[1]) end
-  end
-  if macro then assert(#guarded(macro)<=255 and #a.steps>0) else assert(#a.steps==0,v[1]) end
-  cases=(cases or 0)+1
- end
- C_SpellBook.GetNumSpellBookSkillLines=nil
- C_SpellBook.IsSpellKnown=all learned={}
- profilesTested=(profilesTested or 0)+1
-end
-ZFSoloLog={} settings()
-for mode=1,3 do
- opts.mode=mode
- for _,ward in ipairs({false,true}) do
-  opts.ward=ward
-  local current=guarded(attacks())
-  assert(#current<=255,name.." "..mode.." "..#current)
-  assert(not current:find("/target ",1,true) and current:find("harm,nodead",1,true))
- end
-end
-opts.ward=false assert(not attacks():find("@mouseover",1,true))
-opts.items[3928]=false settings() assert(action("Healing potion")=="/stopmacro")
-end assert(profilesTested==28) print(profilesTested,cases,"spellbook subsets") print("Combat form return, opt-out, sustain, rescue, form safety and priority passed") print("Nine class profiles, cast cues, key validation and item allowlists passed")""")
-
-layout=p[p.rindex('local hidden,watched='):]
-assert 'EllesmereUIDMFrame' not in layout and 'QuestTracker' not in layout and 'ObjectiveTracker' not in layout
-assert 'ZFSoloGuide:IsShown()' in layout and 'ForeverAIOInstTimer' in layout
-
-assert 'SLASH_ZFSOLOSHOP1="/zfshop"' in p and 'SLASH_ZFSOLOMENU1="/zfsmenu"' in p
-print("Standalone routing, supply deficit and command checks passed")

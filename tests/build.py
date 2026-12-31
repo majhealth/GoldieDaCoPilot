@@ -1,18 +1,18 @@
-"""Create a game-only ZIP after verifying the exact contents and all profiles."""
+"""Create a game-only ZIP after verifying the exact contents and guide behavior."""
 from pathlib import Path
 import subprocess, sys, tempfile, zipfile, hashlib
 root=Path(__file__).resolve().parents[1]
-addon=root/'ZulFarrakSolo'
-toc=addon/'ZulFarrakSolo.toc'
+addon=root/'SoloGoldAtlas'
+toc=addon/'SoloGoldAtlas.toc'
 version=next(s.split(': ',1)[1] for s in toc.read_text().splitlines() if s.startswith('## Version:'))
 out=root/'dist'
 out.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(dir=out) as d:
-    package=Path(d)/('ZulFarrakSolo-'+version+'.zip')
+    package=Path(d)/('SoloGoldAtlas-'+version+'.zip')
     report=package.with_suffix('.json')
     with zipfile.ZipFile(package,'w') as archive:
         for path in (addon/'Main.lua',toc):
-            entry=zipfile.ZipInfo('ZulFarrakSolo/'+path.name)
+            entry=zipfile.ZipInfo('SoloGoldAtlas/'+path.name)
             entry.create_system=3
             entry.external_attr=0o100644 << 16
             archive.writestr(entry,path.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)

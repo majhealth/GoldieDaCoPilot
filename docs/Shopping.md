@@ -1,11 +1,8 @@
 # Pack before a run
-Open **Pack targets**. Mana, Health, Stones and Bandages are separate tabs. Click the checkbox on a rank to approve it. Set a target with + or −. Shift changes it by five. Zero mutes the reminder. Targets and permission are independent.
 
-For example, with two Superior Mana Potions and six Major Mana Potions, set Superior to three and check it. Leave Major off. The shopping list says **Get 1** for Superior. The controller cannot substitute an unchecked Major when Superiors run out.
+Open `/goldatlas supplies` and set a minimum for each rank with + or −. Hold Shift to adjust by five. Zero mutes that reminder. With two Superior Mana Potions carried and a target of three, the list shows one missing even if you have Major Mana Potions.
 
-The shopping panel lists only shortages outside instances. Use **Hide** to dismiss it. Reopen it with the minimap button or `/zfs shop`. Hover an item for details. Get means acquire the missing quantity. Make means prepare a stone or request one. No buying or crafting occurs. Supplies count carried items, excluding bank stock. The allowed mana potion with the lowest vendor price is prepared first. Food, flasks and raid buffs are excluded.
-
-Selections are per character. A new character starts without item permissions. Rogues and warriors get initial reminders for five Heavy Runecloth Bandages and three Superior Healing Potions. Change them to usable ranks or zero. Warlocks get a one-stone target. The active secure choices refresh out of combat.
+Use `/goldatlas shop` outside the dungeon to reopen the checklist after hiding it. Targets belong to the current character. Only carried supplies count. The list never buys, crafts or uses them.
 
 ## Mallet of Zul'Farrak
 
