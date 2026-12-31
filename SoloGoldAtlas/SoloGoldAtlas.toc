@@ -1,8 +1,8 @@
 ## Interface: 16001
-## Title: Solo Gold Atlas
+## Title: GoldieDaCoPilot
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
-## Notes: Solo gold farming routes, stage times, run ledger and automatic loot sales. /goldatlas
-## Version: 0.2.0-beta.14
+## Notes: Solo gold farming routes, stage times, run ledger and automatic loot sales. /gdcfarm
+## Version: 0.2.0-beta.15
 ## OptionalDeps: DungeonNav, TradeSkillMaster, Auc-Advanced, NaowhForever, NaowhForever_DungeonJournal
 ## SavedVariablesPerCharacter: SoloGoldAtlasLog
 Main.lua

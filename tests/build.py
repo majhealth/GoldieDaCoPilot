@@ -8,7 +8,7 @@ version=next(s.split(': ',1)[1] for s in toc.read_text().splitlines() if s.start
 out=root/'dist'
 out.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(dir=out) as d:
-    package=Path(d)/('SoloGoldAtlas-'+version+'.zip')
+    package=Path(d)/('GoldieDaCoPilot-'+version+'.zip')
     report=package.with_suffix('.json')
     with zipfile.ZipFile(package,'w') as archive:
         for path in (addon/'Main.lua',toc):

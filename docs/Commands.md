@@ -1,6 +1,6 @@
 # Command reference
 
-Start with `/goldatlas menu`. Append one option below to `/goldatlas`.
+Start with `/gdcfarm menu`. Append one option below to `/gdcfarm`.
 
 | Option | What it does |
 | --- | --- |
@@ -12,7 +12,7 @@ Start with `/goldatlas menu`. Append one option below to `/goldatlas`.
 | stats / bags | Review runs or inspect bag space |
 | loot / vendor preview | List tracked drops or preview the review panel |
 | vendor auto / vendor on | Automatically sell eligible solo ZF drops outside the AH list on merchant open (default) |
-| vendor review / vendor off | Require confirmation or pause all Atlas sales |
+| vendor review / vendor off | Require confirmation or pause all GoldieDaCoPilot sales |
 | spec | Show the optional dungeon spec suggestion |
 | vendor sales | Inspect sales |
 | clean / full | Choose the reduced or full interface |

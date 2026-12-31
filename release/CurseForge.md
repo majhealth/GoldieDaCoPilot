@@ -4,19 +4,19 @@
 
 | Field | Suggested entry |
 | --- | --- |
-| Project | Solo Gold Atlas |
-| Slug | solo-gold-atlas |
+| Project | GoldieDaCoPilot |
+| Slug | goldiedacopilot |
 | Game | World of Warcraft Forever 1.60.1 (Interface 16001) |
 | Type | Addon, Beta |
 | Categories | Maps & Minimap, Dungeons |
 | Summary | Guide solo Zul'Farrak runs with wall-skip navigation, stage splits, supply checks, gold tracking and automatic loot sales. |
-| Logo | SoloGoldAtlas.png (512 × 512) |
+| Logo | GoldieDaCoPilot.png (512 × 512) |
 | Description | Description.md |
 | Change notes | CHANGELOG.md |
 | Optional dependencies | Dungeon Maps Navigation (DungeonNav), TradeSkillMaster, Auctioneer (Auc-Advanced), Naowh Forever Dungeon Journal |
-| Game file | SoloGoldAtlas-0.2.0-beta.14.zip |
+| Game file | GoldieDaCoPilot-0.2.0-beta.15.zip |
 
 1. Complete the live checks in docs/Validation.md. Confirm the name and slug remain available in the author portal.
 2. Confirm ownership and select a license. All Rights Reserved is suggested pending the owner's decision.
-3. Use the game file alone for the upload. Keep the outer publishing kit local. Check SHA256SUMS against the game file.
+3. Use the game file alone for the upload. Keep the outer publishing kit local. Compare the ZIP digest to the validation report.
 4. Preview the listing, verify the client version and optional dependency, then submit when approved. Keep private saves, character screenshots and local logs out of the listing.

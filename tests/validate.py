@@ -11,7 +11,7 @@ with zipfile.ZipFile(a.zip) as z:
         sys.exit('Unexpected package contents')
     for n in files:
         s=z.read(n).decode('utf8')
-        for x in ['UNIT_SPELLCAST_', 'UnitHealth(', 'UnitHealthPercent(', 'GetSpecialization(', 'buildInfo', 'showAlert(', 'SecureAction','SetOverrideBinding','SetBinding','CastSpell','TargetUnit','RunMacro','/click ','/cast','/target','/zfs','ZFSolo','CreateMacro','EditMacro','DeleteMacro','SendChatMessage','C_ChatInfo','https://','Bearer ','ghp_','github_pat_','PRIVATE KEY','Users/','Users'+chr(92)]:
+        for x in ['MajContinuity','MajBagLog','nagaGrid','EllesmereUIDB','NaowhForeverDB','SetCVar','PlaceAction','UnitName("player"','UNIT_SPELLCAST_', 'UnitHealth(', 'UnitHealthPercent(', 'GetSpecialization(', 'buildInfo', 'showAlert(', 'SecureAction','SetOverrideBinding','SetBinding','CastSpell','TargetUnit','RunMacro','/click ','/cast','/target','/zfs','ZFSolo','CreateMacro','EditMacro','DeleteMacro','SendChatMessage','C_ChatInfo','https://','Bearer ','ghp_','github_pat_','PRIVATE KEY','Users/','Users'+chr(92)]:
             if x.lower() in s.lower(): sys.exit('Unexpected '+x)
 for test in ['check.py','ui.py']:
     subprocess.run([sys.executable,str(root/'tests'/test)],check=True,cwd=root)

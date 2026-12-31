@@ -23,9 +23,9 @@ Stage 4 records automatically in a live solo run with Dungeon Maps Navigation ru
 3. [Cross](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=204s) — jump mounted and dismount in the seam. Hop onto the flat wall. Steady yourself there for about half a second before remounting. If you miss, remount and try again.
 4. [On top](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=209s) — look for stage 5. Remount, drop through the opening and follow the jars to the two Shadowhunters. Keep the pyramid inactive.
 
-The detector checks for a nearby launch, dismount, forward travel and several distinct stable height estimates. A previously learned landing can help confirm a repeat. A locator gap, ambiguous height, combat, death or early remount can prevent confirmation. The addon cannot directly identify the terrain beneath you. If detection misses, **Landed** is the manual fallback. **Pin gate**, **Mark** and **Save** remain available for manual calibration. **/goldatlas undojump** restores the last backup outside combat.
+The detector checks for a nearby launch, dismount, forward travel and several distinct stable height estimates. A previously learned landing can help confirm a repeat. A locator gap, ambiguous height, combat, death or early remount can prevent confirmation. The addon cannot directly identify the terrain beneath you. If detection misses, **Landed** is the manual fallback. **Pin gate**, **Mark** and **Save** remain available for manual calibration. **/gdcfarm undojump** restores the last backup outside combat.
 
-The next run can replay a measured approach as you come within eight yards of it. The ribbon yields to close alignment near takeoff. During the crossing, the marker points to the learned landing. The initial bearing is approximate. Very short or interrupted recordings may yield only a takeoff. A significantly different manual calibration is preserved. Use **/goldatlas bags** for the ledger during stage 4.
+The next run can replay a measured approach as you come within eight yards of it. The ribbon yields to close alignment near takeoff. During the crossing, the marker points to the learned landing. The initial bearing is approximate. Very short or interrupted recordings may yield only a takeoff. A significantly different manual calibration is preserved. Use **/gdcfarm bags** for the ledger during stage 4.
 
 ## Optional rares
 

@@ -399,7 +399,7 @@ do
   end
   for _,r in ipairs(data().history) do
    for k,x in pairs(r.finds or {}) do
-    add(x,"Atlas run #"..r.id)
+    add(x,"Goldie run #"..r.id)
     windows[k]=windows[k] or {}
     table.insert(windows[k],x)
    end
@@ -412,7 +412,7 @@ do
    if not duplicate then add(x,"Dungeon Journal") end
   end
   for _,x in pairs(db.items) do
-   if type(x.link)=="string" and not byKey[dropKey(x.id,x.link)] then add(x,"Atlas") end
+   if type(x.link)=="string" and not byKey[dropKey(x.id,x.link)] then add(x,"Goldie") end
   end
   scan(function(g,i)
    local row=byKey[dropKey(i.itemID,i.hyperlink)]
@@ -420,7 +420,7 @@ do
   end)
   for _,r in ipairs(rows) do
    r.where="x"..r.found r.task=tostring(r.carried)
-   r.sale=r.source.."  •  Found "..r.found.."  •  Matching in bags "..r.carried.."  •  See /goldatlas loot for vendor eligibility."
+   r.sale=r.source.."  •  Found "..r.found.."  •  Matching in bags "..r.carried.."  •  See /gdcfarm loot for vendor eligibility."
   end
   table.sort(rows,function(a,b) if a.at==b.at then return a.id<b.id end return a.at>b.at end)
   return rows
@@ -496,7 +496,7 @@ do
   local seen,total,count={},0,0
   local function finish()
    if busy==token then busy=nil refresh() end
-   if count>0 then print("Solo Gold Atlas: "..count.." stacks sold for "..zfMoney(total)) end
+   if count>0 then print("GoldieDaCoPilot: "..count.." stacks sold for "..zfMoney(total)) end
   end
   local function step()
    if not valid(token) or (EUI_Bags and EUI_Bags._junkSelling) or (automatic and db.reviewOnly) then finish() return end
@@ -827,7 +827,7 @@ do
    pcall(importJournal)
    C_Timer.After(3,function() if not InCombatLockdown() then pcall(importJournal) pcall(recover) end end)
    if not db.pause and not db.reviewOnly and not db.marketNotice then
-    print("Solo Gold Atlas  •  Auto-sale enabled for eligible ZF drops after price checks. Use /goldatlas vendor review to require confirmation.")
+    print("GoldieDaCoPilot  •  Auto-sale enabled for eligible ZF drops after price checks. Use /gdcfarm vendor review to require confirmation.")
     db.marketNotice=true
    end
    tracking=select(8,GetInstanceInfo())==209
@@ -880,7 +880,7 @@ do
     end
    end
   end)
-  print("Solo Gold Atlas vendor "..(db.pause and "paused" or db.reviewOnly and "review at vendor" or "auto after AH checks").." | "..n.." stacks, "..zfMoney(v).." | "..h.." held | "..(tracking and ready and "ZF tracking" or "outside ZF"))
+  print("GoldieDaCoPilot vendor "..(db.pause and "paused" or db.reviewOnly and "review at vendor" or "auto after AH checks").." | "..n.." stacks, "..zfMoney(v).." | "..h.." held | "..(tracking and ready and "ZF tracking" or "outside ZF"))
   if arg=="sales" then for i,r in ipairs(db.sales) do if i<=10 then print(date("%m/%d %H:%M",r.at).."  "..(r.link or r.id).." x"..r.n.." "..zfMoney(r.copper)) end end end
  end
 end
@@ -2015,7 +2015,7 @@ resetWatcher:SetScript("OnEvent",function(_,e,msg)
   data()
   C_Timer.After(3,function()
    if not DungeonNavLocator or not DungeonNavData or not DungeonNavData[209] then
-    StaticPopupDialogs["SGA_NAV_MISSING"]={text="Solo Gold Atlas needs Dungeon Maps Navigation (DungeonNav) for map position and wall calibration. Install or enable it, then reload. Run and loot tracking remain available.",button1=OKAY,timeout=0,whileDead=true,hideOnEscape=true}
+    StaticPopupDialogs["SGA_NAV_MISSING"]={text="GoldieDaCoPilot needs Dungeon Maps Navigation (DungeonNav) for map position and wall calibration. Install or enable it, then reload. Run and loot tracking remain available.",button1=OKAY,timeout=0,whileDead=true,hideOnEscape=true}
     StaticPopup_Show("SGA_NAV_MISSING")
    end
   end)
@@ -2029,7 +2029,8 @@ resetWatcher:SetScript("OnEvent",function(_,e,msg)
   print("ZF reset confirmed. "..left.." ZF resets left."..(n>=5 and (" Oldest expires in "..math.ceil(wait/60).." min.") or ""))
  end
 end)
-SLASH_SGA1="/goldatlas"
+SLASH_SGA1="/gdcfarm"
+SLASH_SGA2="/goldatlas"
 
 SlashCmdList.SGA=function(msg)
  if not db then return end
@@ -2107,7 +2108,7 @@ do
   targets=w w:SetSize(390,394) w:SetPoint("CENTER") w:SetFrameStrata("DIALOG")
   w:EnableMouse(true) table.insert(UISpecialFrames,"SoloGoldAtlasTargets")
   paint(w,.014,.034,.058)
-  caption(w,16,16,270,true):SetText("|cffffce74Solo Gold Atlas|r    Pack targets")
+  caption(w,16,16,270,true):SetText("|cffffce74GoldieDaCoPilot|r    Pack targets")
   control(w,320,10,54,24,"Close",function() w:Hide() end)
   local tab,first,rows=1,1,{}
   function w.refresh()
@@ -2200,7 +2201,7 @@ do
   shopping:SetHeight(104+math.max(1,shown)*27)
   shopping.tab:SetText(saleView and "Shopping" or "Sale list")
   local history=saleView=="history"
-  shopping.heading:SetText(history and "|cff56dfc6Atlas|r    History" or saleView and "|cff56dfc6Atlas|r    Sale list" or "|cff56dfc6Atlas|r    Shopping")
+  shopping.heading:SetText(history and "|cff56dfc6Goldie|r    History" or saleView and "|cff56dfc6Goldie|r    Sale list" or "|cff56dfc6Goldie|r    Shopping")
   shopping.subtitle:SetText(history and "|cff91afc3ZF DROPS                              FOUND     IN BAGS|r" or saleView and "|cff91afc3AUCTION HOUSE                       QTY       EST. NET|r" or #records>0 and "|cff91afc3ITEM                                    BAG / GOAL       NEED|r" or "|cff91afc3PACK CHECK|r")
   shopping.empty:SetShown(#records==0)
   local any=false
@@ -2313,7 +2314,7 @@ do
    local t=b:CreateTexture(nil,"BACKGROUND") t:SetAllPoints() t:SetTexture("Interface\\Buttons\\WHITE8X8") t:SetVertexColor(.015,.055,.08,1)
    local mask=b:CreateMaskTexture() mask:SetAllPoints() mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask") t:AddMaskTexture(mask)
    local edge=b:CreateTexture(nil,"ARTWORK") edge:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder") edge:SetSize(53,53) edge:SetPoint("TOPLEFT",-1,1)
-  local l=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall") l:SetPoint("CENTER",0,0) l:SetText("|cffffce74SGA|r")
+  local l=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall") l:SetPoint("CENTER",0,0) l:SetText("|cffffce74GDC|r")
    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
    b:SetScript("OnClick",function(_,button)
     if InCombatLockdown() then return end
@@ -2323,7 +2324,7 @@ do
     else showShop() end
    end)
    b:SetScript("OnEnter",function(self)
-    GameTooltip:SetOwner(self,"ANCHOR_LEFT") GameTooltip:SetText("Solo Gold Atlas")
+    GameTooltip:SetOwner(self,"ANCHOR_LEFT") GameTooltip:SetText("GoldieDaCoPilot")
     GameTooltip:AddLine("Left   •   Shopping list or ZF guide",.45,1,.86)
     GameTooltip:AddLine("Right   •   Menu and commands",1,1,1)
     GameTooltip:AddLine("Middle   •   Run ledger",1,1,1)
@@ -2352,13 +2353,13 @@ do
   hub=h h:SetSize(312,381) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
   table.insert(UISpecialFrames,"SoloGoldAtlasHub")
   paint(h,.014,.034,.058)
-  caption(h,15,15,238,true):SetText("|cffffce74Solo Gold Atlas|r    Zul'Farrak")
+  caption(h,15,15,238,true):SetText("|cffffce74GoldieDaCoPilot|r    Zul'Farrak")
   control(h,248,10,50,22,"Close",function()h:Hide()end)
   for i,r in ipairs({
-   {"Shopping list","/goldatlas shop","shop"},{"Pack targets","/goldatlas supplies","supplies"},
-   {"Run ledger","/goldatlas stats","stats"},{"Bag space","/goldatlas bags","bags"},
-   {"Route guide","/goldatlas",""},{"Wall jump","/goldatlas 4","4"},
-   {"Sale list","/goldatlas sales","sales"},{"Drop history","/goldatlas history","history"},
+   {"Shopping list","/gdcfarm shop","shop"},{"Pack targets","/gdcfarm supplies","supplies"},
+   {"Run ledger","/gdcfarm stats","stats"},{"Bag space","/gdcfarm bags","bags"},
+   {"Route guide","/gdcfarm",""},{"Wall jump","/gdcfarm 4","4"},
+   {"Sale list","/gdcfarm sales","sales"},{"Drop history","/gdcfarm history","history"},
   }) do
    local cmd=r[3]
    local b=control(h,14,43+(i-1)*34,284,31,"",function()

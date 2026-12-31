@@ -1,3 +1,7 @@
+# GoldieDaCoPilot 0.2.0-beta.15
+
+- New display name and /gdcfarm command. Existing /goldatlas shortcuts, routes, vendor preferences and ledger stay in place.
+
 # Solo Gold Atlas 0.2.0-beta.14
 
 - Recover unique recent bound journal drops for vendor checks. Compare net auction proceeds with vendor prices using TSM, Auctioneer or Naowh Forever. Hold conflicting quotes for review.
