@@ -179,14 +179,14 @@ do
    end
   end
  end
- -- Optional market quotes can protect extra items beyond the dungeon list.
+ -- Prefer actionable buyouts. Only use reference prices when asks are unavailable.
  local function market(id,link)
   local quote,reference
   local function add(fn,key,...)
    if not fn then return end
    local ok,v=pcall(fn,...)
-   if not ok or (issecretvalue and issecretvalue(v)) or type(v)~="number" or v<=0 then return end
-   if key=="ask" then quote=math.max(quote or 0,v) else reference=math.max(reference or 0,v) end
+   if not ok or (issecretvalue and issecretvalue(v)) or type(v)~="number" or v<=0 or v~=v or v==math.huge then return end
+   if key=="ask" then quote=math.min(quote or v,v) else reference=math.min(reference or v,v) end
   end
   local api=_G.TSM_API
   if api and api.GetCustomPriceValue then
@@ -198,13 +198,23 @@ do
    add(api.GetCustomPriceValue,"ask","dbminbuyout",item)
    add(api.GetCustomPriceValue,"ref","dbmarket",item)
   end
+  local auc=_G.AucAdvanced and _G.AucAdvanced.API
+  if auc then add(auc.GetMarketValue,"ref",link) end
   local ns=_G.NaowhForever
-  if ns then
+  if ns and not quote then
    add(ns.AuctionPrice,"ask",id)
    local d=ns.Market and ns.Market.Decisions
    if d then add(d.Baseline,"ref",id) end
   end
   return quote,reference
+ end
+ local function compare(id,link,price)
+  local ask,ref=market(id,link)
+  if not ask and not ref then return "check",0 end
+  local net=math.floor(math.min(ask or ref,ref or ask)*95/100)
+  if net>price then return "AH",net end
+  if ask and ref and math.floor(math.max(ask,ref)*95/100)>price then return "hold",0 end
+  return "vendor",0
  end
  -- Dungeon-specific AH defaults. Family rules also cover random suffixes
  -- and world drops that cannot be exhaustively identified by boss tables.
@@ -223,10 +233,22 @@ do
  local function onList(rules,id,c,bind,quality)
   return rules.ids[id] or rules.families[c] or bind==2 or quality>=2
  end
+ -- Compare item payload including enchants, suffix, bonus IDs and context.
+ -- Viewer level and specialization may change between loot and recovery.
+ local function signature(link)
+  if type(link)~="string" then return end
+  local payload=link:match("|H(item:[^|]+)|h")
+  if not payload then return end
+  local fields={}
+  for part in (payload..":"):gmatch("([^:]*):") do fields[#fields+1]=part end
+  if #fields>=11 then fields[10]="" fields[11]="" end
+  return table.concat(fields,":")
+ end
  local function assess(g,i,b,s)
   local r=db and db.items[g]
   if not r or not i or r.id~=i.itemID or r.n~=i.stackCount then return end
   local id,link=i.itemID,i.hyperlink
+  if r.recovered and (i.isBound~=true or signature(link)~=r.recovered) then return "hold" end
   if id==9240 or id==9241 then return "hold" end
   if not link or i.isLocked or not C_Container.GetContainerItemQuestInfo then return "hold" end
   local cm,bags=EUI_CategoryManager,EUI_Bags
@@ -272,20 +294,18 @@ do
    return "hold"
   end
   if bound or bind==nil then return "hold" end
-  local ask,ref=market(id,link)
-  local best=math.max(ask or 0,ref or 0)
-  local net=math.floor(best*.95)
-  local listed=onList(rules,id,c,bind,quality)
-  if listed or r.ah or net>price then
-   if net>price then r.ah=true end
-   local estimate=math.floor(math.min(ask or best,ref or best)*.95)
-   return "AH",estimate*count,false,count,listed and "ZF whitelist" or "Market premium"
+  local decision,net=compare(id,link,price)
+  if decision=="AH" then
+   r.ah=true
+   return "AH",net*count,false,count,"Above vendor after 5% fee"
+  elseif decision=="hold" then return "hold"
+  elseif decision=="check" and (r.ah or onList(rules,id,c,bind,quality)) then
+   return "check",0,false,count,"No usable quote"
   end
   if r.mixed or i.hasNoValue or price<=0 then return "hold" end
   return "vendor",vendor,true
  end
- -- Only the current character. Old journal rows are read-only evidence,
- -- never entries in the exact-identity vendor queue.
+ -- The journal stores loot links per character, without original bag GUIDs.
  local function importJournal()
   local j=NaowhForever and NaowhForever.Journal
   if not j or not db then return end
@@ -294,7 +314,8 @@ do
   local function take(x)
    if type(x)~="table" or x.dungeon~="ZulFarrak" or type(x.id)~="number" or type(x.at)~="number" or type(x.link)~="string" then return end
    if tonumber(x.link:match("|Hitem:(%d+)"))~=x.id then return end
-   archive[x.id.."@"..x.at]={id=x.id,at=x.at,link=x.link,n=1}
+   local key=x.id.."@"..x.at
+   archive[key]=archive[key] or {id=x.id,at=x.at,link=x.link,n=1}
   end
   if j.Runs and j.Runs.List then
    local ok,runs=pcall(j.Runs.List)
@@ -317,6 +338,51 @@ do
  end
  local function dropKey(id,link)
   return id.."|"..(type(link)=="string" and link:match("|h%[(.-)%]|h") or "")
+ end
+ local function recover()
+  if not db or InCombatLockdown() or not GetInventoryItemID or not C_Container.GetContainerNumSlots(0) or C_Container.GetContainerNumSlots(0)==0 then return end
+  local now=time()
+  local unique,blocked={},{}
+  for _,x in pairs(db.archive or {}) do
+   if now>=x.at and now-x.at<604800 then
+    if unique[x.id] or x.checked then blocked[x.id]=true end
+    unique[x.id]=x
+   end
+  end
+  if not next(unique) then return end
+  for _,r in pairs(db.items) do blocked[r.id]=true end
+  for _,r in ipairs(db.sales) do if unique[r.id] and r.at>=unique[r.id].at then blocked[r.id]=true end end
+  for n=1,19 do
+   local id=GetInventoryItemID("player",n)
+   if id then blocked[id]=true end
+  end
+  local bag={}
+  scan(function(g,i,b,s)
+   local id=i.itemID
+   if bag[id] then blocked[id]=true end
+   bag[id]={g=g,i=i,b=b,s=s}
+  end)
+  for id,x in pairs(unique) do
+   local slot=bag[id]
+   if not x.checked then
+    x.checked=true
+    if slot and not blocked[id] then
+     local i,g=slot.i,slot.g
+     local sig=signature(i.hyperlink)
+     if not sig or i.isLocked then x.checked=nil
+     elseif i.stackCount==1 and i.isBound==true and sig==signature(x.link) then
+      local name,_,q,_,_,_,_,_,_,_,_,class,_,bind=C_Item.GetItemInfo(i.hyperlink)
+      if not name then x.checked=nil
+      elseif bind==1 and (class==2 or class==4) and q and q<4 then
+       local r={id=id,map=209,n=1,at=x.at,link=i.hyperlink,recovered=sig,protectedByBags=(EUI_CategoryManager or EUI_Bags) and true or nil}
+       db.items[g]=r
+       local ok,k=pcall(assess,g,i,slot.b,slot.s)
+       if not ok or k~="vendor" then db.items[g]=nil end
+      end
+     end
+    end
+   end
+  end
  end
  function ZFV.history()
   local rows,byKey,windows={},{},{}
@@ -354,7 +420,7 @@ do
   end)
   for _,r in ipairs(rows) do
    r.where="x"..r.found r.task=tostring(r.carried)
-   r.sale=r.source.."  •  Found "..r.found.."  •  Matching in bags "..r.carried.."  •  History never authorizes sales."
+   r.sale=r.source.."  •  Found "..r.found.."  •  Matching in bags "..r.carried.."  •  See /goldatlas loot for vendor eligibility."
   end
   table.sort(rows,function(a,b) if a.at==b.at then return a.id<b.id end return a.at>b.at end)
   return rows
@@ -365,7 +431,7 @@ do
   scan(function(g,i,b,s)
    if not db.items[g] then return end
    local ok,k,v,_,count,why=pcall(assess,g,i,b,s)
-   if ok and k=="AH" then
+   if ok and (k=="AH" or k=="check") then
     local name=C_Item.GetItemInfo(i.hyperlink) or ("Item "..i.itemID)
     local reason=why.."  •  "..(v>0 and ("Net estimate "..zfMoney(v)) or "Check AH price")
     if db.items[g].mixed then reason=reason.."  •  Only the farmed quantity is shown." end
@@ -380,10 +446,13 @@ do
     local bound=i.isBound
     if bound==nil and C_Item.IsBound then bound=C_Item.IsBound(ItemLocation:CreateFromBagAndSlot(b,s)) end
     if bound~=false then return end
-    local name,_,q,_,_,_,_,_,_,_,_,c,_,bind=C_Item.GetItemInfo(i.hyperlink)
+    local name,_,q,_,_,_,_,_,_,_,price,c,_,bind=C_Item.GetItemInfo(i.hyperlink)
     if name and q and c and bind and bind~=1 and bind~=4 and c~=12 and onList(auctionRules[209],i.itemID,c,bind,q) then
-     rows[#rows+1]={id=i.itemID,name=name,link=i.hyperlink,value=0,slot=b*1000+s,where="x"..i.stackCount,task="Verify",
-      sale="Matches a historical ZF drop. Verify this copy before posting. Excluded from automatic sales and estimates."}
+     local ok,k,net=pcall(compare,i.itemID,i.hyperlink,price)
+     if ok and (k=="AH" or k=="check") then
+      rows[#rows+1]={id=i.itemID,name=name,link=i.hyperlink,value=net,slot=b*1000+s,where="x1",task=k=="AH" and "Verify" or "Check",
+       sale=(k=="AH" and "Estimated net "..zfMoney(net) or "Price unavailable").."  •  Historical match only. Verify before posting."}
+     end
     end
    end)
   end
@@ -403,7 +472,7 @@ do
    local ok,k,v=pcall(assess,g,i,b,s)
    if ok and v then v=math.floor(v*portion(r,origin)+.5) end
    if ok and k=="vendor" then vendor=vendor+v
-   elseif ok and k=="AH" then auction=auction+v if v==0 then unknown=unknown+1 end end
+   elseif ok and (k=="AH" or k=="check") then auction=auction+v if v==0 then unknown=unknown+1 end end
   end)
   return vendor,auction,unknown
  end
@@ -756,9 +825,9 @@ do
     if x and x.id==i.itemID and x.n==i.stackCount and type(i.hyperlink)=="string" then x.link=i.hyperlink end
    end)
    pcall(importJournal)
-   C_Timer.After(3,function() if not InCombatLockdown() then pcall(importJournal) end end)
+   C_Timer.After(3,function() if not InCombatLockdown() then pcall(importJournal) pcall(recover) end end)
    if not db.pause and not db.reviewOnly and not db.marketNotice then
-    print("Solo Gold Atlas  •  Auto-sale enabled for eligible ZF drops outside the AH list. Use /goldatlas vendor review to require confirmation.")
+    print("Solo Gold Atlas  •  Auto-sale enabled for eligible ZF drops after price checks. Use /goldatlas vendor review to require confirmation.")
     db.marketNotice=true
    end
    tracking=select(8,GetInstanceInfo())==209
@@ -788,6 +857,7 @@ do
 
  SlashCmdList.SGAV=function(arg)
   if not db then return end
+  if arg=="list" then pcall(recover) end
   if arg=="preview" then showReview({{g=1,link="Sample armor",n=1,price=12345},{g=2,link="Sample trinket",n=2,price=3750}}) return end
   if arg=="off" or arg=="review" or arg=="auto" or arg=="on" then
    db.pause=arg=="off"
@@ -804,6 +874,7 @@ do
     if arg=="list" then
      local label=ok and k or "hold"
      if label=="AH" then label=price>0 and ("Keep for AH  •  est. "..zfMoney(price)) or "Sale list  •  Check AH price"
+     elseif label=="check" then label="Hold  •  No quote"
      elseif label=="vendor" then label="Vendor  •  "..zfMoney(price) end
      print((i.hyperlink or i.itemID).." x"..i.stackCount.."  "..label)
     end

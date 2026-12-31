@@ -6,7 +6,7 @@ Atlas matches solo ZF loot receipts to bag item identities. At the merchant it c
 
 ## ZF auction list
 
-The dungeon whitelist reserves tradable cloth, crafting materials, bags, gems, reagents, recipes, quivers, BoEs, uncommon or better tradable items, and selected consumables and rare drops. This covers random affixes and world drops beyond fixed boss tables. A tradable item also stays off the vendor queue when a supported price source shows a premium after an assumed 5% cut. A flagged stack keeps that protection even if its quote disappears. Missing prices show **Check**. The whitelist is conservative. Compare actual prices before posting.
+The watchlist protects unpriced BoEs, materials, uncommon or better items and selected supplies. **Check** means the price is unknown. A quote must beat vendor after an assumed 5% fee to earn an AH recommendation. Conflicting estimates across that threshold block automatic sale. A known lower or equal net value permits vendor sale of eligible tracked items. Deposits and expiry risk are excluded.
 
 Other eligible items default to vendor, including bound-on-pickup equipment through rare quality. Check for upgrades before visiting a merchant. A missing quote cannot protect an ordinary item outside the list. Atlas respects recognized equipment sets, Ellesmere protections and Naowh locks. It cannot read every bag addon.
 
@@ -14,4 +14,4 @@ The [Forever ZF loot tables](https://wowgoldfarms.com/farm/dungeons/zul-farrak/)
 
 ## Historical records
 
-History can read the current character's ZF drops through Naowh Forever Dungeon Journal when enabled. Duplicate journal records are combined. The older journal can omit common items and stack quantities. **Verify** indicates that a bag item matches a historical drop by item ID and name. That match alone never authorizes a sale or contributes to earnings. Atlas does not import party members, chat or account paths.
+History can read the current character's ZF drops through Naowh Forever Dungeon Journal when enabled. Duplicate journal records are combined. The older journal can omit common items and stack quantities. Once per record, Atlas can recover one matching bag copy of bound pickup gear through rare quality within seven days. It checks the item link including modifiers, rejects duplicate or equipped copies and applies normal protections. The journal lacks the original unique identifier, so an identical replacement already in bags at first import can match. Atlas ties the result to the current copy and never transfers it to another. Use review mode if unsure. Historical unbound matches require verification and cannot auto-sell from history alone.

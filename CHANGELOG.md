@@ -1,4 +1,12 @@
-# Solo Gold Atlas 0.2.0-beta.13\n\n- Stop the Atlas position sampler when leaving ZF even when the zone ID has changed. Prevent it from cycling minimap pins outdoors.\n\n# Solo Gold Atlas 0.2.0-beta.12
+# Solo Gold Atlas 0.2.0-beta.14
+
+- Recover unique recent bound journal drops for vendor checks. Compare net auction proceeds with vendor prices using TSM, Auctioneer or Naowh Forever. Hold conflicting quotes for review.
+
+# Solo Gold Atlas 0.2.0-beta.13
+
+- Stop the Atlas position sampler when leaving ZF even when the zone ID has changed. Prevent it from cycling minimap pins outdoors.
+
+# Solo Gold Atlas 0.2.0-beta.12
 
 - Focus on routes, time splits, resets, bag space and earnings. Remove combat coaching and boss mod suppression. Keep an optional solo spec suggestion in the menu.
 - Add a ZF auction whitelist, shopping window Sale list, drop history and optional Naowh journal import. Automatic sales now include eligible drops outside the AH list. Use `/goldatlas vendor review` for confirmation.

@@ -19,6 +19,10 @@ The menu offers one optional solo spec for your class. All routes work with any 
 - **/goldatlas sales** opens the Sale list beside the shopping list. Check auction candidates and estimated proceeds. Atlas never posts auctions.
 - **/goldatlas loot** lists tracked items and their current disposition.
 
-**Automatic sales are on by default.** Opening a merchant sells eligible tracked ZF loot outside the auction whitelist. This includes bound gear through rare quality and can include upgrades. Use `/goldatlas vendor review` before a merchant to require confirmation or `/goldatlas vendor off` to pause. Hold Shift when opening a merchant to skip that visit.
+**Automatic sales are on by default.** Opening a merchant sells eligible tracked ZF loot after checking auction prices and protections. This includes bound gear through rare quality and can include upgrades. Use `/goldatlas vendor review` before a merchant to require confirmation or `/goldatlas vendor off` to pause. Hold Shift when opening a merchant to skip that visit.
 
 [Player guide](docs/Home.md) · [Loot rules](docs/Safety.md) · [Validation](docs/Validation.md) · [Changes](CHANGELOG.md)
+
+## Pricing and history prerequisites
+
+Use **TradeSkillMaster** with realm data or **Auctioneer (Auc-Advanced)** with a scan for AH comparisons. Naowh Forever can supply fallback prices. Only one price source is needed. The route and bound vendor checks work independently. **Naowh Forever Dungeon Journal** enables historical recovery. Unique recent soulbound gear from that journal can now sell automatically. Check **/goldatlas loot** before visiting a merchant.

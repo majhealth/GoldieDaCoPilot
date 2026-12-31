@@ -57,17 +57,17 @@ put(6,983,3,4,1) receipt(983)
 put(7,925,1,0,0) items[7].q={isQuestItem=true} receipt(925)
 put(8,100,0,4,0)
 assert(ZFV.category(18082,0,2)=="vendor" and not ZFV.category(18082,0,1))
-assert(ZFV.category(4338,0,4)=="AH")
+assert(ZFV.category(4338,0,4)=="check")
 TSM_API={GetCustomPriceValue=function(source,key)
  if key=="i:4338" then return 100 end
  if key=="i:9906" then return source=="dbmarket" and 1000 or 10 end
 end}
-assert(ZFV.category(4338,0,4)=="AH" and ZFV.category(9906,0,3)=="AH")
+assert(ZFV.category(4338,0,4)=="AH" and ZFV.category(9906,0,3)=="hold")
 local pending,ah=ZFV.stock(7)
-assert(pending==120 and ah==769)
+assert(pending==120 and ah==760)
 items[4].stackCount=10 receipt(4338,2)
 assert(ZFV.category(4338,0,4)=="AH")
-local _,after=ZFV.stock(7) assert(after==959)
+local _,after=ZFV.stock(7) assert(after==950)
 items[4].stackCount=11
 handler(nil,"BAG_UPDATE_DELAYED")
 assert(not ZFV.category(4338,0,4))
@@ -126,13 +126,13 @@ assert(gold==280 and not items[10] and not items[11] and items[12] and items[3])
 handler(nil,"MERCHANT_CLOSED")
 put(11,159,1,15,0,3) items[11].g="mat11" receipt(159,3)
 put(10,160,2,4,2) items[10].g="boe10" receipt(160)
-NaowhForever={AuctionPrice=function(id)return id==159 and 12 or 900 end,Market={Decisions={Baseline=function()return 15 end}}}
+NaowhForever={AuctionPrice=function(id)return id==159 and 12 or 900 end,Market={Decisions={Baseline=function(id)return id==159 and 15 or 800 end}}}
 assert(ZFV.category(159,0,11)=="vendor" and ZFV.category(160,0,10)=="AH")
 handler(nil,"MERCHANT_SHOW") delayed()
 assert(gold==370 and not items[11] and items[10])
 handler(nil,"MERCHANT_CLOSED")
 NaowhForever=nil
-assert(ZFV.category(160,0,10)=="AH")
+assert(ZFV.category(160,0,10)=="check")
 assert(#ZFV.auctions()==1 and ZFV.auctions()[1].id==160)
 items[10]=nil
 assert(#ZFV.auctions()==0)
@@ -175,6 +175,49 @@ for _,row in ipairs(ZFV.history()) do
  assert(row.id~=7778)
 end
 assert(matches==1)
+-- New character with one live receipt and three recoverable drops.
+items={}
+local state=SoloGoldAtlasLog
+state.zfVendor={items={},sales={}}
+state.history={}
+local loot={}
+GetInventoryItemID=function(_,n) if n==5 then return 405 end end
+local original=C_Item.GetItemInfo
+local index={}
+C_Item.GetItemInfo=function(l) return original(index[l]) end
+for n=1,9 do
+ local id=400+n
+ put(n,id,3,4,n==9 and 2 or 1)
+ local link="|Hitem:"..id.."::::::::60:11::1|h[Example]|h"
+ items[n].hyperlink=link index[link]=n
+ loot[n]={id=id,at=n==7 and -604810 or 1,link=link,dungeon="ZulFarrak"}
+end
+items[8].hyperlink="|Hitem:408:2:::::::60:11::1|h[Example]|h"
+items[6].q={isQuestItem=true}
+state.zfVendor.items.guid1={id=401,n=1,at=1,map=209}
+NaowhForever.Journal.Looted.Latest=function()return loot end
+AucAdvanced={API={GetMarketValue=function(link) assert(link==items[9].hyperlink) return 31 end}}
+handler(nil,"PLAYER_ENTERING_WORLD") handler(nil,"PLAYER_ENTERING_WORLD")
+for n=1,4 do assert(ZFV.category(400+n,0,n)=="vendor") end
+for n=5,9 do assert(not ZFV.category(400+n,0,n)) end
+assert(#ZFV.auctions()==0)
+AucAdvanced.API.GetMarketValue=function() return 50 end
+assert(ZFV.auctions()[1].value==47)
+TSM_API={GetCustomPriceValue=function() return 30 end}
+assert(#ZFV.auctions()==0)
+AucAdvanced=nil
+state.zfVendor.items.guid9={id=409,n=1,at=1,map=209}
+assert(ZFV.category(409,0,9)=="vendor")
+TSM_API.GetCustomPriceValue=function() return 100 end
+assert(ZFV.category(409,0,9)=="AH")
+local before=gold
+handler(nil,"MERCHANT_SHOW") delayed()
+assert(gold==before+120 and #state.zfVendor.sales==4 and items[9])
+handler(nil,"MERCHANT_CLOSED")
+put(2,402,3,4,1) items[2].g="replacement" items[2].hyperlink=loot[2].link
+handler(nil,"PLAYER_ENTERING_WORLD")
+assert(not ZFV.category(402,0,2))
+print("Four-item recovery, replacement exclusion and provider price tests passed")
 print("Simulated vendor, historical import, market checks, mixed stacks and cross-run attribution passed")
 """)
 L.execute("""function UnitClass() return "Druid","DRUID" end local m={}
