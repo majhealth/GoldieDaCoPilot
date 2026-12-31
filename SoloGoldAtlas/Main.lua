@@ -583,7 +583,7 @@ local paths={entrance,{1850,1706,1711,1708,1586,1723,1530,1734,1493,1794,1462,17
  {1462,1767,1412,1755,1385,1700,1332,1661,1275,1634,1215,1589,1165,1576,1166,1507},
  {1166,1507,1166,1575},{1162,1871},{1158,1871},{850,1947},{850,1947,853,1934,814,1943,774,1943},exit}
 local steps={
- {"Antu'sul",8127,"Clear the ravine first. Fight on cleared ground.\nKill wards, then servants before Petrify."},
+ {"Antu'sul",8127,"Clear the ravine first. Fight on cleared ground.\nSave burst for wards and servants. Heal early."},
  {"Theka",7272,"Avoid fresh scarabs. Stop Fevered Plague.\nTransform blocks physical and shadow damage."},
  {"Zum'rah",7271,"Stay clear of graves. Break the summoning ward.\nStop Healing Wave, then Shadow Bolt Volley."},
  {"Wall jump",0,"Mount on the block. Jump into the seam.\nDismount midair. Steady on the wall."},
@@ -1256,7 +1256,7 @@ local function onCast(_,event,unit,guid,id,difficultySize,success)
  if event~="UNIT_SPELLCAST_START" and event~="UNIT_SPELLCAST_SUCCEEDED" and event~="UNIT_SPELLCAST_CHANNEL_START" then return end
  if UnitIsFriend and readable(UnitIsFriend("player",unit)) then return end
  local spell=readable(id)
- local name=({[8264]="Lava Spout Totem",[11899]="Healing Ward",[17843]="Flash Heal"})[spell]
+ local name=({[4971]="Healing Ward",[8376]="Earthgrab Totem",[11895]="Healing Wave of Antu'sul",[11894]="Servant of Antu'sul",[8264]="Lava Spout Totem",[11899]="Healing Ward",[17843]="Flash Heal"})[spell]
  local display
  if not name and C_Spell and C_Spell.GetSpellName then
   local ok,text=pcall(C_Spell.GetSpellName,id)
@@ -1318,8 +1318,8 @@ local function encounter()
   if age<7 then offer({64,"Group the broodlings","Use area damage when they reach you"})
   elseif age>=14 and (age-14)%29<7 then
    offer({64,"Check for healing wards","Estimated timing  •  Destroy any active ward"})
-  elseif age>=27 and age<32 then
-   offer({64,"Watch for servants","Kill any servant before Petrify"})
+  elseif age>=25 and (age-25)%29<8 then
+   offer({74,"Check for servants","Kill active servants before attacking the boss","red"})
   end
  end
  local function scan(u)
@@ -1424,7 +1424,9 @@ local function guide(p)
  end
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
  if step~=4 and InCombatLockdown() then
-  nav:SetText("In combat    /    Guidance resumes after combat")
+  if alerts.opening and db.alerts~=false then
+   nav:SetText("Ward first   /   Servant   /   Antu'sul")
+  else nav:SetText("In combat    /    Guidance resumes after combat") end
   return
  end
  local dx,dy=(x-p.x)/2,(y-p.y)/2
@@ -1610,11 +1612,63 @@ local function trackWall(p)
   if not wall.confirmed then landing(p,falling) end
  end
 end
+local quiet={held={}}
+function quiet.hold(mod)
+ if mod and mod.Disable and mod.Enable and mod.IsEnabled and mod:IsEnabled() then
+  quiet.held[mod]=true
+  mod:Disable()
+ end
+end
+function quiet.bosses()
+ local bw=_G.BigWigs
+ if bw and bw.GetBossModulesForInstanceID and bw:IsEnabled() then
+  for _,mod in ipairs(bw:GetBossModulesForInstanceID(209) or {}) do
+   if mod.IsEnabled and mod:IsEnabled() and mod.Disable then
+    quiet.held[mod]=bw
+    mod:Disable()
+   end
+  end
+ end
+end
+function quiet.journal(active)
+ local ns=_G.NaowhForever
+ local j=ns and ns.Journal
+ local rp=j and j.RunPanel
+ local runs=j and j.Runs
+ if not (rp and rp.IsShown and ns.ToggleRunPanel and runs and runs.Open and runs.Inside and runs.On) then return end
+ local r=runs.Open()
+ if not r or not runs.On() or not runs.Inside() then return end
+ if active and rp.IsShown() then
+  ns.ToggleRunPanel()
+  if not rp.IsShown() then quiet.closed=r.start end
+ elseif not active and quiet.closed and quiet.closed==r.start and not rp.IsShown() then
+  ns.ToggleRunPanel()
+ end
+end
+function quiet.apply(active)
+ if active then
+  pcall(quiet.hold,_G.DBM)
+  pcall(quiet.bosses)
+  pcall(quiet.journal,true)
+ else
+  for mod,owner in pairs(quiet.held) do
+   pcall(function()
+    if owner==true or (owner:IsEnabled() and select(8,GetInstanceInfo())==209) then
+     if not mod:IsEnabled() then mod:Enable() end
+    end
+   end)
+   quiet.held[mod]=nil
+  end
+  pcall(quiet.journal,false)
+  quiet.closed=nil
+ end
+end
 local function update(_,dt)
  elapsed=elapsed+dt
  slow=slow+dt
  if slow>=1 then
   slow=0
+  quiet.apply(live and not IsInGroup() and select(8,GetInstanceInfo())==209 and db.quiet~=false)
   pcall(rare.layout)
   pcall(rare.check)
   if not InCombatLockdown() then
@@ -1670,6 +1724,7 @@ do
  reset:SetScript("OnEvent",function() pcall(rare.layout) end)
 end
 local function stop()
+ quiet.apply(false)
  alerts.opening=nil alerts.completed=nil alerts.pull=nil
  clearAlert()
  if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() pcall(rare.layout) end
@@ -1691,6 +1746,7 @@ local function start()
  preview=not inside()
  if not preview then
   live=true
+  quiet.apply(db.quiet~=false)
   run=newEntry(db,time(),GetMoney())
   baseline=db.packRun==run.id and db.packStart or inventory()
   db.packRun,db.packStart=run.id,baseline
@@ -1813,6 +1869,10 @@ SlashCmdList.SGA=function(msg)
  elseif msg=="bags" then SlashCmdList.SGASPACE()
  elseif msg=="undojump" then SlashCmdList.SGAUNDOJUMP()
  elseif msg=="vendor" or msg:match("^vendor ") then SlashCmdList.SGAV(msg:sub(8))
+ elseif msg=="quiet" or msg=="quiet on" or msg=="quiet off" then
+  db.quiet=msg=="quiet on" or (msg=="quiet" and db.quiet==false)
+  if live then quiet.apply(db.quiet and inside()) end
+  print("Solo Gold Atlas  •  Quiet ZF "..(db.quiet and "on" or "off"))
  elseif msg=="test" then previewAlert()
  elseif msg=="alerts" or msg=="alerts off" or msg=="alerts on" then
   db.alerts=msg=="alerts on" or (msg=="alerts" and db.alerts==false)

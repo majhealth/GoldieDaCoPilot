@@ -1,3 +1,8 @@
+# Solo Gold Atlas 0.2.0-beta.4
+
+- Quiet ZF temporarily pauses DBM, active BigWigs ZF modules and the Naowh run panel while Atlas tracks a solo run. Use `/goldatlas quiet off` to opt out.
+- Show Antu'sul target priorities during combat and repeat servant checks.
+
 # Solo Gold Atlas 0.2.0-beta.3
 
 - Add opening reminders for Antu'sul and advance matching stages after a successful encounter.

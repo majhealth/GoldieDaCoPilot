@@ -143,7 +143,7 @@ tick() assert(alerts.title.txt=="Group the broodlings")
 alerts.opening=GetTime()-16
 tick() assert(alerts.title.txt=="Check for healing wards")
 alerts.opening=GetTime()-28
-tick() assert(alerts.title.txt=="Watch for servants")
+tick() assert(alerts.title.txt=="Check for servants")
 alerts.opening=GetTime()-45
 tick() assert(alerts.title.txt=="Check for healing wards")
 onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)
@@ -361,3 +361,26 @@ assert(run.raw==250)
 db.openRun=nil enter() tally()
 assert(run.raw==0 and run.vendor==0)
 """)
+
+L.execute(p[p.index('local quiet={'):p.index('local function update(_,dt)')]+'''
+local function mod(on)
+ return {IsEnabled=function(s)return s.on end, on=on,Disable=function(s)s.on=false end,Enable=function(s)s.on=true end}
+end
+local a,b=mod(true),mod(false)
+DBM=mod(true)
+BigWigs=mod(true)
+function BigWigs:GetBossModulesForInstanceID(id) assert(id==209) return {a,b} end
+local show=true
+local function yes() return true end
+NaowhForever={Journal={RunPanel={IsShown=function()return show end},Runs={Open=function()return {start=9}end,Inside=yes,On=yes}},ToggleRunPanel=function() show=not show end}
+quiet.apply(true) quiet.apply(true)
+assert(not show and not DBM.on and not a.on and not b.on)
+quiet.apply(false)
+assert(show and DBM.on and a.on and not b.on)
+DBM.on=false show=false
+quiet.apply(true) quiet.apply(false)
+assert(not show and not DBM.on)
+DBM=nil BigWigs=nil NaowhForever=nil
+quiet.apply(true) quiet.apply(false)
+print("Quiet ZF suppression and restoration passed")
+''')
