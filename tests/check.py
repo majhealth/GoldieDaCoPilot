@@ -348,17 +348,24 @@ for i=1,5 do
  confirmReset(d,now+40) confirmReset(d,now+41)
 end
 local n,wait,resets=capacity()
-assert(n==5 and wait==1200 and resets==5)
-now=4200 assert(capacity()==4)
+assert(n==5 and wait==1240 and resets==5)
+now=3939 assert(slotTime(1,now)=="05:01")
+now=3940 assert(slotTime(1,now)=="05:00")
+now=4239 assert(capacity()==5 and slotTime(1,now)=="00:01")
+now=4240 assert(capacity()==4 and slotTime(5,now)=="Ready")
 SoloGoldAtlasLog=nil now=5000
 d=data()
 newEntry(d,now,1000)
 ForeverAIOCharDB={instances={entries={{id=209,t=1400},{id=209,t=1490},{id=209,t=3000},{id=33,t=4900}},current={id=209,counted=true,start=3000}}}
 NaowhForever={InstanceTracker={HourEntries=function() return {{map=209,at=3002},{map=209,at=1493}} end}}
-local n,w,r,left=capacity() assert(n==2 and w==90 and left==3)
-now=5090 n,w,r,left=capacity() assert(n==1 and w==1510 and left==4)
-now=6600 n,w,r,left=capacity() assert(n==0 and left==5)
-print("Run resume, tracker merge, proceeds, reset deduplication and hourly expiry passed")
+local n,w,r,left=capacity() assert(n==0 and w==0 and left==5)
+local first=d.history[1]
+now=5090 assert(newEntry(d,now,1000)==first and capacity()==0)
+now=9000 assert(newEntry(d,now,1000)==first and capacity()==0)
+confirmReset(d,now)
+assert(first.resetAt==now and capacity()==1)
+assert(newEntry(d,now+5,1000)~=first and capacity()==1)
+print("Run continuity, unrelated tracker entries, reset-only slots and rolling expiry passed")
 """)
 
 # Reload while carrying loot, followed by another wallet gain in combat.

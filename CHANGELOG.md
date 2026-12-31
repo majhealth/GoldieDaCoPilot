@@ -1,3 +1,7 @@
+# Solo Gold Atlas 0.2.0-beta.7
+
+- Count confirmed ZF resets separately from entries. Show five status dots and individual ledger countdowns. Keep the same run through deaths and re-entry.
+
 # Solo Gold Atlas 0.2.0-beta.6
 
 - Show the Balance Eclipse rotation, ward and servant switches and self-heal reminders during Antu'sul.

@@ -11,70 +11,30 @@ local function window(t,now)
  for i=#t,1,-1 do if now-t[i]>=3600 then table.remove(t,i) end end
  return #t,math.max(0,3600-(now-(t[1] or now-3600)))
 end
-local function otherTracker()
- local a=ForeverAIOCharDB and ForeverAIOCharDB.instances
- if type(a)=="table" then return a end
-end
-local function copyStart(a,now)
- local c=a and a.current
- if c and c.id==209 and c.counted and type(c.start)=="number" and c.start>0 and c.start<=now then return c.start end
-end
-local function importHistory(db,now)
- local a=otherTracker()
- local r=db.history[1]
- local started=copyStart(a,now)
- if r and r.id==db.openRun and started and started>=(db.lastReset or 0) and not r.anchored and started<=r.started+12 then
-  for i,t in ipairs(db.entries) do
-   if t==r.started then table.remove(db.entries,i) break end
-  end
-  r.anchored=started
-  if now-started<3600 then
-   local exists=false
-   for _,v in ipairs(db.entries) do if math.abs(v-started)<3 then exists=true end end
-   if not exists then table.insert(db.entries,started) end
-  end
- end
- local function add(t,tolerance)
-  if type(t)~="number" or t>now or now-t>=3600 then return end
-  for _,v in ipairs(db.entries) do if math.abs(t-v)<=tolerance then return end end
-  table.insert(db.entries,t)
- end
- if a then
-  for _,v in ipairs(a.entries or {}) do
-   if v.id==209 then add(v.t,2) end
-  end
- end
- local it=NaowhForever and NaowhForever.InstanceTracker
- if it and it.HourEntries and (not it.Enabled or it.Enabled()) then
-  local ok,list=pcall(it.HourEntries)
-  if ok and type(list)=="table" then
-   for _,v in ipairs(list) do if v.map==209 then add(v.at,12) end end
-  end
- end
- table.sort(db.entries)
-end
+-- A slot starts on a successful ZF reset. Entries and corpse runs never spend slots.
 local function capacity()
  local db=data()
  local now=time()
- if db.checkedAt~=now then
-  pcall(importHistory,db,now)
-  db.checkedAt=now
- end
- local n,wait=window(db.entries,now)
- local resets=window(db.resets,now)
- if n>5 then wait=math.max(0,db.entries[n-4]+3600-now) end
- return n,wait,resets,math.max(0,5-n)
+ local n,wait=window(db.resets,now)
+ if n>5 then wait=math.max(0,db.resets[n-4]+3600-now) end
+ return n,wait,n,math.max(0,5-n)
+end
+local function slotTime(i,now)
+ local times=data().resets
+ local t=times[math.max(0,#times-5)+i]
+ local left=t and math.max(0,t+3600-now) or 0
+ if left==0 then return "Ready",.24,.87,.55 end
+ local text=string.format("%02d:%02d",math.floor(left/60),left%60)
+ if left<=300 then return text,1,.79,.18 end
+ return text,1,.32,.32
 end
 local function newEntry(db,at,gold)
  local r=db.history[1]
- local seen=copyStart(otherTracker(),at)
- if r and r.anchored and seen and seen>r.anchored+2 then db.openRun=nil end
- db.checkedAt=nil
- if not r or not db.openRun or r.id~=db.openRun or (at-(r.last or 0))>=3600 then
+ if not r or not db.openRun or r.id~=db.openRun then
   db.serial=(db.serial or 0)+1
   r={id=db.serial,started=at,raw=0,sold=0,vendor=0,seconds=0,trace={}}
   db.openRun=r.id
-  table.insert(db.entries,at)
+  window(db.entries,at) table.insert(db.entries,at)
   table.insert(db.history,1,r)
   db.history[51]=nil
   if db.history[4] then db.history[4].trace=nil end
@@ -85,6 +45,8 @@ local function newEntry(db,at,gold)
 end
 local function confirmReset(db,now)
  if db.lastReset and now-db.lastReset<2 then return end
+ local r=db.history[1]
+ if r and r.id==db.openRun then r.resetAt=now end
  db.lastReset=now
  db.openRun=nil
  table.insert(db.resets,now)
@@ -324,7 +286,7 @@ do
    local v=data().history[i]
    if v then gold=gold+earned(v) sec=sec+v.seconds end
   end
-  desk.slots:SetText((free<=3 and "|cffffae57" or "|cff61e5cb")..free.." free|r    /    "..left.." entries left"..(left==0 and ("   •   ~"..math.ceil(wait/60).." min") or ""))
+  desk.slots:SetText((free<=3 and "|cffffae57" or "|cff61e5cb")..free.." free|r    /    "..left.." ZF resets left"..(left==0 and ("   •   ~"..math.ceil(wait/60).." min") or ""))
   desk.raw:SetText(zfMoney(r and r.raw or 0))
   desk.sold:SetText(zfMoney(r and r.sold or 0))
   desk.rate:SetText(sec>=60 and string.format("%.2f g/h",gold*.36/sec) or "Timing…")
@@ -1151,11 +1113,22 @@ local function build()
   t:SetSize(32,3)
   bars[i]=t
  end
- title=label(15,25,320,"GameFontNormalLarge")
+ title=label(15,25,191,"GameFontNormalLarge")
  title:SetTextColor(.94,1,1)
  clockText=label(209,25,126,"GameFontHighlight")
  clockText:SetJustifyH("RIGHT")
  clockText:SetText("ZUL'FARRAK")
+ panel.dots={}
+ for i=1,5 do
+  local dot={}
+  for k=1,3 do
+   local t=panel:CreateTexture(nil,"OVERLAY")
+   t:SetPoint("CENTER",panel,"TOPLEFT",213+(i-1)*14,-32)
+   t:SetSize(k==2 and 8 or (k==1 and 4 or 10),k==2 and 8 or (k==1 and 10 or 4))
+   dot[k]=t
+  end
+  panel.dots[i]=dot
+ end
 
 
  panel.space=button("Field ledger",14,295,119,gateOrRetry)
@@ -1169,7 +1142,7 @@ local function build()
  nav=label(15,227,320,"GameFontHighlight")
  nav:SetTextColor(.32,1,.83)
  local stats=CreateFrame("Button",nil,panel)
- stats:SetSize(118,25) stats:SetPoint("TOPRIGHT",-12,-20)
+ stats:SetSize(135,25) stats:SetPoint("TOPRIGHT",-12,-20)
  stats:SetScript("OnClick",function() dashboard() end)
  button("Back",14,316,49,function() stage(step-1) end)
  nextBtn=button("Next",67,316,62,function()
@@ -1735,8 +1708,13 @@ local function update(_,dt)
   end
   run.last=time()
   run.seconds=(run.baseTime or 0)+math.max(1,time()-run.time)
-  local used,_,_,left=capacity()
-  clockText:SetText(string.format("|cff98b4c9%d left   |r%02d:%02d",left,math.floor(run.seconds/60),run.seconds%60))
+  capacity()
+  local now=time()
+  for i,dot in ipairs(panel.dots) do
+   local _,r,g,b=slotTime(i,now)
+   for _,t in ipairs(dot) do t:SetColorTexture(r,g,b,1) end
+  end
+  clockText:SetText(string.format("%02d:%02d",math.floor(run.seconds/60),run.seconds%60))
   local val=earned(run)
   rateText:SetText(string.format("|cff98b4c9Cash  %.2fg     %s|r",val/10000,run.seconds>=60 and string.format("%.1fg/h",val*.36/run.seconds) or ""))
 
@@ -1783,7 +1761,7 @@ local function stop()
  if live then
   run.last=time()
   local _,_,_,left=capacity()
-  print("ZF  "..summary(run).."    "..left.." entries left")
+  print("ZF  "..summary(run).."    "..left.." ZF resets left")
  end
  live,preview,owned,run,last,candidate,air=nil,nil,nil,nil,nil,nil,false
 end
@@ -1852,7 +1830,13 @@ local function redraw()
    text[#text+1]=string.format("|cff56dfc6#%d|r    %s",r.id,summary(r))
   end
  end
- sheet.cap:SetText(string.format("|cff56dfc6%d left|r    %d/5 used    %d resets    %s",left,n,resets,n>0 and string.format("Next slot in %d:%02d",math.floor(wait/60),wait%60) or "All slots open"))
+ sheet.cap:SetText(string.format("ZF resets   %d/5 available    •    Local estimate",left))
+ local now=time()
+ for i=1,5 do
+  local v,r,g,b=slotTime(i,now)
+  sheet.slots[i]:SetText(i.."   "..v)
+  sheet.slots[i]:SetTextColor(r,g,b)
+ end
  sheet.head:SetText(string.format("|cff56dfc6%.2fg|r     %.1fg/h     Recent runs  %d",total/10000,total*.36/math.max(1,t),since))
  sheet.rows:SetText(#text>0 and table.concat(text,"\n\n") or "Enter Zul'Farrak solo to start your first run.")
  sheet.estimate:SetText(string.format("Last loot estimate   %.2fg    •    excluded from cash",d.history[1] and (d.history[1].vendor or 0)/10000 or 0))
@@ -1860,7 +1844,7 @@ end
 dashboard=function()
  if not sheet then
   sheet=CreateFrame("Frame","SoloGoldAtlasLedger",UIParent)
-  sheet:SetSize(492,398) sheet:SetPoint("CENTER") sheet:SetFrameStrata("DIALOG")
+  sheet:SetSize(492,425) sheet:SetPoint("CENTER") sheet:SetFrameStrata("DIALOG")
   sheet:EnableMouse(true) sheet:Hide()
   fill(sheet,.014,.034,.058,.99)
   table.insert(UISpecialFrames,"SoloGoldAtlasLedger")
@@ -1869,9 +1853,15 @@ dashboard=function()
    l:SetPoint("TOPLEFT",22,-y) l:SetWidth(450) l:SetJustifyH("LEFT") return l
   end
   row(20,"GameFontNormalLarge"):SetText("|cff56dfc6ZF|r   |cffffffffRun ledger|r")
-  sheet.cap=row(56) sheet.head=row(94,"GameFontNormalLarge") sheet.rows=row(136)
-  sheet.estimate=row(296)
-  row(327):SetText("|cff9ab4c8Cash includes money changes inside and confirmed ZF sales outside. Hourly rates use time inside. Supply costs, repairs and other sellers are excluded. Entry count is a local estimate.|r")
+  sheet.cap=row(56) sheet.head=row(121,"GameFontNormalLarge") sheet.rows=row(163)
+  sheet.slots={}
+  for i=1,5 do
+   local t=sheet:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+   t:SetPoint("TOPLEFT",22+(i-1)*90,-84)
+   sheet.slots[i]=t
+  end
+  sheet.estimate=row(323)
+  row(354):SetText("|cff9ab4c8Cash includes money changes inside and confirmed ZF sales outside. Hourly rates use time inside. Supply costs, repairs and other sellers are excluded. Yellow means five minutes or less until refresh.|r")
   local b=CreateFrame("Button",nil,sheet)
   b:SetPoint("TOPRIGHT",-14,-12) b:SetSize(65,28) fill(b,.05,.17,.2,1)
   b:SetNormalFontObject("GameFontHighlight") b:SetText("Close") b:SetScript("OnClick",function() sheet:Hide() end)
@@ -1899,7 +1889,7 @@ resetWatcher:SetScript("OnEvent",function(_,e,msg)
  if msg==string.format(INSTANCE_RESET_SUCCESS,"Zul'Farrak") then
   confirmReset(data(),time())
   local n,wait,_,left=capacity()
-  print("ZF reset confirmed. "..left.." entries left."..(n>=5 and (" Oldest expires in "..math.ceil(wait/60).." min.") or ""))
+  print("ZF reset confirmed. "..left.." ZF resets left."..(n>=5 and (" Oldest expires in "..math.ceil(wait/60).." min.") or ""))
  end
 end)
 SLASH_SGA1="/goldatlas"
