@@ -21,13 +21,13 @@ The next run can replay a measured approach as you come within eight yards of it
 
 ## Balance route in Steady and Guard
 
-Based on sampled frames and the description of [Steynn’s Forever run](https://www.youtube.com/watch?v=oU_XcqlYT1o). The demonstration uses 33/0/18. No talent changes are required. The sequence is an adaptation with scheduled sustain. The recording does not establish an exact spell queue or world coordinates.
+Based on sampled frames and the description of [Steynn’s Forever run](https://www.youtube.com/watch?v=oU_XcqlYT1o). The demonstration uses 33/0/18. No talent changes are required. The adapted Balance sequence on every stage is Moonfire → Insect Swarm → Wrath → Starfire → Starfire → Wrath → Rejuvenation → Moonkin Form. Missing spells are skipped. Stand still for Starfire. Pushback can delay healing, so use Shift+F6 for emergencies. The recording does not establish an exact spell queue or world coordinates.
 
-- [0:30 Antu’sul](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=30s) — prepare a burst trinket manually if available. Stay in Moonkin with DoTs on the boss, stack adds and use Wrath. The boss cue requires a readable live target. Healing wards and interrupt alerts still take precedence. Use the AoE tile if the pack becomes dangerous.
+- [0:30 Antu’sul](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=30s) — prepare a burst trinket manually if available. Stay in Moonkin with DoTs on the boss, stack adds and keep casting. The boss cue requires a readable live target. Healing wards and interrupt alerts still take precedence. Use the AoE tile if the pack becomes dangerous.
 - [1:28 Theka](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=88s) — pass the scarabs and fight near the brazier. [2:09 Zum’rah](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=129s) — use the upper edge overlooking the pots. Check line of sight.
 - [3:05 Wall skip](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=185s) — mount on the carved block, jump into the seam and steady yourself on the wall. Keep the pyramid inactive.
 - [4:25 Terrace pair](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=265s) — clear both guards by the gong before engaging. Burn Ruuzlu then Ukorz. The recommended cycle retains Starfire here. DoT a second target manually if needed.
-- [5:42 Pool](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=342s) — clear Velratha first. Ring the gong, enter the pool and face Gahz’rilla. Use Wrath in the water.
+- [5:42 Pool](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=342s) — clear Velratha first. Ring the gong, enter the pool and face Gahz’rilla. Stay in the water while casting.
 - At lockout, review bag space and sales. The creator’s hourly estimate includes item value. It is not equivalent to confirmed cash.
 
 The guide updates the sequence outside combat. Check **/zfsseq** after changing stages. Saved custom chains keep their own plan. The following table covers the general route.

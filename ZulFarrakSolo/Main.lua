@@ -962,11 +962,11 @@ end
 -- Landmark cues only. A recording cannot establish world coordinates.
 local moonRoute={
  {"Enter the cave in Moonkin. Prep trinket.\nStack adds on boss. Watch healing wards.",
-  "Stay on Antu'sul","Keep DoTs on the boss and cast Wrath. Use area damage if the pack builds."},
- {"Travel past the scarabs to the brazier.\nAvoid new pulls. Use Wrath on Theka.",
-  "Fight beside the brazier","Keep casting Wrath through Transform. Avoid nearby scarabs."},
+  "Stay on Antu'sul","DoTs, Wrath, paired Starfires, Wrath.\nUse AoE if the pack builds."},
+ {"Travel past the scarabs to the brazier.\nAvoid new pulls. Face Theka.",
+  "Fight beside the brazier","Keep casting through Transform. Avoid nearby scarabs."},
  {"Stay on the graveyard edge above the pots.\nCast down at Zum'rah. Leave graves shut.",
-  "Hold the upper edge","Check line of sight. Wrath on Zum'rah between wards and heals."},
+  "Hold the upper edge","Check line of sight. Cast between wards and heals."},
  {"Mount on the carved block. Auto-recording.\nJump into the seam. Steady on top."},
  {"Follow the seam to the gap in the wall.\nClear both guards by the gong first.",
   "Clear guards, then Ruuzlu","DoT both guards manually. Recover fully before engaging the pair."},
@@ -974,7 +974,7 @@ local moonRoute={
   "Wrath and Starfire","Use Starfire while planted. Recover before the final burst."},
  {"Clear the patrol from the pool rim.\nFinish Velratha before the gong."},
  {"Ring the gong with the mallet. Enter pool.\nStay in the water and face Gahz'rilla.",
-  "Fight in the pool","Keep DoTs up and cast Wrath in the water. Heal before Freeze Solid."},
+  "Fight in the pool","Keep DoTs up in the water. Heal before Freeze Solid."},
  {"Exit and reset outside. Check free slots.\nAt lockout, vendor before starting again."}
 }
 local function moonStage()
@@ -2032,7 +2032,7 @@ do
  end
  local plans={
  DRUID={
- {"Balance","Moonkin Form","Moonfire|Insect Swarm|Wrath|Starfire|Starfire|Wrath|Starfire|Starfire",65,30,"Regrowth","Healing Touch","ranged","Steady: Wrath on Antu, Theka, Zum and Gahz. Starfire on the terrace."},
+ {"Balance","Moonkin Form","Moonfire|Insect Swarm|Wrath|Starfire|Starfire|Wrath|Starfire|Starfire",65,30,"Regrowth","Healing Touch","ranged","Steady: Wrath, paired Starfires and Wrath before Rejuvenation."},
  {"Restoration","Swiftmend","Moonfire|Wrath|Wrath|Wrath|Wrath",75,40,"Rejuvenation","Regrowth","ranged","Keep mana for healing. Refresh HoTs during movement."},
  {"Feral Cat","Predatory Strikes","Claw|Claw|Claw|Claw|Ferocious Bite",65,35,"Barkskin","Regrowth","melee","Cat Form. Use Shred from behind. Leave form to heal if needed."},
  {"Feral Bear","Frenzied Regeneration","Lacerate|Maul",55,30,"Frenzied Regeneration","Barkskin","melee","Bear Form. Reserve rage for recovery. Swipe only on safe packs."}},
@@ -2614,17 +2614,16 @@ do
   end
   if class=="DRUID" then
    if selected==1 and trained("Wrath") then
-    -- Wrath-heavy stages. Keep Starfire for the terrace pair and general play.
-    local stage=ZFSoloGuide and ZFSoloGuide.routeStage
-    local kept=stage==1 or stage==2 or stage==3 or stage==8
-    for i,s in ipairs(steps) do
-     if s=="Starfire" then
-      if kept then steps[i]="Wrath" end
-      kept=true
-     end
-    end
-    while #steps>7 do table.remove(steps) end
-    extend(7,"Wrath")
+    -- Keep the trained Eclipse pair. Two long casts replace three Wraths
+    -- so the self-heal remains within reach during continuous casting.
+    local stars=0
+    for _,spell in ipairs(steps) do if spell=="Starfire" then stars=stars+1 end end
+    if stars>=2 then
+     local limit=6
+     if not trained("Insect Swarm") then limit=limit-1 end
+     if not trained("Moonfire") then limit=limit-1 end
+     while #steps>limit do table.remove(steps) end
+    elseif stars==0 then extend(7,"Wrath") end
    elseif selected==2 then extend(6,"Wrath") end
    if selected==4 then
     why="Bear stays armored"
