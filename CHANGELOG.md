@@ -1,3 +1,10 @@
+# Solo Gold Atlas 0.2.0-beta.11
+
+- Automatic merchant sales are enabled by default for eligible tracked solo ZF greys and bound-on-pickup equipment below epic quality. Use `/goldatlas vendor review` or `/goldatlas vendor off` before visiting a merchant to opt out.
+- Detect nine classes and 28 guidance profiles, including Feral damage and tank. Add profile overrides and configurable health thresholds.
+- Start Antu'sul ward checks earlier, retain enemy spell labels and prompt recovery before the next ward. Keep health cues available throughout solo ZF.
+- Respect assigned bag items and equipment sets. Remove the requirement for a specific bag addon.
+
 # Solo Gold Atlas 0.2.0-beta.10
 
 - Include soft targets and instant enemy ability labels during Antu'sul. Announce readable minion summons directly and match ZF encounter completions by ID.

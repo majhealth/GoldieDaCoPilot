@@ -105,7 +105,7 @@ do
    local id=i.itemID
    local r=requests[id]
    if r and now-r.at<4 and added[g] and math.abs(added[g]-r.at)<4 and not db.items[g] and i.stackCount<=r.n then
-    db.items[g]={id=id,n=i.stackCount,at=time(),run=data().openRun}
+    db.items[g]={id=id,n=i.stackCount,at=time(),run=data().openRun,protectedByBags=(EUI_CategoryManager or EUI_Bags) and true or nil}
     r.n=r.n-i.stackCount
     added[g]=nil
     if r.n==0 then requests[id]=nil end
@@ -115,7 +115,7 @@ do
    if m and (m.id~=id or m.n~=i.stackCount) then db.items[g]=nil changed=true end
   end)
   ready=true
-  if changed and not InCombatLockdown() and EUI_Bags and EUI_Bags:IsShown() and EUI_Bags.RefreshInventory then EUI_Bags:RefreshInventory() end
+  if changed and not InCombatLockdown() and EUI_Bags and EUI_Bags.IsShown and EUI_Bags:IsShown() and EUI_Bags.RefreshInventory then EUI_Bags:RefreshInventory() end
  end
  local patterns={}
  for _,fmt in ipairs({LOOT_ITEM_SELF_MULTIPLE,LOOT_ITEM_SELF}) do
@@ -123,7 +123,7 @@ do
   patterns[#patterns+1]="^"..p:gsub("%%%%s","(.+)"):gsub("%%%%d","(%%d+)").."$"
  end
  local function receipt(msg)
-  if not ready or not tracking or select(8,GetInstanceInfo())~=209 or (issecretvalue and issecretvalue(msg)) then return end
+  if not ready or not tracking or (IsInGroup and IsInGroup()) or select(8,GetInstanceInfo())~=209 or (issecretvalue and issecretvalue(msg)) then return end
   for _,pat in ipairs(patterns) do
    local link,n=msg:match(pat)
    local id=link and tonumber(link:match("|Hitem:(%d+)"))
@@ -143,11 +143,12 @@ do
   if id==9240 or id==9241 then return "hold" end
   if not link or i.hasNoValue or i.isLocked then return "hold" end
   local cm,bags=EUI_CategoryManager,EUI_Bags
+  if r.protectedByBags and not (cm and bags) then return "hold" end
   if cm or bags then
    if not (cm and bags and bags.IsItemProtected and bags.IsItemPinned and bags.PinnedItems) then return "hold" end
-  if bags.IsItemProtected(id) or bags.IsItemPinned(bags.PinnedItems(),link,id) or cm:IsJunkBlocked(id) then return "hold" end
-  local gear=cm:GetSetGearLookup()
-  if not gear or gear[b*1000+s] then return "hold" end
+   if bags.IsItemProtected(id) or bags.IsItemPinned(bags.PinnedItems(),link,id) or cm:IsJunkBlocked(id) then return "hold" end
+   local gear=cm:GetSetGearLookup()
+   if not gear or gear[b*1000+s] then return "hold" end
   end
   local locks=NaowhForever and NaowhForever.AccountSettings and NaowhForever.AccountSettings().bagsLocked
   if locks and locks[id] then return "hold" end
@@ -161,12 +162,22 @@ do
   local name,_,quality,_,_,_,_,_,_,_,price,c,sc,bind=C_Item.GetItemInfo(link)
   if not name or not price or price<=0 or not quality or not c then return "hold" end
   if c==12 or c==13 or c==9 or c==7 or c==3 or c==1 or c==11 or c==17 or c==18 or bind==4 or quality>=4 then return "hold" end
-  if not cm and quality~=0 then return "hold" end
+  if C_EquipmentSet and C_EquipmentSet.GetEquipmentSetIDs then
+   for _,set in ipairs(C_EquipmentSet.GetEquipmentSetIDs()) do
+    local ids=C_EquipmentSet.GetItemIDs(set)
+    if not ids then return "hold" end
+    for _,item in pairs(ids) do if item==id then return "hold" end end
+   end
+  end
   local a=cm and cm:GetAssignment(id)
-  if a=="Custom_1" or a=="Custom_2" or a=="Custom_3" then return "hold" end
-  if quality==0 or ((c==2 or c==4) and (quality<2 or (bind==1 and i.isBound==true))) or
+  if a and a~=cm.JUNK_KEY then return "hold" end
+  local bound=i.isBound
+  if bound==nil and bind==1 and C_Item.IsBound then
+   bound=C_Item.IsBound(ItemLocation:CreateFromBagAndSlot(b,s))
+  end
+  if quality==0 or ((c==2 or c==4) and (quality<2 or (bind==1 and bound==true))) or
     (quality==1 and (c==0 or c==6 or (c==15 and sc==0)) and bind==0) then
-   return "vendor",price*i.stackCount
+   return "vendor",price*i.stackCount,quality==0 or ((c==2 or c==4) and bind==1 and bound==true)
   end
   return "hold"
  end
@@ -183,7 +194,7 @@ do
    and not CursorHasItem() and not IsShiftKeyDown() and not UnitIsDeadOrGhost("player")
  end
  local merchant,busy,refresh
- local function sell(token,approved)
+ local function sell(token,approved,automatic)
   if not valid(token) then return end
   busy=token
   merchant:SetText("Selling ZF loot...")
@@ -193,12 +204,12 @@ do
    if count>0 then print("Solo Gold Atlas: "..count.." stacks sold for "..zfMoney(total)) end
   end
   local function step()
-   if not valid(token) or not EUI_Bags or EUI_Bags._junkSelling then finish() return end
+   if not valid(token) or (EUI_Bags and EUI_Bags._junkSelling) or (automatic and db.reviewOnly) then finish() return end
    local sent=false
    scan(function(g,i,b,s)
     if not approved[g] or seen[g] or not db.items[g] then return end
-    local ok,kind,price=pcall(assess,g,i,b,s)
-    if not ok or kind~="vendor" or approved[g]~=price then return end
+    local ok,kind,price,auto=pcall(assess,g,i,b,s)
+    if not ok or (automatic and not auto) or kind~="vendor" or approved[g]~=price then return end
     local again=C_Container.GetContainerItemInfo(b,s)
     if not again or again.isLocked or again.itemID~=i.itemID or again.stackCount~=i.stackCount or not valid(token) or guid(b,s)~=g then return end
     seen[g]=true
@@ -469,6 +480,7 @@ do
    hl:SetAllPoints() hl:SetColorTexture(.1,.8,.67,.25)
    merchant:SetScript("OnClick",function()
     if busy or not valid(seq) then return end
+    seq=seq+1
     showReview(nil)
    end)
   end
@@ -484,6 +496,21 @@ do
   merchant:Show()
   if review and review:IsShown() and not previewOnly then draw() end
  end
+ -- One pass per merchant visit. Rebuild after other junk sellers settle.
+ local function autoSale(token,tries)
+  if not valid(token) or busy or db.reviewOnly or (review and review:IsShown()) then return end
+  if EUI_Bags and EUI_Bags._junkSelling then
+   if tries<20 then C_Timer.After(.25,function() autoSale(token,tries+1) end) end
+   return
+  end
+  local batch={}
+  scan(function(g,i,b,s)
+   if not db.items[g] then return end
+   local ok,k,v,auto=pcall(assess,g,i,b,s)
+   if ok and k=="vendor" and auto then batch[g]=v end
+  end)
+  if next(batch) then sell(token,batch,true) end
+ end
  local queued=false
  local function later()
   if queued then return end
@@ -496,6 +523,10 @@ do
    data()
    SoloGoldAtlasLog.zfVendor=SoloGoldAtlasLog.zfVendor or {items={},sales={}}
    db=SoloGoldAtlasLog.zfVendor
+   if not db.pause and not db.reviewOnly and not db.autoNotice then
+    print("Solo Gold Atlas  •  Auto-sale enabled for tracked solo ZF greys and eligible bound gear. Use /goldatlas vendor review to require confirmation.")
+    db.autoNotice=true
+   end
    tracking=select(8,GetInstanceInfo())==209
    known,added,requests,ready={},{},{},false
    if tracking then fresh() end
@@ -509,7 +540,10 @@ do
    if e=="MERCHANT_SHOW" then
     seq=seq+1
     open=true busy=nil
-    C_Timer.After(1.8,refresh)
+    local token=seq
+    if not db.pause and not db.reviewOnly and not IsShiftKeyDown() then
+     C_Timer.After(1.8,function() if token==seq then refresh() autoSale(token,0) end end)
+    end
     refresh()
    elseif e=="BAG_UPDATE_DELAYED" and open then refresh()
    elseif e=="CHAT_MSG_LOOT" then receipt(msg)
@@ -521,7 +555,12 @@ do
  SlashCmdList.SGAV=function(arg)
   if not db then return end
   if arg=="preview" then showReview({{g=1,link="Sample armor",n=1,price=12345},{g=2,link="Sample trinket",n=2,price=3750}}) return end
-  if arg=="off" then db.pause=true seq=seq+1 elseif arg=="on" then db.pause=nil end
+  if arg=="off" or arg=="review" or arg=="auto" or arg=="on" then
+   db.pause=arg=="off"
+   db.reviewOnly=arg=="review"
+   seq=seq+1 busy=nil
+   if review then review:Hide() end
+  end
   if open then refresh() end
   local n,h,v=0,0,0
   scan(function(g,i,b,s)
@@ -531,7 +570,7 @@ do
     if arg=="list" then print((i.hyperlink or i.itemID).." x"..i.stackCount.."  "..(ok and k or "hold")) end
    end
   end)
-  print("Solo Gold Atlas vendor "..(db.pause and "paused" or "review at vendor").." | "..n.." stacks, "..zfMoney(v).." | "..h.." held | "..(tracking and ready and "ZF tracking" or "outside ZF"))
+  print("Solo Gold Atlas vendor "..(db.pause and "paused" or db.reviewOnly and "review at vendor" or "auto gear + greys").." | "..n.." stacks, "..zfMoney(v).." | "..h.." held | "..(tracking and ready and "ZF tracking" or "outside ZF"))
   if arg=="sales" then for i,r in ipairs(db.sales) do if i<=10 then print(date("%m/%d %H:%M",r.at).."  "..(r.link or r.id).." x"..r.n.." "..zfMoney(r.copper)) end end end
  end
 end
@@ -571,14 +610,15 @@ local function label(x,y,w,font)
 end
 local function pos()
  local l=DungeonNavLocator
- if not l or not DungeonNavData or not DungeonNavData[209] or not l.IsRunning() then return end
+ if not l or not l.IsRunning or not l.Shown or not l.Get or not DungeonNavData or not DungeonNavData[209] or not l.IsRunning() then return end
  local x,y,z,face,age,_,err=l.Shown()
- if not x or age>1.5 or not err or err>6 then return end
+ if not x or not y or not age or age>1.5 or not err or err>6 then return end
  local a,b,c,_,rawAge,_,spread=l.Get()
  local f=(GetPlayerFacing and GetPlayerFacing()) or face
  if not f then return end
  local t=DungeonNavData[209].w2p
- if a and rawAge<.4 and spread<3 then x,y,z,age,err=a,b,c,rawAge,spread end
+ if not t then return end
+ if a and b and rawAge and spread and rawAge<.4 and spread<3 then x,y,z,age,err=a,b,c,rawAge,spread end
  return {x=t[1]*x+t[2]*y+t[3],y=t[4]*x+t[5]*y+t[6],z=z,f=f,err=err,age=age,at=GetTime(),mount=IsMounted()}
 end
 local function nearest(p,x,y)
@@ -891,20 +931,171 @@ local function nearBlocks(p)
 end
 -- Optional sightings never advance a boss or take control of targeting.
 local rare={names={[10080]="Sandarr Dunereaver",[10081]="Dustwraith",[10082]="Zerillis"}}
-local function balanceBuild()
- if select(2,UnitClass("player"))~="DRUID" then return false end
- local api=C_SpecializationInfo
- if api and api.GetSpecialization and api.GetSpecializationInfo then
-  local index=api.GetSpecialization()
-  if index then
-   local id=api.GetSpecializationInfo(index)
-   if id==102 then return true end
-   if id==105 or id==103 or id==104 then return false end
+-- Rows follow the three Forever talent trees. Extra role rows are separate.
+-- Each row supplies a servant tactic and a survival plan even without spell data.
+local builds={
+ DRUID={
+  {102,"Balance","Keep range and weave casts","Heal before resuming casts"},
+  {103,"Feral","Pool energy for the servant","Leave cat to heal in a safe gap"},
+  {105,"Restoration","Refresh HoTs before attacking","Keep HoTs rolling while moving"},
+  {104,"Feral Tank","Keep adds in front in bear","Stay in bear under melee pressure"}},
+ HUNTER={
+  {253,"Beast Mastery","Send your pet onto the servant","Let your pet tank while you retreat"},
+  {254,"Marksmanship","Keep shot range on the servant","Break off long shots and kite"},
+  {255,"Survival","Trap adds on cleared ground","Kite through your trap lane"}},
+ MAGE={
+  {62,"Arcane","Save mana for the next summon","Keep mana for a defensive"},
+  {63,"Fire","Use short casts during switches","Move between instant casts"},
+  {64,"Frost","Slow the servant and kite","Root adds and open distance"}},
+ PALADIN={
+  {65,"Holy","Use damage between heals","Heal before the next melee hit"},
+  {66,"Protection","Face adds and keep blocking","Keep your shield facing the pack"},
+  {70,"Retribution","Focus melee bursts on the add","Make room for a self heal"}},
+ PRIEST={
+  {256,"Discipline","Shield before switching to damage","Shield before a direct heal"},
+  {257,"Holy","Weave damage between heals","Start a direct heal early"},
+  {258,"Shadow","Drain the servant at range","Leave shadow if healing requires it"}},
+ ROGUE={
+  {259,"Assassination","Spend points before switching","Avoid trading hits with the pack"},
+  {260,"Combat","Cleave only on cleared ground","Face attackers while dodging"},
+  {261,"Subtlety","Control one add and burst another","Keep an escape route clear"}},
+ SHAMAN={
+  {262,"Elemental","Use short casts on the servant","Keep mana for a quick heal"},
+  {263,"Enhancement","Save a shock for enemy heals","Break melee to heal early"},
+  {264,"Restoration","Weave shocks between heals","Heal before damage casts"}},
+ WARLOCK={
+  {265,"Affliction","Drain the servant after DoTs","Stop trading health for mana"},
+  {266,"Demonology","Send your demon onto the add","Let your demon hold pressure"},
+  {267,"Destruction","Burst the servant before long casts","Stop casting and make space"}},
+ WARRIOR={
+  {71,"Arms","Pool rage for the servant","Swap to defense before low HP"},
+  {72,"Fury","Focus rage on one servant","Stop chasing and face the pack"},
+  {73,"Protection","Face the pack and shield the burst","Keep attackers in front to block"}},
+}
+-- Quick ward hit, sustain, emergency, interrupt. Never infer a spell from spec.
+local tools={
+ DRUID={"Moonfire","Regrowth|Rejuvenation|Healing Touch","Barkskin|Frenzied Regeneration","Solar Beam|Bash"},
+ HUNTER={"Arcane Shot",nil,"Deterrence|Feign Death","Silencing Shot"},
+ MAGE={"Fire Blast","Ice Barrier|Mana Shield","Ice Block|Blink","Counterspell"},
+ PALADIN={"Judgement","Flash of Light|Holy Light","Divine Shield|Lay on Hands","Hammer of Justice"},
+ PRIEST={nil,"Power Word: Shield|Flash Heal|Renew","Desperate Prayer|Power Word: Shield","Silence"},
+ ROGUE={"Sinister Strike","Evasion","Vanish|Evasion","Kick"},
+ SHAMAN={"Frost Shock","Lesser Healing Wave|Healing Wave","Nature's Swiftness|Lesser Healing Wave","Earth Shock"},
+ WARLOCK={"Shadowburn","Drain Life","Death Coil|Drain Life","Spell Lock"},
+ WARRIOR={"Heroic Strike","Shield Block|Demoralizing Shout","Shield Wall|Last Stand","Pummel|Shield Bash"},
+}
+-- Spec tools take precedence when actually learned. No availability or cooldown claims.
+local preferred={
+ [104]={heal="Frenzied Regeneration",rescue="Barkskin"},
+ [105]={heal="Swiftmend|Regrowth"},
+ [64]={heal="Ice Barrier",rescue="Ice Block"},
+ [65]={heal="Holy Shock|Flash of Light"},
+ [66]={rescue="Divine Protection"},
+ [256]={heal="Power Word: Shield"},
+ [257]={heal="Flash Heal|Renew"},
+ [258]={heal="Power Word: Shield|Renew"},
+ [264]={heal="Lesser Healing Wave",rescue="Nature's Swiftness"},
+ [73]={rescue="Last Stand|Shield Wall",interrupt="Shield Bash"},
+}
+local function learned(names)
+ if not names then return end
+ for name in names:gmatch("[^|]+") do
+  local ok,id=pcall(function()
+   if C_Spell and C_Spell.GetSpellInfo then
+    local info=C_Spell.GetSpellInfo(name)
+    if info and info.spellID then return info.spellID end
+   end
+   if GetSpellInfo then return select(7,GetSpellInfo(name)) end
+  end)
+  if ok and id then
+   for _,fn in pairs({IsPlayerSpell,C_SpellBook and C_SpellBook.IsSpellKnown,IsSpellKnown}) do
+    local success,known=pcall(fn,id)
+    if success and not (issecretvalue and issecretvalue(known)) and known then return name end
+   end
   end
  end
- return (IsPlayerSpell and IsPlayerSpell(24858)) or
-  (C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(24858)) or
-  (IsSpellKnown and IsSpellKnown(24858)) or false
+end
+local function treeChoice()
+ local config=C_ClassTalents.GetActiveConfigID()
+ local tree=C_Traits.GetConfigInfo(config).treeIDs[1]
+ local groups=C_Traits.GetGroupDisplayInfoByTreeID(tree)
+ if #groups~=3 then return end
+ local ids,index={},{}
+ for i,g in ipairs(groups) do ids[i]=g.groupID index[g.groupID]=i end
+ local points,best,tied=0,nil,false
+ for _,g in ipairs(C_Traits.GetGroupCurrencyInfo(config,ids)) do
+  local spent=g.currencyInfos[1].spent or 0
+  if spent>points then best,points,tied=index[g.traitNodeGroupID],spent,false
+  elseif spent==points then tied=true end
+ end
+ if not tied then return best end
+end
+local function detectBuild(forceBear)
+ local class=select(2,UnitClass("player"))
+ local rows=builds[class]
+ local row,source
+ if rows then
+  local ok,id,role=pcall(function()
+   local api=C_SpecializationInfo or _G
+   local idx=api.GetSpecialization()
+   if idx then
+    local spec,_,_,_,r=api.GetSpecializationInfo(idx)
+    return spec,r
+   end
+  end)
+  if ok then
+   for _,v in ipairs(rows) do if v[1]==id then row=v source="specialization" end end
+  end
+  local read,index=pcall(treeChoice)
+  if read and index and rows[index] then
+   if not (rows[4] and row==rows[4] and index==2) then row=rows[index] source="talents" end
+  end
+  local form=rows[4] and GetShapeshiftFormID and GetShapeshiftFormID()
+  if rows[4] and ((row==rows[2] and role=="TANK") or forceBear or (forceBear==nil and (form==5 or form==8))) then
+   row=rows[4] source="bear"
+  end
+  if db and db.profile and rows[db.profile] then row=rows[db.profile] source="manual" end
+ end
+ local kit=tools[class] or {}
+ local special=row and preferred[row[1]] or {}
+ local profile={class=class,name=row and row[2] or "General",source=source or "class",
+  tactic=row and row[3] or "Focus one servant at a time",plan=row and row[4] or "Recover before the next hit",
+  ward=learned(kit[1]),heal=learned(special.heal) or learned(kit[2]),rescue=learned(special.rescue) or learned(kit[3]),interrupt=learned(special.interrupt) or learned(kit[4])}
+ if row and row[1]==104 then
+  -- Leaving bear to cast a ranged spell can undo the defensive benefit.
+  profile.ward="Melee"
+  profile.heal=learned("Frenzied Regeneration")
+  profile.rescue=learned("Frenzied Regeneration")
+  profile.interrupt=learned("Bash")
+  profile.plan="Stay in bear and defend"
+ elseif row and row[1]==103 then
+  profile.ward="Melee"
+  profile.interrupt=nil
+ end
+ if row and row[1]==102 and learned("Wrath") and learned("Starfire") then
+  profile.tactic="Wrath  >  Starfire  >  Starfire"
+ end
+ return profile
+end
+local buildInfo={tactic="Focus one servant at a time",plan="Recover before the next hit",name="General"}
+local function thresholds()
+ return (db and db.healAt or 55),(db and db.rescueAt or 35)
+end
+local cachedNormal,cachedBear
+local function refreshBuild()
+ if InCombatLockdown() then return end
+ local ok,p=pcall(detectBuild)
+ if ok then
+  buildInfo=p
+  cachedNormal=p
+  cachedBear=nil
+  if p.class=="DRUID" and not db.profile then
+   local normalOk,normal=pcall(detectBuild,false)
+   if normalOk then cachedNormal=normal end
+   local success,bear=pcall(detectBuild,true)
+   if success then cachedBear=bear end
+  end
+ end
 end
 local function routeNote()
  if not step or not note then return end
@@ -913,8 +1104,8 @@ local function routeNote()
   note:SetText("|cffffcc66Optional rare   /   "..rare.names[rare.id].."|r\n"..rare.source.."   /   Isolate or follow the route.")
   return
  end
- if step==1 and panel.balance then
-  note:SetText("Wrath  >  Starfire  >  Starfire    •    Repeat\nWard > Servant > Boss    •    Heal at 55%")
+ if step==1 and buildInfo.name~="General" then
+  note:SetText(buildInfo.tactic.."\nWard > Servant > Boss    •    Recover at "..thresholds().."%")
   return
  end
  note:SetText(steps[step][3])
@@ -1189,6 +1380,8 @@ local function showAlert(action,reason,color)
   alerts.title:SetPoint("TOP",0,-10)
   alerts.text=box:CreateFontString(nil,"OVERLAY","GameFontHighlight")
   alerts.text:SetPoint("BOTTOM",0,10)
+  alerts.spell=box:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
+  alerts.spell:SetPoint("TOP",box,"BOTTOM",0,-3)
  end
  local red=color=="red"
  alerts.bar:SetColorTexture(1,red and .32 or .76,.23,1)
@@ -1222,7 +1415,7 @@ local function castCue(name,locked)
  local title=casts[name]
  if not title then return end
  if locked then return {82,"Brace for "..name,"Cannot interrupt  •  Use a defensive","red"} end
- return {name=="Healing Ward" and 108 or 95,title,name.."  •  Watch the cast bar"}
+ return {name=="Healing Ward" and 108 or 95,title,buildInfo.interrupt and (buildInfo.interrupt.." if ready") or name.."  •  Watch the cast bar"}
 end
 local function enabled()
  return live and db and db.alerts~=false and InCombatLockdown() and not IsInGroup() and select(8,GetInstanceInfo())==209
@@ -1241,7 +1434,10 @@ local function onCast(_,event,unit,guid,id,difficultySize,success)
   if not live or select(8,GetInstanceInfo())~=209 then return end
   alerts.nextInstant=nil alerts.opening=nil alerts.checkpoint=nil alerts.events.servants=nil
   if event=="ENCOUNTER_START" then
-   if readable(unit)==595 then alerts.opening=GetTime() end
+   if readable(unit)==595 then
+    alerts.opening=GetTime()
+    if run then run.lastPull={cues={}} end
+   end
   else
    if readable(success)==1 and step~=4 and step<9 and (readable(guid)==steps[step][1] or encounterStage[readable(unit)]==step) then
     alerts.completed=step
@@ -1304,7 +1500,7 @@ end
 -- WoW can render restricted health as opacity even when Lua cannot compare it.
 -- Only the renderer receives these values. No protected health is stored.
 function alerts.healthLayer()
- if not (C_CurveUtil and C_CurveUtil.CreateCurve and UnitHealthPercent and Enum and Enum.LuaCurveType) then return end
+ if not (C_CurveUtil and C_CurveUtil.CreateCurve and UnitHealthPercent and Enum and Enum.LuaCurveType) then return "unsupported" end
  local function band(y,title,r,g,b,points)
   local curve=C_CurveUtil.CreateCurve()
   curve:SetType(Enum.LuaCurveType.Step)
@@ -1315,46 +1511,55 @@ function alerts.healthLayer()
   local t=f:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
   t:SetPoint("CENTER") t:SetTextColor(r,g,b) t:SetText(title)
   f:SetAlpha(0)
-  return {frame=f,curve=curve}
+  return {frame=f,curve=curve,text=t}
  end
+ local high,low=thresholds()
+ local key=high*100+low
+ if alerts.layer and alerts.key~=key then alerts.layer:Hide() alerts.layer=nil end
  if not alerts.layer then
+  alerts.key=key
   local layer=CreateFrame("Frame",nil,UIParent)
   layer:SetSize(360,75) layer:SetFrameStrata("HIGH") layer:EnableMouse(false)
   layer:SetPoint("CENTER",UIParent,"CENTER",0,math.min(300,UIParent:GetHeight()*.26)+71)
   alerts.layer=layer
-  alerts.heal=band(0,"Heal now  •  Regrowth",1,.78,.24,{0,0,.35001,1,.55001,0})
-  alerts.rescue=band(0,"Emergency  •  Barkskin + Regrowth",1,.37,.3,{0,0,.00001,1,.35001,0})
+  alerts.heal=band(0,"Recover now",1,.78,.24,{0,0,low/100+.00001,1,high/100+.00001,0})
+  alerts.rescue=band(0,"Emergency",1,.37,.3,{0,0,.00001,1,low/100+.00001,0})
   alerts.add=band(36,"Check for a servant  •  Switch if up",1,.77,.28,{0,0,.68,1,.75001,0})
   alerts.final=band(36,"25%  •  Watch for a second servant",1,.47,.28,{0,0,.00001,1,.25001,0})
  end
+ alerts.heal.text:SetText("Recover  •  "..(buildInfo.heal or "Defend now"))
+ alerts.rescue.text:SetText("Emergency  •  "..(buildInfo.rescue or "Defend now"))
  alerts.layer:Show()
  local function paint(band,unit)
   band.frame:SetAlpha(UnitHealthPercent(unit,false,band.curve))
  end
- if panel.balance and not readable(UnitHealth("player")) then
+ local restricted=(not readable(UnitHealth("player")) or not readable(UnitHealthMax("player")))
+ if restricted then
   paint(alerts.heal,"player") paint(alerts.rescue,"player")
  else
   alerts.heal.frame:SetAlpha(0) alerts.rescue.frame:SetAlpha(0)
  end
- if readable(UnitExists("boss1")) then
-  paint(alerts.add,"boss1") paint(alerts.final,"boss1")
+ if alerts.opening and readable(UnitExists("boss1")) then
+  pcall(paint,alerts.add,"boss1") pcall(paint,alerts.final,"boss1")
  else alerts.add.frame:SetAlpha(0) alerts.final.frame:SetAlpha(0) end
+ return restricted and "curve submitted" or "direct"
 end
 function alerts.sustain(offer)
- if not panel.balance or readable(UnitIsDeadOrGhost("player")) then return end
+ local high,low=thresholds()
+ if readable(UnitIsDeadOrGhost("player")) then return end
  local hp,mx=readable(UnitHealth("player")),readable(UnitHealthMax("player"))
  if not hp or not mx or mx<=0 or hp<=0 then return end
- if hp<=mx*.35 then
-  offer({140,"Emergency heal","Barkskin if ready  •  Regrowth on yourself","red"})
- elseif hp<=mx*.55 then
-  offer({120,"Heal yourself","Regrowth  •  Rejuvenation if needed","red"})
+ if hp<=mx*low/100 then
+  offer({140,"Emergency",buildInfo.rescue and (buildInfo.rescue.." if ready  •  Recover now") or "Defend now  •  Heal or disengage","red"})
+ elseif hp<=mx*high/100 then
+  offer({120,"Recover now",buildInfo.heal and (buildInfo.heal.." if ready  •  Check health") or buildInfo.plan,"red"})
  end
 end
 local function encounter()
  local now=GetTime()
  if not enabled() then
   alerts.pull=nil
-  if not alerts.preview and (alerts.next>0 or next(alerts.events)) then clearAlert() end
+  if not alerts.preview and (alerts.next>0 or next(alerts.events) or (alerts.layer and alerts.layer:IsShown())) then clearAlert() end
   return
  end
  if alerts.preview then clearAlert() end
@@ -1366,22 +1571,26 @@ local function encounter()
  end
  if now<alerts.next then return end
  alerts.next=now+.15
- local best
+ local best,label
  local function offer(v)
   if v and (v[1]==60 or v[1]==61) then
+   if alerts.opening and issecretvalue and issecretvalue(v[5]) then label=v end
    local f=_G.DBMWarning1Updater
    if f and f.IsShown and readable(f:IsShown()) then return end
   end
   if v and (not best or v[1]>best[1]) then best=v end
  end
+ local ok,mode=pcall(alerts.healthLayer)
+ if not ok and alerts.layer then alerts.layer:Hide() end
+ pcall(alerts.sustain,offer)
  if alerts.opening then
-  pcall(alerts.healthLayer)
-  pcall(alerts.sustain,offer)
+  if run and run.lastPull then run.lastPull.health=ok and mode or "error" end
   local age=now-alerts.opening
-  if age<7 then offer({64,"Group the broodlings","Use area damage when they reach you"})
-  elseif age>=14 and (age-14)%29<7 then
-   offer({64,"Check for healing wards",panel.balance and "If present, Moonfire now  •  Then servants" or "Estimated timing  •  Destroy any active ward"})
-
+  if age<6 then offer({64,"Group the broodlings","Stop area damage when the broodlings die"})
+  elseif age<21 or (age>=38 and (age-38)%29<14) then
+   offer({100,"Check for healing wards",buildInfo.ward and (buildInfo.ward.." on ward  •  Then servant") or "Destroy any ward first  •  Then finish the servant","red"})
+  elseif age>=32 and (age-32)%29<6 then
+   offer({100,"Check health before the ward","At "..thresholds().."%  •  "..(buildInfo.heal or buildInfo.plan)})
   end
  end
  local function scan(u)
@@ -1401,11 +1610,11 @@ local function encounter()
    end
   end
   local h=hazards[name]
-  if alerts.opening and panel.balance and h and readable(UnitIsDeadOrGhost(u))==false then
+  if alerts.opening and h and readable(UnitIsDeadOrGhost(u))==false then
    if name=="Servant of Antu'sul" and (u=="target" or readable(UnitAffectingCombat(u))) then
-    offer({99,u=="target" and "Finish the servant" or "Switch to the servant","Wrath  >  Starfire  >  Starfire","red"})
+    offer({99,u=="target" and "Finish the servant" or "Switch to the servant",buildInfo.tactic,"red"})
    elseif h[1]==110 then
-    offer({112,u=="target" and "Moonfire the ward" or "Switch to the healing ward","Moonfire now  •  Then check for servants","red"})
+    offer({112,u=="target" and "Destroy the ward" or "Switch to the healing ward",(buildInfo.ward or "Quick hit").." now  •  Then check for servants","red"})
    end
   end
   if h and (h[1]>=80 or readable(UnitAffectingCombat(u))) then offer(h) end
@@ -1422,7 +1631,12 @@ local function encounter()
  if best then
   showAlert(best[2],best[3],best[4])
   if issecretvalue and issecretvalue(best[5]) then pcall(alerts.text.SetText,alerts.text,best[5]) end
+  alerts.spell:SetText("")
+  if label and best~=label then pcall(alerts.spell.SetText,alerts.spell,label[5]) end
   if run and alerts.last~=best[2] then
+   if alerts.opening and run.lastPull and #run.lastPull.cues<100 then
+    table.insert(run.lastPull.cues,{sec=math.floor(now-alerts.opening),title=best[2]})
+   end
    run.cues=run.cues or {}
    run.cues[best[2]]=(run.cues[best[2]] or 0)+1
   end
@@ -1756,8 +1970,10 @@ local function update(_,dt)
   pcall(rare.check)
   if not InCombatLockdown() then
    tally()
-   local ok,b=pcall(balanceBuild)
-   if ok and panel.balance~=b then panel.balance=b if step==1 then routeNote() end end
+   if frame.dirty or not frame.checked or GetTime()-frame.checked>=5 then
+    refreshBuild() frame.dirty=nil frame.checked=GetTime()
+    routeNote()
+   end
    pcall(scout)
    if alerts.completed then
     if step==alerts.completed then stage(step+1) end
@@ -1781,7 +1997,7 @@ local function update(_,dt)
   rateText:SetText(string.format("|cff98b4c9Cash  %.2fg     %s|r",val/10000,run.seconds>=60 and string.format("%.1fg/h",val*.36/run.seconds) or ""))
 
   local l=DungeonNavLocator
-  if l and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
+  if l and l.IsRunning and l.Available and l.Start and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
  end
  encounter()
  if InCombatLockdown() and step==4 then return end
@@ -1819,7 +2035,7 @@ local function stop()
  clearAlert()
  if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() pcall(rare.layout) end
  frame:SetScript("OnUpdate",nil)
- if owned and DungeonNavLocator and DungeonNavLocator.IsRunning() and select(8,GetInstanceInfo())==209 and not (DungeonNavDB and DungeonNavDB.overlay and DungeonNavDB.overlay.on) then DungeonNavLocator.Stop() end
+ if owned and DungeonNavLocator and DungeonNavLocator.Stop and DungeonNavLocator.IsRunning and DungeonNavLocator.IsRunning() and select(8,GetInstanceInfo())==209 and not (DungeonNavDB and DungeonNavDB.overlay and DungeonNavDB.overlay.on) then DungeonNavLocator.Stop() end
  if live then
   run.last=time()
   local _,_,_,left=capacity()
@@ -1836,8 +2052,7 @@ local function start()
  preview=not inside()
  if not preview then
   live=true
-  local ok,b=pcall(balanceBuild)
-  panel.balance=ok and b
+  refreshBuild()
   quiet.apply(db.quiet~=false)
   run=newEntry(db,time(),GetMoney())
   baseline=db.packRun==run.id and db.packStart or inventory()
@@ -1856,11 +2071,25 @@ local function sync()
   if not live then start() end
  elseif live then stop() end
 end
+local profileEvents={PLAYER_SPECIALIZATION_CHANGED=true,TRAIT_CONFIG_UPDATED=true,ACTIVE_TALENT_GROUP_CHANGED=true,SPELLS_CHANGED=true,UPDATE_SHAPESHIFT_FORM=true,PLAYER_REGEN_ENABLED=true}
+for ev in pairs(profileEvents) do pcall(frame.RegisterEvent,frame,ev) end
 frame:RegisterEvent("PLAYER_MONEY")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LEAVING_WORLD")
 frame:RegisterEvent("GROUP_ROSTER_UPDATE")
 frame:SetScript("OnEvent",function(_,ev)
+ if profileEvents[ev] then
+  frame.dirty=true
+  if ev=="UPDATE_SHAPESHIFT_FORM" and cachedBear and GetShapeshiftFormID and InCombatLockdown() then
+   local ok,form=pcall(GetShapeshiftFormID)
+   if ok and not (issecretvalue and issecretvalue(form)) then
+    buildInfo=(form==5 or form==8) and cachedBear or cachedNormal
+    if panel and step==1 then routeNote() end
+   end
+  end
+  if db and not InCombatLockdown() then refreshBuild() if panel then routeNote() end end
+  return
+ end
  if ev=="PLAYER_MONEY" then
   if live and run and inside() then
    local cash=GetMoney()
@@ -1877,6 +2106,7 @@ frame:SetScript("OnEvent",function(_,ev)
  elseif ev=="PLAYER_ENTERING_WORLD" then
   if not UnitClass("player") then return end
   db=data()
+  refreshBuild()
   C_Timer.After(1,sync)
  else sync() end
 end)
@@ -1959,7 +2189,26 @@ SLASH_SGA1="/goldatlas"
 SlashCmdList.SGA=function(msg)
  if not db then return end
  msg=strtrim(msg or ""):lower()
- if msg=="shop" or msg=="list" then SlashCmdList.SGASHOP()
+ if msg=="spec" or msg:match("^spec ") or msg:match("^health ") then
+  if InCombatLockdown() then print("Change guidance outside combat.") return end
+  local rows=builds[select(2,UnitClass("player"))] or {}
+  local idx=tonumber(msg:match("^spec (%d+)$"))
+  if msg=="spec auto" then db.profile=nil elseif idx and rows[idx] then db.profile=idx end
+  local h,r=msg:match("^health (%d+) (%d+)$")
+  h,r=tonumber(h),tonumber(r)
+  if msg:match("^health ") then
+   if not h or h>99 or r<1 or r>=h then print("Use /goldatlas health 55 35 with the higher threshold first.") return end
+   db.healAt,db.rescueAt=h,r
+  end
+  refreshBuild()
+  if panel then routeNote() end
+  local choices={}
+  for i,v in ipairs(rows) do choices[i]=i.." "..v[2] end
+  h,r=thresholds()
+  print("Atlas  •  "..buildInfo.name.." ("..buildInfo.source..")  •  "..h.."% / "..r.."%")
+  print(buildInfo.tactic.."  •  "..buildInfo.plan)
+  print("/goldatlas spec auto  •  "..table.concat(choices,"  /  "))
+ elseif msg=="shop" or msg=="list" then SlashCmdList.SGASHOP()
  elseif msg=="menu" or msg=="help" then SlashCmdList.SGAMENU()
  elseif msg=="icon" then SlashCmdList.SGAMENU("icon")
  elseif msg=="supplies" then SlashCmdList.SGATARGETS()
@@ -2268,7 +2517,7 @@ do
   if InCombatLockdown() then return end
   if hub then hub.refresh() hub:SetShown(not hub:IsShown()) return end
   local h=CreateFrame("Frame","SoloGoldAtlasHub",UIParent)
-  hub=h h:SetSize(312,347) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
+  hub=h h:SetSize(312,381) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
   table.insert(UISpecialFrames,"SoloGoldAtlasHub")
   paint(h,.014,.034,.058)
   caption(h,15,15,238,true):SetText("|cffffce74Solo Gold Atlas|r    Zul'Farrak")
@@ -2278,6 +2527,7 @@ do
    {"Encounter warnings",data().alerts==false and "Off  •  Enable" or "On  •  Disable","alerts"},{"Run ledger","/goldatlas stats","stats"},
    {"Route guide","/goldatlas",""},{"Wall jump","/goldatlas 4","4"},
    {"Field ledger","/goldatlas bags","bags"},{"Test warning","/goldatlas test","test"},
+   {"Class and spec","/goldatlas spec","spec"},
   }) do
    local cmd=r[3]
    local b=control(h,14,43+(i-1)*34,284,31,"",function()
@@ -2290,7 +2540,7 @@ do
    if cmd=="alerts" then h.refresh=updateLabel end
    updateLabel()
   end
-  caption(h,16,323,282,false):SetText("Open this menu anytime with /goldatlas menu")
+  caption(h,16,357,282,false):SetText("Open this menu anytime with /goldatlas menu")
  end
 
  SlashCmdList.SGASHOP=showShop

@@ -13,7 +13,11 @@ Start with `/goldatlas menu`. Append one option below to `/goldatlas`.
 | alerts on / alerts off | Enable or silence warnings |
 | stats / bags | Review runs or inspect bag space |
 | loot / vendor preview | List tracked drops or preview the review panel |
-| vendor on / vendor off | Enable or disable merchant review |
+| vendor auto / vendor on | Automatically sell eligible solo ZF gear and greys on merchant open (default) |
+| vendor review / vendor off | Require confirmation or pause all Atlas sales |
+| spec | Show detected build, source, advice and numbered choices |
+| spec auto / spec 2 | Follow the current build or pin the second listed profile |
+| health 55 35 | Set recovery and emergency HP percentages outside combat |
 | vendor sales | Inspect sales |
 | clean / full | Choose the reduced or full interface |
 | resetui / icon | Reset layout or toggle the minimap icon |

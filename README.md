@@ -14,6 +14,8 @@ Watch for rare sightings and a single warning banner for dangerous casts, wards 
 
 ## After a run
 
-Open **/goldatlas stats** to compare active time, cash, tracked sales and estimated entry slots. Unsold loot has a separate vendor estimate. Rates may exclude downtime and expenses. At a merchant, review eligible drops and uncheck anything you want to keep before confirming. Other junk-selling addons operate independently.
+Open **/goldatlas stats** to compare active time, cash, tracked sales and estimated entry slots. Unsold loot has a separate vendor estimate. Rates may exclude downtime and expenses. **Automatic sales are on by default.** Opening a merchant sells eligible tracked solo ZF greys and bound-on-pickup equipment through rare quality. Use `/goldatlas vendor review` before visiting a vendor to require confirmation, or `/goldatlas vendor off` to pause. Other junk-selling addons operate independently.
 
 [Player guide](docs/Home.md) · [Build and testing](docs/Validation.md) · [Changes](CHANGELOG.md)
+
+Use `/goldatlas spec` to see the current guidance and options. All nine classes have talent-based advice, including separate Feral damage and tank profiles. Health prompts default to 55% and 35%. Change them with `/goldatlas health 60 40`.
