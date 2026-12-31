@@ -170,6 +170,19 @@ function UnitThreatSituation(w,u) if units[u]~="other" then return 0 end end
 local total,brood,unknown=packCount()
 assert(total==3 and brood==2 and not unknown)
 units.nameplate3="dead" assert(packCount()==2)
+do
+ local oldGroup,oldThreat,oldMatch=IsInGroup,UnitThreatSituation,UnitIsUnit
+ IsInGroup=function()return false end
+ UnitThreatSituation=function()error("unavailable")end
+ UnitIsUnit=function()error("unavailable")end
+ C_NamePlate={GetNamePlates=function()return {{namePlateUnitToken="nameplate1"},{UnitFrame={unit="nameplate2"}},{namePlateUnitToken="nameplate2"},{namePlateUnitToken="nameplate3"},{namePlateUnitToken="nameplate5"},{namePlateUnitToken="nameplate7"}}end}
+ local n,b,estimated=packCount()
+ assert(n==2 and b==1 and estimated)
+ UnitDetailedThreatSituation=function()return false,0 end
+ n,b,estimated=packCount() assert(n==2 and not estimated)
+ IsInGroup,UnitThreatSituation,UnitIsUnit=oldGroup,oldThreat,oldMatch
+ C_NamePlate=nil UnitDetailedThreatSituation=nil
+end
 units={target="Antu'sul",nameplate1="Greater Healing Ward"}
 function UnitAffectingCombat(u) return u=="target" end
 encounter(1) assert(headline.txt=="Destroy the healing ward")

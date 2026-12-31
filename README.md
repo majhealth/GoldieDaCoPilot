@@ -1,8 +1,12 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.29 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.31 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+
+On the approach to the first cave, the default full Balance sequence adds two Wraths between shifts. Guard and custom sequences keep their original timing. The mana reminder below the controls estimates the cost of another cycle plus a heal and form return. It cannot prevent spending that mana. An estimated pack count includes visible enemies in combat when solo threat data is unavailable. The AoE tile is a suggestion and requires a click outside the scripted cave opener.
 
 ### Put ZF Solo on your bar
+
+Use **/zfs123 on** outside combat for temporary solo ZF keys with the guide and sequence active. **1** runs the rotation, **2** uses the trained emergency sequence, and **3** uses the available pack spell. These replace the regular number shortcuts while active. **/zfs123 off** restores them outside combat. Leaving solo ZF or hiding the guide releases overrides after combat.
 
 Outside combat, use **/zfsbar** or the pickup button in **/zfskey**. Drop the character macro onto an empty slot that stays visible across forms. Look for the badge on the sword while solo in ZF. Click it or use the addon shortcut for rotation. Hold Shift for emergency actions or Ctrl for an approved health item. The button mirrors the secure actions on recognized Ellesmere and standard bars. A slot key that executes only the underlying nested macro can fail on some clients. Check modifier conflicts first. The normal key remains available. **/zfsbar off** restores the original prompt labels. If the slot has no detectable binding, prompts use the active addon shortcut or BAR. The backtick key to the left of 1 is supported. Ctrl is only available with a usable approved health item.
 

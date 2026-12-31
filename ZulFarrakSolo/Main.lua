@@ -1274,26 +1274,45 @@ local function packCount()
    if not (issecretvalue and issecretvalue(name)) and name==steps[1][1] and not UnitIsDeadOrGhost("target") then panel.onAntu=true end
   end)
  end
+ -- Count visible plates once. Some clients hide unit comparisons and threat
+ -- during combat. In solo play report combat-only sightings as estimates.
+ local function read(fn,...)
+  if not fn then return nil end
+  local ok,v=pcall(fn,...)
+  if ok and not (issecretvalue and issecretvalue(v)) then return v end
+ end
+ local solo=IsInGroup and read(IsInGroup)==false
  local function scan(u)
-  if not UnitExists(u) or UnitIsDeadOrGhost(u) or not UnitCanAttack("player",u) or not UnitAffectingCombat(u) then return end
-  if u~="target" and UnitIsUnit(u,"target") then return end
+  if not read(UnitExists,u) or read(UnitIsDeadOrGhost,u)~=false or not read(UnitCanAttack,"player",u) or not read(UnitAffectingCombat,u) then return end
+  local name=read(UnitName,u)
+  if name=="Greater Healing Ward" or name=="Healing Ward" or name=="Ward of Zum'rah" or name=="Earthgrab Totem" then return end
   local function fighting(who)
-   if UnitIsUnit(u.."target",who) then return true end
-   if UnitThreatSituation then
-    local ok,v=pcall(UnitThreatSituation,who,u)
-    if ok and not (issecretvalue and issecretvalue(v)) and v~=nil then return true end
+   if read(UnitIsUnit,u.."target",who) or read(UnitThreatSituation,who,u)~=nil then return true end
+   if UnitDetailedThreatSituation then
+    local ok,t,status=pcall(UnitDetailedThreatSituation,who,u)
+    local function present(v) return not (issecretvalue and issecretvalue(v)) and v~=nil end
+    if ok and (present(status) or present(t)) then return true end
    end
   end
-  if not fighting("player") and not (UnitExists("pet") and fighting("pet")) then return end
-  local name=UnitName(u)
-  if not (issecretvalue and issecretvalue(name)) then
-   if name=="Greater Healing Ward" or name=="Healing Ward" or name=="Ward of Zum'rah" or name=="Earthgrab Totem" then return end
-   if name=="Sul'lithuz Broodling" then brood=brood+1 end
+  if not fighting("player") and not (read(UnitExists,"pet") and fighting("pet")) then
+   if not solo then return end
+   unclear=true
   end
+  if name=="Sul'lithuz Broodling" then brood=brood+1 end
   count=count+1
  end
- if not pcall(scan,"target") then unclear=true end
- for j=1,40 do if not pcall(scan,"nameplate"..j) then unclear=true end end
+ local seen={}
+ local plates=read(C_NamePlate and C_NamePlate.GetNamePlates)
+ if type(plates)=="table" then
+  for _,plate in ipairs(plates) do
+   local u=read(function() return plate.namePlateUnitToken end) or read(function() return plate.UnitFrame.unit end)
+   if type(u)=="string" and not seen[u] then seen[u]=true scan(u) end
+  end
+ end
+ if not next(seen) then
+  for j=1,40 do scan("nameplate"..j) end
+ end
+ if count==0 then scan("target") end
  return count,brood,unclear
 end
 local function observe()
@@ -1335,7 +1354,7 @@ local function observe()
  panel.priority=score>=78
  if panel.packCue then
   local cue=panel.packCue(panel.packSize,panel.brood,panel.priority)
-  if cue then tag:SetText((panel.packSize>0 and (panel.packSize..(panel.incomplete and "+" or "").." seen") or "Count unknown").."    /    "..cue.."    /    Route "..step) end
+  if cue then tag:SetText((panel.packSize>0 and (panel.packSize..(panel.incomplete and " est." or "").." seen") or "Count unknown").."    /    "..cue.."    /    Route "..step) end
  end
  if score>0 then headline:SetText(h) detail:SetText(d) nav:SetText(advice) end
 end
@@ -2758,6 +2777,13 @@ do
   elseif class=="WARRIOR" then
    why=selected==1 and trained("Bloodthirst") and "Bloodthirst" or "No scheduled heal"
   end
+  -- Space out expensive form returns on the entrance pack. Preserve
+  -- boss, Guard, talent-limited and custom plans.
+  if class=="DRUID" and selected==1 and mode=="steady" and heal and form and
+     ZFSoloGuide and ZFSoloGuide.routeStage==1 and not ZFSoloGuide.cavePull and
+     #steps==6 and steps[6]=="Wrath" and trained("Wrath") then
+   extend(8,"Wrath")
+  end
   if heal and not trained(heal) then why="Heal not learned" heal=nil end
   if heal and class~="WARLOCK" and not enabled("autoSelfCast") then why="Check Auto Self Cast" heal=nil end
   if heal then
@@ -3072,6 +3098,7 @@ do
  -- Fixed secure clicks. Only the presentation layer reads health.
  local SOS={buttons={},lines={},curves={},marks={}}
  function SOS:key()
+  if self.numbers then return "1" end
   if not opts.useBar then return opts.key end
   if self.slotKey and self.slotKey~="BACKTICK" and self.slotKey~=string.char(96) then return self.slotKey end
   if (GetBindingAction(opts.key) or "")=="" then return opts.key=="`" and "Backtick" or opts.key end
@@ -3272,7 +3299,8 @@ do
   return steps[1],body
  end
  function SOS:bind(mod,body)
-  local free=isFree(mod.."-"..opts.key)
+  local chord=self.numbers and mod=="SHIFT" and "2" or mod.."-"..opts.key
+  local free=chord=="2" or isFree(chord)
   if not body or (not free and not opts.useBar) then return false end
   local name="ZFSolo"..mod.."Key"
   local b=self.buttons[mod]
@@ -3286,7 +3314,7 @@ do
   end
   b:SetAttribute("*macrotext*",guarded(body))
   b:SetAttribute("macrotext",guarded(body))
-  if free then SetOverrideBindingClick(f,false,mod.."-"..opts.key,name,"LeftButton") end
+  if free then SetOverrideBindingClick(f,false,chord,name,"LeftButton") end
   return true
  end
  function SOS:hide()
@@ -3310,8 +3338,8 @@ do
   self.count=self.item and C_Item.GetItemCount(self.item)
   self.itemName=self.item and (C_Item.GetItemInfo(self.item) or "Healing item")
   self.high=cycle.heal and self.limit or math.max(self.limit+5,math.min(70,opts.hp))
-  self.summary="Shift+"..self:key().."   "..(self.shift and (table.concat(self.steps," > ").."  "..self.limit.."%") or (spell and "key busy" or "no trained save"))..
-   "\nCtrl+"..self:key().."   "..(self.ctrl and self.itemName or (self.item and "key busy" or "no approved stock"))
+  self.summary=(self.numbers and "2" or "Shift+"..self:key()).."   "..(self.shift and (table.concat(self.steps," > ").."  "..self.limit.."%") or (spell and "key busy" or "no trained save"))..
+   "\nCtrl+"..(self.numbers and opts.key or self:key()).."   "..(self.ctrl and self.itemName or (self.item and "key busy" or "no approved stock"))
   if not self.listener then
    self.listener=CreateFrame("Frame","ZFSoloRescueEvents")
    self.listener:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED","player")
@@ -3408,22 +3436,24 @@ do
    local hot=trained("Rejuvenation") and spellCost("Rejuvenation",0)
    local a=costsNow()
    if not reg or not hot or not a.known then return end
-   self.manaLimit=math.min(.65,math.max(opts.mp/100,(reg+hot+a.shift+a.peak)/max))
+   local floor=math.max(reg+hot+a.shift+a.peak,(cycle and cycle.mana or 0)+a.reserve+a.shift)
+   self.manaLimit=math.min(.65,math.max(opts.mp/100,floor/max))
    self.manaChecked=true
   end
   local t=self.lines[7]
   if not t then
-   t=self.banner:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
-   t:SetPoint("CENTER",self.banner,"CENTER",0,-30)
+   t=self.banner:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+   t:SetPoint("TOP",tiles[1].strip,"BOTTOM",0,-6)
    t:SetShadowOffset(1,-2)
    t:Hide()
    self.lines[7]=t
   end
-  local hint="Low mana   /   Reserve enough to heal"
+  local hint="Low mana   /   Save mana for Rescue"
   if trained("Innervate") and C_Spell.GetSpellCooldown then
    local cd=C_Spell.GetSpellCooldown(activeSpellID("Innervate") or "Innervate")
    local duration=cd and plain(cd.duration)
-   if duration and duration==0 then hint="Low mana   /   Innervate available" end
+   if duration and duration<=1.6 then hint="Low mana   /   Use Innervate"
+   elseif not duration then hint="Low mana   /   Check Innervate" end
   end
   t:SetText(hint)
   if UnitPowerPercent and C_CurveUtil and C_CurveUtil.CreateColorCurve then
@@ -3472,14 +3502,14 @@ do
    return
   end
   if ready then
-   self:line(1,"SHIFT + "..self:key().."    /    "..(class=="DRUID" and selected~=4 and "Self heal   •   Stand still" or "Emergency   •   Keep tapping"),0,limit,1,.29,.2)
+   self:line(1,(self.numbers and "2" or "SHIFT + "..self:key()).."    /    "..(class=="DRUID" and selected~=4 and "Self heal   •   Stand still" or "Emergency   •   Keep tapping"),0,limit,1,.29,.2)
   elseif not item then
    self:line(5,self.shift and ("Defenses on cooldown   /   "..self:key().." if safe, otherwise retreat") or "Emergency unavailable   /   Retreat if unsafe",0,limit,1,.52,.22)
   end
   local high=item and not (self.saved and done) and self.high or limit
   if item and (not ready or high>limit) then
    local hint=self.shift and not ready and ("   /   Defenses spent • "..self:key().." if safe") or ""
-   self:line(2,"CTRL + "..self:key().."    /    "..self.itemName..hint,ready and limit or 0,high,1,.78,.23)
+   self:line(2,"CTRL + "..(self.numbers and opts.key or self:key()).."    /    "..self.itemName..hint,ready and limit or 0,high,1,.78,.23)
   end
   if done or (self.shift and not ready and self.SHIFT and GetTime()-self.SHIFT<6) then
    self:line(3,self:key().."    /    Resume rotation",high,100,.32,1,.78)
@@ -3523,7 +3553,7 @@ do
    hit.showShift=shift
    hit.txt:SetText(wait and "Wait" or shift and "Shift" or hit.baseLabel)
    hit.icon:SetTexture(shift and hit.shiftTexture or hit.baseTexture)
-   hit.hint=wait and ("Suggested starting mana   /   "..wait) or shift and (opts.key.."   /   "..(cycle and cycle.back and "Regrowth then " or "")..hit.returnSpell) or hit.baseHint
+   hit.hint=wait and ("Suggested starting mana   /   "..wait) or shift and ((opts.numbers and "1" or opts.key).."   /   "..(cycle and cycle.back and "Regrowth then " or "")..hit.returnSpell) or hit.baseHint
   end
   local cuePack=packNow and not shift
   if idx==1 and cuePack then idx=5 end
@@ -3598,12 +3628,15 @@ do
    button:SetAttribute("*macrotext*","/stopmacro")
    button:SetAttribute("macrotext","/stopmacro")
   end
+  SOS.numbers=false
   if not profile then return end
   settings()
   stockNote()
   if select(8,GetInstanceInfo())~=209 or IsInGroup() then return end
   if not ZFSoloGuide or not ZFSoloGuide:IsShown() then return end
-  if not isFree(opts.key) and not opts.useBar then return end
+  cycle=sequencePlan()
+  SOS.numbers=opts.numbers and cycle~=nil
+  if not SOS.numbers and not isFree(opts.key) and not opts.useBar then return end
   SOS.slotKey=nil
   pot=choose()
   local a=ZFSoloLog.zfCard
@@ -3618,7 +3651,7 @@ do
    return cue
   end
   local label={SOS:key(),"Sustain","Rescue",pot and "Mana" or "Empty","AoE"}
-  cycle=sequencePlan()
+  if SOS.numbers then label[1]="1 Run" label[5]="3 AoE" end
   ZFSoloGuide.moonRoute=cycle~=nil and class=="DRUID" and selected==1
   if ZFSoloGuide.updateRouteNote then ZFSoloGuide.updateRouteNote() end
   local main=cycle and cycle.macro or attacks()
@@ -3686,7 +3719,7 @@ do
     b.notice:SetText(opts.key.." alone will not heal at low health")
     if cycle then
      b.notice:SetText(opts.key.."  •  "..cycle.note.."  /  No health trigger")
-     b.hint=(opening and ("Pull   /   "..prepLabel(selected).."\n") or "")..opts.key.."   •   "..cycle.list..(cycle.back and ",Regrowth" or "")..(cycle.heal and shiftAction() and ", "..shiftAction() or "")
+     b.hint=(opening and ("Pull   /   "..prepLabel(selected).."\n") or "")..SOS:key().."   •   "..cycle.list..(cycle.back and ",Regrowth" or "")..(cycle.heal and shiftAction() and ", "..shiftAction() or "")
     end
     if cycle and cycle.canHover and opts.ward and not cycle.named then
      b.hint=b.hint.."\nIn combat, hover a live enemy for Moonfire. Move clear to resume."
@@ -3704,10 +3737,16 @@ do
   pcall(SOS.locate,SOS)
   if SOS.enabled then
    tiles[1].baseHint=tiles[1].baseHint.."\n"..SOS.summary.."\nNo health trigger on the normal key"
-   tiles[1].notice:SetText("|cff66e2cb"..SOS:key().."|r  "..(cycle.cave or "Rotation").."    |cff547181/|r    "..(SOS.shift and ("|cffffab91Shift + "..SOS:key().."|r  Rescue  "..SOS.limit.."%") or "Rescue unavailable"))
+   tiles[1].notice:SetText("|cff66e2cb"..SOS:key().."|r  "..(cycle.cave or "Rotation").."    |cff547181/|r    "..(SOS.shift and ("|cffffab91"..(SOS.numbers and "2" or "Shift + "..SOS:key()).."|r  Rescue  "..SOS.limit.."%") or "Rescue unavailable"))
+  end
+  if SOS.numbers then
+   tiles[1].notice:SetText("|cff66e2cb1  Rotation|r     "..(SOS.shift and ("|cffffab912  Rescue  "..SOS.limit.."%|r") or "No rescue")..(pack and "     |cff82cdff3  AoE|r" or ""))
   end
   tiles[1]:SetAttribute("type","macro")
-  if isFree(opts.key) then SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton") end
+  if SOS.numbers then
+   SetOverrideBindingClick(f,false,"1","ZFSoloKeyTile1","LeftButton")
+   if pack then SetOverrideBindingClick(f,false,"3","ZFSoloKeyTile5","LeftButton") end
+  elseif isFree(opts.key) then SetOverrideBindingClick(f,false,opts.key,"ZFSoloKeyTile1","LeftButton") end
   active=true
   tint()
  end
@@ -4006,6 +4045,14 @@ do
   print("Pre-pull",opts.mode==4 and RegisterStateDriver and pullMacro(selected,flow,attacks()) and prepLabel(selected) or "Off")
   print("Pack",packSpell(selected) or "Focus adds",flow.packAt or packLimit(selected))
   print("Sustain",heals[opts.heal],"Rescue",heals[opts.rescue],"Mana",choose() or "off")
+ end
+ SLASH_ZFSOLO1231="/zfs123"
+ SlashCmdList.ZFSOLO123=function(arg)
+  if InCombatLockdown() then print("ZF Solo - change keys outside combat.") return end
+  settings()
+  opts.numbers=arg~="off"
+  setup()
+  print("ZF Solo",SOS.numbers and "Solo keys active. /zfs123 off restores your bar." or opts.numbers and "Numbers armed for solo ZF with guide and sequence on." or "Number shortcuts off.")
  end
  SLASH_ZFSOLOBAR1="/zfsbar"
  SlashCmdList.ZFSOLOBAR=function(arg)

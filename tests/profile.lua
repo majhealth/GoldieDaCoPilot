@@ -329,15 +329,16 @@ do
   if route==3 and cls=="DRUID" and index<=2 then
    check(has(tile(1).attr.zfpick,"/targetexact Ward of Zum'rah") and has(damage(),"Rejuvenation"),"graveyard priority")
   elseif cls=="DRUID" and index==1 then
-   check(has(damage(),"Moonfire,Insect Swarm,Wrath,Starfire,Starfire,Wrath,Rejuvenation"),"route "..route)
+   check(has(damage(),"Moonfire,Insect Swarm,Wrath,Starfire,Starfire,Wrath,"..(route==1 and "Wrath,Wrath," or "").."Rejuvenation"),"route "..route)
    if route==1 then
+    local entrance=damage()
     ZFSoloGuide.cavePull=true refresh()
     check(has(damage(),"/stopmacro [channeling]\n/castsequence [@player,combat] reset=combat Hurricane,null"),"one cave channel")
     check(#tile(1).attr.zffight<=255 and not has(damage(),"@mouseover") and has(damage(),"Starfire,Starfire,Moonfire,Rejuvenation"),"cave actions")
     check(not has(tile(1).attr.zfpull,"Hurricane") and not has(tile(1).attr.zfreturn,"Hurricane"),"early AoE")
     blocked.Hurricane=true refresh() check(not has(damage(),"Hurricane"),"untrained AoE")
     blocked.Hurricane=nil ZFSoloGuide.cavePull=false refresh()
-    check(damage()==steady,"disarm cave")
+    check(damage()==entrance,"disarm cave")
 
     ZFSoloGuide.onAntu=true
     check(has(ZFSoloGuide.packCue(4,3,false),"Hurricane"),"pack overrides boss")
@@ -412,6 +413,10 @@ do
    if heal then check(has(body,heal),"pack displaced sustain") end
    blocked[pack]=true refresh() check(not has(damage(),pack..",null"),"untrained pack action")
    blocked[pack]=nil
+  end
+  if cls=="DRUID" and index==1 and choice=="steady" then
+   check(has(original,"Wrath,Wrath,Wrath,Rejuvenation"),"entrance pacing")
+   original=original:gsub("Wrath,Wrath,Wrath,Rejuvenation","Wrath,Rejuvenation")
   end
   ZFSoloGuide.routeStage=2 refresh() check(damage()==original,"cave leaked")
   ZFSoloGuide.cavePull=false
@@ -579,6 +584,14 @@ do
  ZFSoloLog.fight.items=savedItems busyKey="SHIFT-F6" refresh()
  check(not boundKeys["SHIFT-F6"] and boundKeys["CTRL-F6"],"collision")
  busyKey=nil refresh()
+ local rescueBefore=boundKeys["SHIFT-F6"]
+ SlashCmdList.ZFSOLO123("on")
+ check(boundKeys["1"]=="ZFSoloKeyTile1" and boundKeys["2"]==rescueBefore and not boundKeys["SHIFT-F6"],"number rotation and rescue")
+ check(not tile(5) or not tile(5):IsShown() or boundKeys["3"]=="ZFSoloKeyTile5","number area")
+ combat=true SlashCmdList.ZFSOLO123("off") combat=false
+ check(boundKeys["1"] and ZFSoloLog.fight.numbers,"combat guard")
+ SlashCmdList.ZFSOLO123("off")
+ check(not boundKeys["1"] and not boundKeys["2"] and not boundKeys["3"] and boundKeys["F6"],"restore bar")
  if cls=="DRUID" and index<=2 then
   check(boundKeys["SHIFT-F6"] and has(ZFSoloSHIFTKey.attr.macrotext,"[@player] reset=7/combat Regrowth"),"self rescue")
  end
