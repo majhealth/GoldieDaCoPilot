@@ -594,6 +594,12 @@ do
    check(has(damage(),"reset=target/combat Moonfire,Insect Swarm,Wrath,Wrath,Starfire,Starfire,Moonfire,Insect Swarm,Wrath,Wrath,Starfire,Starfire,Rejuvenation") and #tile(1).attr.zffight<=255,"number trash DoT reset "..damage())
    check(not boundKeys["4"] and not has(damage(),"@mouseover"),"spread must be optional")
    SlashCmdList.ZFSOLOSPREAD("on")
+   local oldPower=UnitPower
+   UnitPower=function() return 1 end
+   check(has(ZFSoloGuide.dotCard(),"Skip spread"),"preserve rescue mana")
+   UnitPower=function() return 99999 end
+   check(not has(ZFSoloGuide.dotCard(),"Skip spread"),"allow spread after recovery")
+   UnitPower=oldPower
    local spread=ZFSoloSPREADKey.attr.macrotext
    check(boundKeys["4"]=="ZFSoloSPREADKey" and has(spread,"[@mouseover,combat,harm,nodead] reset=4 Moonfire,Insect Swarm") and not has(spread,"/target") and has(spread,"/stopmacro [channeling]"),"spread requires a live hover")
    check(boundKeys["3"]=="ZFSoloKeyTile5" and has(tile(5).attr.macrotext,"[@player] Hurricane"),"Hurricane preserved")

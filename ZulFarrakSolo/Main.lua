@@ -2627,6 +2627,7 @@ do
    return false,"Boss • stack adds"
   end
   if not pack then return false,"Focus adds" end
+  if ZFSoloGuide and ZFSoloGuide.holdSpread and ZFSoloGuide.holdSpread() then return false,"Save mana" end
   return false,class=="DRUID" and selected<=2 and "Spread Moonfire" or "Focus adds"
  end
  local function ownHot()
@@ -3376,7 +3377,9 @@ do
  function SOS:dotCard()
   local ok,target=pcall(self.dotRow,self,"target","Target")
   local second
-  if self.spread then
+  if ZFSoloGuide.holdSpread and ZFSoloGuide.holdSpread() then
+   second="Skip spread    /    Reserve mana for Rescue"
+  elseif self.spread then
    local safe,row=pcall(self.dotRow,self,"mouseover","Hover")
    second=safe and row or "4    /    Hover an engaged enemy"
   end
@@ -3441,7 +3444,7 @@ do
     self.banner=CreateFrame("Frame",nil,UIParent)
     self.banner:SetSize(1,1)
     self.banner:SetFrameStrata("DIALOG")
-    self.banner:SetPoint("CENTER",UIParent,"CENTER",0,168)
+    self.banner:SetPoint("CENTER",UIParent,"CENTER",0,305)
    end
    t=self.banner:CreateFontString(nil,"OVERLAY","GameFontNormalHuge")
    t:SetPoint("CENTER")
@@ -3709,6 +3712,7 @@ do
   if active then
    if ZFSoloGuide then
     ZFSoloGuide.dotCard=nil
+    ZFSoloGuide.holdSpread=nil
     ZFSoloGuide.packCue=nil ZFSoloGuide.moonRoute=false ZFSoloGuide.targetLabel=nil ZFSoloGuide.wardSeen=nil
     if ZFSoloGuide.updateRouteNote then ZFSoloGuide.updateRouteNote() end
    end
@@ -3842,6 +3846,13 @@ do
     SOS.spread=SOS:bind("SPREAD",body)
    end
    ZFSoloGuide.dotCard=function() return SOS:dotCard() end
+   local a=costsNow()
+   local pair=(spellCost("Moonfire",0) or 0)+(SOS.swarm and spellCost("Insect Swarm",0) or 0)
+   local floor=a.known and a.reserve+a.shift+pair+math.max(pair,a.peak) or 0
+   ZFSoloGuide.holdSpread=function()
+    local mana=plain(UnitPower("player",0))
+    return mana and mana<=floor
+   end
   end
   pcall(SOS.locate,SOS)
   if SOS.enabled then

@@ -1,6 +1,6 @@
-# Profile validation for 0.1.0-beta.35
+# Profile validation for 0.1.0-beta.36
 
-**28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 9,240 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
+**28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 9,242 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
 
 Balance self-cast drill outside combat on Ellesmere passed with the revised button. Sword click cast Rejuvenation, Backtick entered Moonkin, Shift + Backtick cast Regrowth and the sword returned to Moonkin. The opener also produced a cooldown warning. In beta.29, a three-enemy entrance pull confirmed replacement after both deaths, both DoTs on each successive target, ten Starfires, five Rejuvenations and five form returns. Three mana failures prompted the beta.30 changes. Beta.31 number mode cleared a Blood Drinker, Witch Doctor and Shadowcaster. The guide tracked four through one, including a summoned unit. Hurricane and self-Rejuvenation worked. Regrowth only landed before combat and Moonkin failed twice before mana recovery. Beta.33 adds direct Regrowth on 2 and separate request and success prompts. Beta.34 restarts DoTs on target swaps in numbered Steady Balance entrance pulls. The beta.34 live retest confirmed a mid-fight self-Regrowth followed by Moonkin and damage. Only 1 and 2 were used. The first DoTs expired 8 seconds before the first kill and the third target had a 13-second Moonfire gap. Thorns expired after the first hit.
 
@@ -10,16 +10,19 @@ Balance self-cast drill outside combat on Ellesmere passed with the revised butt
 |---|---|---:|---:|---:|---:|---:|---|
 | beta.31 | Blood Drinker, Witch Doctor, Shadowcaster | 110.88 | 23,758 | 214 | 11,667 | 2.04 | Mana potion and Innervate |
 | beta.34 | Three Blood Drinkers | 77.65 | 21,084 | 272 | 9,210 | 2.29 | Neither |
+| beta.35 | Three Blood Drinkers | 94.14 | 21,539 | 229 | 10,257 | 2.10 | Innervate |
 
 Timing starts on the first damage event and ends on the last death. Damage excludes overkill. Mana sums the cost field on successful player casts, including preparation, before regeneration. The client meter showed 266 DPS for the second pull using its own timing. The different enemy mix, cooldown use, and buff uptime prevent attributing the whole gain to the rotation. Minimum observed health fell from 79% to 27%.
 
-For beta.35, check the earlier 55% rescue prompt, Thorns expiry reminder, key 3 Hurricane, key 4 hover pair, and both DoT timers on three engaged targets. Compare mana spent, uptime, and minimum health against another three Blood Drinkers. Boss ward priority remains unverified.
+Beta.35 had Moonfire on three targets for 4.1 seconds. Two mid-fight Regrowth casts landed but a mana failure also occurred. The combat log does not identify which key applied each spell.
 
-Main.lua SHA-256 `69e1665fbcf50c5e7a116cd7e83a28e50846e4042b8588f48cd8abd3069ddf61`
+For beta.36, check the higher rescue banner, the low-mana spread warning, the earlier 55% rescue prompt, Thorns expiry reminder, key 3 Hurricane, key 4 hover pair, and both DoT timers on three engaged targets. Compare mana spent, uptime, and minimum health against another three Blood Drinkers. Boss ward priority remains unverified.
+
+Main.lua SHA-256 `3c4ccfede4e057c07cfd350dc2bfdad3228e0ffd89fa5bd2b44f5eca1432059b`
 
 | Profile | Offline | Checks | Live | Next in-game check |
 |---|---|---:|---|---|
-| Druid Balance | PASS | 386 | PENDING | Check Eclipse charges, interrupted Starfire and returning to Moonkin once Regrowth ticks. |
+| Druid Balance | PASS | 388 | PENDING | Check Eclipse charges, interrupted Starfire and returning to Moonkin once Regrowth ticks. |
 | Druid Restoration | PASS | 352 | PENDING | Check HoT expiry, mana cost and staying in caster form after Rescue. |
 | Druid Feral Cat | PASS | 331 | PENDING | Miss a builder, change target and check energy, combo points and re-entry after healing. |
 | Druid Feral Bear | PASS | 342 | PENDING | Check the Bear selection after a respec and rage available for Frenzied Regeneration. |

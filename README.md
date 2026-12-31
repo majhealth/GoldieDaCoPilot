@@ -1,6 +1,6 @@
 # Zul'Farrak Solo
 
-A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.35 targets interface 16001. The route takes the wall jump and skips the pyramid event.
+A solo farming guide for the English World of Warcraft Forever client. Beta 0.1.0-beta.36 targets interface 16001. The route takes the wall jump and skips the pyramid event.
 
 On the approach to the first cave, the default full Balance sequence adds two Wraths between shifts. Guard and custom sequences keep their original timing. The mana reminder below the controls estimates the cost of another cycle plus a heal and form return. It cannot prevent spending that mana. An estimated pack count includes visible enemies in combat when solo threat data is unavailable. The AoE tile is a suggestion and requires a click outside the scripted cave opener.
 
