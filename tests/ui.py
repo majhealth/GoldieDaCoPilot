@@ -55,6 +55,12 @@ SoloGoldAtlasLog={fight={minimum={[3928]=3}},jump={x=1}}
 """)
     L.execute(src)
     L.execute("""
+StaticPopupDialogs={}
+local notices=0
+function StaticPopup_Show(key) assert(key=="SGA_NAV_MISSING") notices=notices+1 end
+event("PLAYER_LOGIN") assert(notices==1 and StaticPopupDialogs.SGA_NAV_MISSING.text:find("DungeonNav"))
+DungeonNavLocator={} DungeonNavData={[209]={}}
+event("PLAYER_LOGIN") assert(notices==1)
 event("PLAYER_ENTERING_WORLD")
 assert(not SoloGoldAtlasLog.profile and not SoloGoldAtlasLog.healAt)
 assert(SoloGoldAtlasLog.jump.x==1 and SoloGoldAtlasLog.minimum[3928]==3 and not SoloGoldAtlasLog.fight)
@@ -73,7 +79,43 @@ assert(SoloGoldAtlasShopping.heading.text:find("History"))
 cmd("sales") assert(SoloGoldAtlasShopping.heading.text:find("Sale list"))
 cmd("history") assert(SoloGoldAtlasShopping.heading.text:find("History"))
 cmd("shop") assert(SoloGoldAtlasShopping.heading.text:find("Shopping"))
+local state=SoloGoldAtlasLog
+state.history={{id=12,seconds=1800,raw=10000,sold=10000}}
+cmd("account 12 5000 15000 1800")
+cmd("account 12 5000 15000 1800")
+cmd("account 12 -1 12 1")
 cmd("stats") assert(SoloGoldAtlasLedger.visible)
+assert(SoloGoldAtlasLedger.head.text:find("3.00g",1,true) and SoloGoldAtlasLedger.head.text:find("3.0g/h",1,true))
+assert(state.history[1].expenses==5000)
+local link="|Hitem:100:0|h[Boots]|h"
+state.zfVendor.archive={one={link=link,id=100,at=100,n=1}}
+function GetInventoryItemLink(_,slot) if slot==8 then return link end end
+cmd("history")
+assert(SoloGoldAtlasShopping.heading.text:find("History"))
+local row=SoloGoldAtlasShopping.rows[1]
+assert(row.need.text=="Worn")
+row.scripts.OnMouseUp(row,"RightButton")
+assert(state.zfVendor.keep[100] and row.kept)
+row.scripts.OnMouseUp(row,"RightButton")
+assert(not state.zfVendor.keep[100])
+cmd("shop")
+local combat,group,map=false,false,1
+function InCombatLockdown()return combat end
+function IsInGroup()return group end
+function GetInstanceInfo()return nil,nil,nil,nil,nil,nil,nil,map end
+DBM={on=true,Disable=function(self,force)assert(force==false)self.on=false end,Enable=function(self)self.on=true end,IsEnabled=function(self)return self.on end}
+SoloGoldAtlasGuide=CreateFrame()
+cmd("clean") assert(DBM.on)
+map=209 SoloGoldAtlasLayout() assert(not DBM.on)
+combat=true group=true SoloGoldAtlasLayout() assert(not DBM.on)
+combat=false event("PLAYER_REGEN_ENABLED") assert(DBM.on)
+group=false DBM.on=false SoloGoldAtlasLayout() cmd("full") assert(not DBM.on)
+DBM.on=true cmd("clean") assert(not DBM.on)
+event("PLAYER_LEAVING_WORLD") assert(DBM.on)
+map=1 event("PLAYER_ENTERING_WORLD")
+for i=1,1000 do SoloGoldAtlasLayout() end
+assert(DBM.on)
+
 cmd("stats") assert(not SoloGoldAtlasLedger.visible)
 cmd("supplies")
 for _,s in ipairs({"Mana","Health","Stones","Next","Back","Bandages","Close"}) do click(SoloGoldAtlasTargets,s) end

@@ -8,6 +8,7 @@ L.execute("""local function no() return false end
 local function yes() return true end
 local function nilf() end
 local items={}
+GetProfessions=function()return 1 end GetProfessionInfo=function() return "Alchemy",nil,300,nil,nil,nil,171 end
 local gold=100
 GetMoney=function() return gold end
 GetTime=function() return 1 end
@@ -63,6 +64,17 @@ TSM_API={GetCustomPriceValue=function(source,key)
  if key=="i:9906" then return source=="dbmarket" and 1000 or 10 end
 end}
 assert(ZFV.category(4338,0,4)=="AH" and ZFV.category(9906,0,3)=="hold")
+SlashCmdList.SGAV("keep 4338")
+assert(ZFV.category(4338,0,4)=="hold")
+SlashCmdList.SGAV("allow 4338")
+local normal=GetProfessionInfo
+GetProfessionInfo=function()return "Tailoring",nil,300,nil,nil,nil,197 end
+assert(ZFV.category(4338,0,4)=="hold")
+GetProfessionInfo=function()return "First Aid",nil,240,nil,nil,nil,129 end
+assert(ZFV.category(4338,0,4)=="hold")
+GetProfessionInfo=function()return "First Aid",nil,300,nil,nil,nil,129 end
+assert(ZFV.category(4338,0,4)=="AH")
+GetProfessionInfo=normal
 local pending,ah=ZFV.stock(7)
 assert(pending==120 and ah==760)
 items[4].stackCount=10 receipt(4338,2)
@@ -217,6 +229,10 @@ handler(nil,"MERCHANT_CLOSED")
 put(2,402,3,4,1) items[2].g="replacement" items[2].hyperlink=loot[2].link
 handler(nil,"PLAYER_ENTERING_WORLD")
 assert(not ZFV.category(402,0,2))
+GetInventoryItemLink=function(_,slot) if slot==8 then return loot[2].link end end
+local worn=false
+for _,row in ipairs(ZFV.history()) do if row.id==402 then worn=row.task=="Worn" end end
+assert(worn)
 print("Four-item recovery, replacement exclusion and provider price tests passed")
 print("Simulated vendor, historical import, market checks, mixed stacks and cross-run attribution passed")
 """)

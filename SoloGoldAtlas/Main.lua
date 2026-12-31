@@ -58,7 +58,10 @@ local function recordSale(id,v)
  end
 end
 local function earned(r)
- return (r.raw or 0)+(r.sold or 0)
+ return (r.raw or 0)+(r.sold or 0)+(r.settled or 0)-(r.expenses or 0)
+end
+local function elapsedTime(r)
+ return (r.seconds or 0)+(r.overhead or 0)
 end
 local function zfMoney(c)
  return string.format("%dg %02ds %02dc", math.floor(c/10000),math.floor(c/100)%100,c%100)
@@ -168,7 +171,7 @@ do
   if not ready or not tracking or (IsInGroup and IsInGroup()) or select(8,GetInstanceInfo())~=209 or (issecretvalue and issecretvalue(msg)) then return end
   for _,pat in ipairs(patterns) do
    local link,n=msg:match(pat)
-   local id=link and tonumber(link:match("|Hitem:(%d+)"))
+   local id=link and tonumber((link:match("|Hitem:(%d+)")))
    if id then
     rememberDrop(id,link,tonumber(n) or 1)
     local r=requests[id]
@@ -244,12 +247,26 @@ do
   if #fields>=11 then fields[10]="" fields[11]="" end
   return table.concat(fields,":")
  end
+ local cloth={[4306]=240,[4338]=260,[14047]=300}
+ local function reserve(id)
+  if db.keep and db.keep[id] then return true end
+  if not cloth[id] then return false end
+  if not GetProfessions or not GetProfessionInfo then return true end
+  local found=false
+  for _,index in pairs({GetProfessions()}) do
+   local _,_,rank,_,_,_,line=GetProfessionInfo(index)
+   if not line or line==0 then return true end
+   found=true
+   if line==197 or (line==129 and (rank or 0)<cloth[id]) then return true end
+  end
+  return not found
+ end
  local function assess(g,i,b,s)
   local r=db and db.items[g]
   if not r or not i or r.id~=i.itemID or r.n~=i.stackCount then return end
   local id,link=i.itemID,i.hyperlink
   if r.recovered and (i.isBound~=true or signature(link)~=r.recovered) then return "hold" end
-  if id==9240 or id==9241 then return "hold" end
+  if id==9240 or id==9241 or reserve(id) then return "hold" end
   if not link or i.isLocked or not C_Container.GetContainerItemQuestInfo then return "hold" end
   local cm,bags=EUI_CategoryManager,EUI_Bags
   if r.protectedByBags and not (cm and bags) then return "hold" end
@@ -395,7 +412,7 @@ do
     byKey[key]=row rows[#rows+1]=row
    end
    row.found=row.found+x.n
-   if x.at>=row.at then row.at=x.at row.source=source end
+   if not row.source or x.at>=row.at then row.at=x.at row.source=source end
   end
   for _,r in ipairs(data().history) do
    for k,x in pairs(r.finds or {}) do
@@ -418,9 +435,17 @@ do
    local row=byKey[dropKey(i.itemID,i.hyperlink)]
    if row then row.carried=row.carried+i.stackCount end
   end)
+  if GetInventoryItemLink then
+   for slot=1,19 do
+    local link=GetInventoryItemLink("player",slot)
+    local id=link and tonumber((link:match("|Hitem:(%d+)")))
+    local row=id and byKey[dropKey(id,link)]
+    if row then row.worn=true end
+   end
+  end
   for _,r in ipairs(rows) do
-   r.where="x"..r.found r.task=tostring(r.carried)
-   r.sale=r.source.."  •  Found "..r.found.."  •  Matching in bags "..r.carried.."  •  See /gdcfarm loot for vendor eligibility."
+   r.where="x"..r.found r.task=r.worn and "Worn" or tostring(r.carried)
+   r.sale=r.source..(r.worn and "  •  Equipped" or "").."  •  Found "..r.found.."  •  Matching in bags "..r.carried.."  •  See /gdcfarm loot for vendor eligibility."
   end
   table.sort(rows,function(a,b) if a.at==b.at then return a.id<b.id end return a.at>b.at end)
   return rows
@@ -814,7 +839,7 @@ do
   queued=true
   C_Timer.After(.15,function() queued=false fresh() end)
  end
- for _,e in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","CHAT_MSG_LOOT","BAG_UPDATE_DELAYED","PLAYER_EQUIPMENT_CHANGED","MERCHANT_SHOW","MERCHANT_CLOSED"}) do f:RegisterEvent(e) end
+ for _,e in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","CHAT_MSG_LOOT","BAG_UPDATE_DELAYED","PLAYER_EQUIPMENT_CHANGED","GROUP_ROSTER_UPDATE","MERCHANT_SHOW","MERCHANT_CLOSED"}) do f:RegisterEvent(e) end
  f:SetScript("OnEvent",function(_,e,msg)
   if e=="PLAYER_ENTERING_WORLD" then
    data()
@@ -830,7 +855,7 @@ do
     print("GoldieDaCoPilot  •  Auto-sale enabled for eligible ZF drops after price checks. Use /gdcfarm vendor review to require confirmation.")
     db.marketNotice=true
    end
-   tracking=select(8,GetInstanceInfo())==209
+   tracking=select(8,GetInstanceInfo())==209 and not (IsInGroup and IsInGroup())
    known,added,requests,ready,sizes={},{},{},false,{}
    if tracking then fresh() end
    for g,r in pairs(db.items) do if time()-(r.at or 0)>604800 then db.items[g]=nil end end
@@ -849,7 +874,13 @@ do
     end
     refresh()
    elseif e=="BAG_UPDATE_DELAYED" and open then refresh()
-   elseif e=="CHAT_MSG_LOOT" then receipt(msg)
+   elseif e=="GROUP_ROSTER_UPDATE" then
+    local solo=select(8,GetInstanceInfo())==209 and not IsInGroup()
+    if tracking~=solo then
+     tracking=solo known,added,requests,ready,sizes={},{},{},false,{}
+     if tracking then fresh() end
+    end
+   elseif e=="CHAT_MSG_LOOT" and tracking then receipt(msg)
    elseif e=="PLAYER_EQUIPMENT_CHANGED" then rememberEquipment()
    elseif tracking then later() end
   end
@@ -857,6 +888,17 @@ do
 
  SlashCmdList.SGAV=function(arg)
   if not db then return end
+  local mode,id=arg:match("^(%a+)%s+(%d+)$")
+  if (mode=="keep" or mode=="allow") and tonumber(id)>0 then
+   db.keep=db.keep or {}
+   db.keep[tonumber(id)]=mode=="keep" or nil
+   print("Goldie  •  Item "..id..(mode=="keep" and " protected" or " follows normal safeguards"))
+   return
+  elseif arg=="kept" then
+   for key in pairs(db.keep or {}) do print("Protected  •  "..key) end
+   if not next(db.keep or {}) then print("No manual exclusions") end
+   return
+  end
   if arg=="list" then pcall(recover) end
   if arg=="preview" then showReview({{g=1,link="Sample armor",n=1,price=12345},{g=2,link="Sample trinket",n=2,price=3750}}) return end
   if arg=="off" or arg=="review" or arg=="auto" or arg=="on" then
@@ -1231,8 +1273,8 @@ end
 local function summary(r)
  if not r then return "No ZF runs logged yet." end
  if r.start and r.start>0 and r.raw==-r.start and r.vendor==0 then return "Incomplete inventory at exit. Earnings unavailable." end
- local sec=r.seconds or 1
- return string.format("%d:%02d   Cash %.2fg   Sold %.2fg   %.1fg/h",math.floor(sec/60),sec%60,(r.raw or 0)/10000,(r.sold or 0)/10000,earned(r)*.36/math.max(1,sec))
+ local sec=elapsedTime(r)
+ return string.format("%d:%02d   Cash %.2fg   Sold %.2fg   Net %.1fg/h",math.floor(sec/60),sec%60,(r.raw or 0)/10000,(r.sold or 0)/10000,earned(r)*.36/math.max(1,sec))
 end
 -- Approximate center of the blocks from the observed position dot (about 5 yd/pixel).
 local block={x=912,y=1662}
@@ -1887,6 +1929,7 @@ local function start()
  stage(live and run.stage or 1)
 
  panel:Show()
+ if SoloGoldAtlasLayout then SoloGoldAtlasLayout() end
 end
 local function sync()
  if not db then return end
@@ -1943,7 +1986,7 @@ local function redraw()
  local text={}
  for i,r in ipairs(d.history) do
   if i<=5 then
-   total=total+earned(r) t=t+r.seconds since=since+1
+   total=total+earned(r) t=t+elapsedTime(r) since=since+1
    text[#text+1]=string.format("|cff56dfc6#%d|r    %s",r.id,summary(r))
   end
  end
@@ -1960,9 +2003,10 @@ local function redraw()
  local avg,count,means=averages(d.history)
  local vendor,auction,unknown=ZFV.stock(latest and latest.id)
  local potential=latest and earned(latest)+vendor+auction or 0
- local rate=latest and latest.seconds>=60 and string.format("%.1fg/h",potential*.36/latest.seconds) or "--"
+ local rate=latest and elapsedTime(latest)>=60 and string.format("%.1fg/h",potential*.36/elapsedTime(latest)) or "--"
  sheet.estimate:SetText(string.format("Latest   •   Vendor %.2fg    AH est. %.2fg    Unpriced %d\nPotential including cash   |cff56dfc6%.2fg   %s|r",vendor/10000,auction/10000,unknown,potential/10000,rate))
  if InCombatLockdown() then sheet.estimate:SetText("Inventory estimates resume after combat.") end
+ sheet.adjust:SetText(latest and string.format("Run #%d   •   Costs %.2fg   •   Other sales %.2fg   •   Extra time %ds",latest.id or 0,(latest.expenses or 0)/10000,(latest.settled or 0)/10000,latest.overhead or 0) or "")
  sheet.avg:SetText("Average to reset   "..duration(avg).."    •    "..count.." runs reaching Exit")
  for i=1,8 do
   local v=latest and latest.splits and latest.splits[i]
@@ -1989,7 +2033,8 @@ dashboard=function()
    sheet.slots[i]=t
   end
   sheet.estimate=row(307)
-  sheet.avg=row(357)
+  sheet.adjust=row(348,"GameFontHighlightSmall")
+  sheet.avg=row(371)
   row(392):SetText("|cff56dfc6Stage times    /    latest and mean|r")
   sheet.split={}
   for i=1,8 do
@@ -1998,7 +2043,7 @@ dashboard=function()
    t:SetTextColor(.63,.76,.84)
    sheet.split[i]=t
   end
-  row(527):SetText("|cff9ab4c8Rates use dungeon time. Potential adds tracked unsold stacks to cash and confirmed sales. AH assumes a 5% cut. Missing prices, fees and other sellers can change results.|r")
+  row(527):SetText("|cff9ab4c8Net uses recorded costs and extra time. Enter outside totals with /gdcfarm account RUN COSTc SALEc SECONDS. Potential includes unsold items after a 5% AH cut.|r")
   local b=CreateFrame("Button",nil,sheet)
   b:SetPoint("TOPRIGHT",-14,-12) b:SetSize(65,28) fill(b,.05,.17,.2,1)
   b:SetNormalFontObject("GameFontHighlight") b:SetText("Close") b:SetScript("OnClick",function() sheet:Hide() end)
@@ -2035,7 +2080,19 @@ SLASH_SGA2="/goldatlas"
 SlashCmdList.SGA=function(msg)
  if not db then return end
  msg=strtrim(msg or ""):lower()
- if msg=="spec" then
+ if msg:match("^account") then
+  local id,cost,sales,extra=msg:match("^account (%d+) (%d+) (%d+) (%d+)$")
+  if id and #cost<=10 and #sales<=10 and tonumber(extra)<=604800 then
+   for _,v in ipairs(db.history) do
+    if v.id==tonumber(id) then
+     v.expenses,v.settled,v.overhead=tonumber(cost),tonumber(sales),tonumber(extra)
+     print("Goldie  •  Replaced outside totals for run #"..id)
+     return
+    end
+   end
+  end
+  print("Use /gdcfarm account RUN COST_IN_COPPER OUTSIDE_SALES_IN_COPPER EXTRA_SECONDS")
+ elseif msg=="spec" then
   print("Zul'Farrak   •   Optional solo spec   /   "..ZFV.suggestion())
  elseif msg=="history" then SlashCmdList.SGASHOP("history")
  elseif msg=="sales" then SlashCmdList.SGASHOP(true)
@@ -2202,7 +2259,7 @@ do
   shopping.tab:SetText(saleView and "Shopping" or "Sale list")
   local history=saleView=="history"
   shopping.heading:SetText(history and "|cff56dfc6Goldie|r    History" or saleView and "|cff56dfc6Goldie|r    Sale list" or "|cff56dfc6Goldie|r    Shopping")
-  shopping.subtitle:SetText(history and "|cff91afc3ZF DROPS                              FOUND     IN BAGS|r" or saleView and "|cff91afc3AUCTION HOUSE                       QTY       EST. NET|r" or #records>0 and "|cff91afc3ITEM                                    BAG / GOAL       NEED|r" or "|cff91afc3PACK CHECK|r")
+  shopping.subtitle:SetText(history and "|cff91afc3ZF DROPS                              FOUND     STATUS|r" or saleView and "|cff91afc3AUCTION HOUSE                       QTY       EST. NET|r" or #records>0 and "|cff91afc3ITEM                                    BAG / GOAL       NEED|r" or "|cff91afc3PACK CHECK|r")
   shopping.empty:SetShown(#records==0)
   local any=false
   for _,v in pairs(opts.minimum) do if v>0 then any=true break end end
@@ -2212,7 +2269,8 @@ do
    b:SetShown(r~=nil)
    if r then
     b.id=r.id b.icon:SetTexture(C_Item.GetItemIconByID(r.id) or 134400)
-    b.name:SetText(r.name)
+    b.kept=history and data().zfVendor.keep and data().zfVendor.keep[r.id]
+    b.name:SetText(b.kept and ("|cff56dfc6Keep |r"..r.name) or r.name)
     b.help,b.quest,b.sale,b.link=r.help,r.quest,r.sale,r.link
     b.have:SetText(r.where or (r.have.." / "..r.target))
     b.need:SetText(r.task or ((r.stone and "Make " or "Get ")..r.need))
@@ -2249,6 +2307,12 @@ do
    local b=CreateFrame("Frame",nil,s)
    b:EnableMouse(true) b:SetSize(296,25) b:SetPoint("TOPLEFT",12,-(56+(i-1)*27))
    s.rows[i]=b paint(b,.036,.074,.103)
+   b:SetScript("OnMouseUp",function(self,button)
+    if button~="RightButton" or saleView~="history" or not self.id or InCombatLockdown() then return end
+    SlashCmdList.SGAV((self.kept and "allow " or "keep ")..self.id)
+    if GameTooltip then GameTooltip:Hide() end
+    drawShop()
+   end)
    b.icon=b:CreateTexture(nil,"ARTWORK") b.icon:SetPoint("LEFT",4,0) b.icon:SetSize(18,18)
    b.name=caption(b,27,7,148,false)
    b.have=caption(b,176,7,54,false) b.have:SetJustifyH("CENTER")
@@ -2258,6 +2322,9 @@ do
     if self.sale then
      GameTooltip:SetHyperlink(self.link)
      GameTooltip:AddLine(self.sale,1,.82,.46,true)
+     if saleView=="history" then
+      GameTooltip:AddLine(self.kept and "Right-click to resume normal checks" or "Right-click to protect this item ID",.4,.95,.8,true)
+     end
     elseif self.help then
      GameTooltip:SetText("Mallet of Zul'Farrak")
      GameTooltip:AddLine(self.help,1,.9,.65,true)
@@ -2350,7 +2417,7 @@ do
   if InCombatLockdown() then return end
   if hub then hub:SetShown(not hub:IsShown()) return end
   local h=CreateFrame("Frame","SoloGoldAtlasHub",UIParent)
-  hub=h h:SetSize(312,381) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
+  hub=h h:SetSize(312,416) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
   table.insert(UISpecialFrames,"SoloGoldAtlasHub")
   paint(h,.014,.034,.058)
   caption(h,15,15,238,true):SetText("|cffffce74GoldieDaCoPilot|r    Zul'Farrak")
@@ -2372,6 +2439,8 @@ do
   end
   caption(h,16,326,282,true):SetText("Optional solo spec   •   "..ZFV.suggestion())
   caption(h,16,349,282,false):SetText("Any build can follow this route.")
+  control(h,14,371,137,28,"Quiet ZF + DBM",function() SlashCmdList.SGA("clean") h:Hide() end)
+  control(h,158,371,137,28,"Restore alerts",function() SlashCmdList.SGA("full") h:Hide() end)
  end
 
  SlashCmdList.SGASHOP=showShop
@@ -2403,8 +2472,13 @@ do
  local function compact()
   return not leaving and SoloGoldAtlasGuide and SoloGoldAtlasGuide:IsShown() and SoloGoldAtlasLog and SoloGoldAtlasLog.fullUI==false and select(8,GetInstanceInfo())==209 and not IsInGroup()
  end
+ local pausedDBM
  local function restore()
   if InCombatLockdown() then due=true return end
+  if pausedDBM then
+   if DBM==pausedDBM and not DBM:IsEnabled() then pcall(DBM.Enable,DBM) end
+   pausedDBM=nil
+  end
   for f,name in pairs(hidden) do
    hidden[f]=nil
    if _G[name]==f and not f:IsShown() then pcall(f.Show,f) end
@@ -2430,6 +2504,9 @@ do
  end
  local function layout()
   if not compact() then restore() return end
+  if not pausedDBM and DBM and DBM.Enable and DBM.Disable and DBM.IsEnabled and DBM:IsEnabled() then
+   if pcall(DBM.Disable,DBM,false) then pausedDBM=DBM print("Goldie  •  DBM paused for solo ZF. /gdcfarm full restores alerts.") end
+  end
   for _,name in ipairs(names) do pcall(manage,name) end
  end
  local function maintain()
@@ -2437,17 +2514,26 @@ do
   due=false
   layout()
  end
- SoloGoldAtlasLayout=maintain
+ local hooked
+ local function watchGuide()
+  local g=SoloGoldAtlasGuide
+  if g and g~=hooked and g.HookScript then
+   hooked=g
+   g:HookScript("OnShow",maintain)
+   g:HookScript("OnHide",maintain)
+  end
+ end
+ SoloGoldAtlasLayout=function() watchGuide() maintain() end
  local function later()
   if pending then return end
   pending=true
-  C_Timer.After(.45,function() pending=false maintain() end)
+  C_Timer.After(.45,function() pending=false watchGuide() maintain() end)
  end
  for _,ev in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","ADDON_LOADED","GROUP_ROSTER_UPDATE","PLAYER_REGEN_ENABLED","ZONE_CHANGED_NEW_AREA"}) do w:RegisterEvent(ev) end
  w:SetScript("OnEvent",function(_,ev,name)
   if ev=="PLAYER_LEAVING_WORLD" then leaving=true restore() return end
   if ev=="ADDON_LOADED" then
-   if not IsLoggedIn() or name~="ForeverAIO" then return end
+   if not IsLoggedIn() or (name~="ForeverAIO" and name~="DBM-Core") then return end
   elseif ev=="PLAYER_ENTERING_WORLD" or ev=="PLAYER_LOGIN" then
    leaving=false
    C_Timer.After(2.5,maintain)

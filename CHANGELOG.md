@@ -71,3 +71,9 @@
 - Kept the wall skip, optional rare sightings and per-character supply reminders.
 
 The beta covers Zul'Farrak. Live warning timing and repeat jump detection still need field testing.
+
+## 0.2.0-beta.16
+
+- Identify equipped historical matches, reserve profession cloth and support manual item exclusions.
+- Account for extra time, expenses and outside sales by run. Rebaseline inventory after group changes.
+- Quiet solo mode pauses DBM and restores it on exit. Full mode keeps alerts.

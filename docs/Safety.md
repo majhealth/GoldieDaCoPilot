@@ -15,3 +15,10 @@ The [Forever ZF loot tables](https://wowgoldfarms.com/farm/dungeons/zul-farrak/)
 ## Historical records
 
 History can read the current character's ZF drops through Naowh Forever Dungeon Journal when enabled. Duplicate journal records are combined. The older journal can omit common items and stack quantities. Once per record, GoldieDaCoPilot can recover one matching bag copy of bound pickup gear through rare quality within seven days. It checks the item link including modifiers, rejects duplicate or equipped copies and applies normal protections. The journal lacks the original unique identifier, so an identical replacement already in bags at first import can match. GoldieDaCoPilot ties the result to the current copy and never transfers it to another. Use review mode if unsure. Historical unbound matches require verification and cannot auto-sell from history alone.
+
+## Personal exclusions
+
+Use `/gdcfarm vendor keep 4338` to protect Mageweave and `/gdcfarm vendor allow 4338` to resume ordinary checks. This never forces a sale. Silk, Mageweave and Runecloth are held for tailors, incomplete profession data and First Aid below conservative skill thresholds of 240, 260 and 300 respectively. Otherwise normal pricing rules apply. History marks matching equipped items as Worn. A name match does not prove that two copies are identical.
+
+Quiet mode pauses installed DBM temporarily while the guide is open solo in ZF. It does not suppress unrecognized boss mods. Full mode restores DBM if the guide paused it. Changes during combat wait for combat to end.
+Right-click a Drop history row to toggle protection for its item ID. The Keep label shows active exclusions.

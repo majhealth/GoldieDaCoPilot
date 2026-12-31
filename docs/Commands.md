@@ -19,3 +19,6 @@ Start with `/gdcfarm menu`. Append one option below to `/gdcfarm`.
 | resetui / icon | Reset layout or toggle the minimap icon |
 | sales | Show the Sale list and estimated AH values |
 | history | Compare recorded finds with current bags |
+| vendor keep ID / vendor allow ID | Protect an item by numeric ID or clear its manual exclusion. Normal checks still apply. |
+| vendor kept | Show manual exclusions |
+| account RUN COST SALE TIME | Replace outside totals for the run number, in copper, copper and seconds |

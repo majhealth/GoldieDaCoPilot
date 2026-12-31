@@ -8,3 +8,7 @@ Entering, dying, releasing, reloading, leaving or returning does not consume a r
 ## Times
 
 Splits measure active dungeon time from one route checkpoint to the next. Reloads and time outside pause or preserve elapsed time. A numeric stage jump does not earn a split. Stage averages include only recorded legs. Overall mean time includes reset runs reaching Exit without a recorded numeric skip. Rates use active dungeon time.
+
+## Outside expenses and sales
+
+For example, `/gdcfarm account 12 5000 15000 1800` records 50 silver in costs, 1.5 gold in outside receipts and 30 minutes of extra time for run 12. Repeat the command with corrected totals to replace them. Use zeroes to clear. Only enter extra expenses (repairs, used supplies, lost deposits), net auction receipts and other sales missing from tracked cash. Never add a tracked vendor sale again. Rates use combined time. The potential figure includes bag estimates and is not settled income.
