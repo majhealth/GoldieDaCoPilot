@@ -1,3 +1,7 @@
+# Solo Gold Atlas 0.2.0-beta.6
+
+- Show the Balance Eclipse rotation, ward and servant switches and self-heal reminders during Antu'sul.
+
 # Solo Gold Atlas 0.2.0-beta.5
 
 - Replace recurring servant timers with health checks when readable. Keep 75% and 25% visible in combat and flag the final 15% as a caution zone.

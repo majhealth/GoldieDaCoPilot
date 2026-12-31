@@ -14,7 +14,7 @@
 | Description | Description.md |
 | Change notes | CHANGELOG.md |
 | Optional dependency | Dungeon Maps Navigation (DungeonNav) |
-| Game file | SoloGoldAtlas-0.2.0-beta.5.zip |
+| Game file | SoloGoldAtlas-0.2.0-beta.6.zip |
 
 1. Complete the live checks in docs/Validation.md. Confirm the name and slug remain available in the author portal.
 2. Confirm ownership and select a license. All Rights Reserved is suggested pending the owner's decision.

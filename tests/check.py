@@ -103,7 +103,7 @@ function GetTime() return 100 end
 function IsFalling() return false end
 """ +p[p.index('local entrance={'):p.index('local function update(_,dt)')]+"""
 DungeonNavData={[209]={terrain={{209802,0,0,1066.67},{209810,1066.67,1066.67,1066.67}}}} db={} live=true run={}
-build()
+build() panel.balance=false
 for i=1,9 do stage(i) guide({x=1200,y=1800,err=1,age=.1,f=0}) end
 panel.handlers.OnDragStart(panel) panel.handlers.OnDragStop(panel)
 assert(db.zfCard)
@@ -153,6 +153,26 @@ for i,v in ipairs({74,24,11}) do
  alerts.events.servants=nil tick() assert(not alerts.events.servants)
 end
 enemy=nil UnitHealth=oldHP
+C_SpecializationInfo={GetSpecialization=function()return 1 end,GetSpecializationInfo=function()return 105 end}
+assert(not balanceBuild())
+C_SpecializationInfo.GetSpecializationInfo=function()return 102 end
+panel.balance=balanceBuild() routeNote()
+assert(panel.balance and note.txt:find("Wrath") and note.txt:find("55%%"))
+enemy="Servant of Antu'sul"
+tick() assert(alerts.title.txt=="Finish the servant")
+local exists=UnitExists
+function UnitExists(u) return u=="nameplate1" end
+function UnitAffectingCombat()return true end
+tick() assert(alerts.title.txt=="Switch to the servant")
+enemy="Greater Healing Ward"
+tick() assert(alerts.title.txt=="Switch to the healing ward")
+function UnitHealth()return 55 end
+tick() assert(alerts.title.txt=="Heal yourself")
+function UnitHealth()return 35 end
+tick() assert(alerts.title.txt=="Emergency heal")
+function UnitHealth()return hidden end
+tick() assert(alerts.title.txt=="Switch to the healing ward")
+UnitExists=exists UnitHealth=oldHP enemy=nil panel.balance=false C_SpecializationInfo=nil
 alerts.opening=GetTime()-45
 tick() assert(alerts.title.txt=="Check for healing wards")
 onCast(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)

@@ -929,11 +929,30 @@ local function nearBlocks(p)
 end
 -- Optional sightings never advance a boss or take control of targeting.
 local rare={names={[10080]="Sandarr Dunereaver",[10081]="Dustwraith",[10082]="Zerillis"}}
+local function balanceBuild()
+ if select(2,UnitClass("player"))~="DRUID" then return false end
+ local api=C_SpecializationInfo
+ if api and api.GetSpecialization and api.GetSpecializationInfo then
+  local index=api.GetSpecialization()
+  if index then
+   local id=api.GetSpecializationInfo(index)
+   if id==102 then return true end
+   if id==105 or id==103 or id==104 then return false end
+  end
+ end
+ return (IsPlayerSpell and IsPlayerSpell(24858)) or
+  (C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(24858)) or
+  (IsSpellKnown and IsSpellKnown(24858)) or false
+end
 local function routeNote()
  if not step or not note then return end
  if type(panel.wallText)=="string" and (step==4 or step==5) then note:SetText(panel.wallText) return end
  if rare.id and step~=4 and step~=5 then
   note:SetText("|cffffcc66Optional rare   /   "..rare.names[rare.id].."|r\n"..rare.source.."   /   Isolate or follow the route.")
+  return
+ end
+ if step==1 and panel.balance then
+  note:SetText("Wrath  >  Starfire  >  Starfire    •    Repeat\nWard > Servant > Boss    •    Heal at 55%")
   return
  end
  note:SetText(steps[step][3])
@@ -1289,6 +1308,16 @@ local function scout()
   end
  end
 end
+function alerts.sustain(offer)
+ if not panel.balance or readable(UnitIsDeadOrGhost("player")) then return end
+ local hp,mx=readable(UnitHealth("player")),readable(UnitHealthMax("player"))
+ if not hp or not mx or mx<=0 or hp<=0 then return end
+ if hp<=mx*.35 then
+  offer({140,"Emergency heal","Barkskin if ready  •  Regrowth on yourself","red"})
+ elseif hp<=mx*.55 then
+  offer({120,"Heal yourself","Regrowth  •  Rejuvenation if needed","red"})
+ end
+end
 local function encounter()
  local now=GetTime()
  if not enabled() then
@@ -1314,6 +1343,7 @@ local function encounter()
   if v and (not best or v[1]>best[1]) then best=v end
  end
  if alerts.opening then
+  pcall(alerts.sustain,offer)
   local age=now-alerts.opening
   if age<7 then offer({64,"Group the broodlings","Use area damage when they reach you"})
   elseif age>=14 and (age-14)%29<7 then
@@ -1336,12 +1366,20 @@ local function encounter()
    end
   end
   local h=hazards[name]
+  if alerts.opening and panel.balance and h and readable(UnitIsDeadOrGhost(u))==false then
+   if name=="Servant of Antu'sul" and (u=="target" or readable(UnitAffectingCombat(u))) then
+    offer({99,u=="target" and "Finish the servant" or "Switch to the servant","Wrath  >  Starfire  >  Starfire","red"})
+   elseif h[1]==110 then
+    offer({112,u=="target" and "Moonfire the ward" or "Switch to the healing ward","Moonfire now  •  Then check for servants","red"})
+   end
+  end
   if h and (h[1]>=80 or readable(UnitAffectingCombat(u))) then offer(h) end
   if u~="target" and readable(UnitAffectingCombat(u))==false then return end
   local cast,_,_,_,_,_,_,locked=UnitCastingInfo(u)
   if readable(cast) then offer(castCue(cast,readable(locked))) end
  end
  pcall(scan,"target")
+ if alerts.opening then pcall(scan,"boss1") end
  for i=1,40 do pcall(scan,"nameplate"..i) end
  for k,v in pairs(alerts.events) do
   if now<v[2] then offer(v[1]) else alerts.events[k]=nil end
@@ -1683,6 +1721,8 @@ local function update(_,dt)
   pcall(rare.check)
   if not InCombatLockdown() then
    tally()
+   local ok,b=pcall(balanceBuild)
+   if ok and panel.balance~=b then panel.balance=b if step==1 then routeNote() end end
    pcall(scout)
    if alerts.completed then
     if step==alerts.completed then stage(step+1) end
@@ -1756,6 +1796,8 @@ local function start()
  preview=not inside()
  if not preview then
   live=true
+  local ok,b=pcall(balanceBuild)
+  panel.balance=ok and b
   quiet.apply(db.quiet~=false)
   run=newEntry(db,time(),GetMoney())
   baseline=db.packRun==run.id and db.packStart or inventory()

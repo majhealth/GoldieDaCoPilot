@@ -11,3 +11,5 @@ When the client restricts spell details, the banner may show a general cast remi
 Atlas pauses DBM during solo ZF tracking, disables active BigWigs modules for map 209 when supported and closes the current Naowh Journal run panel. DungeonNav stays loaded for positioning. Other trackers and unknown versions may still display. Use `/goldatlas quiet off` to restore normal alerts, or `/goldatlas quiet on` to resume suppression. Leaving, joining a group or using `/goldatlas off` releases suppression. Hiding the guide keeps tracking active. Changes are temporary. A timer already stopped may not resume mid-fight.
 
 Antu'sul ward reminders use estimated encounter time. Servant checks depend on readable boss health. Watch the boss frame at 75%, 25% and below 15%. Look for an actual target before switching.
+
+For Balance, cast Wrath followed by two Starfires while Eclipse is available. Switch to active healing wards first and servants second. The 55% heal and 35% emergency cues are conservative reminders, available only when player health is readable during Antu'sul. Always monitor your health and enemy nameplates. The guide never targets or casts for you.
