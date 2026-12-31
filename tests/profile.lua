@@ -391,6 +391,10 @@ do
    state("fight") check(tap()==a.zffight and tap()==a.zfpick and tap()==a.zffight,"priority cadence")
    state("unshifted") tap() check(tap()==(a.zfform and a.zfreturn or a.zfpick),"form protection")
    state("pull") check(tap()==a.zfpull,"no auto pull")
+   if cls=="DRUID" and index==1 then
+    state("ready")
+    check(has(tap(),"Rejuvenation") and has(a.macrotext,"Moonkin Form") and not has(a.macrotext,"Wrath") and not has(a.macrotext,"targetenemy"),"safe prep")
+   end
    state("fight")
    prefs.targetMode="off" refresh() check(not a.zfpick and not a.zfseek,"manual targeting")
    prefs.targetMode="replace" refresh() check(not a.zfpick and has(a.zfseek,"/targetenemy"),"replace")
@@ -498,7 +502,7 @@ do
   grouped=false refresh()
   ZFSoloGuide.targetLabel="Ward > Servant" ZFSoloGuide.wardSeen="Greater Healing Ward"
   combat=true tick(95,100)
-  check(showing("BAR    /    Find ward"),"bar priority prompt")
+  check(showing("F6    /    Find ward"),"bar priority prompt")
   ZFSoloGuide.wardSelected=true tick(95,100)
   check(showing("Finish ward"),"ward confirmation")
   tick(10,100) check(not showing("Finish ward"),"emergency takes precedence")
@@ -509,6 +513,18 @@ do
   ZFSoloGuide.wardSelected=false macro=nil bar("")
   ZFSoloGuide.wardSeen="Greater Healing Ward" ZFSoloGuide.targetLabel="Ward > Servant"
   combat=true tick(95,100) check(showing("2    /    Find ward"),"slot detection")
+  combat=false
+  EABButton62=CreateFrame("Button")
+  EABButton62.IsVisible=function()return true end
+  EABButton62:SetAttribute("action",62)
+  GetActionInfo=function(slot) if slot==62 then return "macro",121 end end
+  macro=macro.."\n"
+  refresh()
+  check(ZFSoloBarControl.visible and ZFSoloBarControl.slot==62,"Ellesmere slot")
+  check(ZFSoloBarControl.attr.type=="macro" and ZFSoloBarControl.attr.macrotext==tile(1).attr.macrotext and ZFSoloBarControl.attr["shift-macrotext1"]==ZFSoloSHIFTKey.attr.macrotext and ZFSoloBarControl.attr["ctrl-macrotext1"]~=nil,"bar destinations")
+  EABButton62:SetAttribute("action",63) refresh()
+  check(not ZFSoloBarControl.visible,"unrelated slot covered")
+  EABButton62=nil
   ActionButton2=nil
   combat=false ZFSoloGuide.wardSelected=false ZFSoloGuide.wardSeen=nil
   macro=nil cvar.ActionButtonUseKeyDown="0" bar("")

@@ -354,7 +354,7 @@ opts.items[14530]=true opts.items[3928]=true opts.items[9421]=true
 settings()
 if name=="ROGUE" then assert(heals[opts.heal]=="Evasion" and heals[opts.rescue]=="Healing potion") end
 if name=="WARLOCK" then assert(heals[opts.rescue]=="Healthstone") end
-assert(validKey("F6") and validKey("G") and not validKey("ESCAPE"))
+assert(validKey("`") and validKey("F6") and validKey("G") and not validKey("ESCAPE"))
 assert(castAdvice(20,30,.9)=="Rescue now" and castAdvice(45,30,.5)=="Finish cast, then sustain")
 assert(#guarded(attacks())<=255 and not guarded(attacks()):find("stopcasting"))
 local saved=opts.mode
@@ -449,7 +449,7 @@ if pack then assert(packCue(3,0,false) and not packCue(2,0,false)) end
   assert(loadstring("return function(self,newstate) "..b["_onstate-zfphase"].." end"))()(b,state)
  end
  function RegisterStateDriver(b,key,rule)
-  assert(key=="zfphase" and rule=="[combat,noform,harm,nodead] unshifted; [combat,harm,nodead] fight; [combat] seek; [harm,nodead] pull; fight")
+  assert(key=="zfphase" and rule=="[combat,noform,harm,nodead] unshifted; [combat,harm,nodead] fight; [combat] seek; [harm,nodead] pull; ready")
   phase(b,"pull")
  end
  local attackTile=button()

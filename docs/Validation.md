@@ -1,39 +1,41 @@
-# Profile validation for 0.1.0-beta.28
+# Profile validation for 0.1.0-beta.29
 
-**28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 9,022 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
+**28 offline passes across nine classes. Live sign-off is pending for every profile.** Cat and Bear share the Feral tree. Each row runs the addon in a fresh Lua 5.1 runtime with synthetic player data. The 9,108 assertions include 4,364 tree-routing checks. The two shared suites also passed, including 2,128 synthetic spellbook subsets.
 
-Main.lua SHA-256 `f3b250e1778e7ff23cce3b5d5fc2d0cbfa16f840ea88bed34abc3159d230d22a`
+Balance self-cast drill outside combat on Ellesmere passed with the revised button. Sword click cast Rejuvenation, Backtick entered Moonkin, Shift + Backtick cast Regrowth and the sword returned to Moonkin. The opener also produced a cooldown warning. Hostile targeting and emergency thresholds still require combat.
+
+Main.lua SHA-256 `08a4785065b595d67d4cffa3b0a77b797e4d525bf12c3935dc35ba1b4f48aa72`
 
 | Profile | Offline | Checks | Live | Next in-game check |
 |---|---|---:|---|---|
-| Druid Balance | PASS | 360 | PENDING | Check Eclipse charges, interrupted Starfire and returning to Moonkin once Regrowth ticks. |
-| Druid Restoration | PASS | 342 | PENDING | Check HoT expiry, mana cost and staying in caster form after Rescue. |
-| Druid Feral Cat | PASS | 324 | PENDING | Miss a builder, change target and check energy, combo points and re-entry after healing. |
-| Druid Feral Bear | PASS | 335 | PENDING | Check the Bear selection after a respec and rage available for Frenzied Regeneration. |
-| Rogue Combat | PASS | 328 | PENDING | Verify energy after Slice and Dice and use Blade Flurry once per cooldown. |
-| Rogue Assassination | PASS | 309 | PENDING | Test two daggers, a non-dagger swap, poison uptime and excess combo points. |
-| Rogue Subtlety | PASS | 311 | PENDING | Open from stealth manually and check combo points after switching targets. |
-| Mage Frost | PASS | 315 | PENDING | Verify Barrier cooldown after prep, Blizzard channel and safe Ice Block exit. |
-| Mage Arcane | PASS | 311 | PENDING | Check Mana Shield drain, Missile Barrage and repeated presses during Missiles. |
-| Mage Fire | PASS | 320 | PENDING | Spend Hot Streak manually and check Flamestrike placement near patrols. |
-| Hunter Beast Mastery | PASS | 316 | PENDING | Check pet path, pet death, Auto Shot and minimum range. |
-| Hunter Marksmanship | PASS | 326 | PENDING | Check Aimed Shot timing and shared cooldowns after Multi-Shot. |
-| Hunter Survival | PASS | 308 | PENDING | Use the melee build and test Strider Kick after switching from ranged attacks. |
-| Priest Shadow | PASS | 316 | PENDING | Test Weakened Soul, Mind Flay channels and leaving Shadowform to heal. |
-| Priest Discipline | PASS | 321 | PENDING | Verify re-shield timing and fallback to Flash Heal during Weakened Soul. |
-| Priest Holy | PASS | 330 | PENDING | Check Renew expiry, Flash Heal and Holy Nova radius. |
-| Shaman Elemental | PASS | 319 | PENDING | Check shared shock cooldown before interrupting and avoid extra Chain Lightning pulls. |
-| Shaman Enhancement | PASS | 328 | PENDING | Check imbues, shock cooldowns and manual Maelstrom spending. |
-| Shaman Restoration | PASS | 321 | PENDING | Check mana remaining after damage and fast healing under pushback. |
-| Paladin Retribution | PASS | 320 | PENDING | Check the seal before Judgement and Forbearance before Divine Shield. |
-| Paladin Protection | PASS | 329 | PENDING | Test shield removal, resealing and Holy Shield charges. |
-| Paladin Holy | PASS | 318 | PENDING | Check Holy Shock availability for healing and the seal before Judgement. |
-| Warrior Fury | PASS | 321 | PENDING | Check rage starvation and stance requirements for Whirlwind. Shout mitigates, it does not heal. |
-| Warrior Arms | PASS | 312 | PENDING | Confirm queued Cleave and rage for Mortal Strike. Shout is mitigation. |
-| Warrior Protection | PASS | 311 | PENDING | Check shield swap, Defensive Stance and rage before Shield Wall. |
-| Warlock Affliction | PASS | 320 | PENDING | Check Wrack and Drain Life channels plus healthstone availability. |
-| Warlock Demonology | PASS | 329 | PENDING | Send the demon manually, then test pet loss and threat transfer. |
-| Warlock Destruction | PASS | 322 | PENDING | Check Immolate expiry before Conflagrate and avoid fear pulls with Death Coil. |
+| Druid Balance | PASS | 365 | PENDING | Check Eclipse charges, interrupted Starfire and returning to Moonkin once Regrowth ticks. |
+| Druid Restoration | PASS | 345 | PENDING | Check HoT expiry, mana cost and staying in caster form after Rescue. |
+| Druid Feral Cat | PASS | 327 | PENDING | Miss a builder, change target and check energy, combo points and re-entry after healing. |
+| Druid Feral Bear | PASS | 338 | PENDING | Check the Bear selection after a respec and rage available for Frenzied Regeneration. |
+| Rogue Combat | PASS | 331 | PENDING | Verify energy after Slice and Dice and use Blade Flurry once per cooldown. |
+| Rogue Assassination | PASS | 312 | PENDING | Test two daggers, a non-dagger swap, poison uptime and excess combo points. |
+| Rogue Subtlety | PASS | 314 | PENDING | Open from stealth manually and check combo points after switching targets. |
+| Mage Frost | PASS | 318 | PENDING | Verify Barrier cooldown after prep, Blizzard channel and safe Ice Block exit. |
+| Mage Arcane | PASS | 314 | PENDING | Check Mana Shield drain, Missile Barrage and repeated presses during Missiles. |
+| Mage Fire | PASS | 323 | PENDING | Spend Hot Streak manually and check Flamestrike placement near patrols. |
+| Hunter Beast Mastery | PASS | 319 | PENDING | Check pet path, pet death, Auto Shot and minimum range. |
+| Hunter Marksmanship | PASS | 329 | PENDING | Check Aimed Shot timing and shared cooldowns after Multi-Shot. |
+| Hunter Survival | PASS | 311 | PENDING | Use the melee build and test Strider Kick after switching from ranged attacks. |
+| Priest Shadow | PASS | 319 | PENDING | Test Weakened Soul, Mind Flay channels and leaving Shadowform to heal. |
+| Priest Discipline | PASS | 324 | PENDING | Verify re-shield timing and fallback to Flash Heal during Weakened Soul. |
+| Priest Holy | PASS | 333 | PENDING | Check Renew expiry, Flash Heal and Holy Nova radius. |
+| Shaman Elemental | PASS | 322 | PENDING | Check shared shock cooldown before interrupting and avoid extra Chain Lightning pulls. |
+| Shaman Enhancement | PASS | 331 | PENDING | Check imbues, shock cooldowns and manual Maelstrom spending. |
+| Shaman Restoration | PASS | 324 | PENDING | Check mana remaining after damage and fast healing under pushback. |
+| Paladin Retribution | PASS | 323 | PENDING | Check the seal before Judgement and Forbearance before Divine Shield. |
+| Paladin Protection | PASS | 332 | PENDING | Test shield removal, resealing and Holy Shield charges. |
+| Paladin Holy | PASS | 321 | PENDING | Check Holy Shock availability for healing and the seal before Judgement. |
+| Warrior Fury | PASS | 324 | PENDING | Check rage starvation and stance requirements for Whirlwind. Shout mitigates, it does not heal. |
+| Warrior Arms | PASS | 315 | PENDING | Confirm queued Cleave and rage for Mortal Strike. Shout is mitigation. |
+| Warrior Protection | PASS | 314 | PENDING | Check shield swap, Defensive Stance and rage before Shield Wall. |
+| Warlock Affliction | PASS | 323 | PENDING | Check Wrack and Drain Life channels plus healthstone availability. |
+| Warlock Demonology | PASS | 332 | PENDING | Send the demon manually, then test pet loss and threat transfer. |
+| Warlock Destruction | PASS | 325 | PENDING | Check Immolate expiry before Conflagrate and avoid fear pulls with Death Coil. |
 
 ## Reproduce
 
