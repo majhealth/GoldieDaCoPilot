@@ -4,6 +4,9 @@ Install the Python dependencies with `python -m pip install -r tests/requirement
 
 ## Phase one control and route review
 
+- G006, live at the entrance. Clicking Dustwraith, Sandarr and Zerillis showed graveyard, south of fork and fountain patrol respectively. Each changed the loot pane while Antu'sul remained active in the separate guide. Escape dismissed the Journal and tooltip while Shopping and the guide stayed open. The first hover placement obscured nearby markers. After the fix and reload, opening the illustrated card and selecting Zerillis displayed the tooltip above the map. All stops, the return route and loot remained visible. The tooltip temporarily covers the map subtitle. Search areas remain leads, with no rare sighting confirmed.
+- G006, simulation. Fourteen hit boxes fit inside the map without intersecting. The three rare tooltips distinguish a search suggestion from a sighting.
+
 - Live, stationary at the ZF entrance. The guide minimized to a compact control and reopened at Antu'sul. Position reacquired after restoring. The gear opened Journal. The camera cycled from close to wide to north-up overview and back. The timer continued. No Bag Space control remained on the guide.
 - Live, same session. Check supplies opened Supplies & Loot with Bag space available. Shopping stayed open alongside the guide. Its minus left a compact restore button. Closing the Journal left both independent controls available. Supplies reopened at the same location.
 - Simulated only. Zoning with supplies open and minimized, restoring after combat, and missing or partial terrain. The Journal overlay test checks every segment endpoint against the overview projection, exit styling, absence of extra connectors and the selected name for each of seven intended stops. Complete and incomplete minimap tile sets are covered. Alternate world art must never suppress the route.

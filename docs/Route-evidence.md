@@ -4,6 +4,13 @@ This first pass uses public creator descriptions and chapter markers. No indepen
 
 ## Zul’Farrak
 
+### Rare search areas
+
+[Forever Briefing’s dungeon map](https://foreverbriefing.com/dungeons/zul-farrak) places Dustwraith near Zum’rah and puts Zerillis and Sandarr near the central fork, with Sandarr farther south. The Journal labels these search areas using the graveyard and ravine landmarks. The small callouts sit away from the route to keep them clickable. They are not measured spawn coordinates. The game must independently detect a sighting.
+
+Older [Dustwraith observations](https://www.wowhead.com/tbc/npc%3D10081/dustwraith) describe multiple possible areas including the pool. [Zerillis observations](https://www.wowhead.com/tbc/npc%3D10082/zerillis) describe movement near the fountain. These are leads from another version. No fixed timers, guaranteed spawn or patrol bounds are inferred. Confirm each against Forever footage before routing a detour.
+
+
 | Class and spec | Evidence | Scope |
 | --- | --- | --- |
 | Balance Druid | [Bulwark](https://www.youtube.com/watch?v=4SjrMPdpe7c) covers the Antu’sul death at 0:48, skip at 1:46, final pair of objectives at 2:25 and receipts at 2:55. | Two runs, about 25 minutes, 28.33g reported including 23.60g vendor value. Matches the wall sequence. Travel and net costs unresolved. |

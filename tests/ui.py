@@ -166,6 +166,29 @@ for _,b in ipairs(frames) do
  if b.bossIndex then pins=pins+1 b.scripts.OnClick(b) assert(b.selected.visible) end
 end
 assert(pins==14)
+do
+ local pos={}
+ for _,b in ipairs(frames) do
+  if b.bossIndex then
+   local x,y=b.point[2]+8,8-b.point[3]
+   assert(x>=8 and y>=8 and x<=340 and y<=224)
+   for _,p in pairs(pos) do assert(math.abs(x-p[1])>=16 or math.abs(y-p[2])>=16,"overlapping encounters") end
+   pos[b.bossIndex]={x,y}
+   if b.bossIndex>11 then
+    GameTooltip=CreateFrame("Frame")
+    local hints={}
+    function GameTooltip:SetOwner(owner,side) assert(owner==b:GetParent() and side=="ANCHOR_TOP") end
+    function GameTooltip:AddLine(s) hints[#hints+1]=s end
+    b.scripts.OnEnter(b)
+    assert(hints[1]:find("Search area") and hints[2]:find("Possible location"))
+    b.scripts.OnLeave(b)
+    assert(not GameTooltip.visible)
+   end
+  end
+ end
+ assert(pos[13][2]<pos[3][2] and pos[12][2]>pos[14][2])
+ GameTooltip=nil
+end
 local terrain=(cls=="DRUID" or cls=="PRIEST")
 assert(tileCount==0,cls.." tile count "..tileCount)
 local legend=false

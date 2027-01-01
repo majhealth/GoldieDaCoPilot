@@ -3533,9 +3533,9 @@ do
     {"Sergeant Bly",68,55,"Pyramid",8548,274646,274647,274648},
     {"Nekrum Gutchewer",85,72,"Pyramid",274643,274644,274645,9471},
     {"Shadowpriest Sezz'ziz",103,63,"Pyramid",9470,9473,9474,9475},
-    {"Sandarr Dunereaver",151,96,"West fork",274659,274660,9523},
-    {"Dustwraith",178,108,"Central ruins",12471,12469},
-    {"Zerillis",196,132,"Patrol",12470,274658},
+    {"Sandarr Dunereaver",151,96,"South of fork",274659,274660,9523},
+    {"Dustwraith",178,108,"Graveyard area",12471,12469},
+    {"Zerillis",196,132,"Fountain patrol",12470,274658},
    }
    local atlas=block(h,12,54,672,375,.174,.121,.071)
    pages[9]=atlas
@@ -3563,7 +3563,7 @@ do
      local dx=({0,0,0,-10,10,10,-10})[i]
      bosses[i][2],bosses[i][3]=p[1]+dx,p[2]
     end
-    for i,p in ipairs({{48,40},{75,40},{48,66},{75,66},{139,121},{177,122},{223,116}}) do
+    for i,p in ipairs({{48,40},{75,40},{48,66},{75,66},{164,111},{170,14},{215,95}}) do
      bosses[i+7][2],bosses[i+7][3]=p[1],p[2]
     end
     for _,v in ipairs({{29,10,"Pyramid"},{89,9,"Graveyard"},{255,49,"Cave"},
@@ -3585,6 +3585,12 @@ do
        stroke(map,x,y,u,v,shared and 8 or 3,1,.77,.16)
       end
      end
+    end
+    -- Search-area callouts end beside the landmark, never on the route.
+    for i,anchor in ipairs({{183,100},{155,17},{200,92}}) do
+     local pin=bosses[11+i]
+     stroke(map,pin[2],pin[3],anchor[1],anchor[2],2,.05,.08,.09,"ARTWORK")
+     stroke(map,pin[2],pin[3],anchor[1],anchor[2],1,.47,.89,.95,"OVERLAY",5)
     end
     local p=routes[9]
     for j=5,#p-2,8 do
@@ -3645,12 +3651,14 @@ do
      stroke(pin,4,4,12,12,2,1,.25,.2)
     end
     pin:SetScript("OnEnter",function(s)
-     GameTooltip:SetOwner(s,"ANCHOR_TOP") GameTooltip:SetText(bosses[k][1])
-     GameTooltip:AddLine(k<=7 and "Farm stop" or k<=11 and "Skip this event" or "Possible rare spawn") GameTooltip:Show()
+     GameTooltip:SetOwner(map,"ANCHOR_TOP") GameTooltip:SetText(bosses[k][1])
+     GameTooltip:AddLine(k<=7 and "Farm stop" or k<=11 and "Skip this event" or "Search area: "..bosses[k][4])
+     if k>11 then GameTooltip:AddLine("Possible location only. Check for a sighting.") end
+     GameTooltip:Show()
     end)
     pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
    end
-   caption(atlas,16,288,348,true):SetText("|cffffd45e1–7  Route|r     |cff6beaffExit|r     |cffff8272Slash  Skip|r     R  Rare")
+   caption(atlas,16,288,348,true):SetText("|cffffd45e1–7  Route|r     |cff6beaffExit|r     |cffff8272Slash  Skip|r     R  Search area")
    caption(atlas,16,312,348,false):SetText(#(map.ground or {})>0 and "Approximate pins. Gaps are unverified." or "Route sketch. Gaps are unverified.")
    caption(atlas,16,338,348,false):SetText("Vendor by default. AH estimates include a 5% cut.")
    control(atlas,374,332,134,30,"Previous boss",function()choose(chosen-1)end)

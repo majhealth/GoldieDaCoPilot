@@ -26,6 +26,8 @@ G010 regression. Check the installation, player guide, safety notes, ledger and 
 
 G007 regression. On isolated landmarks or an unmapped connector, never direct the player to rejoin a nonexistent line. Preserve the objective and present terrain-aware landmark instructions.
 
+G006 rare locations. Check search-area labels and non-overlapping marker access. Keep hover text clear of the route and adjacent pins. Keep reported areas separate from confirmed sightings and route stops. Validate against Forever footage before certifying patrols.
+
 G006 regression. Reject a partially constructed Journal with stacked pages. Use the client-compatible line API and verify after a fresh reload. Where the exit retraces the ravine, retain gold edges, an outlined cyan center and directional cues on the same coordinates. Check readability against terrain and the fallback. Verify that alternate world-map art cannot replace the shared projection or suppress the route. Reject incomplete terrain as a unit in the Journal, overview and moving follow views. Recheck recovery when missing tiles become available. G078 also covers restoring a manually opened, fully stocked panel after a reload or combat.
 
 Guide controls (G007, with all-window checks under G075). Put view selection on the map at top left. Use a header gear for the Journal and a reversible minimize symbol for the guide. Prefer consistent top-right symbols with hover help across windows. Keep Bag space under Supplies & Loot only, separate from jump actions. Preserve Supplies & Loot position and expanded or minimized state across instance transitions. Retain explicit confirmation controls for sales.
