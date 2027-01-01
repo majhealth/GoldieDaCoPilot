@@ -4,6 +4,8 @@ Install the Python dependencies with `python -m pip install -r tests/requirement
 
 ## Phase one control and route review
 
+- G010, simulation. Each of the nine UI scenarios runs in separate Lua environments with and without simulated boss, timer, map and journal addons during instance events. Group suppression, returning to solo, warnings and repeated layout calls passed both ways. No price provider is required for the standalone pass. Live testing used an existing addon configuration, so a fresh client with only Goldie installed remains outstanding.
+
 - G006, live at the entrance. Clicking Dustwraith, Sandarr and Zerillis showed graveyard, south of fork and fountain patrol respectively. Each changed the loot pane while Antu'sul remained active in the separate guide. Escape dismissed the Journal and tooltip while Shopping and the guide stayed open. The first hover placement obscured nearby markers. After the fix and reload, opening the illustrated card and selecting Zerillis displayed the tooltip above the map. All stops, the return route and loot remained visible. The tooltip temporarily covers the map subtitle. Search areas remain leads, with no rare sighting confirmed.
 - G006, simulation. Fourteen hit boxes fit inside the map without intersecting. The three rare tooltips distinguish a search suggestion from a sighting.
 

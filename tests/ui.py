@@ -2,9 +2,11 @@ from pathlib import Path
 from lupa.lua51 import LuaRuntime
 src=(Path(__file__).resolve().parents[1]/'SoloGoldAtlas/Main.lua').read_text(encoding='utf8')
 assert all(x not in src for x in ("rare.layout", "UnitClass(", "GetMacroSpell(", "EABButton", "DBM:Disable"))
-for cls in "DRUID MAGE HUNTER WARLOCK ROGUE PRIEST WARRIOR SHAMAN PALADIN".split():
+from itertools import product
+for standalone,cls in product((True, False), "DRUID MAGE HUNTER WARLOCK ROGUE PRIEST WARRIOR SHAMAN PALADIN".split()):
     L=LuaRuntime()
     L.globals().cls=cls
+    L.globals().standalone=standalone
     L.execute("""
 local m={}
 frames={}
@@ -450,17 +452,26 @@ local combat,group,map=false,false,1
 function InCombatLockdown()return combat end
 function IsInGroup()return group end
 function GetInstanceInfo()return nil,nil,nil,nil,nil,nil,nil,map end
+local journalOpen,jrun=true,{}
+if not standalone then
 ForeverAIOInstTimer=CreateFrame()
 ForeverDungeonRoutesMini=CreateFrame()
 ForeverAIODungeonMiniMap=CreateFrame()
 DBM={on=true,Disable=function(self,force)assert(force==false)self.on=false end,Enable=function(self)self.on=true end,IsEnabled=function(self)return self.on end}
-SoloGoldAtlasGuide=CreateFrame()
 cmd("clean") assert(DBM.on)
-local journalOpen,jrun=true,{}
 NaowhForever={Journal={Runs={Open=function()return jrun end,On=function()return true end,Inside=function()return true end},RunPanel={IsShown=function()return journalOpen end}}}
 function NaowhForever_ToggleRunPanel() journalOpen=not journalOpen end
-map=209 SoloGoldAtlasLayout() assert(DBM.on and journalOpen)
-assert(ForeverAIOInstTimer.visible and ForeverDungeonRoutesMini.visible and ForeverAIODungeonMiniMap.visible)
+end
+local function checkPeers()
+ if standalone then
+  assert(not (DBM or NaowhForever or ForeverAIOInstTimer or ForeverDungeonRoutesMini or ForeverAIODungeonMiniMap or TSM_API or AucAdvanced))
+ else
+  assert(DBM.on and journalOpen)
+  assert(ForeverAIOInstTimer.visible and ForeverDungeonRoutesMini.visible and ForeverAIODungeonMiniMap.visible)
+ end
+end
+SoloGoldAtlasGuide=SoloGoldAtlasGuide or CreateFrame()
+map=209 SoloGoldAtlasLayout() checkPeers()
 combat=true
 local signals={}
 function UnitCanAttack(_,u)return u=="target" end
@@ -529,14 +540,17 @@ combat=true group=true SoloGoldAtlasLayout()
 event("UNIT_SPELLCAST_START","target","cast",12491)
 assert(#signals==6)
 GetTime=savedClock
-SoloGoldAtlasLayout() assert(DBM.on and journalOpen)
-combat=false event("PLAYER_REGEN_ENABLED") assert(DBM.on and journalOpen)
-group=false DBM.on=false SoloGoldAtlasLayout() cmd("full") assert(not DBM.on)
-DBM.on=true cmd("clean") assert(DBM.on and journalOpen)
-event("PLAYER_LEAVING_WORLD") assert(DBM.on)
+SoloGoldAtlasLayout() checkPeers()
+combat=false event("PLAYER_REGEN_ENABLED") checkPeers()
+group=false
+if DBM then DBM.on=false end
+SoloGoldAtlasLayout() cmd("full")
+if not standalone then assert(not DBM.on) DBM.on=true end
+cmd("clean") checkPeers()
+event("PLAYER_LEAVING_WORLD") checkPeers()
 map=1 event("PLAYER_ENTERING_WORLD")
 for i=1,1000 do SoloGoldAtlasLayout() end
-assert(DBM.on)
+checkPeers()
 
 local ledger=SoloGoldAtlasLedger
 assert(ledger.point[5]==128)
@@ -570,4 +584,4 @@ event("PLAYER_REGEN_ENABLED") assert(shop.visible and state.shopOpen)
 click(shop,"minimize") assert(state.shopHidden and not state.shopOpen)
 event("PLAYER_ENTERING_WORLD") assert(shop.restore.visible and not shop.visible)
 """)
-print("Menu, pack targets, ledger, migration and shopping passed across nine classes")
+print("Standalone and coexistence UI scenarios passed across nine classes")

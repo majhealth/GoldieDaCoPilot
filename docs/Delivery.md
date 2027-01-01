@@ -22,7 +22,7 @@ Keep the current phase moving through follow-ups. Answer questions and capture n
 - [ ] **G006 · 0.2.0-beta.46** Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
 - [ ] **G007 · 0.2.0-beta.46** Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
 
-G010 regression. Check the installation, player guide, safety notes, ledger and distribution drafts against actual optional price providers. Remove retired tracking, history and bag protection claims.
+G010 regression. Run the UI suite twice, with and without companion mocks during encounters and zone transitions. Keep a separate real clean-client gate. Check the installation, player guide, safety notes, ledger and distribution drafts against actual optional price providers. Remove retired tracking, history and bag protection claims.
 
 G007 regression. On isolated landmarks or an unmapped connector, never direct the player to rejoin a nonexistent line. Preserve the objective and present terrain-aware landmark instructions.
 
