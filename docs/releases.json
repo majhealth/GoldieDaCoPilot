@@ -107,7 +107,7 @@
     {
       "version": "1.1",
       "title": "Farm browser and route versions",
-      "gate": "Test search, return state, version changes, shared class evidence and map availability. Unsupported methods stay research-only.",
+      "gate": "Test search, return state, version changes, shared class evidence and map availability. Verify 3D terrain, camera controls, portrait picking and continuous entrance-to-exit navigation in WoW. Unsupported methods stay research-only.",
       "state": "Planned"
     },
     {
