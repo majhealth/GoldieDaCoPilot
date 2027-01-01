@@ -990,6 +990,26 @@ do
   end
  end
 end
+do
+ local function replay(id,sequence)
+  local method=assert(ZFV.methods[id])
+  assert(method.stages and not method.profile and not ZFV.listings[id])
+  local log={"tribute","loot","other"}
+  for i,event in ipairs(sequence) do
+   local step,n=ZFV.replay(id,log)
+   assert(n==i-1 and step[1]==event and #step[2]>0 and #step[3]>0)
+   log[#log+1]=event
+   log[#log+1]=event
+  end
+  local step,n=ZFV.replay(id,log)
+  assert(not step and n==#sequence)
+ end
+ replay("Dire Maul North/Tribute with inner-door bypass",{"entry","skip","courtyard","trap","ramp","unlock","captain","king","tribute","outside"})
+ replay("Dire Maul North/Mol'dar key and reduced tribute",{"entry","key","courtyard","trap","ramp","open","captain","king","tribute","outside"})
+ for _,suffix in ipairs({""," with Herbalism"}) do
+  replay("Dire Maul East/Lasher packs"..suffix,{"entry","garden","pack","circuit","loot"})
+ end
+end
 assert(#ZFV.stopStages==7)
 for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do
  stage(i)

@@ -513,6 +513,49 @@ do
     "First objective: "..points[1],"Finish: "..points[#points]}
   end
  end
+ -- Ordered landmark drafts stay separate from registered map profiles.
+ -- The same event sequence can be replayed for a video or a recorded run.
+ do
+  local function draft(wing,name,steps)
+   local method=assert(ZFV.methods[key("Dire Maul "..wing,name)])
+   method.stages=steps
+  end
+  for _,bypass in ipairs({true,false}) do
+   draft("North",bypass and "Tribute with inner-door bypass" or "Mol'dar key and reduced tribute",{
+    {"entry","North entrance","Bring a Crescent Key for access and a Gordok Ogre Suit for the captain. Avoid unnecessary guard pulls."},
+    bypass and {"skip","Outer court","Leave Mol'dar alone. Check your lockpicking, Truesilver Skeleton Key or Large Seaforium Charge before passing him."}
+           or {"key","Outer court","Defeat Mol'dar and collect the Gordok Inner Door Key. This costs tribute. Keep clear of Kreeg."},
+    {"courtyard","Fengus patrol","Wait for Fengus to turn away from the center. Take the Courtyard Key from the chest and unlock the courtyard gate."},
+    {"trap","Knot's trap","Watch Slip'kik. While he is away, use Frost Oil and a Thorium Widget to repair the trap or wait for a clear crossing."},
+    {"ramp","Warlock camp","Pass the camp and climb the gold-edged ramp to the wooden door."},
+    bypass and {"unlock","Inner door","Pick the lock or use the skeleton key or seaforium charge. Save the suit for Kromcrush."}
+           or {"open","Inner door","Open the wooden door with Mol'dar's Inner Door Key."},
+    {"captain","Captain Kromcrush","Put on the Gordok Ogre Suit. Talk to the captain and wait for him to move away."},
+    {"king","Arena pillar","Enter the arena by the pillar. Defeat King Gordok while keeping Cho'Rush alive."},
+    {"tribute","Mizzle","Loot the King. Speak to Mizzle and collect the tribute chest before leaving."},
+    {"outside","Return","Retrace the doorway, ramp and courtyard to the entrance. Reset only once outside."}
+   })
+  end
+  for _,herbs in ipairs({true,false}) do
+   draft("East",herbs and "Lasher packs with Herbalism" or "Lasher packs",{
+    {"entry","East entrance","Check the patrols below the ledge. Find the gap left of the first plant."},
+    {"garden","Garden floor","Drop into the gap when the patrols separate. Stay clear of the elite trees."},
+    {"pack","Whip Lashers","Take one tight group at a time. Avoid Nature damage. Loot before crossing to the next pack."},
+    {"circuit","Garden circuit",herbs and "Gather accessible herbs between pulls. Skip guarded nodes and track herb value separately." or "Continue between clearings as patrols pass. Skip herbs and boss corridors."},
+    {"loot","Last pack","Check for missed loot and stop after the last safe pack. No boss kill is required."},
+   })
+  end
+ end
+ function ZFV.replay(id,events)
+  local method=ZFV.methods[id]
+  local steps=method and method.stages
+  if not steps then return end
+  local i=1
+  for _,event in ipairs(events) do
+   if steps[i] and steps[i][1]==event then i=i+1 end
+  end
+  return steps[i],i-1
+ end
  -- Registration alone is for testing. Only reviewed farms may appear in the Journal.
  -- The existing beta guide remains available during its release audit.
  ZFV.listings={

@@ -105,6 +105,8 @@ G080 simulation. A clean profile auto-sold the eligible drop on first opening an
 
 G079 simulation. Of five historical records, only the intact matching receipt was eligible. A missing stack stayed absent, a merged stack was held then lost its invalid receipt on world entry, an explicit exclusion stayed protected and a previously sold item had no active receipt. The merchant received one stack worth 30 copper exactly once across two openings. G080 covers default and override tests. G055 retains the live merchant check.
 
+G092 / G093. Replay both North door strategies through the chest and return, and both East garden variants through last loot. Keep drafts hidden until visual, access, map and value checks pass. Verify the [North guard mechanics](https://www.icy-veins.com/wow-forever/dire-maul-north-guide/) and [East drop](https://conquestcapped.com/guides/wow-forever/dire-maul-east-farm/) in complete footage. The East overview cuts between pulls. Verify the garden exit separately.
+
 G092 / G093 release regression. The former check could accept one variant for an entire wing. The release validator now requires both route assignments and both playable evidence records before sign-off.
 
 G108 developer check. Synthetic accepted counts override both unknown and blocked for the exact method, version, class and spec. Removal restores prior evidence. Invalid counts are ignored. No production counts or community uploader yet.
