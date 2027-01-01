@@ -30,6 +30,19 @@ G007 live guidance. Verify the pool exit against full-run footage and terrain be
 
 G007 turning regression. At five pitches, simulate both turn directions with a moving player and a fresh position every nine readings. Require at most three consecutive missing bearings and under 0.1 degree error for usable headings. This isolates heading selection. Live free-look, sustained motion and position reacquisition remain open.
 
+G007 comparison. Benchmark the installed DungeonNav reference sets locally with the same Goldie solver, reporting failures, horizontal error, scan length and moving heading gaps. Keep third-party data out of packages and distinguish reference comparisons from tracker performance.
+
+G007 local comparison results. Seven synthetic route positions at constant elevation, 600 stationary views and 900 moving bearings each. Goldie solver, 28-reading cap, identical noise by scan index, known initial poses. Counts below include failed solves in the denominator. Moving tests measure missing individual headings before smoothing or outlier rejection, with refreshed positions every nine readings.
+
+| Local reference pool | Fixes / 4200 | Within one yard / 4200 | Missing headings / 6300 |
+| --- | ---: | ---: | ---: |
+| Goldie 44 | 4020 | 3977 | 1104 |
+| Flight 91 | 4050 | 3969 | 1341 |
+| Area 265 | 4170 | 4084 | 1368 |
+| Combined 356 | 4185 | 4103 | 1354 |
+
+Evaluate broader independent coverage for acquisition while retaining a dedicated turn selector. These synthetic bearings assume all pins are available. This does not compare complete addons, floor meshes, frame times or live player accuracy.
+
 G007 geometry and density. Validate walkable surfaces, reject impossible floors and wall crossings, and compare dropout rate, heading stability and latency with larger independent reference pools. Evaluate doubling the reference count only where the client supplies enough distinct usable pins. Do not duplicate measurements or increase scan latency to hit a count.
 
 G007 reference coverage. Implement independent directional sampling, mouse-look handling, motion continuity and bounded terrain checks. Compare the 28 flight points against a wider independently sourced set of flight points and area POIs. Select useful directions per camera angle, measure time to fix, test mouse-look motion and shared pin contention, and check height against walkable terrain. Use scenery for visual route instructions. Require measurable bearings before treating any object as a positioning reference.
