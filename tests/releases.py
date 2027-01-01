@@ -63,8 +63,16 @@ def render(source, plan):
     for record in ((docs/'Request-review.md').read_text(encoding='utf8'),coverage):
         for ref in re.findall(r'\bG[0-9]+\b',record):
             require(ref in seen, 'Missing checklist reference '+ref)
+    qualified = {}
     for name,row in methods.items():
-        require(re.search(r'\bG[0-9]+\b',row[3]) or '](' in row[3], 'Unscheduled method '+name)
+        refs = set(re.findall(r'\bG[0-9]+\b',row[3]))
+        require(refs or '](' in row[3], 'Unscheduled method '+name)
+        if row[0].startswith('Qualified'):
+            delivery = refs - {'G001','G091','G096'}
+            require(len(delivery)==1, 'Qualified method needs one delivery assignment '+name)
+            key = delivery.pop()
+            require(key not in qualified and owners[key]!='Baseline', 'Missing distinct delivery sprint for '+name)
+            qualified[key]=name
     require(all('G'+k in seen for k in follow.values()),'Missing follow-up')
     start = datetime.date.fromisoformat(plan['start'])
     out = ['# GoldieDaCoPilot release schedule', '',
@@ -126,6 +134,10 @@ if __name__ == '__main__':
     flags.add_argument('--write', action='store_true')
     args = flags.parse_args()
     source = (docs/'Delivery.md').read_text(encoding='utf8')
+    for f in ('README.md','release/Description.md','release/CurseForge.md','docs/Installation.md','docs/Route.md','docs/Ledger.md','docs/Safety.md'):
+        copy = (docs.parent/f).read_text(encoding='utf8')
+        for old in ('DungeonNav','Dungeon Maps Navigation','RareScanner','Naowh Forever Dungeon Journal','Ellesmere protections','Naowh locks'):
+            require(old.casefold() not in copy.casefold(), 'Retired integration in '+f)
     text = render(source,plan)
     if any(line.startswith('- [ ]') and ' · '+next(p['version'] for p in plan['phases'] if p['state']=='Active')+'**' in line for line in source.splitlines()):
         regression(source)

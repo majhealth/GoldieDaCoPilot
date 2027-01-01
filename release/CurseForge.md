@@ -16,7 +16,7 @@
 | Logo | GoldieDaCoPilot.png (512 × 512) |
 | Description | Description.md |
 | Change notes | CHANGELOG.md |
-| Optional dependencies | Dungeon Maps Navigation (DungeonNav), TradeSkillMaster, Auctioneer (Auc-Advanced), Naowh Forever Dungeon Journal |
+| Optional dependencies | TradeSkillMaster, Auctioneer (Auc-Advanced), Naowh Forever (auction prices only) |
 | Game file | GoldieDaCoPilot-0.2.0-beta.46.zip |
 
 Use the repository home document until the native GitHub wiki is public. Verify the wiki destination before switching both links. Set up the optional Buy me a coffee link in the project donations section and the GitHub Tips section using a verified hosted PayPal URL. Do not embed account emails, donation prompts or mail-gold requests in the client. Keep bug reporting independent of funding.

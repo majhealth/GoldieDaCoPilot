@@ -2237,6 +2237,16 @@ for i=1,40 do returnPath[i]=entrance[i] end
 for _,v in ipairs({1446,1747,1415,1721,1374,1684,1334,1649,1268,1619,1239,1601,1219,1572,1166,1575}) do
  returnPath[#returnPath+1]=v
 end
+-- A pin identifies a landmark, not a surveyed way through the terrain.
+local function landmarkCue(gap)
+ if step>=5 and step<=7 then
+  if gap<5 then return "Boss area  /  Check your level" end
+  if step==5 then return "Follow the ledge to the terrace" end
+  if step==6 then return "Find the chief on the terrace" end
+  return "Find Velratha by the pool"
+ end
+ if step==9 and gap>12 then return "Find the south ravine  /  Exit route" end
+end
 local function waiting()
  if panel.waitStage~=step then
   demo()
@@ -2262,6 +2272,8 @@ local function waiting()
 
    panel.zoom:Show()
    ribbon(p,tx,ty,gap,k,ax,ay,not k,returning and path or nil)
+   local landmark=landmarkCue(gap)
+   if landmark then nav:SetText(landmark) return end
    local turn=wrap(math.atan2(x-tx,y-ty)-estimate.yaw)
    local cue=math.abs(turn)<.22 and "Ahead" or (turn>0 and "Left" or "Right")
    local yards=math.sqrt((x-tx)^2+(y-ty)^2)/2
@@ -2402,6 +2414,8 @@ local function guide(p)
   wall.landing=nil panel.wallText=nil routeNote()
  end
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
+ local landmark=landmarkCue(gap)
+ if landmark then nav:SetText(landmark) return end
  local dx,dy=(x-p.x)/2,(y-p.y)/2
  local d=math.sqrt(dx*dx+dy*dy)
  local turn=wrap(math.atan2(-dx,-dy)-p.f)

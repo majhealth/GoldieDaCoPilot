@@ -6,7 +6,7 @@ Click the timer or use `/gdcfarm stats` to see the latest five runs. Cash is the
 
 The five dots estimate ZF resets for this character. A successful English ZF reset message starts one hour on a single slot. Red means more than five minutes, yellow means five minutes or less and green means available. Click the timer or use `/gdcfarm stats` for individual countdowns. The earliest expiry appears first. Each slot refreshes independently.
 
-Entering, dying, releasing, reloading, leaving or returning does not consume a reset. A confirmed reset closes a run. A different DungeonNav instance copy also starts a separate ledger entry. If a matching copy is unavailable, a gap of two hours or more since the last observation starts a new session. Neither fallback spends a reset. A missed reset can still combine short visits. Other trackers' entry timestamps do not count as resets. The [Forever hotfix](https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-18-2026/2403040) gives the five-per-hour limit. Exact server availability can differ. Follow game warnings.
+Entering, dying, releasing, reloading, leaving or returning does not consume a reset. A confirmed reset closes a run. A gap of two hours or more since the last observation starts a new session without spending a reset. A missed reset can still combine short visits. Other trackers' entry timestamps do not count as resets. The [Forever hotfix](https://us.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-18-2026/2403040) gives the five-per-hour limit. Exact server availability can differ. Follow game warnings.
 
 ## Times
 

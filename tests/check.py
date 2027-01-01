@@ -557,6 +557,22 @@ for i=3,4 do
   assert(nav.txt:find("Return via scarabs"))
  end
 end
+do
+ for i,word in pairs({[5]="ledge",[6]="chief",[7]="pool",[9]="ravine"}) do
+  stage(i)
+  local prev=paths[i-1]
+  local x,y=prev[#prev-1],prev[#prev]
+  if i==6 then x=x+60 end
+  fixAt(x,y)
+  local msg=nav.txt
+  assert(msg:find(word) and not msg:find("Rejoin"),msg)
+  guide({x=x,y=y,err=.2,age=.1,f=0,at=100})
+  assert(nav.txt==msg and step==i)
+  fixAt(paths[i][1],paths[i][2])
+  if i==9 then assert(not nav.txt:find("Find the south")) else assert(nav.txt:find("Boss area")) end
+ end
+ locator.fix=nil
+end
 assert(#ZFV.stopStages==7)
 for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do
  stage(i)
