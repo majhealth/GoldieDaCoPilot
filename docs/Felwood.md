@@ -11,7 +11,7 @@ The circuit goes north (49.6, 23.0), west (48.3, 24.3), southwest (49.1, 26.6), 
 
 ## Choosing a farm
 
-Find accepts a method, zone or location. Use Min and Max independently or together. The filter compares the average and Top GPH sorts descending. Cycle the type and continent buttons or Reset to clear. Levels describe the content, not a solo gear requirement. Preview cards cannot start an unapproved route.
+Find accepts a method, zone or location. Use Min and Max independently or together. The filter compares the average and Top GPH sorts descending. Check any combination of farm types, continents and zones. A farm must match each active dropdown. An empty dropdown includes everything in that group. Clear removes one group and Reset clears all filters. Choose Top GPH, Low GPH, Name or Default in the sort menu. Levels describe the content, not a solo gear requirement. Preview cards cannot start an unapproved route.
 
 A completed personal ZF run takes precedence over a reviewed community snapshot. A Felwood session ends with X or a switch of plans. After ten minutes at the pools, the card uses cumulative bag gains per hour at the current after-fee price. Selling, banking or acquiring extra stock during the sample distorts this figure. Negative bag changes are excluded. Personal loot value is not realized cash. Private mode skips community data. Until qualifying reports exist, the fallback is a model.
 

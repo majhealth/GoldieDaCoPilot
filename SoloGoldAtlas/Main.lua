@@ -5251,7 +5251,8 @@ do
    h.active=index
    if tabs[10] then tabs[10].selected:SetShown(index==10) end
 
-   for i,v in ipairs(pages) do
+   -- Detail pages can exist before the optional upload panel.
+   for i,v in pairs(pages) do
     v:SetShown(i==index)
     if i<=5 then
      local active=i==index or (i==4 and index==6) or (i==1 and (index==7 or index==8 or index==11))
@@ -5294,9 +5295,7 @@ do
    local detail=block(h,180,54,504,375,.174,.121,.071)
    pages[11]=detail
    local buttons,fields={},{}
-   local kind,land,sort=1,1,false
-   local kinds={"All farms","Open world","Dungeon"}
-   local lands={"All continents","Kalimdor","Eastern Kingdoms"}
+   local sort="Default"
    local function quotes(r)
     local d=data()
     local lo,hi=r.meta[4],r.meta[5]
@@ -5389,16 +5388,105 @@ do
     e:SetScript("OnEnterPressed",function(self)self:ClearFocus()end)
     e:SetScript("OnTextChanged",function()if redraw then redraw() end end)
    end
-   input(12,193,"Find","query") input(211,86,"Min","low",true) input(303,86,"Max","high",true)
+   input(12,132,"Find","query") input(150,77,"Min","low",true) input(233,78,"Max","high",true)
    local function field(key) local e=fields[key] return e.GetText and e:GetText() or "" end
-   local typeButton=control(directory,12,9,119,29,kinds[1],function(b)kind=kind%3+1 b:SetText(kinds[kind]) redraw()end)
-   local landButton=control(directory,137,9,156,29,lands[1],function(b)land=land%3+1 b:SetText(lands[land]) redraw()end)
-   local sorting=control(directory,299,9,91,29,"Top GPH",function(b)sort=not sort b.selected:SetShown(sort) redraw()end)
-   control(directory,397,9,94,29,"Reset",function()
-    kind,land,sort=1,1,false typeButton:SetText(kinds[1]) landButton:SetText(lands[1]) sorting.selected:Hide()
+   -- Empty sets are unrestricted. Selections in one menu are alternatives.
+   local menus={}
+   h.farmMenus=menus
+   local function closeMenus(except)
+    for _,m in pairs(menus) do if m~=except then m.popup:Hide() end end
+   end
+   directory:HookScript("OnHide",function()closeMenus()end)
+   for _,e in pairs(fields) do e:HookScript("OnEditFocusGained",function()closeMenus()end) end
+   local function dropdown(key,x,y,w,label,values,single)
+    local m={values=values,checked={},rows={}}
+    menus[key]=m
+    local trigger=control(directory,x,y,w,29,"",function()
+     for _,e in pairs(fields) do e:ClearFocus() end
+     closeMenus(m)
+     m.popup:SetShown(not m.popup:IsShown())
+    end)
+    m.trigger=trigger
+    local summary=caption(trigger,9,8,w-30,true)
+    local arrow=trigger:CreateTexture(nil,"OVERLAY")
+    arrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
+    arrow:SetPoint("RIGHT",-4,0) arrow:SetSize(19,19)
+    local width=math.max(w,185)
+    local popup=block(directory,math.min(x,492-width),y+30,width,12+26*#values+(single and 0 or 31))
+    m.popup=popup
+    popup:SetFrameLevel(directory:GetFrameLevel()+40)
+    popup:EnableMouse(true) popup:Hide()
+    ZFV.dismissible(popup)
+    popup:HookScript("OnShow",function()arrow:SetTexCoord(0,1,1,0)end)
+    popup:HookScript("OnHide",function()arrow:SetTexCoord(0,1,0,1)end)
+    if popup.IsMouseOver then
+     popup:RegisterEvent("GLOBAL_MOUSE_DOWN")
+     popup:SetScript("OnEvent",function()
+      if popup:IsShown() and not popup:IsMouseOver() and not trigger:IsMouseOver() then popup:Hide() end
+     end)
+    end
+    function m.refresh()
+     local names={}
+     for _,name in ipairs(values) do
+      local checked=single and (sort==name) or m.checked[name]==true
+      m.rows[name].check:SetShown(checked)
+      if checked then names[#names+1]=name end
+     end
+     summary:SetText(single and sort or #names==0 and "All "..label or #names==1 and names[1] or #names.." "..label)
+     trigger.selected:SetShown(single and sort~="Default" or not single and #names>0)
+     m.names=names
+    end
+    trigger:SetScript("OnEnter",function(self)
+     if single or #m.names<2 or popup:IsShown() then return end
+     GameTooltip:SetOwner(self,"ANCHOR_TOP") GameTooltip:SetText(table.concat(m.names,", ")) GameTooltip:Show()
+    end)
+    trigger:SetScript("OnLeave",function()GameTooltip:Hide()end)
+    for i,value in ipairs(values) do
+     local name=value
+     local row=CreateFrame("Button",nil,popup)
+     row:SetPoint("TOPLEFT",6,-6-(i-1)*26) row:SetSize(width-12,26)
+     local glow=row:CreateTexture(nil,"HIGHLIGHT") glow:SetAllPoints() Theme.tint(glow,5,.18)
+     local box=row:CreateTexture(nil,"ARTWORK")
+     box:SetPoint("LEFT",3,0) box:SetSize(21,21) box:SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+     row.check=row:CreateTexture(nil,"OVERLAY")
+     row.check:SetPoint("LEFT",3,0) row.check:SetSize(21,21) row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+     caption(row,28,7,width-44,true):SetText(name)
+     row:SetScript("OnClick",function()
+      if single then sort=name popup:Hide() else m.checked[name]=not m.checked[name] or nil end
+      m.refresh() redraw()
+     end)
+     m.rows[name]=row
+    end
+    if not single then
+     local y0=8+#values*26
+     control(popup,7,y0,76,26,"Clear",function()m.checked={} m.refresh() redraw()end)
+     control(popup,width-85,y0,78,26,"Close",function()popup:Hide()end)
+    end
+    m.refresh()
+   end
+   local zones,continents,seen,worlds={},{},{},{}
+   for _,r in ipairs(entries) do
+    local meta=info[r[1]]
+    if meta then
+     local z,c=meta[1],meta[6] or "Kalimdor"
+     if not seen[z] then seen[z]=true zones[#zones+1]=z end
+     if not worlds[c] then worlds[c]=true continents[#continents+1]=c end
+    end
+   end
+   table.sort(zones) table.sort(continents)
+   dropdown("kind",12,9,126,"types",{"Dungeon","Open world"})
+   dropdown("land",144,9,178,"continents",continents)
+   dropdown("zone",328,9,164,"zones",zones)
+   dropdown("sort",317,42,101,"order",{"Default","Top GPH","Low GPH","Name"},true)
+   control(directory,424,42,68,29,"Reset",function()
+    closeMenus() sort="Default"
+    for _,m in pairs(menus) do m.checked={} m.refresh() end
     for _,e in pairs(fields) do e:SetText("") e:ClearFocus() end redraw()
    end)
-   caption(directory,398,51,94,false):SetText("Gold / hour")
+   local function accepts(group,value)
+    local choices=menus[group].checked
+    return not next(choices) or choices[value]
+   end
    local empty=caption(directory,40,157,421,true)
    empty:SetText("No matching farms. Reset the filters to see all routes.")
    for i=1,6 do
@@ -5435,11 +5523,18 @@ do
     for _,r in ipairs(entries) do
      r.meta=info[r[1]] or {"Unknown","?", "INV_Misc_QuestionMark"}
      r.lo,r.hi,r.source,r.avg=quotes(r)
-     if (kind==1 or kind==(r.world and 2 or 3)) and (land==1 or lands[land]==(r.meta[6] or "Kalimdor"))
+     if accepts("kind",r.world and "Open world" or "Dungeon") and accepts("land",r.meta[6] or "Kalimdor") and accepts("zone",r.meta[1])
       and string.lower(r[1].." "..r[2].." "..r.meta[1].." "..(r.world and "Irontree Woods" or "")):find(q,1,true)
       and (not low or r.avg and r.avg>=low) and (not high or r.avg and r.avg<=high) then found[#found+1]=r end
     end
-    if sort then table.sort(found,function(a,b)return (a.avg or -1)>(b.avg or -1)end) end
+    if sort~="Default" then
+     table.sort(found,function(a,b)
+      if sort=="Name" or a.avg==b.avg then return a.farm.id<b.farm.id end
+      if not a.avg or not b.avg then return a.avg~=nil end
+      if sort=="Low GPH" then return a.avg<b.avg end
+      return a.avg>b.avg
+     end)
+    end
     empty:SetShown(#found==0)
     for i,b in ipairs(buttons) do
      local r=found[i] b.row=r b:SetShown(r~=nil)
@@ -5455,7 +5550,7 @@ do
       b.selected:SetShown(planned)
      end
     end
-    footer:SetText("Find by farm or zone. Levels show enemies. Filters use average gold per hour.")
+    footer:SetText("Min and Max use average gold per hour. Levels show enemies.")
    end
    h.drawFarms=redraw
   end

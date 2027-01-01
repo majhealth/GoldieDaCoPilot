@@ -128,6 +128,9 @@ local journal=SoloGoldAtlasHub
 local rail
 for _,f in ipairs(frames) do if f.text=="Farm Journal" then rail=f.parent end end
 assert(journal.active==8)
+for _,b in ipairs(frames) do
+ if b.text=="Previous step" or b.text=="Select farm" then assert(not b.parent.visible,"detail overlay on first open") end
+end
 do
  local old=_testAtlas.activeGuide
  cmd("felwood")
@@ -195,10 +198,49 @@ end
 set("query","IRONtree") assert(cards[1].row.world and not cards[2].visible)
 set("low","99") assert(not cards[1].visible)
 click(directory,"Reset") set("high","40") assert(cards[1].row.world)
-click(directory,"Reset") click(directory,"All farms") assert(cards[1].row.world and not cards[2].visible)
-click(directory,"Reset") click(directory,"All continents") click(directory,"Kalimdor")
-assert((cls=="DRUID" and cards[1].row[1]=="Lower Blackrock Spire") or not cards[1].visible)
 click(directory,"Reset")
+local menus=journal.farmMenus
+local function toggle(k)
+ local m=menus[k]
+ m.trigger.scripts.OnClick(m.trigger)
+ return m.popup
+end
+local function check(k,label)
+ local row=menus[k].rows[label]
+ assert(menus[k].popup.visible and row)
+ row.scripts.OnClick(row)
+end
+local types=toggle("kind")
+check("kind","Open world") assert(cards[1].row.world and not cards[2].visible)
+check("kind","Dungeon") assert(cards[2].visible and types.visible)
+assert(menus.kind.rows.Dungeon.check.visible and menus.kind.rows["Open world"].check.visible)
+click(types,"Close") assert(not types.visible)
+local zones=toggle("zone")
+check("zone","Tanaris") check("zone","Felwood")
+assert(cards[2].visible and not cards[3].visible)
+check("zone","Tanaris") assert(cards[1].row.world and not cards[2].visible)
+local lands=toggle("land") assert(not zones.visible)
+if cls=="DRUID" then
+ check("land","Eastern Kingdoms") assert(not cards[1].visible)
+ check("land","Kalimdor") assert(cards[1].row.world)
+ check("land","Kalimdor") assert(not cards[1].visible)
+ toggle("zone") click(zones,"Clear") assert(cards[1].row[1]=="Lower Blackrock Spire")
+else
+ check("land","Kalimdor") assert(cards[1].row.world)
+end
+click(directory,"Reset")
+for _,m in pairs(menus) do assert(not m.popup.visible and next(m.checked)==nil) end
+for _,label in ipairs({"Top GPH","Low GPH","Name","Default"}) do
+ toggle("sort") check("sort",label) assert(not menus.sort.popup.visible)
+ for i=2,6 do
+  local a,b=cards[i-1].row,cards[i].row
+  if b then
+   if label=="Name" then assert(a.farm.id<b.farm.id)
+   elseif label=="Low GPH" then assert(a.avg<=b.avg)
+   elseif label=="Top GPH" then assert(a.avg>=b.avg) end
+  end
+ end
+end
 local function open(i) local b=cards[i] b.scripts.OnClick(b) end
 open(2)
 local detail=pageOf("Next step")
@@ -208,6 +250,15 @@ click(detail,"Select farm")
 assert(SoloGoldAtlasLog.plannedFarm=="felwood" and GoldieFelwood.visible)
 assert(GoldieFelwood.direction.text=="Teleport to Moonglade")
 IsSpellKnown=nil
+local zone=1450
+C_Map={GetBestMapForUnit=function()return zone end,GetPlayerMapPosition=function()return {GetXY=function()return .51,.29 end}end}
+local w=GoldieFelwood
+w.scripts.OnUpdate(w,1)
+assert(w.direction.text=="Cross Timbermaw Hold" and w.detail.text:find("Talonbranch"))
+zone=1448
+w.scripts.OnUpdate(w,1)
+assert(w.destination.text:find("Southeast") and w.direction.text:find("Head N"),w.destination.text)
+C_Map=nil
 click(GoldieFelwood,"close")
 cmd("menu") click(rail,"Farm Journal")
 local id="Felwood/Toxic Horrors"

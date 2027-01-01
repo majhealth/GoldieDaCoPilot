@@ -6,6 +6,14 @@ G034 / G105 / G115 / G117. Put dungeon and world farms in one searchable Journal
 
 G034 and G115 beta verification. The first page now combines six cards. Check selection, rates, travel and filtering in [the Felwood guide](Felwood.md). Live visual inspection, wider travel coverage and measured earnings remain open.
 
+G034. Replace cycling filters with multi-select dropdowns for farm type, continent and zone. Match any checked value per group and all active groups together. Show selections when closed, preserve search and GPH bounds, and test clearing, dismissal, sorting and Reset.
+
+G034 validation. The live Journal opened without the overlay after reload. The previous controls passed type, continent and a sorted 30-60 GPH range. The new dropdowns replace those controls. Across 18 simulations, multiple checked types, continents and zones, intersections, no results, independent clearing, full reset and four sort orders passed. Escape closed the popup before the Journal. Recheck these dropdowns in the live client, including search and Felwood selection. The simulated travel checks cover the teleport, Moonglade onward guidance and entry from the southeast.
+
+G034 first-open regression. Detail actions covered the filters and last row before the community page was created. Require a single visible page before any tab click.
+
+G034 / G115 live retest. Reload the game, check all Journal filters and sorting, select Felwood, confirm travel from the current zone and retain the plan while continuing phase checks.
+
 [Felwood beta guide](Felwood.md) covers the G115 priority pilot. Wider profitability comparisons remain open. Beta builds include read-only dungeon previews for Lashers, Tribute, LBRS and Maraudon. Preview availability is separate from route approval.
 
 Developer acceptance on this build covers [G007 filmed terrace replay](Route-audit.md#terrace-passage), [G009 directions and G013 detours](Detour-audit.md), [G016 item pricing](Auction.md), [G056 ledger reconciliation](Ledger-audit.md) and [G074 repeated opens](Window-audit.md). These are regression checks. Full player runs, live layout review and rare patrol verification remain separate. See [reset tests](Reset-audit.md), [community validation](Community-validation.md) and [rare sightings](Rare-evidence.md) for partial evidence.

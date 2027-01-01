@@ -80,6 +80,11 @@ local supplies=find(nil,"Shopping list").parent
 local stats=find(nil,"Run ledger").parent
 local farm=find(nil,"Check supplies").parent
 assert(hub.visible and hub.active==8)
+local zoneMenu=hub.farmMenus.zone
+zoneMenu.trigger.scripts.OnClick(zoneMenu.trigger)
+assert(zoneMenu.popup.visible)
+escape(zoneMenu.popup)
+assert(not zoneMenu.popup.visible and hub.visible and hub.active==8)
 repeatClick(rail,"Supplies & loot")
 twice(function() press("RightButton") end)
 twice(function() cmd("menu") end)
