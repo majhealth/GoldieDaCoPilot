@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.22
+# GoldieDaCoPilot 0.2.0-beta.23
+
+- Repeat visible Ward of Zum'rah warnings and give interrupt notices priority over reminders.
+
+## 0.2.0-beta.22
 
 - Show a labeled route preview without a player marker while waiting for a reliable fix.
 - Add Fevered Plague and Plague Cloud cast warnings.

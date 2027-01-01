@@ -145,9 +145,18 @@ GetTime=savedClock
 function UnitCanAttack(_,u)return u=="target" end
 event("UNIT_SPELLCAST_START","target","cast",17843)
 assert(#signals==4 and signals[4]=="Interrupt Flash Heal")
+event("UNIT_SPELLCAST_START","target","cast",12491)
+event("UNIT_SPELLCAST_SUCCEEDED","target","cast",11086)
+assert(#signals==5 and signals[5]=="Interrupt Healing Wave")
+function UnitName()return "Ward of Zum'rah" end
+function GetTime()return 125 end
+function UnitCanAttack(_,u)return u=="nameplate1" end
+tick() tick() assert(#signals==6 and signals[6]=="Destroy Ward of Zum'rah")
+function UnitCanAttack(_,u)return u=="target" end
 combat=true group=true SoloGoldAtlasLayout()
 event("UNIT_SPELLCAST_START","target","cast",12491)
-assert(#signals==4)
+assert(#signals==6)
+GetTime=savedClock
 SoloGoldAtlasLayout() assert(not DBM.on)
 combat=false event("PLAYER_REGEN_ENABLED") assert(DBM.on and journalOpen)
 group=false DBM.on=false SoloGoldAtlasLayout() cmd("full") assert(not DBM.on)

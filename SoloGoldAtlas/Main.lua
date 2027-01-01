@@ -1604,7 +1604,7 @@ end)
 local encounterHints={
  [1]="Destroy healing wards. Interrupt Flash Heal.\nWatch for two late servants.",
  [2]="Watch for scarabs when Theka transforms.",
- [3]="Watch the graves and destroy wards."
+ [3]="Destroy wards and clear the undead.\nInterrupt Healing Wave."
 }
 local function waiting()
  if panel.waitStage~=step then
@@ -2546,14 +2546,22 @@ do
   [11836]="Freeze Solid incoming", [12039]="Interrupt the heal", [8362]="Interrupt Renew"
  }
  local instant={
-  [11899]="Destroy the healing ward", [11894]="Switch to the summoned adds", [11086]="Destroy the ward",
+  [11899]="Destroy the healing ward", [11894]="Switch to the summoned adds", [11086]="Destroy Ward of Zum'rah",
   [11902]="Slam • Watch your landing", [11089]="Theka transformed • Watch scarabs",
   [8269]="Enrage active"
  }
+ local function wardText(n)
+  if issecretvalue and issecretvalue(n) then return end
+  if n=="Ward of Zum'rah" then return "Destroy Ward of Zum'rah" end
+  if n=="Greater Healing Ward" or n=="Greater Healing Totem" or n=="Healing Ward" then return "Destroy the healing ward" end
+ end
  local shownAt={}
+ local interruptUntil=0
  local function notify(unit,text)
   if not text or not compact() or not UnitCanAttack("player",unit) or UnitIsDeadOrGhost(unit) then return end
   local now=GetTime()
+  if text:find("^Interrupt") then interruptUntil=now+2.5
+  elseif now<interruptUntil then return end
   if shownAt[text] and now-shownAt[text]<2 then return end
   shownAt[text]=now
   if panel then
@@ -2573,8 +2581,8 @@ do
   if not unit or not compact() or not InCombatLockdown() then return end
   if event=="NAME_PLATE_UNIT_ADDED" or event=="PLAYER_TARGET_CHANGED" then
    local n=UnitName(unit)
-   if n=="Greater Healing Ward" or n=="Greater Healing Totem" or n=="Healing Ward" then
-    notify(unit,"Destroy the healing ward")
+   local ward=wardText(n)
+   if ward then notify(unit,ward)
    elseif n=="Earthgrab Totem" then notify(unit,"Earthgrab totem active")
    elseif n=="Servant of Antu'sul" then notify(unit,"Switch to the summoned adds") end
   elseif spell then
@@ -2597,13 +2605,12 @@ do
   if nextCheck>0 then return end
   nextCheck=.6
   if not InCombatLockdown() or not compact() then return end
-  local key="Destroy the healing ward"
-  if shownAt[key] and GetTime()-shownAt[key]<5 then return end
+  if GetTime()<interruptUntil then return end
   for i=1,40 do
    local unit="nameplate"..i
    if UnitExists(unit) then
-    local n=UnitName(unit)
-    if not (issecretvalue and issecretvalue(n)) and (n=="Greater Healing Ward" or n=="Greater Healing Totem" or n=="Healing Ward") then
+    local key=wardText(UnitName(unit))
+    if key and (not shownAt[key] or GetTime()-shownAt[key]>=5) then
      pcall(notify,unit,key)
      if shownAt[key] and GetTime()-shownAt[key]<5 then break end
     end
