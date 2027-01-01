@@ -720,6 +720,13 @@ local function fixAt(x,y)
  locator.fix={map=209,at=GetTime(),w=(3200-x)/2,n=(16000/3-y)/2,yaw=0}
  waiting()
 end
+stage(1)
+fixAt(1500,2842)
+assert(nav.txt:find("ravine") and plot.rejoinDots>0)
+assert(not landmarkCue(16,5) and not landmarkCue(26,1))
+guide({x=1500,y=2842,err=.2,age=.1,f=0,at=100})
+assert(nav.txt:find("ravine") and plot.rejoinDots>0)
+stage(4)
 fixAt(1166,1551)
 assert(nav.txt:find("scarabs") and panel.zoom:IsShown())
 locator.fix=nil

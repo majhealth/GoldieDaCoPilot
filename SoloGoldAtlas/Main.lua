@@ -2639,6 +2639,9 @@ function locator.recovery(s,x,y)
 end
 -- A pin identifies a landmark, not a surveyed way through the terrain.
 local function landmarkCue(gap,k)
+ -- On the entrance shoulder a lateral offset is normal. Keep the measured
+ -- dot and connector, and use the visible ravine rather than a detour cue.
+ if step==1 and k and k<=3 and gap>12 and gap<=25 then return "Enter the ravine  /  Follow the bend" end
  if step>=5 and step<=7 then
   if gap<5 then return "Boss area  /  Check your level" end
   if step==5 then return "Follow the ledge to the terrace" end
@@ -3940,9 +3943,9 @@ do
     {"Sergeant Bly",68,55,"Pyramid",8548,274646,274647,274648},
     {"Nekrum Gutchewer",85,72,"Pyramid",274643,274644,274645,9471},
     {"Shadowpriest Sezz'ziz",103,63,"Pyramid",9470,9473,9474,9475},
-    {"Sandarr Dunereaver",151,96,"South of fork",274659,274660,9523},
-    {"Dustwraith",178,108,"Graveyard area",12471,12469},
-    {"Zerillis",196,132,"Fountain patrol",12470,274658},
+    {"Sandarr Dunereaver",164,111,"Pool exit route",274659,274660,9523},
+    {"Dustwraith",59,111,"Pool shoreline",12471,12469},
+    {"Zerillis",214,68,"Before Theka turn",12470,274658},
    }
    local atlas=block(h,12,54,672,375,.174,.121,.071)
    pages[9]=atlas
@@ -3969,7 +3972,7 @@ do
      local dx=({0,0,0,-10,10,10,-10})[i]
      bosses[i][2],bosses[i][3]=p[1]+dx,p[2]
     end
-    for i,p in ipairs({{48,40},{75,40},{48,66},{75,66},{164,111},{170,14},{215,95}}) do
+    for i,p in ipairs({{48,40},{75,40},{48,66},{75,66}}) do
      bosses[i+7][2],bosses[i+7][3]=p[1],p[2]
     end
     for _,v in ipairs({{29,10,"Pyramid"},{89,9,"Graveyard"},{255,49,"Cave"},
@@ -3993,7 +3996,7 @@ do
      end
     end
     -- Search-area callouts end beside the landmark, never on the route.
-    for i,anchor in ipairs({{183,100},{155,17},{200,92}}) do
+    for i,anchor in ipairs({{159,101},{83,94},{185,59}}) do
      local pin=bosses[11+i]
      stroke(map,pin[2],pin[3],anchor[1],anchor[2],2,.05,.08,.09,"ARTWORK")
      stroke(map,pin[2],pin[3],anchor[1],anchor[2],1,.47,.89,.95,"OVERLAY",5)

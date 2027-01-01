@@ -183,12 +183,14 @@ do
     function GameTooltip:AddLine(s) hints[#hints+1]=s end
     b.scripts.OnEnter(b)
     assert(hints[1]:find("Search area") and hints[2]:find("Possible location"))
+    assert(hints[1]:find(({[12]="Pool exit route",[13]="Pool shoreline",[14]="Before Theka turn"})[b.bossIndex]))
     b.scripts.OnLeave(b)
     assert(not GameTooltip.visible)
    end
   end
  end
- assert(pos[13][2]<pos[3][2] and pos[12][2]>pos[14][2])
+ assert(pos[13][1]<pos[7][1] and math.abs(pos[13][2]-pos[7][2])<32)
+ assert(pos[12][2]>pos[14][2] and pos[14][1]>pos[2][1])
  GameTooltip=nil
 end
 local terrain=(cls=="DRUID" or cls=="PRIEST")

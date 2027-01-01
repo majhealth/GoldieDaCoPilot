@@ -93,7 +93,13 @@ G097 portrait detail. Overlay route numbers on boss portraits and an R on rare p
 
 G007 regression. On isolated landmarks or an unmapped connector, never direct the player to rejoin a nonexistent line. Preserve the objective and present terrain-aware landmark instructions.
 
+G006 rare search areas. The [Forever dungeon walkthrough](https://wowforever.be/guides/dungeons/zul-farrak/guide/) describes Dustwraith by the pool, Sandarr along the exit and Zerillis before the Theka turn. Use these as search hints only. Test all three labels and selection without changing the live guide. In WoW, all three revised pins opened matching loot and left the active boss unchanged. Exact patrols still need visual confirmation.
+
 G006 rare locations. Check search-area labels and non-overlapping marker access. Keep hover text clear of the route and adjacent pins. Keep reported areas separate from confirmed sightings and route stops. Validate against Forever footage before certifying patrols.
+
+G010 isolation scope. Goldie was the only enabled and loaded third-party addon. Disabled addons remained on disk. No addon files were removed.
+
+G007 entrance shoulder. Live reload reproduced the lateral offset and showed the ravine instruction with the connector visible. Cold starts beside the portal can report a lateral offset even while stationary. Use the ravine landmark for the first two segments within the recovery corridor. Keep the measured marker and dotted line. This is a cue change only. Validate actual positional drift separately.
 
 G007 stationary turn regression. A reverse camera sweep briefly showed a false rejoin cue without movement. Require confirmation of a large stationary discontinuity before publishing it. Keep real movement responsive and never renew stale readings.
 
