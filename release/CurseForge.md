@@ -1,5 +1,7 @@
 # CurseForge submission checklist
 
+Hold public v1 until G112 passes. Check the [full dungeon roster](Description.md#planned-dungeons-and-wings-for-v1) against the build, then confirm the [release schedule](../docs/Releases.md) and the evidence for each supported guide.
+
 [Create project](https://authors.curseforge.com/#/projects/create/choose-game) · [Submission guide](https://support.curseforge.com/support/solutions/articles/9000199552-overview-of-the-project-submission-page)
 
 | Field | Suggested entry |
@@ -9,10 +11,10 @@
 | Game | World of Warcraft Forever 1.60.1 (Interface 16001) |
 | Type | Addon, Beta |
 | Categories | Maps & Minimap, Dungeons |
-| Summary | Guide solo Zul'Farrak runs with wall-skip navigation, stage splits, supply checks, gold tracking and automatic loot sales. |
-| Source | https://github.com/majhealth/ZF-Solo-Farm |
-| Wiki / player home | https://github.com/majhealth/ZF-Solo-Farm/blob/main/docs/Home.md |
-| Issues | https://github.com/majhealth/ZF-Solo-Farm/issues |
+| Summary | A solo gold farming companion for WoW Forever. Follow dungeon routes, plan supplies, manage loot and compare net gold per hour across runs. |
+| Source | https://github.com/majhealth/GoldieDaCoPilot |
+| Wiki / player home | https://github.com/majhealth/GoldieDaCoPilot/blob/main/docs/Home.md |
+| Issues | https://github.com/majhealth/GoldieDaCoPilot/issues |
 | Logo | GoldieDaCoPilot.png (512 × 512) |
 | Description | Description.md |
 | Change notes | CHANGELOG.md |

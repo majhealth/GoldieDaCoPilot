@@ -57,6 +57,19 @@ def render(source, plan):
         versions[version].append((key, done, description))
     require(seen, 'Empty checklist')
     done_ids = {k for rows in versions.values() for k,status,_ in rows if status=='x'}
+    require(plan['phases'][-1]['version']=='1.0' and 'G112' in {k for k,_,_ in versions['1.0']}, 'Missing public v1 coverage gate')
+    roster=set()
+    for line in (docs/'Dungeons.md').read_text(encoding='utf8').split('\n|---|---|---|---|---|\n',1)[1].split('\n\n',1)[0].splitlines():
+        name,method=[v.strip() for v in line.split('|')[1:3]]
+        roster.add(name+(' '+method if name=='Scarlet Monastery' else ''))
+    require(len(roster)>=34,'Incomplete dungeon roster')
+    for file in ('README.md','docs/Home.md','release/Description.md'):
+        entries=(docs.parent/file).read_text(encoding='utf8').splitlines()
+        require(all(entries.count('- '+name)==1 for name in roster), 'Check v1 roster in '+file)
+    addon=(docs.parent/'SoloGoldAtlas/Main.lua').read_text(encoding='utf8')
+    require(all(('{"'+name.replace('Scarlet Monastery ','Scarlet Monastery","')+'"') in addon for name in roster), 'Missing in-game dungeon')
+    if 'G112' in done_ids or plan['phases'][-1]['state']=='Released':
+        require('G091' in done_ids and all(p['state']=='Released' for p in plan['phases'][:-1]),'Public v1 requires all beta gates and farm coverage')
     coverage = (docs/'Farm-coverage.md').read_text(encoding='utf8')
     review = (docs/'Video-review.md').read_text(encoding='utf8')
     method_rows = [line for line in coverage.split('## Method register')[-1].splitlines() if line.startswith('| ')][2:]
@@ -69,6 +82,15 @@ def render(source, plan):
         name, evidence, build, live, release = fields
         require(name not in methods, 'Duplicate method '+name)
         methods[name] = (evidence,build,live,release)
+    catalog=addon.split('for _,pair in ipairs({',1)[1].split(' }) do',1)[0]
+    ids=[d+' / '+m for d,m in re.findall(r'\{"([^"]+)","([^"]+)"\}',catalog)]
+    require(sorted(ids)==sorted(methods),'Game catalog and method register differ')
+    footage=(docs/'Footage.md').read_text(encoding='utf8')
+    footage_rows=[r.split('|')[1].strip() for r in footage.splitlines() if r.startswith('| ')][2:]
+    require(sorted(footage_rows)==sorted(methods),'Missing method footage review row')
+    def video_ids(text):
+        return set(re.findall(r'youtube.com/watch[?]v=([A-Za-z0-9_-]{11})',text))
+    require(video_ids(footage)==video_ids(review.split('## Method sign-off')[0]),'Video queue and footage index differ')
     require(names and sorted(names)==sorted(methods), 'Method register and visual queue differ')
     comparisons=json.loads((docs/'route-comparisons.json').read_text(encoding='utf8'))
     winners=efficient_methods(comparisons,methods)
@@ -145,6 +167,8 @@ def render(source, plan):
         if state == 'Released':
             require(count == len(rows) and phase.get('evidence'), 'Missing sign-off for '+v)
         date = start + datetime.timedelta(days=plan['days']*(i+1)-1)
+        if v=='1.0' and state!='Released':
+            date='After full coverage'
         title = phase['title']
         out.append(f'| {v} | {date} | {title} | {state} | {count}/{len(rows)} |')
         details += [f'## {v} · {title}', '', phase['gate'], '']
@@ -193,6 +217,13 @@ def regression(source):
             # A complete evidence set may legitimately precede the checkbox.
             require('Pending' not in '\n'.join(r for r in (docs/'Farm-coverage.md').read_text(encoding='utf8').splitlines() if r.startswith('| ') and key in r), 'Premature variant sign-off')
     line = next(x for x in source.splitlines() if x.startswith('- [ ]') and ' · '+next(p['version'] for p in plan['phases'] if p['state']=='Active')+'**' in x)
+    if '- [ ] **G112' in source and not all(p['state']=='Released' for p in plan['phases'][:-1]):
+        try:
+            render(source.replace('- [ ] **G112','- [x] **G112'),plan)
+        except ValueError as exc:
+            require('Public v1 requires' in str(exc),str(exc))
+        else:
+            raise AssertionError('Premature v1 approval')
     for bad in (source.replace('G100 ·','G999 ·'), source+'\n'+line, source+'\n- [ ] Unassigned',
                 source.replace(line, line+' Extra scope'), source.replace(line, ''),
                 source+'\n'+re.sub(r'G[0-9]+', 'G9999999', line)):

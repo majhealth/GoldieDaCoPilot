@@ -2,7 +2,7 @@
 
 **Automatic sales are enabled by default.** To check every batch, use `/gdcfarm vendor review` before visiting a merchant. Use `/gdcfarm vendor off` to pause and `/gdcfarm vendor auto` to resume. Holding Shift when the merchant opens skips the automatic pass. Independent sellers have their own rules.
 
-GoldieDaCoPilot matches solo ZF loot receipts to bag item identities. At the merchant it checks identity, quantity, binding and value again. It skips missing, changed, equipped, locked, quest, refundable, protected and mixed inventory. A tracked stack that grows through verified farm receipts can span runs. GoldieDaCoPilot attributes the proceeds by quantity. Unverified changes can drop that stack from tracking. Vendor records expire after seven days.
+GoldieDaCoPilot matches solo farm loot receipts to bag item identities. At the merchant it checks identity, quantity, binding and value again. It skips missing, changed, equipped, locked, quest, refundable, protected and mixed inventory. A tracked stack that grows through verified farm receipts can span runs. GoldieDaCoPilot attributes the proceeds by quantity. Unverified changes can drop that stack from tracking. Vendor records expire after seven days.
 
 ## ZF auction list
 
@@ -22,5 +22,5 @@ Equipping a drop retires only that physical copy from sale tracking. A newly loo
 
 “Keep all copies” is a manual exclusion covering current and future drops. Right-click the item in Drop history to toggle that rule. Use `/gdcfarm vendor keep 4338` to protect Mageweave and `/gdcfarm vendor allow 4338` to resume ordinary checks. This never forces a sale. Silk, Mageweave and Runecloth are held for tailors, incomplete profession data and First Aid below conservative skill thresholds of 240, 260 and 300 respectively. Otherwise normal pricing rules apply. History marks matching equipped items as Worn. A name match does not prove that two copies are identical.
 
-Goldie leaves other addons alone. In Settings, Guide alerts enables Goldie warnings for selected solo ZF mechanics. Alerts off silences Goldie encounter warnings. The old clean and full commands control Goldie only. In Alert options, test the sound and movable text outside combat. A single red pulse is optional and off by default. Route suitability is under review.
+Goldie leaves other addons alone. In Settings, Guide alerts enables Goldie warnings for supported encounters. Alerts off silences Goldie encounter warnings. The old clean and full commands control Goldie only. In Alert options, test the sound and movable text outside combat. A single red pulse is optional and off by default. Route suitability is under review.
 Right-click a Drop history row to toggle protection for its item ID. The Keep label shows active exclusions.

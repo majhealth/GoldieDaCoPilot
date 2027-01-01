@@ -1,6 +1,6 @@
 # Playable farm coverage
 
-[Delivery G091](Delivery.md#playable-farm-coverage) · [Visual evidence](Video-review.md) · [Directory](Dungeons.md)
+[Delivery G091](Delivery.md#playable-farm-coverage) · [Footage by farm](Footage.md) · [Visual evidence](Video-review.md) · [Directory](Dungeons.md)
 
 The target is a released, working guide for every visually validated solo dungeon gold farm that wins its G109 efficiency comparison on the reviewed Forever build. Count methods separately. Two classes taking the same path count once. A different objective, skip or profit loop may warrant its own method.
 
@@ -35,52 +35,54 @@ The release check reads [route comparisons](route-comparisons.json). Each group 
 
 | Farm | Video evidence | Playable build | Live loop | Release |
 | --- | --- | --- | --- | --- |
-| Zul'Farrak / Boss loop | Partial | ZF beta | Pending | G065 · 1.0 target |
-| Dire Maul East / Lasher packs | Pending | — | — | G093 · 1.3.2 target |
-| Dire Maul North / Tribute with inner-door bypass | Pending | — | — | G092 · 1.3.1 target |
-| Dire Maul North / Mol'dar key and reduced tribute | Pending | — | — | G092 · 1.3.1 target |
-| Dire Maul East / Lasher packs with Herbalism | Pending | — | — | G093 · 1.3.2 target |
-| Maraudon / Princess loop | Pending | — | — | G095 · 1.3.3 target |
-| Lower Blackrock Spire / Two bosses | Pending | — | — | G094 · 1.4.1 candidate |
-| Blackrock Depths / Boss circuit | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Dire Maul East / Caster route | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Zul'Farrak / Graveyard | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Sunken Temple / Area pulls | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Alcaz Prison / Short clear | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Blackmaw Hold / Pouch farm | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| The Drowned City / Pickpocket | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Stratholme / Street packs | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Scarlet Monastery / Armory | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Scarlet Monastery / Cathedral | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Ruins of Lordaeron / Blueprint | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Wailing Caverns / Low-level clear | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Gnomeregan / Pummeler | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Krol'dok Stronghold / Mage pulls | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Scholomance / Locked chests | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Shaper's Terrace / Crystal exchange | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Shadowfang Keep / Cloth | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Blackfathom Deeps / Pearls | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Razorfen Kraul / Cloth | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Uldaman / Cloth and stone | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Ragefire Chasm / Entry packs | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| The Deadmines / Pirate packs | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| The Stockade / Cell blocks | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Scarlet Monastery / Graveyard | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Scarlet Monastery / Library | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Razorfen Downs / Undead packs | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Dire Maul West / Entrance packs | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| The Hall of Thanes / Solo research | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Excavation Site: Wetlands / Solo research | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| City of Dalaran / Solo research | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Upper Blackrock Spire / Solo research | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Lower Blackrock Spire / Wyrmthalak only | Pending | — | — | G094 · 1.4.1 candidate |
-| Lower Blackrock Spire / Three-boss proposal | Pending | — | — | G094 · 1.4.1 candidate |
-| Razorfen Kraul / Early bosses | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Blackrock Depths / Pickpocket and Relic Coffers | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Maraudon / Three bosses and herbs | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Gnomeregan / Rogue boss subset | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Wailing Caverns / Rogue gear route | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Krol'dok Stronghold / Paladin pack route | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Alcaz Prison / Paladin area pulls | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Dire Maul North / Mage ledge pull | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
-| Shaper's Terrace / Mage pack route | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |
+| Zul'Farrak / Boss loop | Partial | ZF beta | Pending | G065 · 0.2.0-beta.52 target |
+| Dire Maul East / Lasher packs | Pending | — | — | G093 · 0.2.0-beta.57 target |
+| Dire Maul North / Tribute with inner-door bypass | Pending | — | — | G092 · 0.2.0-beta.56 target |
+| Dire Maul North / Mol'dar key and reduced tribute | Pending | — | — | G092 · 0.2.0-beta.56 target |
+| Dire Maul East / Lasher packs with Herbalism | Pending | — | — | G093 · 0.2.0-beta.57 target |
+| Maraudon / Princess loop | Pending | — | — | G095 · 0.2.0-beta.58 target |
+| Lower Blackrock Spire / Two bosses | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
+| Blackrock Depths / Boss circuit | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Dire Maul East / Caster route | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Zul'Farrak / Graveyard | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Sunken Temple / Area pulls | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Alcaz Prison / Short clear | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Blackmaw Hold / Pouch farm | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| The Drowned City / Pickpocket | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Stratholme / Street packs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Scarlet Monastery / Armory | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Scarlet Monastery / Cathedral | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Ruins of Lordaeron / Blueprint | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Wailing Caverns / Low-level clear | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Gnomeregan / Pummeler | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Krol'dok Stronghold / Mage pulls | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Scholomance / Locked chests | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Shaper's Terrace / Crystal exchange | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Shadowfang Keep / Cloth | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Blackfathom Deeps / Pearls | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Razorfen Kraul / Cloth | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Uldaman / Cloth and stone | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Ragefire Chasm / Entry packs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| The Deadmines / Pirate packs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| The Stockade / Cell blocks | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Scarlet Monastery / Graveyard | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Scarlet Monastery / Library | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Razorfen Downs / Undead packs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Dire Maul West / Entrance packs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| The Hall of Thanes / Solo research | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Excavation Site: Wetlands / Solo research | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| City of Dalaran / Blueprint search | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Upper Blackrock Spire / Solo research | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Lower Blackrock Spire / Wyrmthalak only | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
+| Lower Blackrock Spire / Three-boss proposal | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
+| Razorfen Kraul / Early bosses | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Blackrock Depths / Pickpocket and Relic Coffers | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Maraudon / Three bosses and herbs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Gnomeregan / Rogue boss subset | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Wailing Caverns / Rogue gear route | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Krol'dok Stronghold / Paladin pack route | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Alcaz Prison / Paladin area pulls | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Dire Maul North / Mage ledge pull | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Shaper's Terrace / Mage pack route | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Stratholme / The Unforgiven | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Stratholme / Baron Rivendare | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |

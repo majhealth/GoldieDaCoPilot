@@ -49,6 +49,7 @@ local function receipt(id,n)
  handler(nil,"CHAT_MSG_LOOT","You receive loot: |Hitem:"..id..":0|h[Example]|h"..(n and "x"..n or "")..".")
 end
 """+v+"""
+ZFV.register(209,"Zul'Farrak/Boss loop",{{}},{{}},"vendor")
 data().openRun=7
 put(1,18082,3,2,1)
 handler(nil,"PLAYER_ENTERING_WORLD")
@@ -391,7 +392,7 @@ CreateFrame=stub
 function InCombatLockdown() return false end
 function GetTime() return 100 end
 function IsFalling() return false end
-""" +p[p.index('local Theme='):p.index('local ZFV={}')] +p[p.index('local entrance={'):p.index('local function update(_,dt)')]+"""
+""" +p[p.index('local Theme='):p.index('local ZFV={}')] +p[p.index('-- The Journal can browse'):p.index('-- Only the positioning preview')] +p[p.index('local entrance={'):p.index('local function update(_,dt)')]+"""
 UnitPosition=function() return 1212,842,9,209 end
 GetPlayerFacing=function()return 0 end
 IsMounted=function()return false end
@@ -914,7 +915,7 @@ do
   local msg=nav.txt
   assert(msg:find(word) and not msg:find("Rejoin"),msg)
   if i==9 then
-   assert(msg:find("southeast") and not msg:lower():find("estimate"))
+   assert(msg:find("southeast") and msg:find("huts") and not msg:lower():find("estimate"))
    assert(landmarkCue(0,19):find("rocks right"))
    assert(not landmarkCue(0,#paths[9]-27))
   end
@@ -924,6 +925,34 @@ do
   if i==9 then assert(not nav.txt:find("Find the south")) else assert(nav.txt:find("Boss area")) end
  end
  locator.fix=nil
+end
+do
+ local methods,active=0,0
+ for id,method in pairs(ZFV.methods) do
+  methods=methods+1
+  assert(id==method.place.."/"..method.method and method.version>0)
+  if method.profile then
+   active=active+1
+   assert(method.profile.method==method and method.profile.paths==paths and method.profile.encounters==steps)
+  end
+ end
+ assert(methods>=51 and active==1 and ZFV.profile(209).sales=="vendor")
+ assert(not ZFV.profile(0) and not ZFV.profile(nil))
+ assert(not ZFV.profile(209,"Dire Maul East/Lasher packs"))
+ for _,id in ipairs({"A","B"}) do
+  ZFV.methods[id]={id=id}
+  ZFV.register(-1,id,{{1,2}},{{id}},id)
+ end
+ assert(not ZFV.profile(-1) and ZFV.profile(-1,"A").sales=="A" and ZFV.profile(-1,"B").encounters[1][1]=="B")
+ ZFV.methods.A=nil ZFV.methods.B=nil ZFV.profiles[-1]=nil
+ for _,row in ipairs(ZFV.directory) do
+  local first=assert(ZFV.method(row))
+  assert((first.profile~=nil)==(row[3]=="Guide"))
+  local options=ZFV.options[row[1].."/"..row[2]]
+  if options then
+   assert(ZFV.method(row,2) and ZFV.method(row,2)~=first and not ZFV.method(row,#options+1))
+  end
+ end
 end
 assert(#ZFV.stopStages==7)
 for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do
@@ -966,6 +995,11 @@ do
      locator.fix={map=209,at=GetTime(),w=(3200-x)/2,n=(16000/3-y)/2,yaw=f}
      waiting()
      assert(step==s and dot:IsShown() and not nav.txt:find("Rejoin"),s.." camera "..nav.txt)
+     if s==9 then
+      if i<17 then assert(nav.txt:find("huts"),nav.txt)
+      elseif i<=#path-28 then assert(nav.txt:find("rocks right"),nav.txt)
+      else assert(not nav.txt:find("huts") and not nav.txt:find("rocks right"),nav.txt) end
+     end
      checked=checked+2
     end
    end

@@ -16,7 +16,7 @@ Apply the [stopping rule](Delivery.md#acceptance-and-stopping-rule) to every che
 
 ## Cadence and scope
 
-The first sprint starts January 1, 2027. Target a candidate every two weeks. Freeze the beta sequence through 1.0 now. Later versions are forecasts. The active candidate is the first priority. Work on independent research while a live check is blocked, but leave changes for other versions out of the candidate. Keep experiments isolated. Treat cross-dungeon audit tasks as applying to the playable methods at the scope freeze. New methods repeat those tests in their own releases.
+The first sprint starts January 1, 2027. Target a candidate every two weeks. The beta sequence through 0.2.0-beta.52 is frozen. Later versions are forecasts. The active candidate is the first priority. Work on independent research while a live check is blocked, but leave changes for other versions out of the candidate. Keep experiments isolated. Treat cross-dungeon audit tasks as applying to the playable methods at the scope freeze. New methods repeat those tests in their own releases.
 
 Each active or frozen version has a manifest of IDs and acceptance text fingerprints. Status and evidence may change. Do not regenerate frozen fingerprints to pass a check. Freeze each planned version before starting it by recording its reviewed ID and description hashes using the same UTF-8 SHA-256 calculation as tests/releases.py. Record an explicit owner-approved scope change separately if required.
 
@@ -31,11 +31,11 @@ Each active or frozen version has a manifest of IDs and acceptance text fingerpr
 
 ## Coverage milestone
 
-[Playable coverage](Farm-coverage.md) is a completion requirement across releases. The 1.8 date is a planning review until the number of qualifying routes is known. Insert separately numbered delivery sprints before that checkpoint and revise its forecast before it freezes. Do not claim the entire catalog is supported on a calendar date alone.
+[Playable coverage](Farm-coverage.md) is a completion requirement across releases. The beta.64 date is a planning review until the number of qualifying routes is known. Insert separately numbered delivery sprints before that checkpoint and revise its forecast before it freezes. Do not claim the entire catalog is supported on a calendar date alone.
 
 ## Forecast changes
 
-The first planning review found four missing playable deliverables. The research releases alone could have passed without a single new working guide. Reserve 1.3.1–1.3.3 for Tribute, Lashers and Princess. Reserve 1.4.1 for the first verified LBRS target route. The 1.4 forecast moves six weeks and 1.5 onward moves eight weeks. No frozen date or scope changes. Keep the 1.8 checkpoint provisional pending further research.
+The owner moved public v1 after full dungeon coverage. The previous single-dungeon launch is now a package check at beta.52 with the same date and locked tasks. The remaining milestones through beta.64 are internal candidates. Keep all 34 planned dungeons and wings in the Journal and require reviewed evidence and a tested guide for every qualifying farm. A slower variant stays out. Neither a directory entry nor a forecast date is a launch approval. Public v1 has no fixed date.
 
 ## Regression log
 
@@ -48,7 +48,7 @@ The first planning review found four missing playable deliverables. The research
 ## Current blockers
 
 - **0.2.0-beta.46 · G006** · Open. Installation resolved. Both installed files matched after backup and WoW reloaded. Live fallback lacked landmarks and the bug report button overlapped pricing. Live footer and landmark labels verified. The sketch failed visual review. Gold and blue paths, separated pyramid pins and the first preview leg are visible after reload. Native minimap tiles now render in the guide and Journal. Check rare patrols, skipped encounters, wall and return track against actual traversal. The schematic offsets are insufficient for verified locations.
-- **0.2.0-beta.46 · G010** · Open. Direct coordinates unavailable at the portal. The native camera estimate recovered in a loaded client. An isolated live client remains untested.
+- **0.2.0-beta.46 · G010** · Closed. The isolated client check passed. Movement and recovery remain separate under G007.
 - **0.2.0-beta.46 · G007** · Open. Close and far views and overview checked at the entrance. Test the approach, rejoin and exit against independent observations. G087 covers route consistency only.
 ## Resolved migration regression
 

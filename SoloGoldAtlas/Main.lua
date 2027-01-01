@@ -319,6 +319,146 @@ function Theme.fold(parent,title,callback)
  end
 end
 local ZFV={}
+-- The Journal can browse research without activating a farm or its vendor rules.
+do
+ ZFV.methods={}
+ ZFV.profiles={}
+ local function key(place,method) return place.."/"..method end
+ for _,pair in ipairs({
+  {"Zul'Farrak","Boss loop"},
+  {"Dire Maul East","Lasher packs"},
+  {"Dire Maul North","Tribute with inner-door bypass"},
+  {"Dire Maul North","Mol'dar key and reduced tribute"},
+  {"Dire Maul East","Lasher packs with Herbalism"},
+  {"Maraudon","Princess loop"},
+  {"Lower Blackrock Spire","Two bosses"},
+  {"Blackrock Depths","Boss circuit"},
+  {"Dire Maul East","Caster route"},
+  {"Zul'Farrak","Graveyard"},
+  {"Sunken Temple","Area pulls"},
+  {"Alcaz Prison","Short clear"},
+  {"Blackmaw Hold","Pouch farm"},
+  {"The Drowned City","Pickpocket"},
+  {"Stratholme","Street packs"},
+  {"Scarlet Monastery","Armory"},
+  {"Scarlet Monastery","Cathedral"},
+  {"Ruins of Lordaeron","Blueprint"},
+  {"Wailing Caverns","Low-level clear"},
+  {"Gnomeregan","Pummeler"},
+  {"Krol'dok Stronghold","Mage pulls"},
+  {"Scholomance","Locked chests"},
+  {"Shaper's Terrace","Crystal exchange"},
+  {"Shadowfang Keep","Cloth"},
+  {"Blackfathom Deeps","Pearls"},
+  {"Razorfen Kraul","Cloth"},
+  {"Uldaman","Cloth and stone"},
+  {"Ragefire Chasm","Entry packs"},
+  {"The Deadmines","Pirate packs"},
+  {"The Stockade","Cell blocks"},
+  {"Scarlet Monastery","Graveyard"},
+  {"Scarlet Monastery","Library"},
+  {"Razorfen Downs","Undead packs"},
+  {"Dire Maul West","Entrance packs"},
+  {"The Hall of Thanes","Solo research"},
+  {"Excavation Site: Wetlands","Solo research"},
+  {"City of Dalaran","Blueprint search"},
+  {"Upper Blackrock Spire","Solo research"},
+  {"Lower Blackrock Spire","Wyrmthalak only"},
+  {"Lower Blackrock Spire","Three-boss proposal"},
+  {"Razorfen Kraul","Early bosses"},
+  {"Blackrock Depths","Pickpocket and Relic Coffers"},
+  {"Maraudon","Three bosses and herbs"},
+  {"Gnomeregan","Rogue boss subset"},
+  {"Wailing Caverns","Rogue gear route"},
+  {"Krol'dok Stronghold","Paladin pack route"},
+  {"Alcaz Prison","Paladin area pulls"},
+  {"Dire Maul North","Mage ledge pull"},
+  {"Shaper's Terrace","Mage pack route"},
+  {"Stratholme","The Unforgiven"},
+  {"Stratholme","Baron Rivendare"},
+ }) do
+  local id=key(pair[1],pair[2])
+  ZFV.methods[id]={id=id,place=pair[1],method=pair[2],version=1}
+ end
+ ZFV.directory={
+    {"Zul'Farrak","Boss loop","Guide","Follow the nine stages and skip the pyramid event.","Stealth bypasses packs. Otherwise clear blockers.","Use Farm Journal for the guide and class reports."},
+    {"Dire Maul East","Lasher packs","Reported","Gather Whip Lashers in the garden. Avoid elite packs.","Frost Mage or Protection Paladin. Optional herbs.","Nature immunity rules out a Hurricane-based farm."},
+    {"Dire Maul North","Tribute","Reported","Bypass guards, spare Cho'Rush and kill King Gordok.","Hunter • Collect tribute from Mizzle. Budget for doors.","Hunter guides 55–90 g/h. One claims 90–100."},
+    {"Maraudon","Princess loop","Reported","Use the Scepter shortcut. Loot Princess and Gizlock.","Affliction Warlock or Protection Warrior reports.","Add Rotgrip or Landslide if the extra time pays."},
+    {"Lower Blackrock Spire","Two bosses","Reported","Bear footage shows Zigris and Wyrmthalak.","Compare complete loops before choosing the fastest path.","Wyrmthalak trinket binds on pickup. No AH sale."},
+    {"Blackrock Depths","Boss circuit","Reported","Skip low-value packs and sell bound boss gear.","Feral Druid • Bear route. Check door access first.","Extra elemental kills may slow the loop."},
+    {"Dire Maul East","Caster route","Reported","Target bosses and satyrs for gear and Felcloth.","Shadow Priest • Separate from the garden farm.","Price shards, essences and books separately."},
+    {"Zul'Farrak","Graveyard","Reported","Open graves in batches and kite the zombies.","Frost Mage • Area damage and slows.","A trash loop earns differently from a boss loop."},
+    {"Sunken Temple","Area pulls","Reported","Gather trash in manageable waves for area damage.","Mage • Solo run published. Spec unconfirmed.","Check repair and drinking time between pulls."},
+    {"Alcaz Prison","Short clear","Reported","Start with two bosses. Extend only with strong gear.","Warrior • Longer clears depend on equipment.","Rare loot can dominate a short sample."},
+    {"Blackmaw Hold","Pouch farm","Reported","Clear outside packs for reputation pouches.","Warrior • Skip slow interior bosses.","Auction demand matters. Rare drops vary widely."},
+    {"The Drowned City","Pickpocket","Reported","Stealth between humanoids and pick pockets.","Rogue • Skip bosses and avoid unnecessary pulls.","Check coin and box returns after resets."},
+    {"Stratholme","Street packs","Reported","Start in King's Square. Clear small undead groups.","Paladin • Watch patrols and avoid overpulling.","Count cloth separately from guaranteed coin."},
+    {"Scarlet Monastery","Armory","Reported","Clear soldiers up to Herod and loot the boss.","Protection Paladin • Cloth and vendor gear.","Pair with Cathedral. Budget two instance entries."},
+    {"Scarlet Monastery","Cathedral","Reported","Clear the courtyard and church before the bosses.","Protection Paladin • Silk and gear sales.","Compare each wing separately before combining."},
+    {"Ruins of Lordaeron","Blueprint","Reported","Repeat short runs to Rath'mael for the blueprint.","A leveling run was reported. Spec unconfirmed.","Do not count unsold blueprints as cash."},
+    {"Wailing Caverns","Low-level clear","Limited","Solo leveling reported. Time a loot-only circuit.","Keep experience gains separate from income.","No comparable hourly earnings confirmed."},
+    {"Gnomeregan","Pummeler","Limited","Target the Manual Crowd Pummeler for personal use.","Beta solo report only. Recheck current drops.","Equipment utility does not establish gold income."},
+    {"Krol'dok Stronghold","Mage pulls","Changed","Older Mage routes were affected by changes.","Verify current enemy behavior before relying on it.","Old estimates excluded."},
+    {"Scholomance","Locked chests","Changed","Rogue chest farming changed. Check current access.","A cloth route would need separate testing.","Previous rates excluded."},
+    {"Shaper's Terrace","Crystal exchange","Changed","Check crystal conversion costs against sale prices.","Mage lasher pulls changed with Poison Bolt.","Solo access to the exchange needs confirmation."},
+    {"Shadowfang Keep","Cloth","Candidate","Clear courtyard and tower for wool and linen."},
+    {"Blackfathom Deeps","Pearls","Candidate","Try naga and cultists for clam drops and cloth."},
+    {"Razorfen Kraul","Cloth","Candidate","Test quillboar packs for wool and silk."},
+    {"Uldaman","Cloth and stone","Candidate","Check trogg and dwarf packs for cloth and stone."},
+    {"Ragefire Chasm","Entry packs","Candidate","Compare early trash coin with time to return."},
+    {"The Deadmines","Pirate packs","Candidate","Test ship packs for cloth and vendor drops."},
+    {"The Stockade","Cell blocks","Reported","Bear footage shows Defias Convicts and Insurgents.","Compare short pulls against a full circuit."},
+    {"Scarlet Monastery","Graveyard","Candidate","Check graveyard trash and rares separately."},
+    {"Scarlet Monastery","Library","Candidate","Test humanoid packs on the way to Arcanist Doan."},
+    {"Razorfen Downs","Undead packs","Candidate","Test a short undead circuit before extending."},
+    {"Dire Maul West","Entrance packs","Candidate","Check first packs and accessible loot before bosses."},
+    {"The Hall of Thanes","Solo research","Unknown","No reliable repeatable solo method found yet."},
+    {"Excavation Site: Wetlands","Solo research","Unknown","No reliable repeatable solo method found yet."},
+    {"City of Dalaran","Blueprint search","Reported","Hunter footage shows sentinels and Fallen Mages.","Check blueprint drops separately from coins.","No verified hourly return."},
+    {"Upper Blackrock Spire","Solo research","Unknown","No reliable repeatable solo method found yet."},
+   }
+ ZFV.options={
+    ["Dire Maul East/Lasher packs"]={
+     {"Lasher packs","Clear garden packs and avoid elites. No gathering required.","Check damage types against Nature immunity.","Count coin and vendor drops separately from herbs."},
+     {"Lashers + herbs","Add herb nodes between garden pulls.","Requires Herbalism for gathering. Check node skill first.","Compare extra gathering time and herb proceeds separately."}},
+    ["Dire Maul North/Tribute"]={
+     {"Spare the guard","Skip Mol'dar. Loot the courtyard chest near Fengus.","Inner door: Pick Lock 300, Large Seaforium Charge","or Truesilver Skeleton Key. Spare guards for tribute."},
+     {"Take the key","Kill Guard Mol'dar for the Gordok Inner Door Key.","Still collect the separate courtyard key near Fengus.","Spare other guards. Expect less tribute. Check the chest."}},
+   }
+
+ -- Map display aliases to stable evidence keys, independent of row order.
+ local aliases={
+  ["Dire Maul East/Lasher packs"]={"Lasher packs","Lasher packs with Herbalism"},
+  ["Dire Maul North/Tribute"]={"Tribute with inner-door bypass","Mol'dar key and reduced tribute"}
+ }
+ function ZFV.method(row,index)
+  if not row then return end
+  local id=key(row[1],row[2])
+  if aliases[id] then
+   local name=aliases[id][index or 1]
+   if name then return ZFV.methods[key(row[1],name)] end
+   return
+  end
+  return ZFV.methods[id]
+ end
+ function ZFV.profile(map,id)
+  local choices=ZFV.profiles[map]
+  if not choices then return end
+  -- Wings may share an instance ID. Never infer a method when ambiguous.
+  if id then return choices[id] end
+  local first,profile=next(choices)
+  if first and not next(choices,first) then return profile end
+ end
+ function ZFV.register(map,id,paths,steps,sales)
+  local method=assert(ZFV.methods[id])
+  assert(not method.profile and #paths==#steps and #steps>0)
+  local profile={map=map,method=method,paths=paths,encounters=steps,sales=sales}
+  method.profile=profile
+  ZFV.profiles[map]=ZFV.profiles[map] or {}
+  ZFV.profiles[map][id]=profile
+ end
+end
 -- Only the positioning preview accepts mouse input. Live warnings are click-through.
 do
  local f=CreateFrame("Frame","SoloGoldAtlasWarning",UIParent)
@@ -658,7 +798,8 @@ do
   if bound or bind==nil then return "hold" end
   local decision,net=compare(id,link,price)
   -- ZF quick sales use a per-stack margin, after the auction cut.
-  if r.map==209 and not db.allMargins and not r.mixed and price>0 and not i.hasNoValue and quality<3 and not r.ah then
+  local farm=ZFV.profile(r.map)
+  if farm and farm.sales=="vendor" and not db.allMargins and not r.mixed and price>0 and not i.hasNoValue and quality<3 and not r.ah then
    if (decision=="AH" and (net-price)*count<10000) or (decision=="check" and cloth[id]) then
     return "vendor",vendor,not r.manualReview
    end
@@ -1262,9 +1403,11 @@ local steps={
  {"Chief Ukorz",7267,"Stay on the terrace with Chief Ukorz.\nWatch for more adds as he gets low.\nClear survivors before stopping to loot.\nCheck both bosses for drops."},
  {"Velratha",7795,"Drop toward the pool and find Velratha.\nWait for her patrol to separate.\nClear a safe path to the gong.\nCheck for the mallet before continuing."},
  {"Gahz'rilla",7273,"Clear the shoreline beside the gong.\nUse the Mallet of Zul'Farrak to summon.\nKeep a wall behind you for knockbacks.\nLoot, then head back toward the ravine."},
- {"Exit",0,"Follow the pool lane southeast.\nBend northeast, then take the south ravine.\nExit before resetting. Check green slots.\nSell in Gadgetzan when full, then return."}
+ {"Exit",0,"Ride southeast past the huts.\nBend northeast, then south under arches.\nExit before resetting. Check green slots.\nSell in Gadgetzan when full, then return."}
 }
 -- Navigation stages include the wall jump and exit. Only encounters own a pin number.
+ZFV.register(209,"Zul'Farrak/Boss loop",paths,steps,"vendor")
+ZFV.activeGuide=ZFV.profile(209,"Zul'Farrak/Boss loop")
 ZFV.stopStages={}
 ZFV.stopNumbers={}
 for i,s in ipairs(steps) do
@@ -2681,7 +2824,7 @@ local function landmarkCue(gap,k)
   return "Find Velratha by the pool"
  end
  if step==9 and k and k<=#exit-28 then
-  return k<17 and "Exit  /  Follow the pool lane southeast" or "Exit  /  Keep rocks right to the fork"
+  return k<17 and "Exit  /  Ride southeast past the huts" or "Exit  /  Keep rocks right to the fork"
  end
  if step==9 and gap>12 then return "Find the south ravine  /  Exit route" end
 end
@@ -3143,7 +3286,7 @@ local function stop()
  live,preview,run,last,candidate,air=nil,nil,nil,nil,nil,false
 end
 local function inside()
- return select(8,GetInstanceInfo())==209 and not IsInGroup()
+ return ZFV.activeGuide and select(8,GetInstanceInfo())==ZFV.activeGuide.map and not IsInGroup()
 end
 local resumingUI=false
 local function start()
@@ -3819,66 +3962,25 @@ do
    pages[8]=directory
    local browse=control(rail,8,220,140,36,"All dungeons",function() pick(8) end)
    tabs[8]=browse
-   local entries={
-    {"Zul'Farrak","Boss loop","Guide","Follow the nine stages and skip the pyramid event.","Stealth bypasses packs. Otherwise clear blockers.","Use Farm Journal for the guide and class reports."},
-    {"Dire Maul East","Lasher packs","Reported","Gather Whip Lashers in the garden. Avoid elite packs.","Frost Mage or Protection Paladin. Optional herbs.","Nature immunity rules out a Hurricane-based farm."},
-    {"Dire Maul North","Tribute","Reported","Bypass guards, spare Cho'Rush and kill King Gordok.","Hunter • Collect tribute from Mizzle. Budget for doors.","Hunter guides 55–90 g/h. One claims 90–100."},
-    {"Maraudon","Princess loop","Reported","Use the Scepter shortcut. Loot Princess and Gizlock.","Affliction Warlock or Protection Warrior reports.","Add Rotgrip or Landslide if the extra time pays."},
-    {"Lower Blackrock Spire","Two bosses","Reported","Bear footage shows Zigris and Wyrmthalak.","Compare complete loops before choosing the fastest path.","Wyrmthalak trinket binds on pickup. No AH sale."},
-    {"Blackrock Depths","Boss circuit","Reported","Skip low-value packs and sell bound boss gear.","Feral Druid • Bear route. Check door access first.","Extra elemental kills may slow the loop."},
-    {"Dire Maul East","Caster route","Reported","Target bosses and satyrs for gear and Felcloth.","Shadow Priest • Separate from the garden farm.","Price shards, essences and books separately."},
-    {"Zul'Farrak","Graveyard","Reported","Open graves in batches and kite the zombies.","Frost Mage • Area damage and slows.","A trash loop earns differently from a boss loop."},
-    {"Sunken Temple","Area pulls","Reported","Gather trash in manageable waves for area damage.","Mage • Solo run published. Spec unconfirmed.","Check repair and drinking time between pulls."},
-    {"Alcaz Prison","Short clear","Reported","Start with two bosses. Extend only with strong gear.","Warrior • Longer clears depend on equipment.","Rare loot can dominate a short sample."},
-    {"Blackmaw Hold","Pouch farm","Reported","Clear outside packs for reputation pouches.","Warrior • Skip slow interior bosses.","Auction demand matters. Rare drops vary widely."},
-    {"The Drowned City","Pickpocket","Reported","Stealth between humanoids and pick pockets.","Rogue • Skip bosses and avoid unnecessary pulls.","Check coin and box returns after resets."},
-    {"Stratholme","Street packs","Reported","Start in King's Square. Clear small undead groups.","Paladin • Watch patrols and avoid overpulling.","Count cloth separately from guaranteed coin."},
-    {"Scarlet Monastery","Armory","Reported","Clear soldiers up to Herod and loot the boss.","Protection Paladin • Cloth and vendor gear.","Pair with Cathedral. Budget two instance entries."},
-    {"Scarlet Monastery","Cathedral","Reported","Clear the courtyard and church before the bosses.","Protection Paladin • Silk and gear sales.","Compare each wing separately before combining."},
-    {"Ruins of Lordaeron","Blueprint","Reported","Repeat short runs to Rath'mael for the blueprint.","A leveling run was reported. Spec unconfirmed.","Do not count unsold blueprints as cash."},
-    {"Wailing Caverns","Low-level clear","Limited","Solo leveling reported. Time a loot-only circuit.","Keep experience gains separate from income.","No comparable hourly earnings confirmed."},
-    {"Gnomeregan","Pummeler","Limited","Target the Manual Crowd Pummeler for personal use.","Beta solo report only. Recheck current drops.","Equipment utility does not establish gold income."},
-    {"Krol'dok Stronghold","Mage pulls","Changed","Older Mage routes were affected by changes.","Verify current enemy behavior before relying on it.","Old estimates excluded."},
-    {"Scholomance","Locked chests","Changed","Rogue chest farming changed. Check current access.","A cloth route would need separate testing.","Previous rates excluded."},
-    {"Shaper's Terrace","Crystal exchange","Changed","Check crystal conversion costs against sale prices.","Mage lasher pulls changed with Poison Bolt.","Solo access to the exchange needs confirmation."},
-    {"Shadowfang Keep","Cloth","Candidate","Clear courtyard and tower for wool and linen."},
-    {"Blackfathom Deeps","Pearls","Candidate","Try naga and cultists for clam drops and cloth."},
-    {"Razorfen Kraul","Cloth","Candidate","Test quillboar packs for wool and silk."},
-    {"Uldaman","Cloth and stone","Candidate","Check trogg and dwarf packs for cloth and stone."},
-    {"Ragefire Chasm","Entry packs","Candidate","Compare early trash coin with time to return."},
-    {"The Deadmines","Pirate packs","Candidate","Test ship packs for cloth and vendor drops."},
-    {"The Stockade","Cell blocks","Candidate","Compare short humanoid pulls with a full circuit."},
-    {"Scarlet Monastery","Graveyard","Candidate","Check graveyard trash and rares separately."},
-    {"Scarlet Monastery","Library","Candidate","Test humanoid packs on the way to Arcanist Doan."},
-    {"Razorfen Downs","Undead packs","Candidate","Test a short undead circuit before extending."},
-    {"Dire Maul West","Entrance packs","Candidate","Check first packs and accessible loot before bosses."},
-    {"The Hall of Thanes","Solo research","Unknown","No reliable repeatable solo method found yet."},
-    {"Excavation Site: Wetlands","Solo research","Unknown","No reliable repeatable solo method found yet."},
-    {"City of Dalaran","Solo research","Unknown","No reliable repeatable solo method found yet."},
-    {"Upper Blackrock Spire","Solo research","Unknown","No reliable repeatable solo method found yet."},
-   }
+   local entries=ZFV.directory
    local page,buttons,lines=1,{},{}
    title(directory,16,14,250,"Dungeon farms")
    local pageText=caption(directory,363,19,54,true)
    local back,forward
    local mapOpen=control(directory,361,336,127,28,"Map & loot",function() h.openFarmMap(8) end)
-   local variants={
-    [2]={
-     {"Lasher packs","Clear garden packs and avoid elites. No gathering required.","Check damage types against Nature immunity.","Count coin and vendor drops separately from herbs."},
-     {"Lashers + herbs","Add herb nodes between garden pulls.","Requires Herbalism for gathering. Check node skill first.","Compare extra gathering time and herb proceeds separately."}},
-    [3]={
-     {"Spare the guard","Skip Mol'dar. Loot the courtyard chest near Fengus.","Inner door: Pick Lock 300, Large Seaforium Charge","or Truesilver Skeleton Key. Spare guards for tribute."},
-     {"Take the key","Kill Guard Mol'dar for the Gordok Inner Door Key.","Still collect the separate courtyard key near Fengus.","Spare other guards. Expect less tribute. Check the chest."}},
-   }
+   local variants=ZFV.options
+   local status=caption(directory,16,346,194,false)
    local selected,variant,cycle
    local function selectEntry(i,advance)
     local key=(page-1)*6+i
-    local options=variants[key]
+    local row=entries[key]
+    local options=variants[row[1].."/"..row[2]]
     if selected~=key then selected,variant=key,1 end
     if advance and options then variant=variant%#options+1 end
     cycle:SetShown(options~=nil)
-    mapOpen:SetShown(key==1)
-    local row=entries[key]
+    local method=ZFV.method(row,variant)
+    mapOpen:SetShown(method.profile~=nil)
+    status:SetText(method.profile and "Guide available" or "Research only")
     for k,b in ipairs(buttons) do b.selected:SetShown(k==i) end
     if options then
      local v=options[variant]
@@ -3918,11 +4020,10 @@ do
     b.status=caption(b,375,10,94,false)
    end
    for i=1,4 do lines[i]=caption(directory,16,249+(i-1)*21,475,i==1) end
-   caption(directory,16,346,194,false):SetText("Only ZF bosses are guided.")
    control(directory,218,336,130,28,"Class reports",function()
     local row=entries[selected]
-    local method=variants[selected] and variants[selected][variant][1] or row[2]
-    h.showSpecs(8,row[1],method)
+    local method=ZFV.method(row,variant)
+    h.showSpecs(8,method.place,method.method)
    end)
    show(1)
   end
@@ -4021,7 +4122,7 @@ do
     methodLabel:SetText(method.."   •   Choose a class for details.")
     local key=dungeon.."/"..method
     evidence=confirmed[key] or {}
-    community=ZFV.methodClears(approved,key,1)
+    community=ZFV.methodClears(approved,key,ZFV.methods[key].version)
     for _,v in ipairs(labels) do
      v[1]:SetText(v[3].."  "..ZFV.specMark(evidence[v[2].."/"..v[3]],community[v[2].."/"..v[3]]))
     end
@@ -4433,7 +4534,7 @@ do
   control(rail,8,329,140,34,"Report a bug",function()
    ZFV.stopTest()
    report:Show()
-   box:SetText("https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md")
+   box:SetText("https://github.com/majhealth/GoldieDaCoPilot/issues/new?template=bug_report.md")
    box:SetFocus() box:HighlightText()
   end)
  end

@@ -33,14 +33,14 @@ The first pass covers 34 entries and 36 methods or research slots. Reported mean
 | Uldaman | Cloth and stone | Candidate | Check trogg and dwarf packs for cloth and stone. | [1](https://wowgoldfarms.com/guides/forever/uldaman-farm-wow-forever/) |
 | Ragefire Chasm | Entry packs | Candidate | Compare early trash coin with time to return. | [1](https://wowgoldfarms.com/farm/dungeons/ragefire-chasm/) |
 | The Deadmines | Pirate packs | Candidate | Test ship packs for cloth and vendor drops. | [1](https://wowgoldfarms.com/farm/dungeons/the-deadmines/) |
-| The Stockade | Cell blocks | Candidate | Compare short humanoid pulls with a full circuit. | [1](https://bootybaybroker.com/forever/dungeons/the-stockade) |
+| The Stockade | Cell blocks | Reported | Bear fighting Convicts and Insurgents. Compare short pulls with a full circuit. | [Video](https://www.youtube.com/watch?v=XRxkODvbllU)  [1](https://bootybaybroker.com/forever/dungeons/the-stockade) |
 | Scarlet Monastery | Graveyard | Candidate | Check graveyard trash and rares separately. | [1](https://rankedboost.com/world-of-warcraft/forever/gold-farming/dungeon-farming/) |
 | Scarlet Monastery | Library | Candidate | Test humanoid packs on the way to Arcanist Doan. | [1](https://rankedboost.com/world-of-warcraft/forever/gold-farming/dungeon-farming/) |
 | Razorfen Downs | Undead packs | Candidate | Test a short undead circuit before extending. | [1](https://mmonster.co/wow-forever/guides/dungeons/razorfen-downs) |
 | Dire Maul West | Entrance packs | Candidate | Check first packs and accessible loot before bosses. | [1](https://wowgoldfarms.com/farm/dungeons/dire-maul-west/) |
 | The Hall of Thanes | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://mmonster.co/wow-forever/guides/dungeons/hall-of-thanes) |
 | Excavation Site: Wetlands | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://bulwarkguides.com/wow-forever/dungeons/excavation-site-guide/) |
-| City of Dalaran | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://www.icy-veins.com/wow-forever/city-of-dalaran-guide) |
+| City of Dalaran | Blueprint search | Reported | Hunter footage includes sentinel and Fallen Mage combat. Compare repeatable returns separately from rare blueprint sales. | [Video](https://www.youtube.com/watch?v=BXa50ZqpKK8)  [1](https://www.icy-veins.com/wow-forever/city-of-dalaran-guide) |
 | Upper Blackrock Spire | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://mmonster.co/wow-forever/guides/dungeons/upper-blackrock-spire) |
 
 ## Strategy selection

@@ -24,10 +24,10 @@ Watch each run from entry to finish. Log the player clock, cuts, speed changes, 
 - [ ] [Dire Maul North](https://www.youtube.com/watch?v=sletPgcaZv0) · Pending visual review
 - [ ] [Maraudon](https://www.youtube.com/watch?v=AWeJLbwq6KA) · Pending visual review
 - [ ] [Lower Blackrock Spire](https://www.youtube.com/watch?v=W1KJl9I-kFE) · Pending visual review
-- [ ] [Dire Maul North / Tribute](https://www.youtube.com/watch?v=yU4u788jDMg) · Pending visual review
-- [ ] [Maraudon / Princess loop](https://www.youtube.com/watch?v=2MgbkS3BX70) · Pending visual review
+- [ ] [Dire Maul North / Tribute](https://www.youtube.com/watch?v=yU4u788jDMg) · Hunter and pet at 8:03, pillar near King Gordok at 14:46, chest open beside Mizzle at 15:57. Check door method, spec, receipts and return separately.
+- [ ] [Maraudon / Princess loop](https://www.youtube.com/watch?v=2MgbkS3BX70) · Princess engaged at 8:59, water at 11:33. Verify boss receipt, companions and portal.
 - [ ] [Lower Blackrock Spire / Two bosses](https://www.youtube.com/watch?v=EEcmo3spbMA) · Sampled Bear run. Target frames show Quartermaster Zigris at 6:33–9:10, Overlord Wyrmthalak at 13:07–14:48 and Mother Smolderweb around 19:40. Establish reset boundaries and actual loot before combining these into a route.
-- [ ] [Sunken Temple / Area pulls](https://www.youtube.com/watch?v=62lpMrcXJB8) · Pending visual review
+- [ ] [Sunken Temple / Area pulls](https://www.youtube.com/watch?v=62lpMrcXJB8) · Nightmare Wyrmkin at 4:27, Wyrmkin and Wanderer bodies at 10:01. Verify pull boundaries, portal and receipts.
 - [ ] [Ruins of Lordaeron / Blueprint](https://www.youtube.com/watch?v=-bWd4oIH7FM) · Pending visual review
 - [ ] [Gnomeregan / Pummeler](https://www.youtube.com/watch?v=EZkiHrm2F2s) · Pending visual review
 - [ ] [Lower Blackrock Spire / Wyrmthalak](https://www.youtube.com/watch?v=mIpG0Vy2Go8) · Pending visual review
@@ -38,7 +38,7 @@ Watch each run from entry to finish. Log the player clock, cuts, speed changes, 
 - [ ] [The Deadmines](https://www.youtube.com/watch?v=AWz7iVx2buI) · Pending visual review
 - [ ] [Ragefire Chasm](https://www.youtube.com/watch?v=m0f9eaVkFJg) · Pending visual review
 - [ ] [Scarlet Monastery / Graveyard](https://www.youtube.com/watch?v=MfatH1B94hk) · Pending visual review
-- [ ] [Blackrock Depths](https://www.youtube.com/watch?v=1DMF2quo87o) · Pending visual review
+- [ ] [Blackrock Depths](https://www.youtube.com/watch?v=1DMF2quo87o) · Stealth crossing at 13:12 and approaching a dwarf at 29:42. No coffer receipt confirmed.
 - [ ] [Sunken Temple](https://www.youtube.com/watch?v=SGGgnIikAjs) · Pending visual review
 - [ ] [Maraudon](https://www.youtube.com/watch?v=pp9Vi1p-Nmo) · Pending visual review
 - [ ] [Wailing Caverns](https://www.youtube.com/watch?v=eXjqGJMR4c4) · Pending visual review
@@ -56,6 +56,20 @@ Watch each run from entry to finish. Log the player clock, cuts, speed changes, 
 - [ ] [Shaper's Terrace / Mage farming only](https://www.youtube.com/watch?v=Mn9B4wX4RII) · Pending visual review
 - [ ] [Krol'dok Stronghold / pre-change comparison](https://www.youtube.com/watch?v=981rRtoxESQ) · Pending visual review
 - [ ] [Ragefire Chasm / counterexample](https://www.youtube.com/watch?v=Y9yIajnOEIk) · Pending visual review
+- [ ] [Blackfathom Deeps](https://www.youtube.com/watch?v=MV1mGLto6Lo) · Level 30 Druid attempt. Check solo outcome separately from pearl farming.
+- [ ] [Excavation Site: Wetlands](https://www.youtube.com/watch?v=2ROpPxxBOEA) · Layout lead only. No proof of solo income.
+- [ ] [Upper Blackrock Spire](https://www.youtube.com/watch?v=_PQscolcBBQ) · Party guide for landmarks only.
+- [ ] [The Stockade](https://www.youtube.com/watch?v=XRxkODvbllU) · Bear fighting a Defias Convict at 6:33 and multiple Convicts and an Insurgent at 9:50. No complete exit or verified proceeds in samples.
+- [ ] [City of Dalaran](https://www.youtube.com/watch?v=BXa50ZqpKK8) · Dungeon panel at 0:03, sentinel combat at 8:43 and 39:16, Fallen Mage packs at 21:49. Hunter blueprint farm reported. No confirmed drops, reset or net hourly rate.
+- [ ] [Scholomance](https://www.youtube.com/watch?v=L2qkGAbfi_Y) · Bear combat at 1:12:29. No evidence of chest farming from the sample.
+- [ ] [Stratholme / The Unforgiven](https://www.youtube.com/watch?v=h_f6cwrgR_4) · Dark passage at 14:03. Target and drop unreadable. No verified clear.
+- [ ] [Stratholme / Baron Rivendare](https://www.youtube.com/watch?v=7tdcsbFJgM0) · Holy Paladin single boss lead.
+- [ ] [The Drowned City](https://www.youtube.com/watch?v=lSes3OByxV0) · Dungeon layout only. Verify pickpocketing separately.
+- [ ] [Scarlet Monastery / Library](https://www.youtube.com/watch?v=FSxIirqNfs4) · Scarlet Key walkthrough. No proof of a repeatable solo farm.
+- [ ] [Dire Maul West](https://www.youtube.com/watch?v=ED2mMJojKr8) · Solo quest lead. Check repeatability.
+- [ ] [Razorfen Downs](https://www.youtube.com/watch?v=pivwEm_3J8M) · Quest guide for landmarks only.
+- [ ] [Uldaman](https://www.youtube.com/watch?v=bn7Z7QXFDJQ) · Boss and quest layout only.
+- [ ] [Dire Maul North / Updated Hunter Tribute](https://www.youtube.com/watch?v=cQD9LiVwigM) · Check door access and guard strategy.
 
 ## Method sign-off
 
@@ -75,6 +89,8 @@ Check only after linking reviewed evidence, recording gaps and independently val
 - [ ] Blackmaw Hold / Pouch farm
 - [ ] The Drowned City / Pickpocket
 - [ ] Stratholme / Street packs
+- [ ] Stratholme / Baron Rivendare
+- [ ] Stratholme / The Unforgiven
 - [ ] Scarlet Monastery / Armory
 - [ ] Scarlet Monastery / Cathedral
 - [ ] Ruins of Lordaeron / Blueprint
@@ -96,7 +112,7 @@ Check only after linking reviewed evidence, recording gaps and independently val
 - [ ] Dire Maul West / Entrance packs
 - [ ] The Hall of Thanes / Solo research
 - [ ] Excavation Site: Wetlands / Solo research
-- [ ] City of Dalaran / Solo research
+- [ ] City of Dalaran / Blueprint search
 - [ ] Upper Blackrock Spire / Solo research
 - [ ] Lower Blackrock Spire / Wyrmthalak only
 - [ ] Lower Blackrock Spire / Three-boss proposal
