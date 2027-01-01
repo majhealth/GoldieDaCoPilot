@@ -92,7 +92,7 @@ Record each new product request here before implementation. Separate research, s
 
 ## Sharing and distribution
 - [ ] Compare personal and community rates and signed difference per versioned farm. Include sample size, freshness, optional class/spec filters and no-data states. Keep external examples separate.
-- [ ] Prototype opt-in Share Run with an in-game summary and selectable prefilled Google Forms link. Keep a plain form plus a copyable numeric record as fallback. No companion, file upload or self-hosted website.
+- [ ] Export runs with one automatically calculated, preselected batch. Verify Ctrl+C in WoW, Ctrl+V into one Google Forms paragraph and Submit. No per-run entry, data in URLs, file upload, companion or self-hosting. Keep a bookmarkable link separate from the batch.
 - [ ] Test the form with synthetic records. Disable email collection and public results. Restrict the linked Sheet to maintainers. Validate duplicates, invalid fields, excessive submissions and outliers before publishing any aggregates.
 - [ ] Verify public issue link copy and reporting from Settings and CurseForge, wiki, command list, migration notes, dependency labels and independent tester handoff. Check release permissions, privacy, secrets, ZIP contents and clean upgrade. Hold CurseForge publication for live sign-off.
 
@@ -126,7 +126,7 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [ ] Document optional TSM, Auctioneer and other supported pricing sources with a no-price fallback. Verify AH recommendations only exceed vendor after fees and farm-specific thresholds. No automatic AH actions.
 - [ ] Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines.
 - [ ] Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
-- [ ] Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Show that opening the link discloses fields to Google. Require explicit Submit. Bundle dated aggregates.
+- [ ] Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
 
 ## Product boundaries and repeatability
 
