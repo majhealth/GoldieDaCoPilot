@@ -64,7 +64,7 @@ end
 tileCount=0
 function m:GetTextureFileID() return self.file end
 function m:SetTexture(file)
- if cls=="PRIEST" or cls=="DRUID" or (cls=="ROGUE" and file~=209811) then self.file=file end
+ if recovered or cls=="PRIEST" or cls=="DRUID" or (cls=="ROGUE" and file~=209811) then self.file=file end
  if type(file)=="number" and file>=91000001 and file<=91000012 then
   tileCount=tileCount+1
  end
@@ -252,7 +252,15 @@ end
 for i=1,14 do click(atlas,"Next boss") end
 for i=1,14 do click(atlas,"Previous boss") end
 click(atlas,"Return") assert(journal.active==1 and rail.visible)
+recovered=true
 click(rail,"All dungeons") click(directory,"Map & loot") assert(journal.active==9)
+local restored,exitText=0,false
+for _,obj in ipairs(frames) do
+ if obj.parent and obj.parent.parent==atlas and obj.visible and type(obj.file)=="number" and obj.file>=209802 and obj.file<=209822 then restored=restored+1 end
+ if obj.parent==atlas and type(obj.text)=="string" and obj.text:find("Pool to portal") then exitText=true end
+end
+assert(restored==6 and exitText,"terrain did not recover on second visit")
+recovered=nil
 click(atlas,"Return") assert(journal.active==8)
 click(rail,"Farm Journal")
 click(farm,"Class reports") assert(journal.active==7)

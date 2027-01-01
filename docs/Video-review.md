@@ -5,6 +5,8 @@ Every linked video needs its own inspection, including variants for the same met
 Watch each run from entry to finish. Log the player clock, cuts, speed changes, build, visible class/spec, landmarks, patrols, skips, mandatory and optional encounters, pickups and return. Advance frame by frame through jumps, tight turns and disputed moments. Mark anything absent or obscured. Separate measured time, visible receipts and creator claims. Match the evidence to the overview pins and live guide, then verify in game. Leave a method unavailable without full visual coverage. Keep inaccessible videos pending.
 
 ## Video queue
+- [ ] [Zul’Farrak / Warrior, rare checks](https://www.youtube.com/watch?v=8U0P8taEJV4) · G006/G012. Check actual sightings separately from targeting instructions.
+- [ ] [Zul’Farrak / Protection Warrior, rare checks](https://www.youtube.com/watch?v=NBk53EO7ozQ) · G006/G012. Verify any visible patrol relative to the fork, fountain and graveyard.
 - [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Pending visual review
 - [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Partial review. [Pool departure and return](https://www.youtube.com/watch?v=KmDl3lyW5NY&t=309s) at 5m09s–5m16s. The minimap shows the southeast lane from the water, the northeast bend with the rocky outcrop on the right, then the south ravine. Use landmark cues. This confirms the sequence, not surveyed coordinates. The final portal segment uses the recorded entrance in reverse.
 - [ ] [Zul'Farrak / Feral Druid](https://www.youtube.com/watch?v=ABQKm9HmS3s) · Pending visual review

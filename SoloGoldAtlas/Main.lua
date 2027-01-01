@@ -1663,6 +1663,7 @@ do
  function locator.stop()
   pcall(release)
   locator.turn,locator.moving,locator.slowSample=nil,nil,nil
+  locator.pending=nil
   rows,previous,locator.fix,zone,locator.visual=nil,nil,nil,nil,nil
  end
  local function sample(node)
@@ -1681,6 +1682,18 @@ do
   local margin=hh-math.abs(dy)
   if margin<1 or margin>math.max(size,32) then return end
   return locator.bearing(node,dx,dy,hw,hh,margin,fov)
+ end
+ -- A camera sweep can mix incompatible bearings in one scan. Confirm
+ -- abrupt changes only when the player has stayed still since the last fix.
+ function locator.confirm(fix,map,now,walking)
+  local previousFix,candidate=locator.fix,locator.pending
+  locator.pending=nil
+  if not previousFix or previousFix.map~=map or walking or now-previousFix.at>2 then return true end
+  if (fix.n-previousFix.n)^2+(fix.w-previousFix.w)^2<=9 then return true end
+  if candidate and now-candidate.at<1 and candidate.map==map and
+     (fix.n-candidate.n)^2+(fix.w-candidate.w)^2<=4 then return true end
+  locator.pending={n=fix.n,w=fix.w,map=map,at=now}
+  return false
  end
  local function tick(map)
   local now=GetTime()
@@ -1757,6 +1770,10 @@ do
     if fix or index==#locator.nodes then
      release()
      if fix then
+      if not locator.confirm(fix,map,now,moved or locator.moving) then
+       rows=nil delay=now
+       return
+      end
       fix.at,fix.map=moved and (started+now)/2 or now,map
       locator.moving,locator.turn,locator.slowSample=moved,nil,nil
       previous,locator.fix,locator.lastReason=fix,fix,nil
@@ -3913,7 +3930,6 @@ do
     l:SetThickness(w) l:SetColorTexture(r,g,b,1)
    end
    do
-    for _,t in ipairs(ZFV.ground(map,348,232,.136,168,24)) do t:Show() end
     local routes,stops=ZFV.overview(.136,168,24)
     for i,stage in ipairs(ZFV.stopStages) do
      local p=stops[stage]
@@ -4016,7 +4032,13 @@ do
     pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
    end
    caption(atlas,16,288,348,true):SetText("|cffffd45e1–7  Route|r     |cff6beaffExit|r     |cffff8272Slash  Skip|r     R  Search area")
-   caption(atlas,16,312,348,false):SetText(#(map.ground or {})>0 and "Pool to portal  /  Follow the cyan arrows." or "Exit  /  Take the south ravine to the portal.")
+   local exitHint=caption(atlas,16,312,348,false)
+   local function refreshGround()
+    local tiles=ZFV.ground(map,348,232,.136,168,24)
+    for _,tile in ipairs(tiles) do tile:Show() end
+    exitHint:SetText(#tiles>0 and "Pool to portal  /  Follow the cyan arrows." or "Exit  /  Take the south ravine to the portal.")
+   end
+
    caption(atlas,16,338,348,false):SetText("Vendor by default. AH estimates include a 5% cut.")
    control(atlas,374,332,134,30,"Previous boss",function()choose(chosen-1)end)
    control(atlas,524,332,134,30,"Next boss",function()choose(chosen+1)end)
@@ -4024,7 +4046,7 @@ do
    atlas:SetScript("OnEvent",function(_,_,id,ok)
     if ok and h.active==9 then for _,r in ipairs(rows) do if r.item==id then render() break end end end
    end)
-   h.refreshMap=render
+   h.refreshMap=function() refreshGround() render() end
   end
   caption(farm,16,258,340,true):SetText("Bring the Mallet of Zul'Farrak for Gahz'rilla.")
   local hint=caption(farm,16,288,344,false)

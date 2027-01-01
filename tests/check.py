@@ -376,6 +376,16 @@ do
   if yaw then assert(math.abs((yaw-locator.fix.yaw+math.pi)%(2*math.pi)-math.pi)<.02) end
  end
  local raw=locator.fix
+ local spike={n=raw.n+24,w=raw.w-10}
+ local stamp=raw.at
+ assert(not locator.confirm(spike,209,t,false))
+ assert(locator.fix==raw and raw.at==stamp)
+ assert(locator.confirm(raw,209,t+.1,false) and not locator.pending)
+ assert(not locator.confirm(spike,209,t+.2,false))
+ assert(locator.confirm(spike,209,t+.4,false))
+ assert(locator.confirm(spike,209,t+.5,true))
+ assert(locator.confirm(spike,1,t+.6,false))
+ assert(locator.confirm(spike,209,t+3,false))
  local selected={}
  for i=1,24 do
   local a={yaw=i*math.pi/12}

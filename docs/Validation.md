@@ -137,3 +137,9 @@ The live shallow reload acquired the arrow and short dotted connector at the sam
 The camera benchmark uses 24 headings, five pitches and five deterministic marker perturbations on the first corridor with a prior pose. With the same tuned selector, the 28 / 44 / 71 candidate pools all solved 600 views. Mean pin counts were 10.9 / 9.7 / 9.7 and mean horizontal errors in yards were 0.272 / 0.203 / 0.223. The optional third input is the game's flight table exported for build 1.60.1.71091. These are stationary simulations, not measured live errors or evidence of superiority over another tracker. Keep the 44-point set for this build. More diverse map pin types and independently verified height surfaces are still open.
 
 Live check after tuning showed the close follow map and marker at the entrance after reload. The temporary sample cleanup runs at login once saved variables are available.
+
+### Journal recovery and camera reversal
+
+In ZF, temporarily simulate one missing tile on the first Journal open. The fallback showed the route and cyan return, with the south ravine hint. Selected Gahz'rilla, returned, then clicked the farm illustration. The full terrain and pool-to-portal hint returned with stop seven and its loot selected. Escape left the guide on Antu'sul. Removed the fault injection, installed the release build and reloaded.
+
+A stationary camera reverse sweep caused a transient rejoin prompt. The updated build requests a second consistent reading for large stationary changes. Repeated the sweep in WoW after reload. The arrow remained on the path in the outward, return and settled samples. No movement, right drag or patrol coverage inferred.
