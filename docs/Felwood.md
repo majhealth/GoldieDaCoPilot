@@ -19,4 +19,4 @@ A completed personal ZF run takes precedence over a reviewed community snapshot.
 
 Travel updates as the map changes. The guide suggests relevant flights, crossings, roads and a learned Moonglade teleport. It cannot verify every unlocked flight, transport wait or global fastest path.
 
-Beta checks cover the guide in simulation. Native waypoint support, exact spawn density, actual competition and sale proceeds still require observations.
+Beta checks cover the guide in simulation. Live travel from Moonglade through Talonbranch reached the east bank and advanced to North bank. A level 54 Toxic Horror was observed in combat on the west shore at 48.0, 24.0. Avoid the drop near 54, 19. Spawn density, competition and sale proceeds still need measurement.

@@ -2783,7 +2783,7 @@ do
  local stops={{49.6,23,"North bank"},{48.34,24.34,"West bank"},{49.09,26.56,"Southwest shallows"},
   {50,27.1,"South bank"},{50.77,27.03,"Southeast bank"},{51.06,23.42,"East bank"}}
  local map=1448
- local card,index,arrived,at,base
+ local card,index,arrived,at,base,manual
  local entrance={38.7,19.5,"Portal"}
  local function pos()
   if not C_Map or not C_Map.GetBestMapForUnit then return end
@@ -2797,8 +2797,13 @@ do
  end
  local function compass(x,y,t)
   local dx,dy=t[1]-x,t[2]-y
-  local ns=math.abs(dy)>.28 and (dy>0 and "S" or "N") or ""
-  local ew=math.abs(dx)>.22 and (dx>0 and "E" or "W") or ""
+  -- Zone maps are 3:2. Divide the physical bearing into eight sectors.
+  local ax,ay=math.abs(dx),math.abs(dy)*2/3
+  local ns,ew="",""
+  if ax>.22 or math.abs(dy)>.28 then
+   if ay>=ax*.41421356 then ns=dy>0 and "S" or "N" end
+   if ax>=ay*.41421356 then ew=dx>0 and "E" or "W" end
+  end
   return string.format("You  %.1f, %.1f     /     %s",x,y,ns..ew=="" and "At destination" or "Head "..ns..ew)
  end
  local function flightPoint()
@@ -2863,6 +2868,22 @@ do
   local get=C_Item and C_Item.GetItemCount or GetItemCount
   return get and get(7080,false) or 0
  end
+ local ownedPin
+ local function followPin(t)
+  if not ownedPin or ownedPin==t or not (C_Map and C_Map.GetUserWaypoint) then return end
+  local old=ownedPin
+  ownedPin=nil
+  local p=C_Map.GetUserWaypoint()
+  if not p or p.uiMapID~=1448 or not p.position then return end
+  local px,py=p.position:GetXY()
+  if math.abs(px*100-old[1])>.001 or math.abs(py*100-old[2])>.001 then return end
+  if C_SuperTrack and C_SuperTrack.IsSuperTrackingUserWaypoint and not C_SuperTrack.IsSuperTrackingUserWaypoint() then return end
+  if pcall(function() C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(1448,t[1]/100,t[2]/100)) end) then ownedPin=t end
+ end
+ local function horror(u)
+  local id=UnitGUID and UnitGUID(u)
+  return id and id:match("^Creature%-%d+%-%d+%-%d+%-%d+%-7132%-") and not UnitIsDeadOrGhost(u)
+ end
  local function refresh()
   local x,y,zone=pos()
   local zf=db.plannedFarm=="zf"
@@ -2883,15 +2904,29 @@ do
     local d=(x-p[1])^2+((y-p[2])*2/3)^2
     if d<best then index,best=i,d end
    end
-   if best<9 then arrived=true at=time() base=count() end
+   if best<.64 then arrived=true at=time() base=count() end
   end
   local t=via or stops[index]
-  if x and arrived and (x-t[1])^2+((y-t[2])*2/3)^2<.15 then
-   index=index%#stops+1 t=stops[index]
+  if x and arrived then
+   local ahead=index%#stops+1
+   local p=stops[ahead]
+   if manual and (x-manual[1])^2+((y-manual[2])*2/3)^2>.36 then manual=nil end
+   if not manual then
+    if (x-t[1])^2+((y-t[2])*2/3)^2<.15 or (x-p[1])^2+((y-p[2])*2/3)^2<.25 then
+     index=ahead
+    end
+    t=stops[index]
+   end
   end
   if x then
    label=compass(x,y,t)
-   detail=arrived and "Follow the green shoreline. Pull one Toxic Horror at a time. Skip contested spawns and circle back on the opposite bank." or "Follow the road to Irontree Woods. Look for green pools and level 53-54 Toxic Horrors. Follow the shore around rocks."
+   detail=arrived and "Follow the green shoreline. Pull one Toxic Horror at a time. Skip contested spawns and circle back on the opposite bank." or "Follow the road to Irontree Woods. Avoid the drop near 54, 19. Look for level 53-54 Toxic Horrors by the green pools."
+  end
+  if x and arrived then
+   followPin(t)
+   if horror("target") or horror("mouseover") then
+    detail="|cff80e8a0Toxic Horror spotted|r   /   Check the tag before pulling. Follow the green shoreline to the next bank."
+   end
   end
   card.destination:SetText(string.format("%s   /   %.1f, %.1f",t[3],t[1],t[2]))
   card.direction:SetText(label)
@@ -2911,6 +2946,7 @@ do
    C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(pinMap,t[1]/100,t[2]/100))
    if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
   end)
+  ownedPin=ok and pinMap==1448 and t or nil
   if not ok then print("Goldie  /  Use the coordinates on the guide.") end
  end
  function ZFV.felwood() ZFV.plan("felwood") end
@@ -2918,6 +2954,7 @@ do
   if not db or (id~="zf" and id~="felwood") then return end
   local zf=id=="zf"
   if db.plannedFarm~=id then
+   ownedPin=nil manual=nil
    if db.plannedFarm=="felwood" and at and base then ZFV.finishFelwood(time()-at,count()-base) end
    at=nil arrived=nil base=nil index=nil
   end
@@ -2954,12 +2991,17 @@ do
     brass(b,w) b:SetNormalFontObject("GameFontHighlight") b:SetText(name) b:SetScript("OnClick",fn) return b
    end
    button(16,118,"Set waypoint",pin)
-   card.back=button(144,84,"Back",function() index=(index-2)%#stops+1 refresh() end)
-   card.nextSpot=button(237,93,"Next spot",function() index=index%#stops+1 refresh() end)
+   local function step(delta)
+    local x,y=pos()
+    manual=x and y and {x,y} or nil
+    index=(index-1+delta)%#stops+1 refresh()
+   end
+   card.back=button(144,84,"Back",function() step(-1) end)
+   card.nextSpot=button(237,93,"Next spot",function() step(1) end)
    Theme.symbol(card,"minimize",-36,9,"Minimize",Theme.fold(card,"Farm travel",function() end))
    Theme.symbol(card,"close",-8,9,"End planned farm",function()
     if db.plannedFarm=="felwood" and at and base then ZFV.finishFelwood(time()-at,count()-base) end
-    db.plannedFarm=nil db.felwoodActive=nil card:Hide() at=nil arrived=nil base=nil index=nil
+    manual=nil ownedPin=nil db.plannedFarm=nil db.felwoodActive=nil card:Hide() at=nil arrived=nil base=nil index=nil
    end)
    local elapsed=0
    card:SetScript("OnUpdate",function(_,dt)

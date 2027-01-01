@@ -254,7 +254,7 @@ local zone=1450
 C_Map={GetBestMapForUnit=function()return zone end,GetPlayerMapPosition=function()return {GetXY=function()return .51,.29 end}end}
 local w=GoldieFelwood
 w.scripts.OnUpdate(w,1)
-assert(w.direction.text:find("Head SW") and w.detail.text:find("Talonbranch") and w.destination.text:find("47.9"))
+assert(w.direction.text:find("Head S$") and w.detail.text:find("Talonbranch") and w.destination.text:find("47.9"))
 do
  local old,oldPoint=UnitFactionGroup,UiMapPoint
  local dest
@@ -276,10 +276,46 @@ do
  visit(1448,.50,.23)
  assert(w.direction.text=="Flight in progress" and not w.total.text:find("in bags"))
  UnitOnTaxi=taxi
- visit(1448,.623,.242)
+ visit(1448,.625,.242)
  click(w,"Set waypoint")
- assert(dest[1]==1448 and w.nextSpot.visible and w.direction.text:find("Head NW"))
+ assert(dest[1]==1448 and w.nextSpot.visible and w.direction.text:find("Head W") and w.destination.text:find("East bank"),w.direction.text)
+ assert(not w.total.text:find("in bags"))
+ visit(1448,.54,.2342)
+ assert(not w.total.text:find("in bags"),w.total.text)
+ visit(1448,.514,.2342)
+ assert(w.total.text:find("in bags"),w.total.text)
+ local guid,dead=UnitGUID,UnitIsDeadOrGhost
+ UnitGUID=function(u) return u=="mouseover" and "Creature-0-1-2-3-7132-ABC" or "Creature-0-1-2-3-71320-ABC" end
+ UnitIsDeadOrGhost=function()return false end
+ visit(1448,.514,.2342) assert(w.detail.text:find("Toxic Horror spotted"))
+ UnitIsDeadOrGhost=function(u)return u=="mouseover" end
+ visit(1448,.514,.2342) assert(not w.detail.text:find("spotted"))
+ UnitGUID,UnitIsDeadOrGhost=guid,dead
+ C_Map.GetUserWaypoint=function()return {uiMapID=dest[1],position={GetXY=function()return dest[2],dest[3] end}} end
+ local banks={{.5106,.2342,"East bank"},{.496,.23,"North bank"},{.4834,.2434,"West bank"},
+              {.4909,.2656,"Southwest shallows"},{.50,.271,"South bank"},{.5077,.2703,"Southeast bank"}}
+ for i,bank in ipairs(banks) do
+  local nextBank=banks[i%#banks+1]
+  if i==3 then dest={1448,.45,.45} end
+  visit(1448,bank[1],bank[2])
+  if i==3 then assert(dest[2]==.45) else assert(math.abs(dest[2]-nextBank[1])<.00001) end
+  assert(w.destination.text:find(nextBank[3]),w.destination.text)
+  assert(w.total.text:find("in bags"),w.total.text)
+  click(w,"Set waypoint")
+  assert(dest[1]==1448 and math.abs(dest[2]-nextBank[1])<.00001 and math.abs(dest[3]-nextBank[2])<.00001,nextBank[3])
+ end
+ visit(1448,.5106,.2342)
+ assert(w.destination.text:find('North bank'))
+ visit(1448,.480,.240)
+ assert(w.destination.text:find("West bank"),w.destination.text)
+ click(w,"Back")
+ visit(1448,.480,.240)
+ assert(w.destination.text:find("North bank"),w.destination.text)
+ C_Map.GetUserWaypoint=nil
+ -- Restart at a different approach so the previous circuit cannot choose the first bank.
+ click(w,"close")
  C_Map.GetPlayerMapPosition,UiMapPoint=position,oldPoint
+ cmd("felwood")
 end
 zone=1448
 w.scripts.OnUpdate(w,1)
