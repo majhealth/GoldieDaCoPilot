@@ -100,8 +100,12 @@ def compile_rows(rows, allowed, asof, clears=None):
         g[3] += net
         g[4] = max(g[4], finished)
     result = []
+    published = set()
     for (method, version), (batches, loops, seconds, net, latest) in sorted(totals.items()):
         if loops >= 30 and len(batches) >= 5:
+            if method in published:
+                raise ValueError("Select one release version per method")
+            published.add(method)
             result.append(f'  [{json.dumps(method)}]={{version={version},loops={loops},'
                           f'batches={len(batches)},seconds={seconds},net={net},asof={latest}}},\n')
     # Publish only after validating the entire replacement. Never append to a

@@ -14,6 +14,8 @@ G034 / G115 live acceptance. Check all four menus, multi-selection, search, boun
 
 G066 regression. Simulated death on the last confirmation sample discarded the jump. Resurrection on the ledge did not teach a crossing. A fresh retry saved all three points.
 
+G118 / G082. Test five-batch eligibility, a zero-net average and expiry at 90 days. Reject competing qualifying versions of the same method before publishing a snapshot with duplicate keys. Preserve previous class evidence on rejection.
+
 G115 / G034 recovery. On a live corpse run the guide still suggested pulling. Hold the bank and earnings clock through death, suppress pull directions and resume after resurrection. Prevent starting a farm while passing through as a ghost.
 
 G115 / G034 live earnings. Verify Felwood guidance, target detection and loot across reload. Display cash, unsold drops and hourly value separately while farming, including non-Essence loot. Observed live recognition of level 53 and 54 targets, clearing on death, three Essence gains on the counter and a separate stack of two Enchanted Water in chat. Simulate wallet delta, vendor stacks, other-player exclusions, Essence counted once and hourly math. Continue release checks in parallel.
