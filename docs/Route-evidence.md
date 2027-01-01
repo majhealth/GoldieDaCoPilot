@@ -1,0 +1,26 @@
+# Forever solo route evidence
+
+This first pass uses public creator descriptions and chapter markers. No independent playback, patch validation or replicated result is implied. Chapter times locate footage and do not measure elapsed gameplay. Unknowns stay open to all classes. No example feeds a personal or community average.
+
+## Zul’Farrak
+
+| Class and spec | Evidence | Scope |
+| --- | --- | --- |
+| Balance Druid | [Bulwark](https://www.youtube.com/watch?v=4SjrMPdpe7c) covers the Antu’sul death at 0:48, skip at 1:46, final pair of objectives at 2:25 and receipts at 2:55. | Two runs, about 25 minutes, 28.33g reported including 23.60g vendor value. Matches the wall sequence. Travel and net costs unresolved. |
+| Protection Paladin | [Nesua](https://www.youtube.com/watch?v=KmDl3lyW5NY) covers wards at 1:36, skip at 3:13, paired bosses at 3:39 and gong at 4:42. | One 12m35s attempt with 12.54g reported. Buff expenditure is separate. Supports a non-stealth approach. |
+| Feral Druid | [Feral solo account](https://www.youtube.com/watch?v=ABQKm9HmS3s) separates disenchanting from ordinary sales. | Same dungeon. Confirm the skip and the exact boss set. |
+| Shadow Priest | [Nine-boss route](https://www.youtube.com/watch?v=rYm7zI8tEMs) includes the pyramid. | Different route. Keep out of wall comparisons. |
+| Rogue | [Rogue solo account](https://www.youtube.com/watch?v=l7UG-ZnkFI0) reports a farm without specifying talents in the description. | No inferred spec. |
+
+Review the [original Balance reference](https://www.youtube.com/watch?v=oU_XcqlYT1o) and [ramp skip](https://www.youtube.com/watch?v=6y6impGHBYo) against live map positions before changing jump calibration. No class restriction follows from missing evidence.
+
+## Candidate routes
+
+| Farm | Lead | Outstanding verification |
+| --- | --- | --- |
+| Dire Maul East | [Priest lasher description](https://www.youtube.com/watch?v=Kt9bLgK7MPA) discloses Classic clips. | Obtain actual Forever footage. Separate herb revenue and vendor receipts. |
+| Dire Maul North | [Hunter tribute](https://www.youtube.com/watch?v=sletPgcaZv0) covers entry supplies, skips, king and chest. | Test current guard behavior, tribute quality, exit and consumable costs. Do not generalize to Rogue. |
+| Maraudon | [Affliction Warlock Princess](https://www.youtube.com/watch?v=AWeJLbwq6KA) | Verify entry shortcut, return path and additional bosses independently. |
+| Lower Blackrock Spire | [Druid run](https://www.youtube.com/watch?v=W1KJl9I-kFE) begins at 5:20. | Identify spec, objectives, skips and receipts. Separate gear hunting from cash farming. |
+
+Each new guide needs in-client coordinates, path recovery, encounter cues, drop rules, exit and return, and a timed solo loop. None of these candidates is selectable yet.

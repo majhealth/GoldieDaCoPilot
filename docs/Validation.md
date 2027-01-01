@@ -35,3 +35,7 @@ Use the [Farm Journal plan](Farm-Journal-Plan.md) for the screen-by-screen visua
 - Test review mode before a merchant. Cancel a batch and verify that no items moved. Check mixed bags, missing stacks and protected gear. Test automatic sales separately with expendable drops and compare actual wallet changes to recorded sales.
 
 - Report a bug opens a preselected GitHub link even with sharing off. Verify copy, paste, Escape, Done, reopening, and restored game input. Check the issue form without submitting.
+
+### Class reports
+
+Opened the report in WoW and clicked the nine class rows in order. All 27 spec labels fit. Inspected the Druid details and the final Warrior unknown state. The first card only named two wall examples, so a second line now separates the other ZF reports. Confirm that change after reload. No solo clear inferred from a menu test.

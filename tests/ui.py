@@ -106,6 +106,19 @@ local farm,supply,stats,prefs=pageOf("Check supplies"),pageOf("Shopping list"),p
 for _,v in ipairs(frames) do
  if v.parent==prefs then assert(v.text~="Wall jump" and v.text~="Pack targets") end
 end
+click(rail,"Farm Journal")
+click(farm,"Class reports") assert(journal.active==7)
+local reports=pageOf("Back")
+local count=0
+for _,b in ipairs(frames) do
+ if b.parent==reports and b.scripts.OnClick and b.text=="" then
+  b.scripts.OnClick(b) assert(b.selected.visible)
+  count=count+1
+ end
+end
+assert(count==9)
+click(reports,"Back") assert(journal.active==1)
+click(rail,"Settings")
 click(prefs,"Appearance")
 local appearance=pageOf("Grove")
 assert(journal.active==6)
@@ -170,6 +183,9 @@ do
    if v.parent==targets and v.id and v.visible then
     assert(not seen[v.id])
     seen[v.id]=v.name.text
+    if v.id==9421 then
+     click(v,"+") click(v,"+") assert(SoloGoldAtlasLog.minimum[v.id]==1) click(v,"-")
+    end
     local old=SoloGoldAtlasLog.minimum[v.id] or 0
     click(v,"+") assert(SoloGoldAtlasLog.minimum[v.id]==old+1)
     click(v,"-") assert(SoloGoldAtlasLog.minimum[v.id]==old)

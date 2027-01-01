@@ -1,4 +1,9 @@
-# GoldieDaCoPilot 0.2.0-beta.43
+# GoldieDaCoPilot 0.2.0-beta.44
+
+- Compare reported ZF routes by class and spec without filtering by the current character. Separate wall-route reports from other clears and unknowns.
+- Limit new Healthstone goals to one per unique variant and make preview quality colors independent of the hyperlink format.
+
+## 0.2.0-beta.43
 
 - Use the same completed runs and logged time for the Journal and ledger averages. Label recent attempts separately.
 - Preview eligible bag stacks without selling. Reopening preserves unchecked stacks. Improve rare-item contrast and distinguish Healthstone variants on both supply panels.

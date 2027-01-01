@@ -4,6 +4,10 @@
 
 Plan a solo Zul'Farrak run, learn the wall skip and compare what you earned across runs. This beta supports the nine-stage Zul'Farrak route in WoW Forever.
 
+## Class reports
+
+Choose **Farm Journal → Class reports**. Select a row for context. Wall identifies reports matching the skip, ZF indicates another or unspecified path, and a question mark means evidence is missing. [Sources and route differences](docs/Route-evidence.md) explain the distinctions.
+
 ## Appearance
 
 Open **Settings → Appearance**. Choose **All** and click **Apply to All** under a preview, or select **Menu**, **Guide**, **Loot**, **Ledger** or **Alerts** first to change only that group. The color row applies across Goldie and preserves your frame choices. The default is Expedition with Journal colors.

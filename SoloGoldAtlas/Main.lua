@@ -844,7 +844,7 @@ do
    if not db.items[g] then return end
    local ok,k,v=pcall(assess,g,i,b,s)
    if ok and k=="vendor" then
-    list[#list+1]={g=g,link=i.hyperlink,n=i.stackCount,price=v}
+    list[#list+1]={g=g,link=i.hyperlink,n=i.stackCount,price=v,quality=i.quality}
    end
   end)
   return list
@@ -1031,10 +1031,9 @@ do
     if r then
      b.checked=selected[r.g]==r.price
      Theme.text(b.box,b.checked and "|cffffce74[X]|r" or "[  ]")
-     local label=tostring(r.link):gsub("|c%x%x%x%x%x%x%x%x",function(code)
-      local shades={["|cff0070dd"]="|cff80caff",["|cff0070de"]="|cff80caff",["|cff9d9d9d"]="|cffc6c6c6",["|cffa335ee"]="|cffda99ff"}
-      return shades[code:lower()] or code
-     end)
+     local label=tostring(r.link)
+     local shade=({[0]="c6c6c6",[2]="84ef78",[3]="80caff",[4]="da99ff"})[r.quality]
+     if shade then label="|cff"..shade..(label:match("|h(.-)|h") or label).."|r" end
      b.name:SetText(r.n.." x  "..label)
      b.price:SetText(zfMoney(r.price))
     end
@@ -2477,7 +2476,7 @@ SlashCmdList.SGA=function(msg)
   end
   print("Use /gdcfarm account RUN COST_IN_COPPER OUTSIDE_SALES_IN_COPPER EXTRA_SECONDS")
  elseif msg=="spec" then
-  print("Zul'Farrak   •   Class and spec suitability under review.")
+  print("Zul'Farrak   •   See Farm Journal > Class reports for route evidence.")
  elseif msg=="history" then SlashCmdList.SGASHOP("history")
  elseif msg=="sales" then SlashCmdList.SGASHOP(true)
  elseif msg=="shop" or msg=="list" then SlashCmdList.SGASHOP()
@@ -2593,7 +2592,7 @@ do
    row.name=caption(row,32,8,172,false) row.qty=caption(row,208,8,77,false)
    local function adjust(delta)
     if not row.id then return end
-    opts.minimum[row.id]=math.max(0,math.min(999,(opts.minimum[row.id] or 0)+delta*(IsShiftKeyDown() and 5 or 1)))
+    opts.minimum[row.id]=math.max(0,math.min(variant[row.id] and 1 or 999,(opts.minimum[row.id] or 0)+delta*(IsShiftKeyDown() and 5 or 1)))
     w.refresh() updateShop()
    end
    control(row,292,2,29,25,"-",function() adjust(-1) end)
@@ -2673,7 +2672,7 @@ do
     Theme.text(b.name,b.kept and ("|cffffce74Keep |r"..r.name) or r.name)
     b.help,b.quest,b.sale,b.link=r.help,r.quest,r.sale,r.link
     b.have:SetText(r.where or (r.have.." / "..r.target))
-    b.need:SetText(r.task or ((r.stone and "Make " or "Get ")..r.need))
+    b.need:SetText(r.task or ("Get "..r.need))
    end
   end
   local y=66+math.max(1,shown)*27
@@ -2895,8 +2894,8 @@ do
    h.active=index
    for i,v in ipairs(pages) do
     v:SetShown(i==index)
-    if i~=6 then
-     local active=i==index or (i==4 and index==6)
+    if i<=5 then
+     local active=i==index or (i==4 and index==6) or (i==1 and index==7)
      tabs[i].stripe:SetShown(active) tabs[i].selected:SetShown(active)
     end
    end
@@ -2938,7 +2937,46 @@ do
   local avg=metric(farm,177,128,"Avg. run time")
   local count=metric(farm,338,128,"Finished runs")
   caption(farm,16,202,472,false):SetText("Exit + reset required. Includes logged costs and extra time.")
-  local fit=caption(farm,16,233,474,true)
+  local fit=caption(farm,16,220,346,false)
+  caption(farm,16,238,346,false):SetText("Other ZF reports   •   Feral Druid, Shadow Priest, Rogue")
+  control(farm,365,220,123,30,"Class reports",function() pick(7) end)
+  do
+   local reports=block(h,180,54,504,375,.174,.121,.071)
+   pages[7]=reports
+   title(reports,16,15,356,"Zul'Farrak   /   Class reports")
+   control(reports,383,10,104,28,"Back",function() pick(1) end)
+   caption(reports,16,48,470,false):SetText("Wall = matching route     ZF = other or unclear route     ? = unverified")
+   local rows={
+    {"Druid","Balance","Feral","Restoration","Wall","ZF","?", "Balance • Two wall runs reported. Feral • Route details unclear."},
+    {"Hunter","Beast Mastery","Marksmanship","Survival"},
+    {"Mage","Arcane","Fire","Frost"},
+    {"Paladin","Holy","Protection","Retribution","?","Wall","?", "Protection • One timed wall run. Includes the gong boss."},
+    {"Priest","Discipline","Holy","Shadow","?","?","ZF","Shadow • The nine-boss example includes the pyramid event."},
+    {"Rogue","Assassination","Combat","Subtlety","?","?","?","A solo ZF report exists. Spec and exact path unconfirmed."},
+    {"Shaman","Elemental","Enhancement","Restoration"},
+    {"Warlock","Affliction","Demonology","Destruction"},
+    {"Warrior","Arms","Fury","Protection"}
+   }
+   local detail=caption(reports,16,322,472,true)
+   local picks={}
+   local function choose(i)
+    for k,b in ipairs(picks) do b.selected:SetShown(k==i) end
+    detail:SetText(rows[i][8] or (rows[i][1].." • No verified wall-route result in this sample."))
+   end
+   for i,r in ipairs(rows) do
+    local k=i
+    local b=control(reports,14,67+27*(i-1),476,26,"",function() choose(k) end)
+    picks[i]=b
+    caption(b,7,7,65,false):SetText(r[1])
+    for j=1,3 do
+     local state=r[j+4] or "?"
+     local t=caption(b,76+133*(j-1),7,131,false)
+     t:SetText(r[j+1].."  "..(state=="Wall" and "|cff76efaeWall|r" or state=="ZF" and "|cffffd084ZF|r" or "?"))
+    end
+   end
+   caption(reports,16,350,470,false):SetText("Creator reports only. All classes can start the guide.")
+   choose(1)
+  end
   caption(farm,16,258,474,true):SetText("Bring the Mallet of Zul'Farrak for Gahz'rilla.")
   local hint=caption(farm,16,284,474,false)
   local primary=control(farm,16,318,228,40,"Preview guide",function()
@@ -3144,7 +3182,7 @@ do
    cleanButton.selected:SetShown(not d.fullUI)
    fullButton.selected:SetShown(not not d.fullUI)
    alerts:SetText("Encounter display   •   "..(d.fullUI and "Alerts off" or "Guide alerts"))
-   fit:SetText("Class and spec suitability under review.")
+   fit:SetText("Wall examples   •   Balance Druid, Protection Paladin")
    local here=select(8,GetInstanceInfo())==209 and not IsInGroup()
    primary:SetText(here and "Show guide" or "Preview guide")
    hint:SetText(not DungeonNavLocator and "Install DungeonNav for position guidance." or here and "Solo route active in Zul'Farrak." or "Enter Zul'Farrak solo to begin tracking.")
