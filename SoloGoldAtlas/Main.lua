@@ -2571,7 +2571,7 @@ do
   if InCombatLockdown() then return end
   if hub then hub:SetShown(not hub:IsShown()) return end
   local h=CreateFrame("Frame","SoloGoldAtlasHub",UIParent)
-  hub=h h:SetSize(312,416) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
+  hub=h h:SetSize(312,450) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
   table.insert(UISpecialFrames,"SoloGoldAtlasHub")
   paint(h,.014,.034,.058)
   caption(h,15,15,238,true):SetText("|cffffce74GoldieDaCoPilot|r    Zul'Farrak")
@@ -2595,6 +2595,27 @@ do
   caption(h,16,349,282,false):SetText("Any build can follow this route.")
   control(h,14,371,137,28,"Guide alerts",function() SlashCmdList.SGA("clean") h:Hide() end)
   control(h,158,371,137,28,"Full UI + DBM",function() SlashCmdList.SGA("full") h:Hide() end)
+  local report=CreateFrame("Frame",nil,h)
+  report:SetSize(506,132) report:SetPoint("CENTER") report:SetFrameLevel(h:GetFrameLevel()+10)
+  report:EnableMouse(true) paint(report,.014,.034,.058)
+  caption(report,14,12,360,true):SetText("Report a bug on GitHub")
+  caption(report,14,36,360,false):SetText("Press Ctrl+C to copy, then paste into your browser.")
+  local box=CreateFrame("EditBox",nil,report)
+  box:SetSize(478,26) box:SetPoint("TOPLEFT",14,-55)
+  box:SetFontObject("GameFontHighlightSmall") box:SetAutoFocus(false)
+  paint(box,.045,.114,.155)
+  local function closeReport() box:ClearFocus() report:Hide() end
+  box:SetScript("OnEscapePressed",closeReport)
+  box:SetScript("OnEnterPressed",closeReport)
+  box:SetScript("OnMouseUp",function() box:HighlightText() end)
+  control(report,396,92,96,26,"Done",closeReport)
+  h:HookScript("OnHide",closeReport)
+  report:Hide()
+  control(h,14,405,281,28,"Report a bug",function()
+   report:Show()
+   box:SetText("https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md")
+   box:SetFocus() box:HighlightText()
+  end)
  end
 
  SlashCmdList.SGASHOP=showShop

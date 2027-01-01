@@ -20,6 +20,9 @@ end
 function m:CreateTexture() return CreateFrame() end
 m.CreateFontString=m.CreateTexture m.CreateMaskTexture=m.CreateTexture m.CreateLine=m.CreateTexture
 function m:RegisterEvent(e)self.events[e]=true end
+function m:HighlightText() self.selected=true end
+function m:ClearFocus() self.focus=false end
+function m:SetFocus() self.focus=true end
 function m:SetText(s) self.text=s end
 function m:HookScript(k,f)self.scripts[k]=f end
 m.SetScript=m.HookScript
@@ -72,6 +75,17 @@ assert(SoloGoldAtlasShopping.visible and SoloGoldAtlasMinimapButton.visible)
 assert(SLASH_SGA1=="/gdcfarm" and SLASH_SGA2=="/goldatlas")
 local cmd=SlashCmdList.SGA
 cmd("menu") assert(SoloGoldAtlasHub.visible)
+do
+ click(SoloGoldAtlasHub,"Report a bug")
+ local box
+ for _,o in ipairs(frames) do if o.text=="https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md" then box=o end end
+ assert(box and box.selected and box.focus and box.parent.visible)
+ box.scripts.OnEscapePressed()
+ assert(not box.focus and not box.parent.visible)
+ click(SoloGoldAtlasHub,"Report a bug")
+ click(box.parent,"Done")
+ assert(not box.parent.visible and not box.focus)
+end
 cmd("menu") assert(not SoloGoldAtlasHub.visible)
 cmd("spec")
 click(SoloGoldAtlasShopping,"Sale list")

@@ -51,3 +51,7 @@ Baseline observation: the current shopping panel showed one shortage with four s
 - [ ] Visual pass: test standard and ultrawide layouts at multiple scales, light sand and dark interiors. Check legibility, contrast, hit areas, clipping, tooltip placement, alignment, path gaps and overlap with minimap, chat, bars, meters, quests and nameplates. Keep essential cues visible without color.
 - [ ] Usability pass: after five seconds identify the selected route, likely earnings and next step. Find vendor exclusions, disable sharing, resume the route and explain actual versus potential income without instructions. Record hesitation, wrong clicks and recovery. Repeat with a fresh tester before claiming human validation.
 - [ ] Run automated regressions and the live checks in [Validation](Validation.md). Fix and repeat failures. Mark simulated, visually inspected and player-tested separately. Require a successful observed ZF loop and reconciled ledger before marking ZF verified. Repeat per new route. Review release privacy and packaging before CurseForge publication.
+
+## Support
+
+Keep Report a bug in Settings → Help, independent of community sharing. Use the same selectable link treatment as Share runs. Verify the public issue form from the game and CurseForge preview before release.

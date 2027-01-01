@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.34
+# GoldieDaCoPilot 0.2.0-beta.35
+
+- Added Report a bug in the menu with a selectable GitHub link.
+
+## 0.2.0-beta.34
 
 - Recognize interrupt macros reported by spell ID as well as by macro index.
 

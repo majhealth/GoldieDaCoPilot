@@ -9,3 +9,5 @@ Use the [Farm Journal plan](Farm-Journal-Plan.md) for the screen-by-screen visua
 - Verify the optional spec line, Shopping, Sale list and Drop history. Check matching bag counts before and after reload.
 - Run the route, compare stage splits with elapsed time, check a missed and successful jump, then confirm the exit and manual reset. Check normal boss mods.
 - Test review mode before a merchant. Cancel a batch and verify that no items moved. Check mixed bags, missing stacks and protected gear. Test automatic sales separately with expendable drops and compare actual wallet changes to recorded sales.
+
+- Report a bug opens a preselected GitHub link even with sharing off. Verify copy, paste, Escape, Done, reopening, and restored game input. Check the issue form without submitting.

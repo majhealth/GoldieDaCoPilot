@@ -32,3 +32,9 @@ With the solo guide open in quiet mode, target a casting enemy. A teal outline m
 Use **TradeSkillMaster** with realm data or **Auctioneer (Auc-Advanced)** with a scan for AH comparisons. Naowh Forever can supply fallback prices. Only one price source is needed. The route and bound vendor checks work independently. **Naowh Forever Dungeon Journal** enables historical recovery. Unique recent soulbound gear from that journal can now sell automatically. Check **/gdcfarm loot** before visiting a merchant.
 
 If a legacy timer included time from another session, use `/gdcfarm trim RUN SECONDS` with the run number and verified extra seconds. This replaces the adjustment and preserves measured splits, money and raw time. Set seconds to zero to undo.
+
+## Help and feedback
+
+[Source code](https://github.com/majhealth/ZF-Solo-Farm) · [Search issues](https://github.com/majhealth/ZF-Solo-Farm/issues) · [Report a bug](https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md)
+
+In game, open **/gdcfarm menu → Report a bug** and press Ctrl+C to copy the link. Include your addon version, route, steps, expected behavior and what happened. Reports are public. Remove names, chat and private details. Never attach your saved variables.
