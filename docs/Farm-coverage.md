@@ -4,6 +4,10 @@
 
 The target is a released, working guide for every visually validated solo dungeon gold farm on the reviewed Forever build. Count methods separately. Two classes taking the same path count once. A different objective, skip or profit loop may warrant its own method.
 
+## Value review
+
+A local winner can still waste time. Compare against an accessible alternative on the same build. Record its measured netCopperPerHour, evidence URL, effortReview covering setup, risk and difficulty, and worthwhile decision under alternative. A losing rate or poor effort review keeps a farm out. No universal gold threshold applies. Footage must cover entry through final loot. Plan exits separately and include their time in the comparison. For a closed exclusion record Excluded followed by a reason and dated evidence link. Revisit after material changes.
+
 ## Acceptance
 
 1. Check the roster, current build and known footage. Record pending, qualified or excluded with dated evidence for every row. Exclusions need a documented reason such as a patched farm, a duplicate method or no solo evidence after review. Keep gaps visible. Missing footage never proves impossibility.
@@ -55,10 +59,10 @@ The target is a released, working guide for every visually validated solo dungeo
 | Scarlet Monastery / Library | Pending | — | — | — |
 | Razorfen Downs / Undead packs | Pending | — | — | — |
 | Dire Maul West / Entrance packs | Pending | — | — | — |
-| The Hall of Thanes / Solo research | Pending | — | — | — |
-| Excavation Site: Wetlands / Solo research | Pending | — | — | — |
+| The Hall of Thanes / Solo research | Excluded XP and quest material only, no confirmed solo gold loop [2027-01-01](https://www.youtube.com/watch?v=CRIjAl3EmZk) | — | — | — |
+| Excavation Site: Wetlands / Solo research | Excluded quest reference only, no confirmed solo gold loop [2027-01-01](https://www.youtube.com/watch?v=2ROpPxxBOEA) | — | — | — |
 | City of Dalaran / Solo research | Pending | — | — | — |
-| Upper Blackrock Spire / Solo research | Pending | — | — | — |
+| Upper Blackrock Spire / Solo research | Excluded group walkthrough only, no confirmed solo gold loop [2027-01-01](https://www.youtube.com/watch?v=_PQscolcBBQ) | — | — | — |
 | Lower Blackrock Spire / Wyrmthalak only | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
 | Lower Blackrock Spire / Three-boss proposal | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
 | Razorfen Kraul / Early bosses | Pending | — | — | — |

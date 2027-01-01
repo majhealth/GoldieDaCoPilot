@@ -6,7 +6,7 @@
 
 GoldieDaCoPilot helps solo players plan and repeat gold farms in WoW Forever. Check supplies, follow the route, manage drops and compare net gold per hour across runs.
 
-**Version 1 will include all 34 planned dungeons and wings.** The current beta has live guidance for Zul'Farrak. The remaining entries are in development or research. Each farm needs a verified route and a comparison of earnings after travel, supplies, selling and resets.
+**Current beta guide** - Zul'Farrak boss loop. Version 1 will feature confirmed solo farms worth repeating after travel, supplies, selling and resets. High-yield open-world farms are planned for research after the dungeon release.
 
 ## How a farm works
 
@@ -14,43 +14,6 @@ GoldieDaCoPilot helps solo players plan and repeat gold farms in WoW Forever. Ch
 2. **Follow** — Use map guidance and encounter alerts while you control movement and combat.
 3. **Sell** — Review drops, protect upgrades and compare vendor payouts with optional auction pricing.
 4. **Repeat** — Track reset availability, split times and earnings in the ledger.
-
-## Planned dungeons and wings for v1
-
-- Alcaz Prison
-- Blackfathom Deeps
-- Blackmaw Hold
-- Blackrock Depths
-- City of Dalaran
-- Dire Maul East
-- Dire Maul North
-- Dire Maul West
-- Excavation Site: Wetlands
-- Gnomeregan
-- Krol'dok Stronghold
-- Lower Blackrock Spire
-- Maraudon
-- Ragefire Chasm
-- Razorfen Downs
-- Razorfen Kraul
-- Ruins of Lordaeron
-- Scarlet Monastery Armory
-- Scarlet Monastery Cathedral
-- Scarlet Monastery Graveyard
-- Scarlet Monastery Library
-- Scholomance
-- Shadowfang Keep
-- Shaper's Terrace
-- Stratholme
-- Sunken Temple
-- The Deadmines
-- The Drowned City
-- The Hall of Thanes
-- The Stockade
-- Uldaman
-- Upper Blackrock Spire
-- Wailing Caverns
-- Zul'Farrak
 
 The roadmap includes Dire Maul North tribute, Dire Maul East Lasher packs, Maraudon’s Princess loop and targeted Lower Blackrock Spire bosses. A profession or door requirement can change which approach pays best. Community comparisons are planned. No run data is uploaded by this build.
 

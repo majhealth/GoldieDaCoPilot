@@ -125,19 +125,19 @@
     {
       "version": "0.2.0-beta.56",
       "title": "Dire Maul North · Tribute",
-      "gate": "Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require full visual evidence, a playable release and a successful live repeat loop.",
+      "gate": "Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.",
       "state": "Planned"
     },
     {
       "version": "0.2.0-beta.57",
       "title": "Dire Maul East · Lashers",
-      "gate": "Show the garden approach, pack order, safe pull areas, elite avoidance, optional herbs and no-boss exit. Verify Nature immunity and applicable damage types. Do not assume Hurricane works or rule out all Druid methods. Require full visual evidence, a playable release and a successful live repeat loop.",
+      "gate": "Show the garden approach, pack order, safe pull areas, elite avoidance, optional herbs and no-boss exit. Verify Nature immunity and applicable damage types. Do not assume Hurricane works or rule out all Druid methods. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.",
       "state": "Planned"
     },
     {
       "version": "0.2.0-beta.58",
       "title": "Maraudon · Princess loop",
-      "gate": "Validate access with and without the Scepter, optional stops, exit and repeat time. Test class and spec suitability without assuming universal access. Schedule distinct validated variants independently. Require full visual evidence, a playable release and a successful live repeat loop.",
+      "gate": "Validate access with and without the Scepter, optional stops, exit and repeat time. Test class and spec suitability without assuming universal access. Schedule distinct validated variants independently. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.",
       "state": "Planned"
     },
     {
@@ -149,7 +149,7 @@
     {
       "version": "0.2.0-beta.60",
       "title": "LBRS · Targeted farming",
-      "gate": "Verify the profitable boss subset and skip markings. Compare the two-boss, proposed three-boss and Wyrmthalak-only approaches. Deliver the first validated route and separately schedule other qualified variants. Verify Heart of Wyrmthalak eligibility, buyer conditions, vendor-only fallback and receipts. Keep price per drop separate from gold per hour. Require full visual evidence, a playable release and a successful live repeat loop.",
+      "gate": "Verify the profitable boss subset and skip markings. Compare the two-boss, proposed three-boss and Wyrmthalak-only approaches. Deliver the first validated route and separately schedule other qualified variants. Verify Heart of Wyrmthalak eligibility, buyer conditions, vendor-only fallback and receipts. Keep price per drop separate from gold per hour. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.",
       "state": "Planned"
     },
     {
@@ -178,9 +178,15 @@
     },
     {
       "version": "1.0",
-      "title": "Full dungeon roster and public release",
+      "title": "Curated dungeon farms and public release",
       "state": "Planned",
-      "gate": "Hold publication until all 34 dungeon and wing entries are in the game, all qualifying farm guides pass and the full package is signed off."
+      "gate": "Review all dungeons. Ship only confirmed, worthwhile farms with tested guides and complete loop accounting."
+    },
+    {
+      "version": "1.1",
+      "title": "Open-world farm research",
+      "state": "Planned",
+      "gate": "Start after dungeon v1. Compare high-yield open-world loops and document evidence before adding guides."
     }
   ]
 }

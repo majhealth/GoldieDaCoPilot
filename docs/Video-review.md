@@ -2,7 +2,7 @@
 
 Every linked video needs its own inspection, including variants for the same method. Add new sources before review. A title, thumbnail, chapter list, guide description or isolated frame cannot complete a row.
 
-Watch each run from entry to finish. Log the player clock, cuts, speed changes, build, visible class/spec, landmarks, patrols, skips, mandatory and optional encounters, pickups and return. Advance frame by frame through jumps, tight turns and disputed moments. Mark anything absent or obscured. Separate measured time, visible receipts and creator claims. Match the evidence to the overview pins and live guide, then verify in game. Leave a method unavailable without full visual coverage. Keep inaccessible videos pending.
+Watch from entry through the final farm objective and loot. Exit footage is optional. Record the independently designed exit and verify it separately. Log the player clock, cuts, speed changes, build, visible class/spec, landmarks, patrols, skips, mandatory and optional encounters, pickups and any visible return. Advance frame by frame through jumps, tight turns and disputed moments. Mark anything absent or obscured. Separate measured time, visible receipts and creator claims. Match the evidence to the overview pins and live guide, then verify in game. Leave a method unavailable without full visual coverage. Keep inaccessible videos pending.
 
 ## Video queue
 - [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Pending visual review

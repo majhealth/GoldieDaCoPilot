@@ -11,7 +11,7 @@ Immediately record or update each request before starting the work. Split compou
 Keep the current phase moving through follow-ups. Answer questions and capture new work alongside existing commitments. Only an explicit pause, stop or replacement cancels that continuity. See [the continuity rule](../AGENTS.md#work-continuity).
 
 ## Visual evidence
-- [ ] **G001 · 0.2.0-beta.63** Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require full visual coverage per method before enabling the guide. Check timestamps, detours, landmarks, exits and repeatability. Creator descriptions alone are insufficient.
+- [ ] **G001 · 0.2.0-beta.63** Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require visual coverage from entry through the final objective and loot. Check detours, landmarks and repeatability. Exit footage is optional. Design and test the return separately and count its time. Creator descriptions alone are insufficient.
 
 ## Dungeon selection and gold maps
 
@@ -88,7 +88,13 @@ Keep the current phase moving through follow-ups. Answer questions and capture n
 
 ## Optional creator support
 - [x] **G057 · Baseline** Publish the [repository player home](Home.md), Tips section and direct GitHub Issues link. Keep reporting independent of funding.
-- [ ] **G112 · 1.0** Require the entire planned dungeon roster and verified coverage before v1 publication.
+- [ ] **G112 · 1.0** Review the entire dungeon roster. Release only worthwhile, confirmed solo gold farms. Require a tested guide for each qualifying method and log exclusions for missing evidence or poor returns.
+- [ ] **G114 · 0.2.0-beta.53** Filter Journal listings by playable method and documented value for the time, effort, costs and access required. Keep weak and unconfirmed farms in research only. Check mixed strategies and empty pages.
+- [ ] **G115 · 1.1** After the dungeon farms ship, research high net gold per hour open-world routes. Compare travel, competition, respawns and realized sales before recommending any.
+
+G114 screening, 2027-01-01. Hall of Thanes, Excavation Site: Wetlands and Upper Blackrock Spire have no confirmed solo earning loop in the reviewed material. Reopen on new solo evidence. No conclusion about impossibility.
+
+Retired the requirement to display every researched dungeon. G112 and G114 supersede it. G001 covers entry through the final farm objective. Test the exit independently.
 - [ ] **G058 · 0.2.0-beta.52** Initialize the native GitHub wiki and verify its home, Tips, bug form and guide links before making it the primary destination. No separate project website.
 - [ ] **G059 · 0.2.0-beta.62** Add Buy me a coffee to the external Tips section using a verified public PayPal link. Keep account details private and all features free.
 - [ ] **G060 · 0.2.0-beta.62** Configure and preview the [CurseForge donation option](https://support.curseforge.com/support/solutions/articles/9000199552) before launch.
@@ -144,6 +150,8 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 ## Playable farm coverage
 
 - [ ] **G091 · 0.2.0-beta.64** Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
+
+G092 through G095 may close with a linked reason for every excluded method. Never ship a weak route to meet a delivery target.
 
 - [ ] **G092 · 0.2.0-beta.56** Deliver a validated Dire Maul North Tribute guide with preserved guards, tribute collection, exit and reset.
 - [ ] **G093 · 0.2.0-beta.57** Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit.

@@ -30,7 +30,7 @@ def render(source, plan):
         versions[version].append((key, done, description))
     require(seen, 'Empty checklist')
     done_ids = {k for rows in versions.values() for k,status,_ in rows if status=='x'}
-    require(plan['phases'][-1]['version']=='1.0' and 'G112' in {k for k,_,_ in versions['1.0']}, 'Missing public v1 coverage gate')
+    require('1.0' in versions and 'G112' in {k for k,_,_ in versions['1.0']}, 'Missing public v1 coverage gate')
     roster=set()
     for line in (docs/'Dungeons.md').read_text(encoding='utf8').split('\n|---|---|---|---|---|\n',1)[1].split('\n\n',1)[0].splitlines():
         name,method=[v.strip() for v in line.split('|')[1:3]]
@@ -38,11 +38,10 @@ def render(source, plan):
     require(len(roster)>=34,'Incomplete dungeon roster')
     for file in ('README.md','docs/Home.md','release/Description.md'):
         entries=(docs.parent/file).read_text(encoding='utf8').splitlines()
-        require(all(entries.count('- '+name)==1 for name in roster), 'Check v1 roster in '+file)
-    if 'G112' in done_ids or plan['phases'][-1]['state']=='Released':
-        require('G091' in done_ids and all(p['state']=='Released' for p in plan['phases'][:-1]),'Public v1 requires all beta gates and farm coverage')
-        addon=(docs.parent/'SoloGoldAtlas/Main.lua').read_text(encoding='utf8')
-        require(all(('{"'+name.replace('Scarlet Monastery ','Scarlet Monastery","')+'"') in addon for name in roster), 'Missing in-game dungeon')
+        require('## Planned dungeons and wings for v1' not in entries and any('confirmed solo farms' in s for s in entries), 'Check curated scope in '+file)
+    launch=next(i for i,p in enumerate(plan['phases']) if p['version']=='1.0')
+    if 'G112' in done_ids or plan['phases'][launch]['state']=='Released':
+        require('G091' in done_ids and all(p['state']=='Released' for p in plan['phases'][:launch]),'Public v1 requires all beta gates and farm coverage')
     coverage = (docs/'Farm-coverage.md').read_text(encoding='utf8')
     review = (docs/'Video-review.md').read_text(encoding='utf8')
     method_rows = [line for line in coverage.split('## Method register')[-1].splitlines() if line.startswith('| ')][2:]
@@ -62,7 +61,7 @@ def render(source, plan):
                        ('G094','Lower Blackrock Spire / '),('G095','Maraudon / Princess loop')]:
         require(key in seen, 'Missing delivery commitment '+key)
         if key in done_ids:
-            require(any(name.startswith(prefix) and verified(row) for name,row in methods.items()), 'Missing playable release evidence for '+key)
+            require(any(name.startswith(prefix) for name in methods) and all(verified(row) or (row[0].startswith("Excluded ") and "](" in row[0]) for name,row in methods.items() if name.startswith(prefix)), 'Missing playable release evidence for '+key)
     if 'G091' in done_ids:
         require({'G092','G093','G094','G095','G096'} <= done_ids, 'Named delivery or discovery incomplete')
         for name,row in methods.items():
@@ -93,7 +92,9 @@ def render(source, plan):
             require(count == len(rows) and phase.get('evidence'), 'Missing sign-off for '+v)
         date = start + datetime.timedelta(days=plan['days']*(i+1)-1)
         if v=='1.0' and state!='Released':
-            date='After full coverage'
+            date='After dungeon review'
+        if v=='1.1' and state!='Released':
+            date='After dungeon v1'
         title = phase['title']
         out.append(f'| {v} | {date} | {title} | {state} | {count}/{len(rows)} |')
         details += [f'## {v} · {title}', '', phase['gate'], '']
