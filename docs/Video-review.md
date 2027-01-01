@@ -1,0 +1,81 @@
+# Visual evidence by farm
+
+Every linked video needs its own inspection, including variants for the same method. Add new sources before review. A title, thumbnail, chapter list, guide description or isolated frame cannot complete a row.
+
+Watch each run from entry to finish. Log the player clock, cuts, speed changes, build, visible class/spec, landmarks, patrols, skips, mandatory and optional encounters, pickups and return. Advance frame by frame through jumps, tight turns and disputed moments. Mark anything absent or obscured. Separate measured time, visible receipts and creator claims. Match the evidence to the overview pins and live guide, then verify in game. Leave a method unavailable without full visual coverage. Keep inaccessible videos pending.
+
+## Video queue
+
+- [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Pending visual review
+- [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Pending visual review
+- [ ] [Zul'Farrak / Feral Druid](https://www.youtube.com/watch?v=ABQKm9HmS3s) · Pending visual review
+- [ ] [Zul'Farrak / Shadow Priest](https://www.youtube.com/watch?v=rYm7zI8tEMs) · Pending visual review
+- [ ] [Zul'Farrak / Rogue](https://www.youtube.com/watch?v=l7UG-ZnkFI0) · Pending visual review
+- [ ] [Zul'Farrak / Beast Mastery and Survival](https://www.youtube.com/watch?v=FU7sllpbLgQ) · Pending visual review
+- [ ] [Zul'Farrak / Beast Mastery and Survival](https://www.youtube.com/watch?v=WA2TT9d4Yt8) · Pending visual review
+- [ ] [Zul'Farrak / Retribution](https://www.youtube.com/watch?v=mmtnEH0kiac) · Pending visual review
+- [ ] [Zul'Farrak / Combat and Subtlety](https://www.youtube.com/watch?v=b3uKi5Pc_i4) · Pending visual review
+- [ ] [Zul'Farrak / Enhancement](https://www.youtube.com/watch?v=zQUZ6Ckw3Wc) · Pending visual review
+- [ ] [Zul'Farrak / Affliction](https://www.youtube.com/watch?v=F6W_lkjLMyw) · Pending visual review
+- [ ] [Zul'Farrak / Balance reference](https://www.youtube.com/watch?v=oU_XcqlYT1o) · Partial, see timestamp notes
+- [ ] [Zul'Farrak / Ramp skip](https://www.youtube.com/watch?v=6y6impGHBYo) · Pending visual review
+- [ ] [Dire Maul East](https://www.youtube.com/watch?v=Kt9bLgK7MPA) · Pending visual review
+- [ ] [Dire Maul North](https://www.youtube.com/watch?v=sletPgcaZv0) · Pending visual review
+- [ ] [Maraudon](https://www.youtube.com/watch?v=AWeJLbwq6KA) · Pending visual review
+- [ ] [Lower Blackrock Spire](https://www.youtube.com/watch?v=W1KJl9I-kFE) · Pending visual review
+- [ ] [Dire Maul North / Tribute](https://www.youtube.com/watch?v=yU4u788jDMg) · Pending visual review
+- [ ] [Maraudon / Princess loop](https://www.youtube.com/watch?v=2MgbkS3BX70) · Pending visual review
+- [ ] [Lower Blackrock Spire / Two bosses](https://www.youtube.com/watch?v=EEcmo3spbMA) · Pending visual review
+- [ ] [Sunken Temple / Area pulls](https://www.youtube.com/watch?v=62lpMrcXJB8) · Pending visual review
+- [ ] [Ruins of Lordaeron / Blueprint](https://www.youtube.com/watch?v=-bWd4oIH7FM) · Pending visual review
+- [ ] [Gnomeregan / Pummeler](https://www.youtube.com/watch?v=EZkiHrm2F2s) · Pending visual review
+- [ ] [Lower Blackrock Spire / Wyrmthalak](https://www.youtube.com/watch?v=mIpG0Vy2Go8) · Pending visual review
+
+- [ ] [Dire Maul North / Balance Tribute](https://www.youtube.com/watch?v=8lZNAKZF9CI) · Pending visual review
+
+## Method sign-off
+
+Check only after linking reviewed evidence, recording gaps and independently validating the guide. Multiple methods in one dungeon require separate checks.
+
+- [ ] Zul'Farrak / Boss loop
+- [ ] Dire Maul East / Lasher packs
+- [ ] Dire Maul North / Tribute
+- [ ] Maraudon / Princess loop
+- [ ] Lower Blackrock Spire / Two bosses
+- [ ] Blackrock Depths / Boss circuit
+- [ ] Dire Maul East / Caster route
+- [ ] Zul'Farrak / Graveyard
+- [ ] Sunken Temple / Area pulls
+- [ ] Alcaz Prison / Short clear
+- [ ] Blackmaw Hold / Pouch farm
+- [ ] The Drowned City / Pickpocket
+- [ ] Stratholme / Street packs
+- [ ] Scarlet Monastery / Armory
+- [ ] Scarlet Monastery / Cathedral
+- [ ] Ruins of Lordaeron / Blueprint
+- [ ] Wailing Caverns / Low-level clear
+- [ ] Gnomeregan / Pummeler
+- [ ] Krol'dok Stronghold / Mage pulls
+- [ ] Scholomance / Locked chests
+- [ ] Shaper's Terrace / Crystal exchange
+- [ ] Shadowfang Keep / Cloth
+- [ ] Blackfathom Deeps / Pearls
+- [ ] Razorfen Kraul / Cloth
+- [ ] Uldaman / Cloth and stone
+- [ ] Ragefire Chasm / Entry packs
+- [ ] The Deadmines / Pirate packs
+- [ ] The Stockade / Cell blocks
+- [ ] Scarlet Monastery / Graveyard
+- [ ] Scarlet Monastery / Library
+- [ ] Razorfen Downs / Undead packs
+- [ ] Dire Maul West / Entrance packs
+- [ ] The Hall of Thanes / Solo research
+- [ ] Excavation Site: Wetlands / Solo research
+- [ ] City of Dalaran / Solo research
+- [ ] Upper Blackrock Spire / Solo research
+
+## Timestamp notes
+
+### Zul'Farrak / Balance reference · partial inspection
+
+Chrome player inspection. At 3:02 the mount faces a barred arch between jars. At 3:22 consecutive frames show the rider among fallen carved slabs. By 3:24 the rider turns on the taller plain block toward the gap. Through 3:26 the mount rises between carved masonry on the left and rock on the right. Exact dismount, landing and full loop remain open. Do not derive coordinates from camera perspective alone.
