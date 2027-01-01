@@ -128,5 +128,17 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [ ] Verify export checkbox off stops new summaries and hides comparison columns without gaps. Preserve personal history, never backfill and explain existing copies. Verify dedicated file after reload or logout and selectable upload link.
 - [ ] Validate route, version, class, spec, duration, net copper and per-loop deduplication key only. Preview in browser before submission. Enforce independent hosted validation, rate limits and duplicate rejection. Bundle dated aggregates. No companion app or raw uploads to home infrastructure.
 
+## Product boundaries and repeatability
+
+- [ ] Audit each release for character, account, profession, realm, UI scale and class assumptions. Detect capabilities on login and reload, refresh on bag, profession, spec and zone changes, and expose meaningful overrides. Class reports must not change player settings or gate access.
+- [ ] Keep farm selection separate from the research directory. Preserve search, sort, scroll and route on return. Make missing prerequisites actionable and let the player resume a prior run without resetting it.
+- [ ] Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
+- [ ] Verify that the same numbered route appears on the dungeon card detail, preview and live guide. Confirm the planned objective list excludes skipped bosses even though their pins remain inspectable. Test optional detours without changing the baseline path.
+- [ ] Verify no residual attack buttons, targeting, protected combat bindings, old slash commands, migration helpers or external addon modifications on fresh install and upgrade. Keep manual gameplay and general mechanic warnings.
+- [ ] Check the outside shopping reminder, minimap access, commands and vendor policy on a character without healing or mana abilities. Respect manual item goals. Confirm the first-use experience with an independent Rogue tester.
+- [ ] Verify reset availability during repeated batches, the next refresh, vendor trip and return. Compare actual elapsed time with the sum of recorded stages and off-route time. Keep the five local indicators advisory.
+- [ ] Keep community participation optional and distinct from bug reporting and tipping. Reconcile the proposed manual upload with the no-dedicated-site decision before enabling any collection. Never direct raw player saves to GitHub Issues or a home server.
+- [ ] Maintain an evidence record for every new request. Update the relevant checklist before implementing it. Separate superseded requests, simulated checks, live observations and independently reproduced outcomes.
+
 ## Retired
 Combat automation, targeting, rotation controls and editor, automated consumables, personalized talent or ability coaching, suppression of other addons, mandatory GoldFlux, pyramid routing and old branding are out of scope. Preserve existing save data. Encounter warnings and comparative route research remain active.
