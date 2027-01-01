@@ -10,6 +10,12 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
+def check_film(method, evidence, reviewed, linked):
+    # One film can cover multiple routes only with a separate review for each.
+    ids = set(re.findall(r'youtube.com/watch[?]v=([A-Za-z0-9_-]{11})',evidence))
+    require(ids and ids <= linked and ids <= reviewed.get(method,set()),
+            'Missing completed video review for '+method)
+
 def efficient_methods(comparisons, methods):
     """Compare pooled realized income over the whole cycle within each access group."""
     winners = set()
@@ -92,10 +98,23 @@ def render(source, plan):
         return set(re.findall(r'youtube.com/watch[?]v=([A-Za-z0-9_-]{11})',text))
     require(video_ids(footage)==video_ids(review.split('## Method sign-off')[0]),'Video queue and footage index differ')
     require(names and sorted(names)==sorted(methods), 'Method register and visual queue differ')
+    linked={r.split('|')[1].strip():video_ids(r) for r in footage.splitlines() if r.startswith('| ') and video_ids(r)}
+    require(set(linked)==set(methods),'Method missing footage leads')
+    reviewed={}
+    for line in review.split('## Method sign-off')[0].splitlines():
+        if not line.startswith('- [x] '):
+            continue
+        method,sep,notes=line.partition(' · Verified method = ')
+        name=notes.split(' · ')[0]
+        require(sep and name in methods and video_ids(method) <= linked[name] and
+                len(video_ids(method))==1 and ' · ' in notes and re.search(r'\d+:\d+',notes),
+                'Completed video needs a matching method and timed notes')
+        reviewed.setdefault(name,set()).update(video_ids(method))
     comparisons=json.loads((docs/'route-comparisons.json').read_text(encoding='utf8'))
     winners=efficient_methods(comparisons,methods)
     for name,row in methods.items():
         if row[0].startswith('Qualified'):
+            check_film(name,row[0],reviewed,linked[name])
             require(name in winners, 'Missing winning complete-loop comparison for '+name)
     def verified(row):
         return row[0].startswith('Qualified') and all('](' in x for x in row)
@@ -190,6 +209,15 @@ def render(source, plan):
 
 def regression(source):
     a,b="Test / Normal","Test / Detour"
+    video='12345678901'
+    evidence='Qualified [review](https://www.youtube.com/watch?v='+video+')'
+    check_film(a,evidence,{a:{video}},{video})
+    for reviewed,linked in [({}, {video}),({b:{video}}, {video}),({a:{video}},set())]:
+        try:
+            check_film(a,evidence,reviewed,linked)
+        except ValueError:
+            continue
+        raise AssertionError('Unreviewed or unrelated footage accepted')
     def sample(name,copper,cost,seconds):
         return dict(method=name,complete=True,evidence="https://example.org/test",
                     receivedCopper=copper,costCopper=cost,totalSeconds=seconds)

@@ -1055,6 +1055,7 @@ assert(nav.txt:find("Fwd 2.0"))
 wall.crossing=true guide(point(910,1640))
 gateOrRetry()
 assert(not wall.crossing and not candidate and db.jump.x==912 and db.jumpApproach)
+assert(wall.phase=="climb" and panel.wallText:find("Return to the carved slab"))
 wall.track={950,1662} recordApproach(point(910,1662)) assert(not wall.track)
 pos=actual
 -- No calls to gate, capture, confirm or Landed throughout these flights.

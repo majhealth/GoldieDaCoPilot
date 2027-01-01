@@ -2546,6 +2546,8 @@ local function gateOrRetry()
   local gate=wall.gate
   resetWall() wall.gate=gate wall.passed=true
   wallHint("climb")
+  panel.wallText="Return to the carved slab.\nClimb back onto the high block.\nLine up with the gap before retrying."
+  note:SetText(panel.wallText)
   return
  end
  local p=pos()

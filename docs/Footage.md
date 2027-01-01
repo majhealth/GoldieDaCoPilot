@@ -19,8 +19,8 @@ Each row links a farm to the available dungeon footage. A lead may show a group,
 | Blackmaw Hold / Pouch farm | [1](https://www.youtube.com/watch?v=Ki6pBr_wSgI) |
 | The Drowned City / Pickpocket | [1](https://www.youtube.com/watch?v=lSes3OByxV0) |
 | Stratholme / Street packs | [1](https://www.youtube.com/watch?v=h_f6cwrgR_4) · [2](https://www.youtube.com/watch?v=7tdcsbFJgM0) |
-| Scarlet Monastery / Armory | [1](https://www.youtube.com/watch?v=az9EPB0A42k) |
-| Scarlet Monastery / Cathedral | [1](https://www.youtube.com/watch?v=az9EPB0A42k) |
+| Scarlet Monastery / Armory | [1](https://www.youtube.com/watch?v=az9EPB0A42k) · [2](https://www.youtube.com/watch?v=tHe9fX4SBOc) |
+| Scarlet Monastery / Cathedral | [1](https://www.youtube.com/watch?v=az9EPB0A42k) · [2](https://www.youtube.com/watch?v=Up-fr-hE0Ec) |
 | Ruins of Lordaeron / Blueprint | [1](https://www.youtube.com/watch?v=-bWd4oIH7FM) · [2](https://www.youtube.com/watch?v=8t4PYID9_lw) |
 | Wailing Caverns / Low-level clear | [1](https://www.youtube.com/watch?v=eXjqGJMR4c4) |
 | Gnomeregan / Pummeler | [1](https://www.youtube.com/watch?v=EZkiHrm2F2s) · [2](https://www.youtube.com/watch?v=7DoSEzJKX2o) |
@@ -34,7 +34,7 @@ Each row links a farm to the available dungeon footage. A lead may show a group,
 | Ragefire Chasm / Entry packs | [1](https://www.youtube.com/watch?v=m0f9eaVkFJg) · [2](https://www.youtube.com/watch?v=Y9yIajnOEIk) |
 | The Deadmines / Pirate packs | [1](https://www.youtube.com/watch?v=AWz7iVx2buI) |
 | The Stockade / Cell blocks | [1](https://www.youtube.com/watch?v=XRxkODvbllU) |
-| Scarlet Monastery / Graveyard | [1](https://www.youtube.com/watch?v=MfatH1B94hk) |
+| Scarlet Monastery / Graveyard | [1](https://www.youtube.com/watch?v=MfatH1B94hk) · [2](https://www.youtube.com/watch?v=epuLBH8xlxE) |
 | Scarlet Monastery / Library | [1](https://www.youtube.com/watch?v=FSxIirqNfs4) |
 | Razorfen Downs / Undead packs | [1](https://www.youtube.com/watch?v=pivwEm_3J8M) |
 | Dire Maul West / Entrance packs | [1](https://www.youtube.com/watch?v=ED2mMJojKr8) |

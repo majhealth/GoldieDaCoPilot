@@ -42,6 +42,8 @@ G010 live isolation. Capture current per-character enable states, disable other 
 
 G010 regression. Run the UI suite twice, with and without companion mocks during encounters and zone transitions. Keep a separate real clean-client gate. Check the installation, player guide, safety notes, ledger and distribution drafts against actual optional price providers. Remove retired tracking, history and bag protection claims.
 
+G007 and G009 jump recovery. A missed jump returns to the carved slab in the [skip footage](https://www.youtube.com/watch?v=6y6impGHBYo&t=186s). Retry now names the slab and high block. Simulation preserves the saved approach. Live landing remains open.
+
 G007 exit landmarks. Use the filmed huts and arches on the pool return. Test the first cue, the turn near the rocks and the transition to the recorded ravine at both zooms. Leave the full terrain check open.
 
 G007 live guidance. Verify the pool exit against full-run footage and terrain before enabling precise steering. Keep confidence notes in development records. Show actionable landmarks in the player UI without estimate or assumption labels.
@@ -109,7 +111,7 @@ G108 developer check. Synthetic accepted counts override both unknown and blocke
 
 G104 live check. After reload the Journal showed one nine-stage ZF boss loop with the pyramid skipped. Balance, Protection Paladin, Retribution, Enhancement and Affliction showed green checks. The remaining 22 specs showed question marks. The active guide stayed on Antu’sul.
 
-G113 catalog. [Footage by farm](Footage.md) links all 51 candidate methods and questions across 34 dungeons and wings to 65 videos. This includes group and quest references for layout only. Maintain the split between a visual lead, a verified solo clear and a complete efficient farm. Do not use another method’s completion, route or sell rules.
+G113 catalog. [Footage by farm](Footage.md) links all 51 candidate methods and questions across 34 dungeons and wings to 68 videos. This includes group and quest references for layout only. Maintain the split between a visual lead, a verified solo clear and a complete efficient farm. Do not use another method’s completion, route or sell rules.
 
 G109 release check. The build now rejects qualified methods without a winning complete-loop comparison. Synthetic tests reject missing exits, unprofitable detours and tied challengers. No real comparison accepted yet. LBRS alternatives are research-only.
 
