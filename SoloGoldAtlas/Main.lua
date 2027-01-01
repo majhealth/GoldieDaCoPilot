@@ -1282,12 +1282,23 @@ do
   local quotes=d.quotes[variant]
   local function add(source,fn,...)
    if not fn then return end
-   local ok,v=pcall(fn,...)
+   local ok,v,scan=pcall(fn,...)
    if not ok or (issecretvalue and issecretvalue(v)) or type(v)~="number" or v<=0 or v~=v or v==math.huge then return end
    if v>100000000000 then stale=true return end
    if not quotes then quotes={} d.quotes[variant]=quotes end
    local last=quotes[source]
-   if not last or last.value~=v then
+   -- Only AuctionPrice exposes the scan epoch. Baseline returns a sample count.
+   -- AddonPrice's source tag is discarded by AuctionPrice on provider fallback.
+   if source=="naowh" and issecretvalue and issecretvalue(scan) then stale=true return end
+   if source=="naowh" and scan~=nil then
+    local server=GetServerTime and GetServerTime() or now
+    if type(scan)~="number" or scan~=scan or
+       scan<=0 or scan>server or server-scan>86400 then
+     stale=true
+     return
+    end
+    quotes[source]={value=v,since=now-(server-scan)}
+   elseif not last or last.value~=v then
     quotes[source]={value=v,since=now}
    elseif not last.since or now<last.since or now-last.since>=7*86400 then
     stale=true
@@ -1321,11 +1332,19 @@ do
   if low and not stale then return low*.95/10000,true end
   return 2.85,false
  end
- function ZFV.finishFelwood(seconds,units)
-  if seconds<600 or units<0 then return end
+ function ZFV.finishFelwood(seconds,units,receipt)
   local d=data()
+  if receipt and seconds>0 then
+   receipt.seconds,receipt.units=seconds,units
+   d.waterHistory=d.waterHistory or {}
+   table.insert(d.waterHistory,1,receipt)
+   while #d.waterHistory>20 do table.remove(d.waterHistory) end
+  end
+  if seconds<600 or units<0 or (receipt and receipt.partial) then return end
   local s=d.waterSample or {seconds=0,units=0}
-  s.seconds=s.seconds+seconds s.units=s.units+units d.waterSample=s
+  s.seconds=s.seconds+seconds s.units=s.units+units
+  if receipt then s.otherCopper=(s.otherCopper or 0)+receipt.cash+receipt.vendor end
+  d.waterSample=s
  end
  local function compare(id,link,price,quickCount,details)
   local low,high,stale=market(id,link)
@@ -2889,23 +2908,44 @@ do
   if pcall(function() C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(1448,t[1]/100,t[2]/100)) end) then ownedPin=t end
  end
  local session,quote,quotedAt
+ local function activeSeconds()
+  local now=time()
+  local away=UnitIsAFK and UnitIsAFK("player")
+  if away then
+   session.idleSince=session.idleSince or now
+  elseif session.idleSince then
+   session.idle=(session.idle or 0)+math.max(0,now-session.idleSince)
+   session.idleSince=nil
+  end
+  return math.max(0,(session.idleSince or now)-at-(session.idle or 0))
+ end
  local function earnings(seconds,units)
   if not quotedAt or time()-quotedAt>=60 then
    local price,live=ZFV.waterPrice()
    quote={price=price,live=live} quotedAt=time()
   end
   local cash=GetMoney()-session.wallet
-  local loot=math.max(0,units)*quote.price
+  local vendor=0
   local missing=false
   for id,n in pairs(session.items) do
    local price=select(11,C_Item.GetItemInfo(id))
    if price then
-    loot=loot+math.min(n,C_Item.GetItemCount(id,false) or 0)*price/10000
+    vendor=vendor+math.min(n,C_Item.GetItemCount(id,false) or 0)*price
    else missing=true end
   end
+  local loot=math.max(0,units)*quote.price+vendor/10000
   local rate=seconds>=60 and string.format("%.1f GPH",(cash/10000+loot)*3600/seconds) or "GPH after 1 min"
   card.earn:SetText(string.format("Wallet %+.2fg    Loot %.2fg%s",cash/10000,loot,missing and " +" or ""))
   card.help:SetText(rate.."   /   "..(quote.live and "AH" or "Model").." Essence + vendor"..(missing and " (partial)" or ""))
+  return cash,vendor,missing
+ end
+ local function finish()
+  if not at or not session or not db or db.plannedFarm~="felwood" then return end
+  local seconds,units=activeSeconds(),count()-base
+  local cash,vendor,partial=earnings(seconds,units)
+  ZFV.finishFelwood(seconds,units,{ended=time(),elapsed=time()-at,cash=cash,vendor=vendor,partial=partial,
+   items=session.items,price=quote.price,auction=quote.live})
+  at,base,session,arrived,index=nil,nil,nil,nil,nil
  end
  local function horror(u)
   local id=UnitGUID and UnitGUID(u)
@@ -2968,8 +3008,11 @@ do
   card.destination:SetText(string.format("%s   /   %.1f, %.1f",t[3],t[1],t[2]))
   card.direction:SetText(label)
   card.detail:SetText(detail)
-  local seconds=at and math.max(0,time()-at) or 0
-  if arrived then earnings(seconds,count()-base) end
+  local seconds=at and activeSeconds() or 0
+  if arrived then
+   earnings(seconds,count()-base)
+   if session.idleSince then card.help:SetText("AFK   /   Farm timer paused") end
+  end
   card.total:SetText(arrived and string.format("Essence of Water   %+d in bags     %d:%02d",count()-base,math.floor(seconds/60),seconds%60) or "Irontree Woods   /   No profession required")
  end
  local function pin()
@@ -2993,7 +3036,7 @@ do
   local zf=id=="zf"
   if db.plannedFarm~=id then
    ownedPin=nil manual=nil
-   if db.plannedFarm=="felwood" and at and base then ZFV.finishFelwood(time()-at,count()-base) end
+   finish()
    at=nil arrived=nil base=nil index=nil
   end
   db.plannedFarm=id
@@ -3025,8 +3068,12 @@ do
    card.earn=text(181,"GameFontNormal")
    card.help=text(206,"GameFontHighlightSmall")
    card:RegisterEvent("CHAT_MSG_LOOT")
+   card:RegisterEvent("PLAYER_LOGOUT")
+   card:RegisterEvent("PLAYER_FLAGS_CHANGED")
    card:SetScript("OnEvent",function(_,event,msg)
+    if event=="PLAYER_LOGOUT" then finish() return end
     if not arrived or not db or db.plannedFarm~="felwood" then return end
+    if event=="PLAYER_FLAGS_CHANGED" then if msg=="player" then activeSeconds() end return end
     local x,y,zone=pos()
     if zone~=1448 or not x or x<47 or x>52 or y<21 or y>29 or (IsInInstance and IsInInstance()) then return end
     local id,n=ZFV.personalDrop(msg)
@@ -3047,7 +3094,7 @@ do
    card.nextSpot=button(237,93,"Next spot",function() step(1) end)
    Theme.symbol(card,"minimize",-36,9,"Minimize",Theme.fold(card,"Farm travel",function() end))
    Theme.symbol(card,"close",-8,9,"End planned farm",function()
-    if db.plannedFarm=="felwood" and at and base then ZFV.finishFelwood(time()-at,count()-base) end
+    finish()
     manual=nil ownedPin=nil db.plannedFarm=nil db.felwoodActive=nil card:Hide() at=nil arrived=nil base=nil index=nil
    end)
    local elapsed=0
@@ -5408,7 +5455,7 @@ do
      lo,hi=60*.16*price,100*.16*price
      local s=d.waterSample
      if s and s.seconds>=600 then
-      local g=s.units*price*3600/s.seconds
+      local g=(s.units*price+(s.otherCopper or 0)/10000)*3600/s.seconds
       return g,g,"Your loot",g
      end
     else

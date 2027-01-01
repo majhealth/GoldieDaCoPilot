@@ -349,6 +349,39 @@ end
 zone=1448
 w.scripts.OnUpdate(w,1)
 assert(w.destination.text:find("Southeast") and w.direction.text:find("Head N"),w.destination.text)
+do
+ C_Map.GetPlayerMapPosition=function()return {GetXY=function()return .508,.270 end}end
+ w.scripts.OnUpdate(w,1)
+ local clock,get,info,money=time,C_Item.GetItemCount,C_Item.GetItemInfo,GetMoney
+ local now=time()
+ local original,away=UnitIsAFK,true
+ UnitIsAFK=function()return away end
+ time=function() return now+600 end
+ w.scripts.OnEvent(w,"PLAYER_FLAGS_CHANGED","player")
+ time=function() return now+1500 end
+ w.scripts.OnUpdate(w,1)
+ assert(w.total.text:find("10:00") and w.help.text:find("AFK"))
+ away=false
+ w.scripts.OnEvent(w,"PLAYER_FLAGS_CHANGED","player")
+ time=function() return now+1515 end
+ UnitIsAFK=original
+ GetMoney=function() return 5123 end
+ C_Item.GetItemCount=function(id)return id==7080 and 2 or 10 end
+ C_Item.GetItemInfo=function()return "Water",nil,nil,nil,nil,nil,nil,nil,nil,nil,132 end
+ local log=SoloGoldAtlasLog
+ local prev,sample=log.waterHistory,log.waterSample
+ log.waterHistory,log.waterSample=nil,nil
+ w.scripts.OnEvent(w,"CHAT_MSG_LOOT","You receive loot: |Hitem:4791|h[Water]|hx4.")
+ w.scripts.OnEvent(w,"PLAYER_LOGOUT")
+ w.scripts.OnEvent(w,"PLAYER_LOGOUT")
+ assert(#log.waterHistory==1)
+ local r=log.waterHistory[1]
+ assert(r.elapsed==1515 and r.seconds==615)
+ assert(r.items[4791]==4 and r.vendor==528 and r.cash==5000 and r.units==2)
+ assert(log.waterSample.otherCopper==5528 and log.waterSample.units==2)
+ log.waterHistory,log.waterSample=prev,sample
+ time,C_Item.GetItemCount,C_Item.GetItemInfo,GetMoney=clock,get,info,money
+end
 C_Map=nil
 click(GoldieFelwood,"close")
 cmd("menu") click(rail,"Farm Journal")
@@ -359,6 +392,11 @@ _testAtlas.reports[id]={version=1,loops=30,batches=5,seconds=3600,net=400000,aso
 journal.refresh() assert(cards[2].row.avg==40 and cards[2].row.source=="Community")
 _testAtlas.finishFelwood(600,2)
 journal.refresh() assert(cards[2].row.source=="Your loot" and math.abs(cards[2].row.avg-34.2)<.001)
+_testAtlas.finishFelwood(600,0,{cash=-2000,vendor=12000})
+journal.refresh() assert(math.abs(cards[2].row.avg-20.1)<.001)
+for i=1,25 do _testAtlas.finishFelwood(700,3,{partial=true,ended=i}) end
+assert(#d.waterHistory==20 and d.waterHistory[1].ended==25 and d.waterSample.units==2)
+d.waterHistory=nil
 d.waterSample=nil d.shareRuns=old _testAtlas.reports[id]=nil journal.refresh()
 if cls=="DRUID" then
  local entries=_testAtlas.browserEntries("0.2.0-beta.46")

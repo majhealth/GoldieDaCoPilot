@@ -199,7 +199,27 @@ assert(gold==280 and not items[10] and not items[11] and items[12] and items[3])
 handler(nil,"MERCHANT_CLOSED")
 put(11,159,1,15,0,3) items[11].g="mat11" receipt(159,3)
 put(10,160,2,4,2) items[10].g="boe10" receipt(160)
-NaowhForever={AuctionPrice=function(id)return id==159 and 12 or 900 end,Market={Decisions={Baseline=function(id)return id==159 and 15 or 800 end}}}
+NaowhForever={AuctionPrice=function(id)return id==159 and 12 or 900 end,Market={Decisions={Baseline=function(id)return id==159 and 15 or 800,14 end}}}
+do
+ local oldServer,oldPrice=GetServerTime,NaowhForever.AuctionPrice
+ local now,stamp=1700000000
+ GetServerTime=function()return now end
+ NaowhForever.AuctionPrice=function(id)return oldPrice(id),stamp end
+ for _,bad in ipairs({now-86401,now+1,0,-1,0/0,math.huge,false,"invalid"}) do
+  stamp=bad
+  assert(ZFV.category(159,0,11)=="check" and ZFV.category(160,0,10)=="check",tostring(stamp))
+  local _,quoted=ZFV.waterPrice() assert(not quoted)
+ end
+ stamp=now-86401
+ handler(nil,"MERCHANT_SHOW") delayed()
+ assert(gold==280 and items[11] and items[10])
+ handler(nil,"MERCHANT_CLOSED")
+ stamp=now-86400
+ assert(ZFV.category(159,0,11)=="vendor" and ZFV.category(160,0,10)=="AH")
+ stamp=now
+ local _,quoted=ZFV.waterPrice() assert(quoted)
+ GetServerTime,NaowhForever.AuctionPrice=oldServer,oldPrice
+end
 assert(ZFV.category(159,0,11)=="vendor" and ZFV.category(160,0,10)=="AH")
 handler(nil,"MERCHANT_SHOW") delayed()
 assert(gold==370 and not items[11] and items[10])

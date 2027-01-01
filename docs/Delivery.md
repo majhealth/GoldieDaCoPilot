@@ -14,7 +14,13 @@ G034 / G115 live acceptance. Check all four menus, multi-selection, search, boun
 
 G066 regression. Simulated death on the last confirmation sample discarded the jump. Resurrection on the ledge did not teach a crossing. A fresh retry saved all three points.
 
-G118 / G082. Test five-batch eligibility, a zero-net average and expiry at 90 days. Reject competing qualifying versions of the same method before publishing a snapshot with duplicate keys. Preserve previous class evidence on rejection.
+G118 / G082. Offline release tests passed for five-batch eligibility, a zero-net average and expiry at 90 days. Reject competing qualifying versions of the same method before publishing a snapshot with duplicate keys. Preserve previous class evidence on rejection.
+
+G034 / G115 evidence. Live shoreline progression and the West bank earnings display passed. A saved sample and later chat receipts distinguished new drops from pre-existing stock. Automated checks passed a 15-minute AFK interval, a repeated logout, wallet and vendor totals, partial price exclusion, receipt retention and the Journal average. The new build is installed. Verify the new itemized record in the next live saved session. Realized sales remain unverified.
+
+G054 / G115. Honor provider scan timestamps before using an AH price. A first observation can already be old. Check stale, future and undated quotes in vendor review and Felwood pricing.
+
+G115 / G034 sample accounting. Compare pre-farm inventory, post-farm inventory and live receipts. Separate new drops from owned items, vendor floor from after-fee AH potential and elapsed time from active time. Save itemized sessions on logout, reload, close and farm changes without double counting. Include other drops and wallet changes in personal value, preserving earlier Essence-only records. Check AFK time and verify the first live save after installation. Continue release checks in parallel.
 
 G115 / G034 recovery. On a live corpse run the guide still suggested pulling. Hold the bank and earnings clock through death, suppress pull directions and resume after resurrection. Prevent starting a farm while passing through as a ghost.
 
