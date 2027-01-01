@@ -107,6 +107,8 @@ G079 simulation. Of five historical records, only the intact matching receipt wa
 
 G092 / G093. Replay both North door strategies through the chest and return, and both East garden variants through last loot. Keep drafts hidden until visual, access, map and value checks pass. Verify the [North guard mechanics](https://www.icy-veins.com/wow-forever/dire-maul-north-guide/) and [East drop](https://conquestcapped.com/guides/wow-forever/dire-maul-east-farm/) in complete footage. The East overview cuts between pulls. Verify the garden exit separately.
 
+G094 / G095. Replay [Lower Spire](https://conquestcapped.com/guides/wow-forever/druid-gold-farm/) from the right descent past Smolderweb with and without Zigris. Separate buyer eligibility from solo returns. Replay the [Maraudon](https://conquestcapped.com/guides/wow-forever/maraudon-solo-farm/) portal and bridges, splitting Princess loot from the Rotgrip and Gizlock extension. Written landmarks only. Verify intervening terrain, skips, herbs, exits and net value on the matching method.
+
 G092 / G093 release regression. The former check could accept one variant for an entire wing. The release validator now requires both route assignments and both playable evidence records before sign-off.
 
 G108 developer check. Synthetic accepted counts override both unknown and blocked for the exact method, version, class and spec. Removal restores prior evidence. Invalid counts are ignored. No production counts or community uploader yet.

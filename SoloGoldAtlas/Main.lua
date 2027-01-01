@@ -384,7 +384,7 @@ do
     {"Zul'Farrak","Boss loop","Guide","Follow the nine stages and skip the pyramid event.","Stealth bypasses packs. Otherwise clear blockers.","Use Farm Journal for the guide and class reports."},
     {"Dire Maul East","Lasher packs","Reported","Gather Whip Lashers in the garden. Avoid elite packs.","Frost Mage or Protection Paladin. Optional herbs.","Nature immunity rules out a Hurricane-based farm."},
     {"Dire Maul North","Tribute","Reported","Bypass guards, spare Cho'Rush and kill King Gordok.","Hunter • Collect tribute from Mizzle. Budget for doors.","Hunter guides 55–90 g/h. One claims 90–100."},
-    {"Maraudon","Princess loop","Reported","Use the Scepter shortcut. Loot Princess and Gizlock.","Affliction Warlock or Protection Warrior reports.","Add Rotgrip or Landslide if the extra time pays."},
+    {"Maraudon","Princess loop","Reported","Use the Scepter shortcut. Loot Princess Theradras.","Affliction Warlock or Protection Warrior reports.","Compare the longer herb and boss circuit."},
     {"Lower Blackrock Spire","Two bosses","Reported","Bear footage shows Zigris and Wyrmthalak.","Compare complete loops before choosing the fastest path.","Wyrmthalak trinket binds on pickup. No AH sale."},
     {"Blackrock Depths","Boss circuit","Reported","Skip low-value packs and sell bound boss gear.","Feral Druid • Bear route. Check door access first.","Extra elemental kills may slow the loop."},
     {"Dire Maul East","Caster route","Reported","Target bosses and satyrs for gear and Felcloth.","Shadow Priest • Separate from the garden farm.","Price shards, essences and books separately."},
@@ -516,12 +516,12 @@ do
  -- Ordered landmark drafts stay separate from registered map profiles.
  -- The same event sequence can be replayed for a video or a recorded run.
  do
-  local function draft(wing,name,steps)
-   local method=assert(ZFV.methods[key("Dire Maul "..wing,name)])
+  local function draft(place,name,steps)
+   local method=assert(ZFV.methods[key(place,name)])
    method.stages=steps
   end
   for _,bypass in ipairs({true,false}) do
-   draft("North",bypass and "Tribute with inner-door bypass" or "Mol'dar key and reduced tribute",{
+   draft("Dire Maul North",bypass and "Tribute with inner-door bypass" or "Mol'dar key and reduced tribute",{
     {"entry","North entrance","Bring a Crescent Key for access and a Gordok Ogre Suit for the captain. Avoid unnecessary guard pulls."},
     bypass and {"skip","Outer court","Leave Mol'dar alone. Check your lockpicking, Truesilver Skeleton Key or Large Seaforium Charge before passing him."}
            or {"key","Outer court","Defeat Mol'dar and collect the Gordok Inner Door Key. This costs tribute. Keep clear of Kreeg."},
@@ -537,13 +537,45 @@ do
    })
   end
   for _,herbs in ipairs({true,false}) do
-   draft("East",herbs and "Lasher packs with Herbalism" or "Lasher packs",{
+   draft("Dire Maul East",herbs and "Lasher packs with Herbalism" or "Lasher packs",{
     {"entry","East entrance","Check the patrols below the ledge. Find the gap left of the first plant."},
     {"garden","Garden floor","Drop into the gap when the patrols separate. Stay clear of the elite trees."},
     {"pack","Whip Lashers","Take one tight group at a time. Avoid Nature damage. Loot before crossing to the next pack."},
     {"circuit","Garden circuit",herbs and "Gather accessible herbs between pulls. Skip guarded nodes and track herb value separately." or "Continue between clearings as patrols pass. Skip herbs and boss corridors."},
     {"loot","Last pack","Check for missed loot and stop after the last safe pack. No boss kill is required."},
    })
+  end
+  local function spire(only)
+   local steps={
+    {"entry","Lower Spire","Take the right descent into the lower wing. Check the landing before dropping."},
+    {"spider","Spider passage","Pass left of Mother Smolderweb when clear. Follow the right wall up the ramp."}
+   }
+   if only then
+    steps[#steps+1]={"skip","Quartermaster camp","Avoid the crates and Zigris. Confirm loot eligibility before the Overlord pull if bringing a buyer."}
+   else
+    steps[#steps+1]={"zigris","Quartermaster Zigris","Wait behind the crates for Zigris to leave the rear camp. Draw him away from the group."}
+    steps[#steps+1]={"potions","Quartermaster loot","Loot Zigris before moving on. Count the potions separately from vendor gear."}
+   end
+   steps[#steps+1]={"pillar","Overlord Wyrmthalak","Find the metal pillar. Keep your back against the wall to avoid knockback into nearby enemies."}
+   steps[#steps+1]={"loot","Overlord loot","Check the Heart before looting. It binds on pickup. Record only payment actually received."}
+   draft("Lower Blackrock Spire",only and "Wyrmthalak only" or "Two bosses",steps)
+  end
+  spire(true)
+  spire(false)
+  for _,gather in ipairs({true,false}) do
+   local steps={
+    {"entry","Earth Song Falls","Use the Scepter of Celebras portal. Follow the wall from the landing and let the rock patrol pass."},
+    {"bridge","First bridge","Cross and turn left. Follow the wall past the dinosaurs, then turn right onto the rising bridge."},
+    {"princess","Princess Theradras","Stop at the arena entrance. Keep the way back to the bridge clear."},
+    {"loot","Princess loot","Loot the Princess before leaving the arena."}
+   }
+   if gather then
+    steps[#steps+1]={"lake","Lake overlook","Check the landing for a Behemoth before descending. Gather only along the cleared path."}
+    steps[#steps+1]={"rotgrip","Rotgrip","Wait for separation from the hydras. Loot Rotgrip and head up the ramp."}
+    steps[#steps+1]={"gizlock","Tinkerer Gizlock","Pass the burrowers and keep right inside the chamber. Leave room for knockback."}
+    steps[#steps+1]={"final","Gizlock loot","Collect the last drops. Track harvested herbs separately from boss loot."}
+   end
+   draft("Maraudon",gather and "Three bosses and herbs" or "Princess loop",steps)
   end
  end
  function ZFV.replay(id,events)
