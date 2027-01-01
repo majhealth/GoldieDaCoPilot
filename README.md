@@ -1,5 +1,7 @@
 # GoldieDaCoPilot
 
+[Player home](docs/Home.md) · [Report a bug](https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md) · [Tips](docs/Home.md#tips)
+
 [Delivery checklist](docs/Delivery.md) · [Farm Journal plan](docs/Farm-Journal-Plan.md)
 
 Plan a solo Zul'Farrak run, learn the wall skip and compare what you earned across runs. This beta supports the nine-stage Zul'Farrak route in WoW Forever.

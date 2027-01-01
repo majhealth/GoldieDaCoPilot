@@ -29,6 +29,6 @@ Use **TradeSkillMaster** with realm data or **Auctioneer (Auc-Advanced)** with a
 
 ## Help and feedback
 
-[Source code](https://github.com/majhealth/ZF-Solo-Farm) · [Search issues](https://github.com/majhealth/ZF-Solo-Farm/issues) · [Report a bug](https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md)
+[Player home](https://github.com/majhealth/ZF-Solo-Farm/blob/main/docs/Home.md) · [Source code](https://github.com/majhealth/ZF-Solo-Farm) · [Search issues](https://github.com/majhealth/ZF-Solo-Farm/issues) · [Report a bug](https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md)
 
 In game, open **/gdcfarm menu → Report a bug** and press Ctrl+C to copy the link. Include your addon version, route, steps, expected behavior and what happened. Reports are public. Remove names, chat and private details. Never attach your saved variables.
