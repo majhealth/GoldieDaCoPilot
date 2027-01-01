@@ -945,6 +945,23 @@ do
  end
  assert(not ZFV.profile(-1) and ZFV.profile(-1,"A").sales=="A" and ZFV.profile(-1,"B").encounters[1][1]=="B")
  ZFV.methods.A=nil ZFV.methods.B=nil ZFV.profiles[-1]=nil
+ local listings=ZFV.listings
+ assert(#ZFV.guides()==1 and ZFV.guides()[1].farm==ZFV.activeGuide.method)
+ ZFV.listings={}
+ assert(#ZFV.guides()==0)
+ local key="Dire Maul North/Mol'dar key and reduced tribute"
+ local bypass="Dire Maul North/Tribute with inner-door bypass"
+ ZFV.listings[key]="approved"
+ assert(#ZFV.guides()==0)
+ ZFV.register(-2,key,{{1}},{{1}},"vendor")
+ ZFV.register(-2,bypass,{{2}},{{2}},"vendor")
+ ZFV.listings[bypass]="excluded"
+ local shown=ZFV.guides()
+ assert(#shown==1 and shown[1][2]=="Take the key" and shown[1].farm.id==key)
+ ZFV.listings[bypass]="approved"
+ assert(#ZFV.guides()==2 and ZFV.guides()[1][2]=="Spare the guard")
+ ZFV.methods[key].profile=nil ZFV.methods[bypass].profile=nil ZFV.profiles[-2]=nil
+ ZFV.listings=listings
  for _,row in ipairs(ZFV.directory) do
   local first=assert(ZFV.method(row))
   assert((first.profile~=nil)==(row[3]=="Guide"))

@@ -35,7 +35,7 @@ Each active or frozen version has a manifest of IDs and acceptance text fingerpr
 
 ## Forecast changes
 
-The owner moved public v1 after full dungeon coverage. The previous single-dungeon launch is now a package check at beta.52 with the same date and locked tasks. The remaining milestones through beta.64 are internal candidates. Keep all 34 planned dungeons and wings in the Journal and require reviewed evidence and a tested guide for every qualifying farm. A slower variant stays out. Neither a directory entry nor a forecast date is a launch approval. Public v1 has no fixed date.
+The owner moved public v1 after full dungeon coverage. The previous single-dungeon launch is now a package check at beta.52 with the same date and locked tasks. The remaining milestones through beta.64 are internal candidates. Keep all 34 dungeons and wings in research. Show only worthwhile farms with evidence and working guides. Video must cover entry through the final objective. Design and test exits independently. A slower variant stays out. Neither a directory entry nor a forecast date is a launch approval. Public v1 has no fixed date.
 
 ## Regression log
 

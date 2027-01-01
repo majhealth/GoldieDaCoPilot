@@ -1,0 +1,56 @@
+{
+  "Dire Maul North / Tribute with inner-door bypass": [
+    "courtyard key",
+    "guard spared",
+    "inner door bypass",
+    "King Gordok",
+    "tribute chest"
+  ],
+  "Dire Maul North / Mol'dar key and reduced tribute": [
+    "Mol'dar key",
+    "courtyard key",
+    "inner door opened",
+    "King Gordok",
+    "tribute chest"
+  ],
+  "Dire Maul East / Lasher packs": [
+    "garden",
+    "lasher packs",
+    "pack loot"
+  ],
+  "Dire Maul East / Lasher packs with Herbalism": [
+    "garden",
+    "lasher packs",
+    "herb gathering",
+    "pack loot"
+  ],
+  "Maraudon / Princess loop": [
+    "approach",
+    "Princess",
+    "boss loot"
+  ],
+  "Lower Blackrock Spire / Two bosses": [
+    "first target",
+    "second target",
+    "boss loot"
+  ],
+  "Lower Blackrock Spire / Three-boss proposal": [
+    "first target",
+    "second target",
+    "third target",
+    "boss loot"
+  ],
+  "Lower Blackrock Spire / Wyrmthalak only": [
+    "boss skips",
+    "Wyrmthalak",
+    "boss loot"
+  ],
+  "Zul'Farrak / Boss loop": [
+    "cave",
+    "graveyard",
+    "carved slab",
+    "terrace",
+    "pool",
+    "final loot"
+  ]
+}

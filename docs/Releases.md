@@ -13,7 +13,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
 | 0.2.0-beta.52 | 2027-04-08 | Package and support readiness | Frozen | 0/3 |
-| 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 2/17 |
+| 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 2/18 |
 | 0.2.0-beta.54 | 2027-05-06 | Travel and bag planning | Planned | 0/3 |
 | 0.2.0-beta.55 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
 | 0.2.0-beta.56 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
@@ -25,7 +25,8 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 0/4 |
 | 0.2.0-beta.63 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
 | 0.2.0-beta.64 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/2 |
-| 1.0 | After full coverage | Full dungeon roster and public release | Planned | 0/1 |
+| 1.0 | After dungeon review | Curated dungeon farms and public release | Planned | 0/1 |
+| 1.1 | After dungeon v1 | Open-world farm research | Planned | 0/1 |
 
 **Current priority** · 0.2.0-beta.46
 
@@ -120,12 +121,13 @@ Test search, return state, version changes, shared class evidence and map availa
 - **G004** · Open · Make every dungeon card open an illustrated map with the chosen method, encounter pins and a right-hand loot pane. No equipment ratings, BiS or spec filtering.
 - **G097** · Open · Replace G008 number and letter pins on every farm map with recognizable boss and rare portraits or icons. Show the full encounter name on hover, retain a distinct rare frame and red slash for skips, and show route order in details. Verify hover, click-to-loot, missing artwork, tight clusters and small UI scales in WoW without other addons.
 - **G098** · Open · Build a standalone interactive 3D map of the actual dungeon for each supported method, starting with Zul'Farrak. Use verified geometry and elevation with pan, zoom, orbit and reset. Trace entrance, traversable turns, height changes, wall jump, each farm boss, optional rares and the exit from the same route data as G007. Integrate G097 hover and loot selection. Validate against footage and live movement including stacked floors, occlusion and the return trip. A schematic or flat image cannot pass. Use DungeonNav only as a visual reference. Compare the two views in WoW at matching scales using the [map review](Validation.md#interactive-map-review). Pass the [independent accuracy check](Validation.md#map-accuracy) for each route revision before marking it verified.
-- **G034** · Open · Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Separate playable farms from research. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
+- **G034** · Open · Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Hide research-only entries. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
 - **G104** · Checked · Test the ZF evidence display for all 27 specs. Default to ?, green check after a reviewed solo completion video or accepted G108 community clear identifies the spec and method, red X only for demonstrated impossibility under stated conditions. A failed attempt stays unknown. Apply this rule through G045 to every future method.
 - **G109** · Open · Require the best supported full-loop net gold per hour for the same objective and feasible access conditions before adding a playable route. Compare travel, skips, reset, gathering, selling and consumables. Keep slower or unproven options research-only. No extra ZF pyramid route. Reassess after balance changes.
 - **G105** · Open · Let players inspect efficient strategies for different access conditions per farm with separate class, profession, access, objective, loot and evidence requirements. Never block browsing because of current build.
 - **G045** · Open · Repeat the class and spec search before enabling each new farm. Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
-- **G113** · Open · Load every planned dungeon from a shared method catalog. Link each method to video review, access and route data. Reuse the same navigation, encounter and sale interfaces without applying another dungeon’s rules.
+- **G113** · Open · Load qualifying guides from a shared method catalog. Link each method to video review, access and route data. Reuse the same navigation, encounter and sale interfaces without applying another dungeon’s rules.
+- **G114** · Open · Filter Journal listings by playable method and documented value for the time, effort, costs and access required. Keep weak and unconfirmed farms in research only. Check mixed strategies and empty pages.
 - **G111** · Checked · Present GoldieDaCoPilot as a solo gold farming companion across GitHub, player docs, in-game metadata and distribution materials. Distinguish playable farms from the roadmap.
 - **G110** · Open · Retire the obsolete Goldie repository and rename the active repository to GoldieDaCoPilot. Verify repository identity, branches, remote, issue links and distribution links after migration.
 - **G100** · Open · Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
@@ -150,19 +152,19 @@ Review full Lasher, Tribute and Princess footage. Deliver evidence and eligibili
 
 ## 0.2.0-beta.56 · Dire Maul North · Tribute
 
-Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require full visual evidence, a playable release and a successful live repeat loop.
+Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.
 
 - **G092** · Open · Deliver a validated Dire Maul North Tribute guide with guard-preserving door bypass and guard-kill key fallback. Verify rogue, blacksmith and engineer access, skipped and required kills, chest differences, collection, exit and reset for each.
 
 ## 0.2.0-beta.57 · Dire Maul East · Lashers
 
-Show the garden approach, pack order, safe pull areas, elite avoidance, optional herbs and no-boss exit. Verify Nature immunity and applicable damage types. Do not assume Hurricane works or rule out all Druid methods. Require full visual evidence, a playable release and a successful live repeat loop.
+Show the garden approach, pack order, safe pull areas, elite avoidance, optional herbs and no-boss exit. Verify Nature immunity and applicable damage types. Do not assume Hurricane works or rule out all Druid methods. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.
 
 - **G093** · Open · Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit. Compare pack-only and Herbalism earnings by access. Apply G109 to both Dire Maul wings. Document losing options with linked comparison evidence instead of shipping them.
 
 ## 0.2.0-beta.58 · Maraudon · Princess loop
 
-Validate access with and without the Scepter, optional stops, exit and repeat time. Test class and spec suitability without assuming universal access. Schedule distinct validated variants independently. Require full visual evidence, a playable release and a successful live repeat loop.
+Validate access with and without the Scepter, optional stops, exit and repeat time. Test class and spec suitability without assuming universal access. Schedule distinct validated variants independently. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.
 
 - **G095** · Open · Deliver validated Maraudon solo variants with separate paths, requirements and returns.
 
@@ -177,7 +179,7 @@ Validate the boss subset, binding and permitted trades. Compare vendor-only econ
 
 ## 0.2.0-beta.60 · LBRS · Targeted farming
 
-Verify the profitable boss subset and skip markings. Compare the two-boss, proposed three-boss and Wyrmthalak-only approaches. Deliver the first validated route and separately schedule other qualified variants. Verify Heart of Wyrmthalak eligibility, buyer conditions, vendor-only fallback and receipts. Keep price per drop separate from gold per hour. Require full visual evidence, a playable release and a successful live repeat loop.
+Verify the profitable boss subset and skip markings. Compare the two-boss, proposed three-boss and Wyrmthalak-only approaches. Deliver the first validated route and separately schedule other qualified variants. Verify Heart of Wyrmthalak eligibility, buyer conditions, vendor-only fallback and receipts. Keep price per drop separate from gold per hour. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.
 
 - **G094** · Open · Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics. Compare class and spec dependent boss subsets, access and skips before assigning routes.
 
@@ -206,7 +208,7 @@ Check baselines, estimates, empty states and opt-out. Check external support lin
 
 Reconcile all method records and video gaps. Keep unproven opportunities open. Schedule each qualified playable route in its own subsequent release.
 
-- **G001** · Open · Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require full visual coverage per method before enabling the guide. Check timestamps, detours, landmarks, exits and repeatability. Creator descriptions alone are insufficient.
+- **G001** · Open · Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require visual coverage from entry through the final objective and loot. Check detours, landmarks and repeatability. Exit footage is optional. Design and test the return separately and count its time. Creator descriptions alone are insufficient.
 - **G046** · Open · Compare ZF, Dire Maul East Lashers, North Tribute, Maraudon variants, LBRS and further candidates. Include prerequisites, alternatives, per-route loot rules, timing and realistic income.
 - **G096** · Open · Continue the [34-entry discovery pass](Dungeons.md#discovery-pass--january-1-2027). Research every current dungeon and wing beyond the named farms. Search for alternate objectives, boss subsets, profession routes and rare farms. Record sources and negative findings per dungeon. Repeat on new patches. Add every new lead to the coverage and video registers, then schedule every qualified method for playable delivery under G091.
 
@@ -217,11 +219,17 @@ Before freezing this release, schedule each outstanding video-qualified method i
 - **G106** · Open · After developer verification, record optional player and guild playtesting across classes separately. No player run or manual coordinate gathering required for development. Use online footage, replay and automated tests before handoff.
 - **G091** · Open · Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
 
-## 1.0 · Full dungeon roster and public release
+## 1.0 · Curated dungeon farms and public release
 
-Hold publication until all 34 dungeon and wing entries are in the game, all qualifying farm guides pass and the full package is signed off.
+Review all dungeons. Ship only confirmed, worthwhile farms with tested guides and complete loop accounting.
 
-- **G112** · Open · Hold the first public v1 release until every planned dungeon is included. Publish the full dungeon roster and require verified playable guides for all qualifying farms, with documented outcomes for dungeons without eligible farms.
+- **G112** · Open · Review the entire dungeon roster. Release only worthwhile, confirmed solo gold farms. Require a tested guide for each qualifying method and log exclusions for missing evidence or poor returns.
+
+## 1.1 · Open-world farm research
+
+Start after dungeon v1. Compare high-yield open-world loops and document evidence before adding guides.
+
+- **G115** · Open · After the dungeon farms ship, research high net gold per hour open-world routes. Compare travel, competition, respawns and realized sales before recommending any.
 
 ## Baseline regression assignments
 

@@ -16,6 +16,17 @@ def check_film(method, evidence, reviewed, linked):
     require(ids and ids <= linked and ids <= reviewed.get(method,set()),
             'Missing completed video review for '+method)
 
+def check_objective(group, name, targets, reviewed):
+    # Milestones can be interleaved (for example gathering between pulls).
+    run=group.get("review", {})
+    require(run.get("video") in reviewed.get(name,set()), "No matching reviewed video for "+name)
+    times=run.get("seconds",{})
+    expected={"entry","finish",*targets.get(name,[])}
+    require(expected<=set(times) and all(type(t) is int and t>=0 for t in times.values()),
+            "Missing entry, objective or finish for "+name)
+    require(times["entry"]<times["finish"] and min(times.values())==times["entry"]
+            and max(times.values())==times["finish"], "Invalid footage bounds for "+name)
+
 def efficient_methods(comparisons, methods):
     """Compare pooled realized income over the whole cycle within each access group."""
     winners = set()
@@ -33,14 +44,20 @@ def efficient_methods(comparisons, methods):
             require(all(type(n) is int and n>=0 for n in (receipt,cost,seconds)) and seconds>0, 'Invalid currency or time')
             net, duration = totals.get(name,(0,0))
             totals[name] = net+receipt-cost,duration+seconds
-        require(len(totals)>=2, 'Comparison needs an alternative')
+        alt=group.get('alternative',{})
+        floor=alt.get('netCopperPerHour')
+        require(type(floor) is int and floor>0 and alt.get('evidence','').startswith('https://')
+                and alt.get('effortReview','').strip() and type(alt.get('worthwhile')) is bool,
+                'Missing alternative and effort review')
         best = group['incumbent']
         require(best in totals, 'Unmeasured incumbent')
         for name,(net,duration) in totals.items():
             if net*totals[best][1] > totals[best][0]*duration:
                 best=name
         require(best==group['winner'], 'Lower yield or tied challenger selected')
-        winners.add(best)
+        net,seconds=totals[best]
+        if alt['worthwhile'] and net*3600>=floor*seconds:
+            winners.add(best)
     return winners
 
 def render(source, plan):
@@ -63,7 +80,7 @@ def render(source, plan):
         versions[version].append((key, done, description))
     require(seen, 'Empty checklist')
     done_ids = {k for rows in versions.values() for k,status,_ in rows if status=='x'}
-    require(plan['phases'][-1]['version']=='1.0' and 'G112' in {k for k,_,_ in versions['1.0']}, 'Missing public v1 coverage gate')
+    require('1.0' in versions and 'G112' in {k for k,_,_ in versions['1.0']}, 'Missing public v1 coverage gate')
     roster=set()
     for line in (docs/'Dungeons.md').read_text(encoding='utf8').split('\n|---|---|---|---|---|\n',1)[1].split('\n\n',1)[0].splitlines():
         name,method=[v.strip() for v in line.split('|')[1:3]]
@@ -71,11 +88,12 @@ def render(source, plan):
     require(len(roster)>=34,'Incomplete dungeon roster')
     for file in ('README.md','docs/Home.md','release/Description.md'):
         entries=(docs.parent/file).read_text(encoding='utf8').splitlines()
-        require(all(entries.count('- '+name)==1 for name in roster), 'Check v1 roster in '+file)
+        require('## Planned dungeons and wings for v1' not in entries and any('confirmed solo farms' in s for s in entries), 'Check curated scope in '+file)
     addon=(docs.parent/'SoloGoldAtlas/Main.lua').read_text(encoding='utf8')
     require(all(('{"'+name.replace('Scarlet Monastery ','Scarlet Monastery","')+'"') in addon for name in roster), 'Missing in-game dungeon')
-    if 'G112' in done_ids or plan['phases'][-1]['state']=='Released':
-        require('G091' in done_ids and all(p['state']=='Released' for p in plan['phases'][:-1]),'Public v1 requires all beta gates and farm coverage')
+    launch=next(i for i,p in enumerate(plan['phases']) if p['version']=='1.0')
+    if 'G112' in done_ids or plan['phases'][launch]['state']=='Released':
+        require('G091' in done_ids and all(p['state']=='Released' for p in plan['phases'][:launch]),'Public v1 requires all beta gates and farm coverage')
     coverage = (docs/'Farm-coverage.md').read_text(encoding='utf8')
     review = (docs/'Video-review.md').read_text(encoding='utf8')
     method_rows = [line for line in coverage.split('## Method register')[-1].splitlines() if line.startswith('| ')][2:]
@@ -111,7 +129,12 @@ def render(source, plan):
                 'Completed video needs a matching method and timed notes')
         reviewed.setdefault(name,set()).update(video_ids(method))
     comparisons=json.loads((docs/'route-comparisons.json').read_text(encoding='utf8'))
+    targets=json.loads((docs/'farm-objectives.json').read_text(encoding='utf8'))
+    require(set(targets)<=set(methods),'Unknown farm objective')
     winners=efficient_methods(comparisons,methods)
+    for group in comparisons:
+        if group['winner'] in efficient_methods([group],methods):
+            check_objective(group,group['winner'],targets,reviewed)
     for name,row in methods.items():
         if row[0].startswith('Qualified'):
             check_film(name,row[0],reviewed,linked[name])
@@ -122,27 +145,31 @@ def render(source, plan):
         'G092': ("Dire Maul North / Tribute with inner-door bypass", "Dire Maul North / Mol'dar key and reduced tribute"),
         'G093': ("Dire Maul East / Lasher packs", "Dire Maul East / Lasher packs with Herbalism"),
     }
-    measured = {loop['method'] for group in comparisons for loop in group['loops']}
-    for key, routes in required_routes.items():
-        if key in done_ids:
-            require(any(verified(methods[name]) for name in routes if name in methods),
-                    'Missing playable release evidence for winning option in '+key)
+    def excluded(row):
+        return row[0].startswith('Excluded ') and '](' in row[0] and bool(row[0][9:].split('[')[0].strip())
+    for key,routes in required_routes.items():
         require(key in seen, 'Missing delivery commitment '+key)
         for name in routes:
             require(name in methods and key in methods[name][3], 'Missing route assignment '+name)
             if key in done_ids:
-                evidence = methods[name][0]
-                excluded = (name in measured and name not in winners and
-                            evidence.startswith('Excluded') and '](' in evidence)
-                require(verified(methods[name]) or excluded, 'Missing release or comparison evidence for '+name)
+                require(verified(methods[name]) or excluded(methods[name]), 'Missing playable release evidence or exclusion for '+key)
     for key,prefix in [('G094','Lower Blackrock Spire / '),('G095','Maraudon / Princess loop')]:
         require(key in seen, 'Missing delivery commitment '+key)
         if key in done_ids:
-            require(any(name.startswith(prefix) and verified(row) for name,row in methods.items()), 'Missing playable release evidence for '+key)
+            results=[row for name,row in methods.items() if name.startswith(prefix)]
+            require(results and all(verified(row) or excluded(row) for row in results), 'Missing playable release evidence or exclusion for '+key)
+    listed={name.replace('/',' / ',1):state for name,state in
+            re.findall(r'\["([^"]+)"\]="([^"]+)"',addon.split(' ZFV.listings={',1)[1].split(' }',1)[0])}
+    for name,state in listed.items():
+        if state=='beta' and name=="Zul'Farrak / Boss loop" and 'G112' not in done_ids:
+            continue
+        require(state=='approved' and name in methods and verified(methods[name]), 'Unqualified Journal listing '+name)
+    if 'G112' in done_ids:
+        require(listed and set(listed)=={name for name,row in methods.items() if verified(row)},'Journal coverage mismatch')
     if 'G091' in done_ids:
         require({'G092','G093','G094','G095','G096'} <= done_ids, 'Named delivery or discovery incomplete')
         for name,row in methods.items():
-            if row[0].startswith('Excluded') and '](' in row[0]:
+            if excluded(row):
                 continue
             require(verified(row), 'Unverified farm '+name)
     owners = {k:v for v,rows in versions.items() for k,_,_ in rows}
@@ -187,7 +214,9 @@ def render(source, plan):
             require(count == len(rows) and phase.get('evidence'), 'Missing sign-off for '+v)
         date = start + datetime.timedelta(days=plan['days']*(i+1)-1)
         if v=='1.0' and state!='Released':
-            date='After full coverage'
+            date='After dungeon review'
+        if v=='1.1' and state!='Released':
+            date='After dungeon v1'
         title = phase['title']
         out.append(f'| {v} | {date} | {title} | {state} | {count}/{len(rows)} |')
         details += [f'## {v} · {title}', '', phase['gate'], '']
@@ -212,6 +241,16 @@ def regression(source):
     video='12345678901'
     evidence='Qualified [review](https://www.youtube.com/watch?v='+video+')'
     check_film(a,evidence,{a:{video}},{video})
+    # Missing exit footage is fine. A missing chest or entry is not.
+    def review(times):
+        check_objective(dict(review=dict(video=video,seconds=times)),a,{a:['chest']},{a:{video}})
+    review(dict(entry=0,chest=920,finish=930))
+    for bad in (dict(chest=1,finish=2),dict(entry=1,finish=2),dict(entry=1,chest=3,finish=2)):
+        try:
+            review(bad)
+        except ValueError:
+            continue
+        raise AssertionError('Incomplete footage promoted')
     for reviewed,linked in [({}, {video}),({b:{video}}, {video}),({a:{video}},set())]:
         try:
             check_film(a,evidence,reviewed,linked)
@@ -221,10 +260,13 @@ def regression(source):
     def sample(name,copper,cost,seconds):
         return dict(method=name,complete=True,evidence="https://example.org/test",
                     receivedCopper=copper,costCopper=cost,totalSeconds=seconds)
-    group=dict(dungeon="Test",build="1",objective="solo",access="standard",incumbent=a,winner=a,
+    alt=dict(netCopperPerHour=3500,evidence='https://example.org/alternative',effortReview='Comparable access',worthwhile=True)
+    group=dict(alternative=alt,dungeon="Test",build="1",objective="solo",access="standard",incumbent=a,winner=a,
                loops=[sample(a,100,0,100),sample(b,200,10,200),sample(b,5,0,1)])
     require(efficient_methods([group],{a,b})=={a},'Pooled return test failed')
-    for bad in (dict(group,winner=b),dict(group,loops=[sample(a,100,0,100),sample(b,200,0,200)],winner=b),
+    for alternative in (dict(alt,netCopperPerHour=3601),dict(alt,worthwhile=False)):
+        require(not efficient_methods([dict(group,alternative=alternative)],{a,b}),'Weak local winner promoted')
+    for bad in (dict(group,alternative={}),dict(group,winner=b),dict(group,loops=[sample(a,100,0,100),sample(b,200,0,200)],winner=b),
                 dict(group,loops=[sample(a,100,0,100),dict(sample(b,400,0,200),complete=False)])):
         try:
             efficient_methods([bad],{a,b})
@@ -245,7 +287,7 @@ def regression(source):
             # A complete evidence set may legitimately precede the checkbox.
             require('Pending' not in '\n'.join(r for r in (docs/'Farm-coverage.md').read_text(encoding='utf8').splitlines() if r.startswith('| ') and key in r), 'Premature variant sign-off')
     line = next(x for x in source.splitlines() if x.startswith('- [ ]') and ' · '+next(p['version'] for p in plan['phases'] if p['state']=='Active')+'**' in x)
-    if '- [ ] **G112' in source and not all(p['state']=='Released' for p in plan['phases'][:-1]):
+    if '- [ ] **G112' in source and not all(p['state']=='Released' for p in plan['phases'][:next(i for i,p in enumerate(plan['phases']) if p['version']=='1.0')]):
         try:
             render(source.replace('- [ ] **G112','- [x] **G112'),plan)
         except ValueError as exc:

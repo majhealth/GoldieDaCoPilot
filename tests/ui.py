@@ -142,54 +142,17 @@ local farm,supply,stats,prefs=pageOf("Check supplies"),pageOf("Shopping list"),p
 for _,v in ipairs(frames) do
  if v.parent==prefs then assert(v.text~="Wall jump" and v.text~="Pack targets") end
 end
-click(rail,"All dungeons") assert(journal.active==8)
-local directory
-for _,b in ipairs(frames) do if b.place and b.method and b.status then directory=b.parent break end end
-local seen={}
-for p=1,6 do
- local count=0
- for _,b in ipairs(frames) do
-  if b.parent==directory and b.place then
-   count=count+1 b.scripts.OnClick(b) assert(b.selected.visible)
-   local key=b.place.text.."/"..b.method.text
-   assert(not seen[key]) seen[key]=true
-   local function verifyReport()
-    click(directory,"Class reports") assert(journal.active==7)
-    local report=pageOf("Back")
-    local marked,total=0,0
-    for _,v in ipairs(frames) do
-     if v.parent and v.parent.parent==report and type(v.text)=="string" then
-      if v.text:find("ReadyCheck-Ready",1,true) then marked=marked+1
-      elseif v.text:sub(-1)=="?" then total=total+1 end
-     end
-    end
-    assert(marked==(key=="Zul'Farrak/Boss loop" and 5 or 0) and marked+total==27,key)
-    click(report,"Back") assert(journal.active==8 and b.selected.visible)
-   end
-   verifyReport()
-   local variants=({["Dire Maul North/Tribute"]={"Spare the guard","Take the key"},["Dire Maul East/Lasher packs"]={"Lasher packs","Lashers + herbs"}})[key]
-   for _,f in ipairs(frames) do
-    if f.parent==directory and f.text=="Next strategy" then assert(f.visible==(variants~=nil),key) end
-   end
-   if variants then
-    for j=1,#variants+1 do
-     b.scripts.OnClick(b)
-     local found=false
-     for _,f in ipairs(frames) do
-      if f.parent==directory and type(f.text)=="string" and f.text:find(variants[(j-1)%#variants+1],1,true) then found=true end
-     end
-     assert(found,key)
-     verifyReport()
-     click(directory,"Next strategy")
-    end
-   end
-  end
+local visibleGuides=0
+for _,b in ipairs(frames) do
+ if b.parent==rail then
+  assert(b.text~="All dungeons")
+  if b.text=="Farm guides" then assert(not b.visible) end
+ elseif b.place and b.method and b.status and b.visible then
+  visibleGuides=visibleGuides+1
+  assert(b.place.text=="Zul'Farrak" and b.method.text=="Boss loop")
  end
- assert(count==6)
- if p<6 then click(directory,"Next") end
 end
-for p=1,5 do click(directory,"Previous") end
-assert(seen["Dire Maul North/Tribute"] and seen["Dire Maul East/Lasher packs"])
+assert(visibleGuides==1)
 click(rail,"Farm Journal")
 click(farm,"Map & loot") assert(journal.active==9 and not rail.visible)
 local atlas=pageOf("Next boss")
@@ -285,7 +248,7 @@ for i=1,14 do click(atlas,"Next boss") end
 for i=1,14 do click(atlas,"Previous boss") end
 click(atlas,"Return") assert(journal.active==1 and rail.visible)
 recovered=true
-click(rail,"All dungeons") click(directory,"Map & loot") assert(journal.active==9)
+click(farm,"Map & loot") assert(journal.active==9)
 local restored,exitText=0,false
 for _,obj in ipairs(frames) do
  if obj.parent and obj.parent.parent==atlas and obj.visible and type(obj.file)=="number" and obj.file>=209802 and obj.file<=209822 then restored=restored+1 end
@@ -293,7 +256,7 @@ for _,obj in ipairs(frames) do
 end
 assert(restored==6 and exitText,"terrain did not recover on second visit")
 recovered=nil
-click(atlas,"Return") assert(journal.active==8)
+click(atlas,"Return") assert(journal.active==1)
 click(rail,"Farm Journal")
 click(farm,"Class reports") assert(journal.active==7)
 local reports=pageOf("Back")

@@ -21,7 +21,7 @@ For every task in every phase, define the observable result, comparison or pass 
 - Research, documentation, integration and distribution: each named deliverable present and each applicable link, test or release check passes once on the candidate. Recheck affected cases on changes. Optional polish stays in the backlog.
 
 ## Visual evidence
-- [ ] **G001 · 0.2.0-beta.63** Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require full visual coverage per method before enabling the guide. Check timestamps, detours, landmarks, exits and repeatability. Creator descriptions alone are insufficient.
+- [ ] **G001 · 0.2.0-beta.63** Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require visual coverage from entry through the final objective and loot. Check detours, landmarks and repeatability. Exit footage is optional. Design and test the return separately and count its time. Creator descriptions alone are insufficient.
 
 ## Dungeon selection and gold maps
 
@@ -176,7 +176,7 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 - [x] **G031 · Baseline** Inspect the illustrated ZF card, supplies, earnings, settings and alert preview in WoW. Verify the minimap shortcut, five green diamonds, five Ready rows on hover and removal of both redundant labels.
 - [ ] **G032 · 0.2.0-beta.50** Verify spent and near-expiry shapes, rolling countdowns and uncertainty live. Simulations cover the five-minute boundary. Keep server limits distinct from the local estimate.
 - [ ] **G033 · 0.2.0-beta.51** Replace repeated prose with icons, status and hover details. Improve artwork and contrast. Simplify the floating shortage panel. Apply the same warm styling to ledgers, settings, sales, navigation and dialogs.
-- [ ] **G034 · 0.2.0-beta.53** Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Separate playable farms from research. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
+- [ ] **G034 · 0.2.0-beta.53** Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Hide research-only entries. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
 - [x] **G035 · Baseline** Test Report a bug selection, copy/paste, Escape, Done and reopen with ledger visible. No issue submitted.
 - [x] **G036 · Baseline** Reproduce and fix the Shopping → Set pack targets overlap. Test narrow paired layout in simulation.
 - [ ] **G037 · 0.2.0-beta.51** Test every button, focus, Escape, saved positions, display scales, overlaps and a first-time user without coaching. Check clean install, missing dependencies, migrations, grouped state, errors and performance. Record live before and after results per control and style. Include ultrawide and small screens, light and dark locations, keyboard focus, empty data, long text and tooltip collisions. Ask a fresh tester to identify the next action.
@@ -212,8 +212,18 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 
 ## Optional creator support
 - [x] **G057 · Baseline** Publish the [repository player home](Home.md), Tips section and direct GitHub Issues link. Keep reporting independent of funding.
-- [ ] **G113 · 0.2.0-beta.53** Load every planned dungeon from a shared method catalog. Link each method to video review, access and route data. Reuse the same navigation, encounter and sale interfaces without applying another dungeon’s rules.
-- [ ] **G112 · 1.0** Hold the first public v1 release until every planned dungeon is included. Publish the full dungeon roster and require verified playable guides for all qualifying farms, with documented outcomes for dungeons without eligible farms.
+- [ ] **G113 · 0.2.0-beta.53** Load qualifying guides from a shared method catalog. Link each method to video review, access and route data. Reuse the same navigation, encounter and sale interfaces without applying another dungeon’s rules.
+- [ ] **G112 · 1.0** Review the entire dungeon roster. Release only worthwhile, confirmed solo gold farms. Require a tested guide for each qualifying method and log exclusions for missing evidence or poor returns.
+- [ ] **G114 · 0.2.0-beta.53** Filter Journal listings by playable method and documented value for the time, effort, costs and access required. Keep weak and unconfirmed farms in research only. Check mixed strategies and empty pages.
+- [ ] **G115 · 1.1** After the dungeon farms ship, research high net gold per hour open-world routes. Compare travel, competition, respawns and realized sales before recommending any.
+
+G114 live check, 2027-01-01. After reload in Zul'Farrak, opening the Journal from the guide showed the boss loop with no research directory or redundant single-farm tab. The active guide and supply panel remained visible. Multiple qualified farms still need a live check.
+
+G114 validation. The beta Journal now hides the research directory. Test one qualifying variant, both, neither and a missing profile. Reject a local winner below a comparable alternative or with an unfavorable effort review. G001 uses [objective checkpoints](farm-objectives.json) for the first nine methods. Checkpoints alone do not establish full playback.
+
+G114 screening, 2027-01-01. Hall of Thanes, Excavation Site: Wetlands and Upper Blackrock Spire have no confirmed solo earning loop in the reviewed material. Reopen on new solo evidence. No conclusion about impossibility.
+
+Retired the requirement to display every researched dungeon. G112 and G114 supersede it. G001 covers entry through the final farm objective. Test the exit independently.
 - [x] **G111 · 0.2.0-beta.53** Present GoldieDaCoPilot as a solo gold farming companion across GitHub, player docs, in-game metadata and distribution materials. Distinguish playable farms from the roadmap.
 - [ ] **G110 · 0.2.0-beta.53** Retire the obsolete Goldie repository and rename the active repository to GoldieDaCoPilot. Verify repository identity, branches, remote, issue links and distribution links after migration.
 - [ ] **G058 · 0.2.0-beta.52** Initialize the native GitHub wiki and verify its home, Tips, bug form and guide links before making it the primary destination. No separate project website.
@@ -283,6 +293,8 @@ G090 audit. The [request review](Request-review.md) maps current outcomes to rel
 ## Playable farm coverage
 
 - [ ] **G091 · 0.2.0-beta.64** Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
+
+G092 through G095 may close with a linked reason for every excluded method. Never ship a weak route to meet a delivery target.
 
 - [ ] **G092 · 0.2.0-beta.56** Deliver a validated Dire Maul North Tribute guide with guard-preserving door bypass and guard-kill key fallback. Verify rogue, blacksmith and engineer access, skipped and required kills, chest differences, collection, exit and reset for each.
 - [ ] **G093 · 0.2.0-beta.57** Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit. Compare pack-only and Herbalism earnings by access. Apply G109 to both Dire Maul wings. Document losing options with linked comparison evidence instead of shipping them.

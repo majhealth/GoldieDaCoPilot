@@ -10,11 +10,19 @@ G109 supersedes the assumption that every filmed route should ship. Keep the ZF 
 
 The release check reads [route comparisons](route-comparisons.json). Each group records dungeon, build, objective, access, incumbent, winner and loops. Each measured loop needs its method from the register, complete set to true, an HTTPS evidence link, receivedCopper, costCopper and totalSeconds. Sum receipts less costs and divide by total seconds. Never average individual rates. A tie keeps the incumbent. No measured comparison has yet been approved. A video badge establishes feasibility only.
 
+## Visual checks
+
+Use [farm objectives](farm-objectives.json) as review questions, not proof of an encounter order. For each worthwhile comparison winner, record review.video as its reviewed YouTube ID and review.seconds as elapsed video seconds for entry, each named objective and finish through the last relevant loot. These checkpoints supplement full playback. Check the actual targets, prerequisites and skips, including any intervening cuts. No exit timestamp is required. Keep return guidance and repeat-loop timing separate.
+
 ## Method choices
 
 - North. [Door and guard reference](https://www.icy-veins.com/wow-forever/dire-maul-north-guide/). The courtyard key near Fengus and the inner lock are separate. Compare lockpicking, engineering charges or blacksmith keys with killing Mol'dar for his key. Verify final chest differences without promising a fixed number of items.
 - East. [Priest sample](https://www.youtube.com/watch?v=Kt9bLgK7MPA). Treat pack loot and the optional herb circuit separately. Gathering needs Herbalism. Check ability immunities, skill requirements, detour time and realized proceeds.
 - LBRS. [Bear footage](https://www.youtube.com/watch?v=EEcmo3spbMA&t=393s). See the video register for three distinct targets. Keep route boundaries open. Identify actual boss kills, shortcuts and the reset before attributing a method to a spec.
+
+## Value review
+
+A local winner can still waste time. Compare against an accessible alternative on the same build. Record its measured netCopperPerHour, evidence URL, effortReview covering setup, risk and difficulty, and worthwhile decision under alternative. A losing rate or poor effort review keeps a farm out. No universal gold threshold applies. Footage must cover entry through final loot. Plan exits separately and include their time in the comparison. For a closed exclusion record Excluded followed by a reason and dated evidence link. Revisit after material changes.
 
 ## Acceptance
 
@@ -69,10 +77,10 @@ The release check reads [route comparisons](route-comparisons.json). Each group 
 | Scarlet Monastery / Library | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
 | Razorfen Downs / Undead packs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
 | Dire Maul West / Entrance packs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
-| The Hall of Thanes / Solo research | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
-| Excavation Site: Wetlands / Solo research | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| The Hall of Thanes / Solo research | Excluded XP and quest material only, no confirmed solo gold loop [2027-01-01](https://www.youtube.com/watch?v=CRIjAl3EmZk) | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Excavation Site: Wetlands / Solo research | Excluded quest reference only, no confirmed solo gold loop [2027-01-01](https://www.youtube.com/watch?v=2ROpPxxBOEA) | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
 | City of Dalaran / Blueprint search | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
-| Upper Blackrock Spire / Solo research | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Upper Blackrock Spire / Solo research | Excluded group walkthrough only, no confirmed solo gold loop [2027-01-01](https://www.youtube.com/watch?v=_PQscolcBBQ) | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
 | Lower Blackrock Spire / Wyrmthalak only | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
 | Lower Blackrock Spire / Three-boss proposal | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
 | Razorfen Kraul / Early bosses | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |

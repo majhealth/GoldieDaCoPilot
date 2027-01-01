@@ -442,6 +442,31 @@ do
   end
   return ZFV.methods[id]
  end
+ -- Registration alone is for testing. Only reviewed farms may appear in the Journal.
+ -- The existing beta guide remains available during its release audit.
+ ZFV.listings={
+  ["Zul'Farrak/Boss loop"]="beta",
+ }
+ function ZFV.guides()
+  local entries={}
+  for _,row in ipairs(ZFV.directory) do
+   local options=ZFV.options[key(row[1],row[2])]
+   for i=1,options and #options or 1 do
+    local method=ZFV.method(row,i)
+    local state=method and ZFV.listings[method.id]
+    if method and method.profile and (state=="approved" or
+        (state=="beta" and method.id=="Zul'Farrak/Boss loop")) then
+     local details=options and options[i]
+     local entry={row[1],row[2],"Guide",row[4],row[5],row[6],farm=method}
+     if details then
+      entry[2],entry[4],entry[5],entry[6]=unpack(details)
+     end
+     entries[#entries+1]=entry
+    end
+   end
+  end
+  return entries
+ end
  function ZFV.profile(map,id)
   local choices=ZFV.profiles[map]
   if not choices then return end
@@ -3962,40 +3987,28 @@ do
   do
    local directory=block(h,180,54,504,375,.174,.121,.071)
    pages[8]=directory
-   local browse=control(rail,8,220,140,36,"All dungeons",function() pick(8) end)
+   local browse=control(rail,8,220,140,36,"Farm guides",function() pick(8) end)
    tabs[8]=browse
-   local entries=ZFV.directory
+   local entries=ZFV.guides()
+   browse:SetShown(#entries>1)
    local page,buttons,lines=1,{},{}
    title(directory,16,14,250,"Dungeon farms")
    local pageText=caption(directory,363,19,54,true)
    local back,forward
-   local mapOpen=control(directory,361,336,127,28,"Map & loot",function() h.openFarmMap(8) end)
-   local variants=ZFV.options
-   local status=caption(directory,16,346,194,false)
-   local selected,variant,cycle
-   local function selectEntry(i,advance)
-    local key=(page-1)*6+i
-    local row=entries[key]
-    local options=variants[row[1].."/"..row[2]]
-    if selected~=key then selected,variant=key,1 end
-    if advance and options then variant=variant%#options+1 end
-    cycle:SetShown(options~=nil)
-    local method=ZFV.method(row,variant)
-    mapOpen:SetShown(method.profile~=nil)
-    status:SetText(method.profile and "Guide available" or "Research only")
-    for k,b in ipairs(buttons) do b.selected:SetShown(k==i) end
-    if options then
-     local v=options[variant]
-     lines[1]:SetText(row[1].."  •  "..v[1].."   ("..variant.."/"..#options..")")
-     for n=2,4 do lines[n]:SetText(v[n]) end
-    else
-     lines[1]:SetText(row[1].."  •  "..row[2])
-     lines[2]:SetText(row[4])
-     lines[3]:SetText(row[5] or "Solo feasibility and returns unverified.")
-     lines[4]:SetText(row[6] or "No reliable hourly estimate.")
-    end
+   local selected
+   local mapOpen=control(directory,361,336,127,28,"Map & loot",function()
+    local row=entries[selected]
+    if row and row.farm.profile==ZFV.activeGuide then h.openFarmMap(8) end
+   end)
+   local function selectEntry(i)
+    selected=(page-1)*6+i
+    local row=entries[selected]
+    mapOpen:SetShown(row~=nil and row.farm.profile==ZFV.activeGuide)
+    for k,b in ipairs(buttons) do b.selected:SetShown(row~=nil and k==i) end
+    if not row then return end
+    lines[1]:SetText(row[1].."  /  "..row[2])
+    for n=2,4 do lines[n]:SetText(row[n+2] or "") end
    end
-   cycle=control(directory,361,336,127,28,"Next strategy",function() selectEntry((selected-1)%6+1,true) end)
    local function show(n)
     page=math.max(1,math.min(n,math.ceil(#entries/6)))
     pageText:SetText(page.." / "..math.ceil(#entries/6))
@@ -4024,10 +4037,9 @@ do
    for i=1,4 do lines[i]=caption(directory,16,249+(i-1)*21,475,i==1) end
    control(directory,218,336,130,28,"Class reports",function()
     local row=entries[selected]
-    local method=ZFV.method(row,variant)
-    h.showSpecs(8,method.place,method.method)
+    if row then h.showSpecs(8,row.farm.place,row.farm.method) end
    end)
-   show(1)
+   if #entries>0 then show(1) end
   end
   local card=block(farm,16,12,472,108,.08,.05,.03)
   local art=card:CreateTexture(nil,"BORDER")
