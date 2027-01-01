@@ -4,7 +4,7 @@ Install the Python dependencies with `python -m pip install -r tests/requirement
 
 ## Solo evidence and navigation
 
-- G104. Verified the ZF evidence legend and 27 spec cells in WoW. The final directory entry point and strategy cycling passed in simulation. All 36 entries, seven variant choices, returns, unknowns, contradictory data and the red blocker state are covered. No blocker is currently supported by evidence.
+- G104. Verified the ZF evidence legend and 27 spec cells in WoW before the additional Affliction and Enhancement evidence. The two new checks and synthetic community overrides passed simulation. The final directory entry point and strategy cycling passed in simulation. All 36 entries, four access and gathering choices, returns, unknowns, contradictory data and the red blocker state are covered. No blocker is currently supported by evidence.
 - G007. The interpolated replay checks 1,460 rendered guide updates including the exit. It changes heading and covers both zooms and input modes. This tests rendering and route math with supplied fixes. It cannot independently prove map geometry or raw camera acquisition while moving.
 - G012. A dead target plus a separate living rare nameplate now records the corpse and selects the living sighting without changing the objective.
 

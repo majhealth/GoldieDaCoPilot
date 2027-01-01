@@ -10,6 +10,33 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
+def efficient_methods(comparisons, methods):
+    """Compare pooled realized income over the whole cycle within each access group."""
+    winners = set()
+    seen = set()
+    for group in comparisons:
+        scope = tuple(group[k] for k in ('dungeon','build','objective','access'))
+        require(all(isinstance(k,str) and k.strip() for k in scope) and scope not in seen, 'Missing or duplicate efficiency scope')
+        seen.add(scope)
+        totals = {}
+        for loop in group['loops']:
+            name = loop['method']
+            require(name in methods and name.startswith(scope[0]+' / '), 'Unknown or unrelated method')
+            require(loop.get('complete') is True and loop.get('evidence','').startswith('https://'), 'Missing complete-loop evidence')
+            receipt, cost, seconds = (loop[k] for k in ('receivedCopper','costCopper','totalSeconds'))
+            require(all(type(n) is int and n>=0 for n in (receipt,cost,seconds)) and seconds>0, 'Invalid currency or time')
+            net, duration = totals.get(name,(0,0))
+            totals[name] = net+receipt-cost,duration+seconds
+        require(len(totals)>=2, 'Comparison needs an alternative')
+        best = group['incumbent']
+        require(best in totals, 'Unmeasured incumbent')
+        for name,(net,duration) in totals.items():
+            if net*totals[best][1] > totals[best][0]*duration:
+                best=name
+        require(best==group['winner'], 'Lower yield or tied challenger selected')
+        winners.add(best)
+    return winners
+
 def render(source, plan):
     versions = {'Baseline': []}
     for phase in plan['phases']:
@@ -43,18 +70,30 @@ def render(source, plan):
         require(name not in methods, 'Duplicate method '+name)
         methods[name] = (evidence,build,live,release)
     require(names and sorted(names)==sorted(methods), 'Method register and visual queue differ')
+    comparisons=json.loads((docs/'route-comparisons.json').read_text(encoding='utf8'))
+    winners=efficient_methods(comparisons,methods)
+    for name,row in methods.items():
+        if row[0].startswith('Qualified'):
+            require(name in winners, 'Missing winning complete-loop comparison for '+name)
     def verified(row):
         return row[0].startswith('Qualified') and all('](' in x for x in row)
     required_routes = {
         'G092': ("Dire Maul North / Tribute with inner-door bypass", "Dire Maul North / Mol'dar key and reduced tribute"),
         'G093': ("Dire Maul East / Lasher packs", "Dire Maul East / Lasher packs with Herbalism"),
     }
+    measured = {loop['method'] for group in comparisons for loop in group['loops']}
     for key, routes in required_routes.items():
+        if key in done_ids:
+            require(any(verified(methods[name]) for name in routes if name in methods),
+                    'Missing playable release evidence for winning option in '+key)
         require(key in seen, 'Missing delivery commitment '+key)
         for name in routes:
             require(name in methods and key in methods[name][3], 'Missing route assignment '+name)
             if key in done_ids:
-                require(verified(methods[name]), 'Missing playable release evidence for '+name)
+                evidence = methods[name][0]
+                excluded = (name in measured and name not in winners and
+                            evidence.startswith('Excluded') and '](' in evidence)
+                require(verified(methods[name]) or excluded, 'Missing release or comparison evidence for '+name)
     for key,prefix in [('G094','Lower Blackrock Spire / '),('G095','Maraudon / Princess loop')]:
         require(key in seen, 'Missing delivery commitment '+key)
         if key in done_ids:
@@ -126,6 +165,22 @@ def render(source, plan):
     return '\n'.join(out+details).rstrip()+'\n'
 
 def regression(source):
+    a,b="Test / Normal","Test / Detour"
+    def sample(name,copper,cost,seconds):
+        return dict(method=name,complete=True,evidence="https://example.org/test",
+                    receivedCopper=copper,costCopper=cost,totalSeconds=seconds)
+    group=dict(dungeon="Test",build="1",objective="solo",access="standard",incumbent=a,winner=a,
+               loops=[sample(a,100,0,100),sample(b,200,10,200),sample(b,5,0,1)])
+    require(efficient_methods([group],{a,b})=={a},'Pooled return test failed')
+    for bad in (dict(group,winner=b),dict(group,loops=[sample(a,100,0,100),sample(b,200,0,200)],winner=b),
+                dict(group,loops=[sample(a,100,0,100),dict(sample(b,400,0,200),complete=False)])):
+        try:
+            efficient_methods([bad],{a,b})
+        except ValueError:
+            continue
+        raise AssertionError('Invalid route promotion')
+    better=dict(group,winner=b,access='gathering',loops=[sample(a,100,0,100),sample(b,201,0,200)])
+    require(efficient_methods([group,better],{a,b})=={a,b},'Access-specific comparison failed')
     for key in ('G092','G093'):
         line_start = '- [ ] **'+key+' '
         if line_start not in source:

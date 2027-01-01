@@ -4,7 +4,7 @@ This first pass uses public creator descriptions and chapter markers. No indepen
 
 ## Evidence policy
 
-G104 replaces description-based positive badges. Each dungeon and strategy starts with unknowns for all specs. Green requires reviewed footage showing the identified spec completing that solo method. Red requires a documented hard barrier specific to the method. A slow run, failed attempt, different farm or unavailable profession alone does not disqualify a spec. The [video register](Video-review.md) records the sampled evidence separately from full navigation review.
+G104 replaces description-based positive badges. Each dungeon and strategy starts with unknowns for all specs. Green requires reviewed footage showing the identified spec completing that solo method or an accepted community completion for that method, version, class and spec. The latter overrides an earlier red or unknown and identifies the source as community. Red requires a documented hard barrier specific to the method. A slow run, failed attempt, different farm or unavailable profession alone does not disqualify a spec. The [video register](Video-review.md) records the sampled evidence separately from full navigation review.
 
 ## Zul’Farrak
 

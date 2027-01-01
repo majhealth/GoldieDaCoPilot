@@ -95,13 +95,23 @@ G007 regression. On isolated landmarks or an unmapped connector, never direct th
 
 G068 developer pass. The nine-stage forward and reverse preview has no calibration buttons. Mark, Save and the gate control appear only at the live jump stage when data is available. No global wall shortcut. See tests/check.py and tests/ui.py.
 
-G104 developer pass. All 27 ZF markers rendered in WoW. Three checks, zero crosses and 24 unknowns. All 36 directory rows and strategy switches were tested in simulation. New evidence stays under G045.
+G104 developer pass. All 27 ZF markers rendered in WoW on the three-check build. The newer five-check build adds Affliction and Enhancement based on sampled footage. Zero crosses and 22 unknowns. Repeat visual inspection after reload. All 36 directory rows and strategy switches were tested in simulation. New evidence stays under G045.
 
 G080 simulation. A clean profile auto-sold the eligible drop on first opening and retained the pre-excluded item. Off and Review survived reinitialization. Tests also cover manual overrides, interrupted opens, per-item receipts and a five-unit stack split across two runs. Actual merchant checks remain under G055.
 
 G079 simulation. Of five historical records, only the intact matching receipt was eligible. A missing stack stayed absent, a merged stack was held then lost its invalid receipt on world entry, an explicit exclusion stayed protected and a previously sold item had no active receipt. The merchant received one stack worth 30 copper exactly once across two openings. G080 covers default and override tests. G055 retains the live merchant check.
 
 G092 / G093 release regression. The former check could accept one variant for an entire wing. The release validator now requires both route assignments and both playable evidence records before sign-off.
+
+G108 developer check. Synthetic accepted counts override both unknown and blocked for the exact method, version, class and spec. Removal restores prior evidence. Invalid counts are ignored. No production counts or community uploader yet.
+
+G104 live check. After reload the Journal showed one nine-stage ZF boss loop with the pyramid skipped. Balance, Protection Paladin, Retribution, Enhancement and Affliction showed green checks. The remaining 22 specs showed question marks. The active guide stayed on Antu’sul.
+
+G109 release check. The build now rejects qualified methods without a winning complete-loop comparison. Synthetic tests reject missing exits, unprofitable detours and tied challengers. No real comparison accepted yet. LBRS alternatives are research-only.
+
+G012 / G013 continuation. Test rapid nameplate sightings between polls, a stale corpse, combat and wall-step priority, one notice per run, skipped detours, and returning to the active objective. Compare new footage against G006 and G045. Keep the location and route checks open until supported.
+
+G012 / G013 simulated pass. Native nameplate and target events supplement polling. Deduplicate by rare within a run and defer to existing warnings, combat, the wall and terrace. Tests cover death and reset. Actual patrol locations and encounter behavior remain open.
 
 G012 regression. A dead targeted rare must not mask a different living rare on a nearby nameplate. Suppress corpses without losing the recorded death or changing the objective.
 
@@ -175,8 +185,9 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 ## Research and routing
 - [x] **G043 · Baseline** Add [creator reports and chapter references](Route-evidence.md) for ZF and initial research leads for four more farms. Keep unrelated routes separate.
 - [x] **G044 · Baseline** Search by class and spec for ZF. Display functional reports, limited attempts and unknowns for every spec. The ZF report review is complete. Further farm research belongs to G045.
-- [x] **G104 · 1.1** Test the ZF evidence display for all 27 specs. Default to ?, green check only after a reviewed solo completion video identifies the spec and method, red X only for demonstrated impossibility under stated conditions. A failed attempt stays unknown. Apply this rule through G045 to every future method.
-- [ ] **G105 · 1.1** Let players inspect alternate strategies per farm with separate class, profession, access, objective, loot and evidence requirements. Never block browsing because of current build.
+- [x] **G104 · 1.1** Test the ZF evidence display for all 27 specs. Default to ?, green check after a reviewed solo completion video or accepted G108 community clear identifies the spec and method, red X only for demonstrated impossibility under stated conditions. A failed attempt stays unknown. Apply this rule through G045 to every future method.
+- [ ] **G109 · 1.1** Require the best supported full-loop net gold per hour for the same objective and feasible access conditions before adding a playable route. Compare travel, skips, reset, gathering, selling and consumables. Keep slower or unproven options research-only. No extra ZF pyramid route. Reassess after balance changes.
+- [ ] **G105 · 1.1** Let players inspect efficient strategies for different access conditions per farm with separate class, profession, access, objective, loot and evidence requirements. Never block browsing because of current build.
 - [ ] **G106 · 1.8** After developer verification, record optional player and guild playtesting across classes separately. No player run or manual coordinate gathering required for development. Use online footage, replay and automated tests before handoff.
 - [ ] **G045 · 1.1** Repeat the class and spec search before enabling each new farm. Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
 - [ ] **G046 · 1.7** Compare ZF, Dire Maul East Lashers, North Tribute, Maraudon variants, LBRS and further candidates. Include prerequisites, alternatives, per-route loot rules, timing and realistic income.
@@ -235,6 +246,8 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [ ] **G081 · 1.2** Offer bag-space comparisons without deleting items. Rank low-value items by actual space freed and retained earnings. Avoid suggesting equipped, protected or uncertain gear.
 - [ ] **G082 · 1.6** Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
 - [ ] **G083 · 1.5** Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
+- [ ] **G107 · 1.5** Export the actual class and specialization for every opted-in completed solo method, including ? and red X. Capture at run time. Exclude missing or changed specs, group attempts, skipped objectives and duplicate receipts from evidence. Keep the G084 numeric format.
+- [ ] **G108 · 1.6** Promote ? or red X to a green check on one accepted community solo completion for that exact method, version, class and spec. Show the community source separately from video. Verify rejection, correction, repeated imports and isolation across variants. Distribute reviewed results in addon releases.
 - [ ] **G084 · 1.5** Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
 
 ## Guide and window follow-through
@@ -262,7 +275,7 @@ G090 audit. The [request review](Request-review.md) maps current outcomes to rel
 - [ ] **G091 · 1.8** Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
 
 - [ ] **G092 · 1.3.1** Deliver a validated Dire Maul North Tribute guide with guard-preserving door bypass and guard-kill key fallback. Verify rogue, blacksmith and engineer access, skipped and required kills, chest differences, collection, exit and reset for each.
-- [ ] **G093 · 1.3.2** Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit. Separate pack-only and Herbalism routes with distinct eligibility and earnings.
+- [ ] **G093 · 1.3.2** Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit. Compare pack-only and Herbalism earnings by access. Apply G109 to both Dire Maul wings. Document losing options with linked comparison evidence instead of shipping them.
 - [ ] **G094 · 1.4.1** Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics. Compare class and spec dependent boss subsets, access and skips before assigning routes.
 - [ ] **G095 · 1.3.3** Deliver validated Maraudon solo variants with separate paths, requirements and returns.
 

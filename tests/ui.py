@@ -163,11 +163,14 @@ for p=1,6 do
       elseif v.text:sub(-1)=="?" then total=total+1 end
      end
     end
-    assert(marked==(key=="Zul'Farrak/Boss loop" and 3 or 0) and marked+total==27,key)
+    assert(marked==(key=="Zul'Farrak/Boss loop" and 5 or 0) and marked+total==27,key)
     click(report,"Back") assert(journal.active==8 and b.selected.visible)
    end
    verifyReport()
-   local variants=({["Dire Maul North/Tribute"]={"Spare the guard","Take the key"},["Dire Maul East/Lasher packs"]={"Lasher packs","Lashers + herbs"},["Lower Blackrock Spire/Two bosses"]={"Two bosses","Wyrmthalak only","Three bosses"}})[key]
+   local variants=({["Dire Maul North/Tribute"]={"Spare the guard","Take the key"},["Dire Maul East/Lasher packs"]={"Lasher packs","Lashers + herbs"}})[key]
+   for _,f in ipairs(frames) do
+    if f.parent==directory and f.text=="Next strategy" then assert(f.visible==(variants~=nil),key) end
+   end
    if variants then
     for j=1,#variants+1 do
      b.scripts.OnClick(b)
@@ -310,8 +313,22 @@ for _,v in ipairs(frames) do
   elseif v.text:sub(-1)=="?" then unknown=unknown+1 end
  end
 end
-assert(yes==3 and no==0 and unknown==24)
+assert(yes==5 and no==0 and unknown==22)
 assert(_testAtlas.specMark({video="attempt"})=="?")
+do
+ local rejected={blocker="barrier",source="documented"}
+ local bundle={loop={[1]={["Mage/Fire"]=1}}}
+ local function count(key,v,name) return _testAtlas.methodClears(bundle,key,v)[name] end
+ for i=1,2 do
+  local clear=count("loop",1,"Mage/Fire")
+  assert(_testAtlas.specMark(nil,clear):find("ReadyCheck-Ready",1,true))
+  assert(_testAtlas.specMark(rejected,clear):find("ReadyCheck-Ready",1,true))
+ end
+ assert(not count("loop",1,"Mage/Frost") and not count("other",1,"Mage/Fire") and not count("loop",2,"Mage/Fire"))
+ for _,invalid in ipairs({0,-1,.5,"1",true}) do assert(_testAtlas.specMark(nil,invalid)=="?") end
+ bundle.loop[1]={}
+ assert(_testAtlas.specMark(rejected,count("loop",1,"Mage/Fire")):find("NotReady"))
+end
 assert(_testAtlas.specMark({blocker="immune"})=="?")
 assert(_testAtlas.specMark({blocker="immune",source="proof"}):find("NotReady"))
 assert(_testAtlas.specMark({blocker="conflict",source="proof",video="test",clear=1})=="?")

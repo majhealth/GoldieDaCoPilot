@@ -10,14 +10,14 @@ Watch each run from entry to finish. Log the player clock, cuts, speed changes, 
 - [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Sampled solo Moonkin boss loop. Route at 1:48, Gahz’rilla at 2:49–50, departure at 2:55 and two-run summary at 3:00. Supports Balance feasibility. Edited footage cannot verify every transition.
 - [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Protection solo route at 1:09, wall at 3:29, Velratha receipt at 4:39, Gahz’rilla fight at 4:44–57, six objectives complete at 5:14. Partial review. [Pool departure and return](https://www.youtube.com/watch?v=KmDl3lyW5NY&t=309s) at 5m09s–5m16s. The minimap shows the southeast lane from the water, the northeast bend with the rocky outcrop on the right, then the south ravine. Use landmark cues. This confirms the sequence, not surveyed coordinates. The final portal segment uses the recorded entrance in reverse.
 - [ ] [Zul'Farrak / Feral Druid](https://www.youtube.com/watch?v=ABQKm9HmS3s) · Solo Feral title, cave around 9:30, transit near 13:19 and fighting at 15:13. Still fighting at 15:44 and outside by 16:04. Confirm final objective before awarding a check.
-- [ ] [Zul'Farrak / Shadow Priest](https://www.youtube.com/watch?v=rYm7zI8tEMs) · Pending visual review
+- [ ] [Zul'Farrak / Shadow Priest](https://www.youtube.com/watch?v=rYm7zI8tEMs) · Research only. Shadow Priest at the pyramid event at 8:45, additional fighting at 10:30. No new route or skip-method check.
 - [ ] [Zul'Farrak / Rogue](https://www.youtube.com/watch?v=l7UG-ZnkFI0) · Pending visual review
 - [ ] [Zul'Farrak / Beast Mastery and Survival](https://www.youtube.com/watch?v=FU7sllpbLgQ) · Pending visual review
 - [ ] [Zul'Farrak / Beast Mastery and Survival](https://www.youtube.com/watch?v=WA2TT9d4Yt8) · Pending visual review
 - [ ] [Zul'Farrak / Retribution](https://www.youtube.com/watch?v=mmtnEH0kiac) · Retribution solo loop. Mounted transit at 5:08, Gahz’rilla at 10:16–21, finishing damage and loot at 10:46–52, departure at 10:59. Further loops pending.
 - [ ] [Zul'Farrak / Combat and Subtlety](https://www.youtube.com/watch?v=b3uKi5Pc_i4) · Pending visual review
-- [ ] [Zul'Farrak / Enhancement](https://www.youtube.com/watch?v=zQUZ6Ckw3Wc) · Pending visual review
-- [ ] [Zul'Farrak / Affliction](https://www.youtube.com/watch?v=F6W_lkjLMyw) · Pending visual review
+- [ ] [Zul'Farrak / Enhancement](https://www.youtube.com/watch?v=zQUZ6Ckw3Wc) · Creator identifies Enhancement. Pyramid bypass at 13:13–15:06, pool fight 17:00–03, end summary at 17:23, exit between huts 17:43–53, reset instructions at 18:03. Excludes exit and reset from displayed time. Do not rank by that rate.
+- [ ] [Zul'Farrak / Affliction](https://www.youtube.com/watch?v=F6W_lkjLMyw) · Creator identifies deep Affliction. Mounted corridor at 1:04, Chief at 6:25, wall at 7:29, Gahz’rilla at 8:33, dead target and scale armor in chat at 9:38, huts at 9:58, ravine arches 10:18–33. Supports solo feasibility. Exact patrols unresolved.
 - [ ] [Zul'Farrak / Balance reference](https://www.youtube.com/watch?v=oU_XcqlYT1o) · Partial, see timestamp notes
 - [ ] [Zul'Farrak / Ramp skip](https://www.youtube.com/watch?v=6y6impGHBYo) · Pending visual review
 - [ ] [Dire Maul East](https://www.youtube.com/watch?v=Kt9bLgK7MPA) · Sampled Priest pack damage at 0:06–18, vendor haul graphic at 0:31 and Holy Nova at 0:56. Skill alone does not identify spec. Neither complete circuit nor net earnings established.

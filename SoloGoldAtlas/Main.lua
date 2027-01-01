@@ -367,6 +367,9 @@ do
  function ZFV.clearNotice()
   save() f.castEnd=nil f.test=nil f.untilTime=nil f:EnableMouse(false) f:Hide() veil:Hide()
  end
+ function ZFV.noticeBusy()
+  return f.test or (f.untilTime or 0)>GetTime()
+ end
  function ZFV.warn(text,deadline,test)
   local d=data()
   if test and InCombatLockdown() then return end
@@ -2301,54 +2304,68 @@ local function nearBlocks(p)
 end
 -- Optional sightings never advance a boss or take control of targeting.
 local rare={names={[10080]="Sandarr Dunereaver",[10081]="Dustwraith",[10082]="Zerillis"}}
+rare.tips={
+ [10080]="Let nearby patrols pass before pulling.",
+ [10081]="Check the guards before approaching.",
+ [10082]="Use a corner to break line of sight."
+}
 local function routeNote()
  if not step or not note then return end
  if type(panel.wallText)=="string" and (step==4 or step==5) then note:SetText(panel.wallText) return end
  if rare.id and step~=4 and step~=5 then
-  note:SetText("|cffffcc66Optional rare   /   "..rare.names[rare.id].."|r\n"..rare.source.."   /   Optional route detour.")
+  note:SetText("|cffffcc66Optional rare   /   "..rare.names[rare.id].."|r\n"..rare.tips[rare.id].."\nLoot if safe, then resume:\n"..steps[step][1])
   return
  end
  note:SetText(steps[step][3])
 end
 function rare.unit(u)
  if not UnitExists(u) then return end
- local n=UnitName(u)
- if (issecretvalue and issecretvalue(n)) or not n then return end
- for id,name in pairs(rare.names) do
-  if n==name then
-   local dead=UnitIsDeadOrGhost(u)
-   if issecretvalue and issecretvalue(dead) then return end
-   return id,dead
-  end
+ local id
+ if UnitGUID then
+  local g=UnitGUID(u)
+  if issecretvalue and issecretvalue(g) then return end
+  if type(g)=="string" then id=tonumber(g:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")) end
  end
+ if not id then
+  local n=UnitName(u)
+  if (issecretvalue and issecretvalue(n)) or not n then return end
+  for npc,name in pairs(rare.names) do if n==name then id=npc break end end
+ end
+ if not rare.names[id] then return end
+ local dead=UnitIsDeadOrGhost(u)
+ if (issecretvalue and issecretvalue(dead)) or dead==nil then return end
+ return id,dead
 end
-function rare.check()
- if not live or not run then return end
- local id,dead=rare.unit("target")
- if id and dead then
-  run.rares=run.rares or {}
-  local r=run.rares[id] or {stage=step,at=time()}
-  r.dead=true
-  run.rares[id]=r
-  id,dead=nil,nil
- end
- if not id and not InCombatLockdown() then
+function rare.observe(u)
+ local id,dead=rare.unit(u)
+ if not id then return end
+ run.rares=run.rares or {}
+ local r=run.rares[id] or {stage=step,at=time()}
+ run.rares[id]=r
+ if dead then r.dead=true r.deadAt=r.deadAt or time() end
+ if r.dead then return end
+ return id,r
+end
+function rare.check(unit)
+ if not live or not run or (IsInGroup and IsInGroup()) then return end
+ local id,r=rare.observe(unit or "target")
+ if not id and unit and unit~="target" then
+  if not (rare.id and run.rares and run.rares[rare.id] and run.rares[rare.id].dead) then return end
+ elseif not id and not InCombatLockdown() then
   for i=1,40 do
-   local ok,n,d=pcall(rare.unit,"nameplate"..i)
-   if ok and n and not d and not (run.rares and run.rares[n] and run.rares[n].dead) then id=n break end
+   local ok,n,record=pcall(rare.observe,"nameplate"..i)
+   if ok and n then id,r=n,record break end
   end
  end
- local source="Seen"
- if not rare.names[id] then id=nil end
- if id then
-  run.rares=run.rares or {}
-  local r=run.rares[id] or {stage=step,at=time()}
-  run.rares[id]=r
-  if r.dead then id=nil end
+ local safe=step~=4 and step~=5 and not InCombatLockdown()
+ if rare.id~=id then
+  rare.id=id
+  if safe then routeNote() end
  end
- if rare.id~=id or rare.source~=source then
-  rare.id,rare.source=id,source
-  if step~=4 and step~=5 then routeNote() end
+ if safe and r and not r.alerted and panel:IsShown() and db and not db.fullUI and
+    ZFV.warn and not ZFV.noticeBusy() then
+  ZFV.warn("Optional rare  •  "..rare.names[id])
+  r.alerted=true
  end
 end
 -- The gate, launch block and landing are distinct. Store only player-confirmed fixes.
@@ -2587,14 +2604,23 @@ local function recordBoss(unit)
   completed=step
  end
 end
+watcher:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+watcher:RegisterEvent("PLAYER_TARGET_CHANGED")
 watcher:RegisterEvent("UNIT_HEALTH")
 watcher:RegisterEvent("ENCOUNTER_START")
 watcher:RegisterEvent("ENCOUNTER_END")
 watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
  if not live or not run or select(8,GetInstanceInfo())~=209 then return end
  if issecretvalue and (issecretvalue(id) or issecretvalue(success) or issecretvalue(name)) then return end
+ if event=="NAME_PLATE_UNIT_ADDED" or event=="PLAYER_TARGET_CHANGED" then
+  if not InCombatLockdown() then pcall(rare.check,event=="PLAYER_TARGET_CHANGED" and "target" or id) end
+  return
+ end
  if event=="UNIT_HEALTH" then
-  if type(id)=="string" and (id=="target" or id:match("^nameplate%d+$") or id:match("^boss%d+$")) then pcall(recordBoss,id) end
+  if type(id)=="string" and (id=="target" or id:match("^nameplate%d+$") or id:match("^boss%d+$")) then
+   pcall(recordBoss,id)
+   if rare.id then pcall(rare.check,id) end
+  end
   return
  end
  if id==600 then
@@ -3798,7 +3824,7 @@ do
     {"Dire Maul East","Lasher packs","Reported","Gather Whip Lashers in the garden. Avoid elite packs.","Frost Mage or Protection Paladin. Optional herbs.","Nature immunity rules out a Hurricane-based farm."},
     {"Dire Maul North","Tribute","Reported","Bypass guards, spare Cho'Rush and kill King Gordok.","Hunter • Collect tribute from Mizzle. Budget for doors.","Hunter guides 55–90 g/h. One claims 90–100."},
     {"Maraudon","Princess loop","Reported","Use the Scepter shortcut. Loot Princess and Gizlock.","Affliction Warlock or Protection Warrior reports.","Add Rotgrip or Landslide if the extra time pays."},
-    {"Lower Blackrock Spire","Two bosses","Reported","Bypass trash for a short two-boss vendor loop.","Feral Druid • Bear solo runs reported.","Wyrmthalak trinket binds on pickup. No AH sale."},
+    {"Lower Blackrock Spire","Two bosses","Reported","Bear footage shows Zigris and Wyrmthalak.","Compare complete loops before choosing the fastest path.","Wyrmthalak trinket binds on pickup. No AH sale."},
     {"Blackrock Depths","Boss circuit","Reported","Skip low-value packs and sell bound boss gear.","Feral Druid • Bear route. Check door access first.","Extra elemental kills may slow the loop."},
     {"Dire Maul East","Caster route","Reported","Target bosses and satyrs for gear and Felcloth.","Shadow Priest • Separate from the garden farm.","Price shards, essences and books separately."},
     {"Zul'Farrak","Graveyard","Reported","Open graves in batches and kite the zombies.","Frost Mage • Area damage and slows.","A trash loop earns differently from a boss loop."},
@@ -3843,10 +3869,6 @@ do
     [3]={
      {"Spare the guard","Skip Mol'dar. Loot the courtyard chest near Fengus.","Inner door: Pick Lock 300, Large Seaforium Charge","or Truesilver Skeleton Key. Spare guards for tribute."},
      {"Take the key","Kill Guard Mol'dar for the Gordok Inner Door Key.","Still collect the separate courtyard key near Fengus.","Spare other guards. Expect less tribute. Check the chest."}},
-    [5]={
-     {"Two bosses","Compare the reported short loop and its skipped packs.","Bear footage shows Zigris and Wyrmthalak. Order under review.","Track vendor proceeds without assuming a trinket buyer."},
-     {"Wyrmthalak only","Target the trinket. Check buyer eligibility before entry.","Heart of Wyrmthalak binds on pickup. No auction sale.","Count only completed sales. Verify access and skips."},
-     {"Three bosses","Candidate route. Check class-specific access and skips.","Check Mother Smolderweb as a separate stop on the same run.","Compare vendor income against the shorter route."}}
    }
    local selected,variant,cycle
    local function selectEntry(i,advance)
@@ -3935,7 +3957,7 @@ do
    control(reports,383,10,104,28,"Back",function() pick(h.reportFrom or 1) end)
    local check="|TInterface\\RaidFrame\\ReadyCheck-Ready:15:15|t"
    local cross="|TInterface\\RaidFrame\\ReadyCheck-NotReady:15:15|t"
-   caption(reports,16,46,470,false):SetText(check.." Solo clear on video     "..cross.." Blocked by mechanic     ?  Unverified")
+   caption(reports,16,46,470,false):SetText(check.." Solo clear     "..cross.." Blocked by mechanic     ?  Unverified")
    local rows={
     {"Druid","Balance","Feral","Restoration","Balance  •  Moonkin at the pool. Run totals at 3:00."},
     {"Hunter","Beast Mastery","Marksmanship","Survival","Partial runs alone cannot rule out a clear."},
@@ -3943,17 +3965,29 @@ do
     {"Paladin","Holy","Protection","Retribution","Protection  •  All six objectives at 5:14. Retribution  •  Loot at 10:52."},
     {"Priest","Discipline","Holy","Shadow"},
     {"Rogue","Assassination","Combat","Subtlety"},
-    {"Shaman","Elemental","Enhancement","Restoration"},
-    {"Warlock","Affliction","Demonology","Destruction"},
+    {"Shaman","Elemental","Enhancement","Restoration","Enhancement  •  Pool clear at 17:23. Exit time excluded."},
+    {"Warlock","Affliction","Demonology","Destruction","Affliction  •  Gahz'rilla loot at 9:38. Exit via the huts."},
     {"Warrior","Arms","Fury","Protection"}
    }
    local confirmed={["Zul'Farrak/Boss loop"]={
+    ["Warlock/Affliction"]={video="F6W_lkjLMyw",clear=578},
+    ["Shaman/Enhancement"]={video="zQUZ6Ckw3Wc",clear=1043},
     ["Druid/Balance"]={video="4SjrMPdpe7c",clear=180},
     ["Paladin/Protection"]={video="KmDl3lyW5NY",clear=314},
     ["Paladin/Retribution"]={video="mmtnEH0kiac",clear=652}
    }}
-   local evidence,labels={},{}
-   function ZFV.specMark(record)
+   -- Reviewed aggregates ship with a release. A pasted payload never enters this table.
+   local approved={}
+   local evidence,labels,community={},{},{}
+   function ZFV.methodClears(source,key,version)
+    local route=source[key]
+    return route and route[version] or {}
+   end
+   function ZFV.hasClear(count)
+    return type(count)=="number" and count>0 and count%1==0
+   end
+   function ZFV.specMark(record,count)
+    if ZFV.hasClear(count) then return check end
     if not record then return "?" end
     if record.video and record.clear and not record.blocker then return check end
     if record.blocker and record.source and not record.clear then return cross end
@@ -3963,6 +3997,12 @@ do
    local picks={}
    local function choose(i)
     for k,b in ipairs(picks) do b.selected:SetShown(k==i) end
+    local verified={}
+    for j=2,4 do
+     local name=rows[i][j]
+     if ZFV.hasClear(community[rows[i][1].."/"..name]) then verified[#verified+1]=name end
+    end
+    if #verified>0 then detail:SetText("Community clear  •  "..table.concat(verified,", ")) return end
     detail:SetText((evidence==confirmed["Zul'Farrak/Boss loop"] and rows[i][5]) or (rows[i][1].."  •  No verified solo clear for this loop yet."))
    end
    for i,r in ipairs(rows) do
@@ -3979,9 +4019,11 @@ do
     h.reportFrom=from
     Theme.text(heading,dungeon.."   /   Specs")
     methodLabel:SetText(method.."   •   Choose a class for details.")
-    evidence=confirmed[dungeon.."/"..method] or {}
+    local key=dungeon.."/"..method
+    evidence=confirmed[key] or {}
+    community=ZFV.methodClears(approved,key,1)
     for _,v in ipairs(labels) do
-     v[1]:SetText(v[3].."  "..ZFV.specMark(evidence[v[2].."/"..v[3]]))
+     v[1]:SetText(v[3].."  "..ZFV.specMark(evidence[v[2].."/"..v[3]],community[v[2].."/"..v[3]]))
     end
     choose(1)
     pick(7)

@@ -2,7 +2,13 @@
 
 [Delivery G091](Delivery.md#playable-farm-coverage) · [Visual evidence](Video-review.md) · [Directory](Dungeons.md)
 
-The target is a released, working guide for every visually validated solo dungeon gold farm on the reviewed Forever build. Count methods separately. Two classes taking the same path count once. A different objective, skip or profit loop may warrant its own method.
+The target is a released, working guide for every visually validated solo dungeon gold farm that wins its G109 efficiency comparison on the reviewed Forever build. Count methods separately. Two classes taking the same path count once. A different objective, skip or profit loop may warrant its own method.
+
+## Efficiency gate
+
+G109 supersedes the assumption that every filmed route should ship. Keep the ZF pyramid event out of route selection. Review alternatives internally and compare realized net copper divided by elapsed time for complete loops including exit, reset, vendor, return, consumables and downtime. Rank only comparable objectives and feasible access conditions on the same build. Combine equivalent routes, retain the existing winner on ties and hold incomplete evidence for review. An optional paid buyer run must not inflate solo vendor returns. A different spec alone never creates a route.
+
+The release check reads [route comparisons](route-comparisons.json). Each group records dungeon, build, objective, access, incumbent, winner and loops. Each measured loop needs its method from the register, complete set to true, an HTTPS evidence link, receivedCopper, costCopper and totalSeconds. Sum receipts less costs and divide by total seconds. Never average individual rates. A tie keeps the incumbent. No measured comparison has yet been approved. A video badge establishes feasibility only.
 
 ## Method choices
 

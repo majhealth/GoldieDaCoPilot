@@ -708,6 +708,9 @@ guide(nil) assert(completed==6 and note.txt:find("Chief down"))
 enemy=nil panel.cleanup=nil
 completed=nil stage(1)
 do
+ local oldGuid,priorCombat=UnitGUID,InCombatLockdown
+ InCombatLockdown=function()return false end
+ UnitGUID=nil
  local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time
  live=true run={} time=function() return 10 end
  for id,name in pairs(rare.names) do
@@ -753,6 +756,31 @@ do
  RARESCANNER_BUTTON.entityID=10081
  rare.check() assert(not rare.id)
  RARESCANNER_BUTTON=nil rare.check() assert(not rare.id and step==1)
+ do
+  local oldExists,oldCombat,oldGroup=UnitExists,InCombatLockdown,IsInGroup
+  run={} panel:Show() db.fullUI=false
+  local n,busy,combat,group,dead=0,true,false,false,false
+  IsInGroup=function()return group end
+  InCombatLockdown=function()return combat end
+  UnitExists=function(u)return u=="nameplate6" end
+  UnitGUID=function()return "Creature-0-1-209-1-10082-0002" end
+  UnitIsDeadOrGhost=function()return dead end
+  ZFV.noticeBusy=function()return busy end
+  ZFV.warn=function(msg)assert(msg:find("Zerillis")) n=n+1 end
+  local function sight()watcher.handlers.OnEvent(nil,"NAME_PLATE_UNIT_ADDED","nameplate6")end
+  group=true sight() assert(not run.rares)
+  group=false combat=true sight() assert(not run.rares)
+  combat=false sight() assert(n==0 and run.rares[10082])
+  busy=false stage(4) sight() assert(n==0 and note.txt:find("seam"))
+  stage(1) sight() sight() assert(n==1 and note.txt:find("corner") and note.txt:find("Antu"))
+  dead=true watcher.handlers.OnEvent(nil,"UNIT_HEALTH","nameplate6")
+  assert(run.rares[10082].deadAt and not rare.id and note.txt==steps[1][3])
+  dead=false sight() assert(not rare.id and n==1)
+  run={} sight() assert(n==2)
+  rare.id=nil ZFV.warn=nil ZFV.noticeBusy=nil
+  UnitExists,InCombatLockdown,IsInGroup=oldExists,oldCombat,oldGroup
+ end
+ UnitGUID,InCombatLockdown=oldGuid,priorCombat
  run,live,UnitIsDeadOrGhost,time=oldRun,oldLive,oldDead,oldTime
  print("Rare targets, scanner independence, wall priority and corpse suppression passed")
 end

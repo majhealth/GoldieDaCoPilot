@@ -74,7 +74,11 @@ Use one emphasized action per view. Secondary actions stay quiet. Use words and 
 
 - [ ] Define a complete session from starting travel through the final vendor return, including resets, deaths, idle time and travel once. Distinguish individual dungeon splits from full-session results. Keep partial sessions visible locally and label exclusions. Attribute later sales once. Show cash and confirmed proceeds less tracked costs separately from unsold potential.
 - [ ] Compare the same route, version and timing basis. Divide total realized net gold by total elapsed hours. Label this a time-weighted rate across submitted loops. Show sample count, freshness and optional class/spec filters. Difference = (personal / community − 1) × 100. Hide percentages for missing or nonpositive baselines. Show insufficient data instead of invented rates. Explain voluntary sampling.
-### Community Upload menu
+### Community clear evidence
+
+G107 and G108 extend the method-specific class reports. A badge never controls which runs can be submitted. An opted-in solo completion can overturn a prior blocker or unknown. Capture class and specialization during the run, before a later respec. Publish only reviewed counts keyed by route, version, class and spec. Corrections replace the aggregate on the next release. A form submission alone cannot change other players’ badges. No character names or raw submissions in the package.
+
+## Community Upload menu
 
 Place **Community Upload** in the main menu. Keep all three steps visible together. Emphasize one action at a time. Returning from the browser must preserve the prepared batch and position. Show no personal identifiers.
 
