@@ -11,6 +11,8 @@ G062 / G063 / G083 / G086 / G107 / G119. Exercise local opt-in, run identity, du
 
 [Rare areas](Rare-evidence.md) and [route audit](Route-audit.md) track G006 and G007. [Tribute access](Tribute.md) and [forecast checks](Forecast-audit.md) cover G092, G116 and G117. G093 and G095 now replay loot and gathering independently. The [Warrior samples](Video-review.md) establish a different boss order. Do not use a partial circuit as a complete clear.
 
+G096 / G091. Review Dire Maul East caster footage separately from the garden. Require the pool transitions, satyr pickup and final boss drops within one attempt. Reject inventory edits and possible drops as cash.
+
 G006 / G007 / G097. [Marker retest](Rare-evidence.md) and [turn checks](Route-audit.md) passed for the eastern rare selection and simulated path. Check icon legibility at smaller sizes, patrols and physical terrain separately.
 
 Parallel follow-up on the 87 remaining checks. Prioritize G006 and G007, review complete entry-to-loot footage, and build method-specific routes under G092 through G095 and G113. Preserve the release gates and exclude incomplete routes from the Journal.

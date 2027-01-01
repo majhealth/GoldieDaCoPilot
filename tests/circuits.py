@@ -3,6 +3,16 @@ from pathlib import Path
 from lupa.lua51 import LuaRuntime
 src = (Path(__file__).resolve().parents[1]/"SoloGoldAtlas/Main.lua").read_text(encoding="utf8")
 LuaRuntime().execute(src[src.index("local ZFV={}"):src.index("-- Optional numeric reporting")] + """
+local caster="Dire Maul East/Caster route"
+assert(not ZFV.listings[caster] and not ZFV.methods[caster].profile)
+local seen={"entry","lamp","hydrospawn","price-edit","zevrim","trickster","pimgib","lethtendris","bag","journal"}
+assert(ZFV.replay(caster,seen)[1]=="water-loot")
+local sequence={"entry","lamp","hydrospawn","water-loot","zevrim","zevrim-loot","trickster","satyr-loot","pimgib","lethtendris","final"}
+assert(ZFV.replay(caster,sequence)==nil)
+sequence[11]="journal"
+assert(ZFV.replay(caster,sequence)[1]=="final")
+table.insert(sequence,8,"reset")
+assert(ZFV.replay(caster,sequence)[1]=="entry")
 local check=ZFV.circuit
 local p="Maraudon/Princess loop"
 local m="Maraudon/Three bosses and herbs"

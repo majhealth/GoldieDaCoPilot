@@ -630,6 +630,20 @@ do
   end
   spire(true)
   spire(false)
+  -- Partial visual sequence only. Repeated pool visits are different objectives.
+  ZFV.methods[key("Dire Maul East","Caster route")].reviewSteps={
+   {"entry","East entrance","Check the courtyard patrols before crossing."},
+   {"lamp","Mossy wall","Locate the lamp and confirm the approach to the pool."},
+   {"hydrospawn","Hydrospawn","Use the column at the edge of the pool as a landmark."},
+   {"water-loot","Hydrospawn loot","Separate the pickup from any price assigned to Essence of Water."},
+   {"zevrim","Zevrim Thornhoof","Identify the upper chamber before returning to the pool."},
+   {"zevrim-loot","Zevrim loot","Check the body before starting the satyr pulls."},
+   {"trickster","Wildspawn Trickster","Check the pool edge for nearby packs."},
+   {"satyr-loot","Satyr loot","Count actual pickups separately from boss drops."},
+   {"pimgib","Pimgib","Look for the skull piles in the upper passage."},
+   {"lethtendris","Lethtendris","Follow the fight from the stone walkway back to the column."},
+   {"final","Final loot","Verify the pickup before leaving the pool."}
+  }
   for _,gather in ipairs({true,false}) do
    local steps={
     {"entry","Earth Song Falls","Use the Scepter of Celebras portal. Follow the wall from the landing and let the rock patrol pass."},
@@ -680,11 +694,12 @@ do
  end
  function ZFV.replay(id,events)
   local method=ZFV.methods[id]
-  local steps=method and method.stages
+  local steps=method and (method.stages or method.reviewSteps)
   if not steps then return end
   local i=1
   for _,event in ipairs(events) do
-   if steps[i] and steps[i][1]==event then i=i+1 end
+   if event=="reset" then i=1
+   elseif steps[i] and steps[i][1]==event then i=i+1 end
   end
   return steps[i],i-1
  end
