@@ -42,3 +42,44 @@ The first pass covers 34 entries and 36 methods or research slots. Reported mean
 | Excavation Site: Wetlands | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://bulwarkguides.com/wow-forever/dungeons/excavation-site-guide/) |
 | City of Dalaran | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://www.icy-veins.com/wow-forever/city-of-dalaran-guide) |
 | Upper Blackrock Spire | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://mmonster.co/wow-forever/guides/dungeons/upper-blackrock-spire) |
+
+## Discovery pass · January 1, 2027
+
+Search results and published descriptions only. These findings do not certify footage, feasibility or earnings. See the [visual review queue](Video-review.md) and [method register](Farm-coverage.md). Missing evidence is an open research question.
+
+| Dungeon or wing | What to check | Lead |
+| --- | --- | --- |
+| Hall of Thanes | No verified solo gold loop. Separate quest returns from repeats. | [Video](https://www.youtube.com/watch?v=CRIjAl3EmZk) |
+| Excavation Site: Wetlands | Quest and boss guides only in this pass. | No solo candidate in this pass |
+| City of Dalaran | Secret boss walkthroughs need solo evidence. | No solo candidate in this pass |
+| Upper Blackrock Spire | Full run result did not establish solo viability. | No solo candidate in this pass |
+| Dire Maul West | Tank and combined quest routes do not establish solo income. | No solo candidate in this pass |
+| Blackfathom Deeps | No qualifying solo pearl route found. | No solo candidate in this pass |
+| Razorfen Kraul | Early Rogue kills may provide a shorter route. Check repeatable value. | [Video](https://www.youtube.com/watch?v=7DoSEzJKX2o) |
+| Shadowfang Keep | Compare easy solo reports with the cloth hypothesis. | [Video](https://www.youtube.com/watch?v=hsLY7hNbBXM) |
+| Razorfen Downs | General walkthrough only. Check returns without quests. | No solo candidate in this pass |
+| Uldaman | Boss overview only. Verify solo access to doors. | No solo candidate in this pass |
+| The Stockade | Quest results only. Verify solo repeat pulls. | No solo candidate in this pass |
+| The Deadmines | Beta solo footage needs current build and profit evidence. | [Video](https://www.youtube.com/watch?v=AWz7iVx2buI) |
+| Ragefire Chasm | Solo leveling does not imply repeatable income. | [Video](https://www.youtube.com/watch?v=m0f9eaVkFJg) |
+| Scarlet Monastery / Graveyard | Compare the easy-farm report with Shadowfang Keep. | [Video](https://www.youtube.com/watch?v=MfatH1B94hk) |
+| Scarlet Monastery / Library | Combined quest guide only. Check which wing the Rogue footage covers. | No solo candidate in this pass |
+| Stratholme | Existing street pack lead needs solo footage. | No solo candidate in this pass |
+| Scholomance | Recheck changed chest mechanics. Exclude exploits and obsolete payouts. | No solo candidate in this pass |
+| Blackrock Depths | Separate pocket money, coffer key costs, optional kills and vendor proceeds. | [Video](https://www.youtube.com/watch?v=1DMF2quo87o) |
+| Sunken Temple | Second Mage reference for comparison with the full run. | [Video](https://www.youtube.com/watch?v=SGGgnIikAjs) |
+| Maraudon | Test Ghost Mushroom and Blindweed detours against the same three kills without gathering. | [Video](https://www.youtube.com/watch?v=pp9Vi1p-Nmo) |
+| Gnomeregan | Review the Rogue route independently from the Pummeler utility run. | [Video](https://www.youtube.com/watch?v=7DoSEzJKX2o) |
+| Wailing Caverns | Check repeated gear runs without counting personal upgrades as income. | [Video](https://www.youtube.com/watch?v=eXjqGJMR4c4) |
+| Krol'dok Stronghold | Check Paladin pulls under current tuning separately from older Mage results. | [Video](https://www.youtube.com/watch?v=yDINtMw165c) |
+| Alcaz Prison | Separate ordinary proceeds from rare Escape Plan prices. | [Video](https://www.youtube.com/watch?v=B7JhSRZKyyA) |
+| Ruins of Lordaeron | Compare low-level Shaman run with the blueprint route. | [Video](https://www.youtube.com/watch?v=8t4PYID9_lw) |
+| The Drowned City | Group guides only in this pass. Pickpocketing still needs video. | No solo candidate in this pass |
+| Shaper's Terrace | Check solo access to the converter, material cost and actual resale margin. | [Video](https://www.youtube.com/watch?v=FQQrQ91J8CU) |
+| Blackmaw Hold | Check variance in pouch outcomes and current rules before projecting income. | [Video](https://www.youtube.com/watch?v=Ki6pBr_wSgI) |
+| Lower Blackrock Spire | One-boss Bear lead. Identify target on film and separate buyer payments from base yield. | [Video](https://www.youtube.com/watch?v=ul_S0bcVxa8) |
+| Dire Maul East | Compare Warlock packs and bosses to the caster path, separate from Lashers. | [Video](https://www.youtube.com/watch?v=pyj0ZPGe7M4) |
+| Dire Maul North | Check the ledge and reset method for current legitimate use before consideration. Separate from Tribute. | [Video](https://www.youtube.com/watch?v=l3d79st0HS8) |
+| Zul'Farrak | Check both skips against the existing guide. | [Video](https://www.youtube.com/watch?v=SqDX-u0sax0) |
+| Scarlet Monastery / Armory | Review target cap and pull sizes in Paladin comparison. | [Video](https://www.youtube.com/watch?v=az9EPB0A42k) |
+| Scarlet Monastery / Cathedral | Check actual wing coverage rather than assuming a combined clear. | [Video](https://www.youtube.com/watch?v=az9EPB0A42k) |

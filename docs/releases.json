@@ -123,9 +123,33 @@
       "state": "Planned"
     },
     {
+      "version": "1.3.1",
+      "title": "Dire Maul North · Tribute",
+      "gate": "Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require full visual evidence, a playable release and a successful live repeat loop.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.3.2",
+      "title": "Dire Maul East · Lashers",
+      "gate": "Show the garden approach, pack order, safe pull areas, elite avoidance, optional herbs and no-boss exit. Verify Nature immunity and applicable damage types. Do not assume Hurricane works or rule out all Druid methods. Require full visual evidence, a playable release and a successful live repeat loop.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.3.3",
+      "title": "Maraudon · Princess loop",
+      "gate": "Validate access with and without the Scepter, optional stops, exit and repeat time. Test class and spec suitability without assuming universal access. Schedule distinct validated variants independently. Require full visual evidence, a playable release and a successful live repeat loop.",
+      "state": "Planned"
+    },
+    {
       "version": "1.4",
       "title": "Lower Blackrock Spire and sale options",
       "gate": "Validate the boss subset, binding and permitted trades. Compare vendor-only economics. No automated sales to players.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.4.1",
+      "title": "LBRS · Targeted farming",
+      "gate": "Verify the profitable boss subset and skip markings. Compare the two-boss, proposed three-boss and Wyrmthalak-only approaches. Deliver the first validated route and separately schedule other qualified variants. Verify Heart of Wyrmthalak eligibility, buyer conditions, vendor-only fallback and receipts. Keep price per drop separate from gold per hour. Require full visual evidence, a playable release and a successful live repeat loop.",
       "state": "Planned"
     },
     {

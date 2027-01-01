@@ -140,5 +140,12 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 
 - [ ] **G091 · 1.8** Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
 
+- [ ] **G092 · 1.3.1** Deliver a validated Dire Maul North Tribute guide with preserved guards, tribute collection, exit and reset.
+- [ ] **G093 · 1.3.2** Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit.
+- [ ] **G094 · 1.4.1** Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics.
+- [ ] **G095 · 1.3.3** Deliver validated Maraudon solo variants with separate paths, requirements and returns.
+
+- [ ] **G096 · 1.7** Continue the [34-entry discovery pass](Dungeons.md#discovery-pass--january-1-2027). Research every current dungeon and wing beyond the named farms. Search for alternate objectives, boss subsets, profession routes and rare farms. Record sources and negative findings per dungeon. Repeat on new patches. Add every new lead to the coverage and video registers, then schedule every qualified method for playable delivery under G091.
+
 ## Retired
 Combat automation, targeting, rotation controls and editor, automated consumables, personalized talent or ability coaching, suppression of other addons, mandatory GoldFlux, pyramid routing and old branding are out of scope. Preserve existing save data. Encounter warnings and comparative route research remain active.

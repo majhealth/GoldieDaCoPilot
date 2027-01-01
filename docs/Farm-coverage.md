@@ -12,15 +12,22 @@ The target is a released, working guide for every visually validated solo dungeo
 4. Document a successful observed repeatable loop, visual interaction tests, economics and regression results, then link the release. A directory entry, a video, or a simulation alone never counts as support.
 5. Before signing off G091 require a dated roster audit, no unresolved candidates and a released guide for every qualified row. No silent exclusion of a qualified farm. Report verified coverage with its build and date, never as a guarantee about undiscovered farms.
 
+## Named farm decisions
+
+- **G092** · North Tribute and **G093** · East Lashers have different objectives, skips and income rules. A generic Dire Maul page cannot satisfy either. Track alternative caster paths separately.
+- **G094** · LBRS is a targeted farm. Do not require a full clear. Show every boss but cross out skipped stops. Document optional buyer arrangements only if current rules and loot eligibility permit them. Explain buyer timing and participation requirements if verified. Otherwise show the ordinary vendor loop, with eligible high-value BoEs priced separately. Never count a proposed 150 gold sale as 150 gold per hour.
+- **G095** · Treat Maraudon routes separately where stops or prerequisites differ. Show all supported classes and specs for each.
+- **G091** · For each additional qualified method, create a separate scheduled implementation row. Track a nonqualifying method with evidence and a reason instead of signing it off as playable.
+
 ## Method register
 
 | Farm | Video evidence | Playable build | Live loop | Release |
 | --- | --- | --- | --- | --- |
 | Zul'Farrak / Boss loop | Partial | ZF beta | Pending | 1.0 target |
-| Dire Maul East / Lasher packs | Pending | — | — | — |
-| Dire Maul North / Tribute | Pending | — | — | — |
-| Maraudon / Princess loop | Pending | — | — | — |
-| Lower Blackrock Spire / Two bosses | Pending | — | — | — |
+| Dire Maul East / Lasher packs | Pending | — | — | G093 · 1.3.2 target |
+| Dire Maul North / Tribute | Pending | — | — | G092 · 1.3.1 target |
+| Maraudon / Princess loop | Pending | — | — | G095 · 1.3.3 target |
+| Lower Blackrock Spire / Two bosses | Pending | — | — | G094 · 1.4.1 candidate |
 | Blackrock Depths / Boss circuit | Pending | — | — | — |
 | Dire Maul East / Caster route | Pending | — | — | — |
 | Zul'Farrak / Graveyard | Pending | — | — | — |
@@ -52,5 +59,14 @@ The target is a released, working guide for every visually validated solo dungeo
 | Excavation Site: Wetlands / Solo research | Pending | — | — | — |
 | City of Dalaran / Solo research | Pending | — | — | — |
 | Upper Blackrock Spire / Solo research | Pending | — | — | — |
-| Lower Blackrock Spire / Wyrmthalak only | Pending | — | — | — |
-| Lower Blackrock Spire / Three-boss proposal | Pending | — | — | — |
+| Lower Blackrock Spire / Wyrmthalak only | Pending | — | — | G094 · 1.4.1 candidate |
+| Lower Blackrock Spire / Three-boss proposal | Pending | — | — | G094 · 1.4.1 candidate |
+| Razorfen Kraul / Early bosses | Pending | — | — | — |
+| Blackrock Depths / Pickpocket and Relic Coffers | Pending | — | — | — |
+| Maraudon / Three bosses and herbs | Pending | — | — | — |
+| Gnomeregan / Rogue boss subset | Pending | — | — | — |
+| Wailing Caverns / Rogue gear route | Pending | — | — | — |
+| Krol'dok Stronghold / Paladin pack route | Pending | — | — | — |
+| Alcaz Prison / Paladin area pulls | Pending | — | — | — |
+| Dire Maul North / Mage ledge pull | Pending | — | — | — |
+| Shaper's Terrace / Mage pack route | Pending | — | — | — |

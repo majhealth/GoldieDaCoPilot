@@ -16,11 +16,15 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/5 |
 | 1.2 | 2027-05-06 | Travel and bag planning | Planned | 0/2 |
 | 1.3 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
-| 1.4 | 2027-06-03 | Lower Blackrock Spire and sale options | Planned | 0/4 |
-| 1.5 | 2027-06-17 | Community submission pilot | Planned | 0/6 |
-| 1.6 | 2027-07-01 | Community comparisons and optional support | Planned | 0/3 |
-| 1.7 | 2027-07-15 | Remaining farm evidence and comparison | Planned | 0/2 |
-| 1.8 | 2027-07-29 | Playable farm coverage sign-off | Planned | 0/1 |
+| 1.3.1 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
+| 1.3.2 | 2027-06-17 | Dire Maul East · Lashers | Planned | 0/1 |
+| 1.3.3 | 2027-07-01 | Maraudon · Princess loop | Planned | 0/1 |
+| 1.4 | 2027-07-15 | Lower Blackrock Spire and sale options | Planned | 0/4 |
+| 1.4.1 | 2027-07-29 | LBRS · Targeted farming | Planned | 0/1 |
+| 1.5 | 2027-08-12 | Community submission pilot | Planned | 0/6 |
+| 1.6 | 2027-08-26 | Community comparisons and optional support | Planned | 0/3 |
+| 1.7 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
+| 1.8 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/1 |
 
 **Current priority** · 0.2.0-beta.46
 
@@ -130,6 +134,24 @@ Review full Lasher, Tribute and Princess footage. Deliver evidence and eligibili
 
 - **G022** · Open · Validate Dire Maul East Lashers against Nature immunity, North Tribute against guard skips and the 100 g/h claim, and Maraudon against distinct boss routes. Keep all claims separate from community averages.
 
+## 1.3.1 · Dire Maul North · Tribute
+
+Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require full visual evidence, a playable release and a successful live repeat loop.
+
+- **G092** · Open · Deliver a validated Dire Maul North Tribute guide with preserved guards, tribute collection, exit and reset.
+
+## 1.3.2 · Dire Maul East · Lashers
+
+Show the garden approach, pack order, safe pull areas, elite avoidance, optional herbs and no-boss exit. Verify Nature immunity and applicable damage types. Do not assume Hurricane works or rule out all Druid methods. Require full visual evidence, a playable release and a successful live repeat loop.
+
+- **G093** · Open · Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit.
+
+## 1.3.3 · Maraudon · Princess loop
+
+Validate access with and without the Scepter, optional stops, exit and repeat time. Test class and spec suitability without assuming universal access. Schedule distinct validated variants independently. Require full visual evidence, a playable release and a successful live repeat loop.
+
+- **G095** · Open · Deliver validated Maraudon solo variants with separate paths, requirements and returns.
+
 ## 1.4 · Lower Blackrock Spire and sale options
 
 Validate the boss subset, binding and permitted trades. Compare vendor-only economics. No automated sales to players.
@@ -138,6 +160,12 @@ Validate the boss subset, binding and permitted trades. Compare vendor-only econ
 - **G019** · Open · Verify LBRS boss subset against full video before selecting stops. Compare short routes, including the proposed three-boss loop, with vendor-only results.
 - **G020** · Open · Check [Heart of Wyrmthalak](https://efficient.games/wowf/items/id22321) binding, current trading rules and eligibility before recommending any arranged sale. Keep [reported buyer value](https://www.youtube.com/watch?v=mIpG0Vy2Go8) separate from the unverified 150 g/h claim. No AH listing for bound gear.
 - **G021** · Open · Benchmark complete vendor-only and optional sale loops separately. Never book an estimate, drop or promised payment as received cash.
+
+## 1.4.1 · LBRS · Targeted farming
+
+Verify the profitable boss subset and skip markings. Compare the two-boss, proposed three-boss and Wyrmthalak-only approaches. Deliver the first validated route and separately schedule other qualified variants. Verify Heart of Wyrmthalak eligibility, buyer conditions, vendor-only fallback and receipts. Keep price per drop separate from gold per hour. Require full visual evidence, a playable release and a successful live repeat loop.
+
+- **G094** · Open · Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics.
 
 ## 1.5 · Community submission pilot
 
@@ -164,6 +192,7 @@ Reconcile all method records and video gaps. Keep unproven opportunities open. S
 
 - **G001** · Open · Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require full visual coverage per method before enabling the guide. Check timestamps, detours, landmarks, exits and repeatability. Creator descriptions alone are insufficient.
 - **G046** · Open · Compare ZF, Dire Maul East Lashers, North Tribute, Maraudon variants, LBRS and further candidates. Include prerequisites, alternatives, per-route loot rules, timing and realistic income.
+- **G096** · Open · Continue the [34-entry discovery pass](Dungeons.md#discovery-pass--january-1-2027). Research every current dungeon and wing beyond the named farms. Search for alternate objectives, boss subsets, profession routes and rare farms. Record sources and negative findings per dungeon. Repeat on new patches. Add every new lead to the coverage and video registers, then schedule every qualified method for playable delivery under G091.
 
 ## 1.8 · Playable farm coverage sign-off
 

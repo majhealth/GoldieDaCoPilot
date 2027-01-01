@@ -5,7 +5,6 @@ Every linked video needs its own inspection, including variants for the same met
 Watch each run from entry to finish. Log the player clock, cuts, speed changes, build, visible class/spec, landmarks, patrols, skips, mandatory and optional encounters, pickups and return. Advance frame by frame through jumps, tight turns and disputed moments. Mark anything absent or obscured. Separate measured time, visible receipts and creator claims. Match the evidence to the overview pins and live guide, then verify in game. Leave a method unavailable without full visual coverage. Keep inaccessible videos pending.
 
 ## Video queue
-
 - [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Pending visual review
 - [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Pending visual review
 - [ ] [Zul'Farrak / Feral Druid](https://www.youtube.com/watch?v=ABQKm9HmS3s) · Pending visual review
@@ -30,13 +29,35 @@ Watch each run from entry to finish. Log the player clock, cuts, speed changes, 
 - [ ] [Ruins of Lordaeron / Blueprint](https://www.youtube.com/watch?v=-bWd4oIH7FM) · Pending visual review
 - [ ] [Gnomeregan / Pummeler](https://www.youtube.com/watch?v=EZkiHrm2F2s) · Pending visual review
 - [ ] [Lower Blackrock Spire / Wyrmthalak](https://www.youtube.com/watch?v=mIpG0Vy2Go8) · Pending visual review
-
 - [ ] [Dire Maul North / Balance Tribute](https://www.youtube.com/watch?v=8lZNAKZF9CI) · Pending visual review
+- [ ] [Hall of Thanes](https://www.youtube.com/watch?v=CRIjAl3EmZk) · Pending visual review
+- [ ] [Razorfen Kraul and Gnomeregan](https://www.youtube.com/watch?v=7DoSEzJKX2o) · Pending visual review
+- [ ] [Shadowfang Keep](https://www.youtube.com/watch?v=hsLY7hNbBXM) · Pending visual review
+- [ ] [The Deadmines](https://www.youtube.com/watch?v=AWz7iVx2buI) · Pending visual review
+- [ ] [Ragefire Chasm](https://www.youtube.com/watch?v=m0f9eaVkFJg) · Pending visual review
+- [ ] [Scarlet Monastery / Graveyard](https://www.youtube.com/watch?v=MfatH1B94hk) · Pending visual review
+- [ ] [Blackrock Depths](https://www.youtube.com/watch?v=1DMF2quo87o) · Pending visual review
+- [ ] [Sunken Temple](https://www.youtube.com/watch?v=SGGgnIikAjs) · Pending visual review
+- [ ] [Maraudon](https://www.youtube.com/watch?v=pp9Vi1p-Nmo) · Pending visual review
+- [ ] [Wailing Caverns](https://www.youtube.com/watch?v=eXjqGJMR4c4) · Pending visual review
+- [ ] [Krol'dok Stronghold](https://www.youtube.com/watch?v=yDINtMw165c) · Pending visual review
+- [ ] [Alcaz Prison](https://www.youtube.com/watch?v=B7JhSRZKyyA) · Pending visual review
+- [ ] [Ruins of Lordaeron](https://www.youtube.com/watch?v=8t4PYID9_lw) · Pending visual review
+- [ ] [Shaper's Terrace](https://www.youtube.com/watch?v=FQQrQ91J8CU) · Pending visual review
+- [ ] [Blackmaw Hold](https://www.youtube.com/watch?v=Ki6pBr_wSgI) · Pending visual review
+- [ ] [Lower Blackrock Spire](https://www.youtube.com/watch?v=ul_S0bcVxa8) · Pending visual review
+- [ ] [Dire Maul East](https://www.youtube.com/watch?v=pyj0ZPGe7M4) · Pending visual review
+- [ ] [Dire Maul North](https://www.youtube.com/watch?v=l3d79st0HS8) · Pending visual review
+- [ ] [Zul'Farrak](https://www.youtube.com/watch?v=SqDX-u0sax0) · Pending visual review
+- [ ] [Scarlet Monastery / Armory and Scarlet Monastery / Cathedral](https://www.youtube.com/watch?v=az9EPB0A42k) · Pending visual review
+- [ ] [Blackrock Depths / Rogue comparison](https://www.youtube.com/watch?v=knx1GQXtpIQ) · Pending visual review
+- [ ] [Shaper's Terrace / Mage farming only](https://www.youtube.com/watch?v=Mn9B4wX4RII) · Pending visual review
+- [ ] [Krol'dok Stronghold / pre-change comparison](https://www.youtube.com/watch?v=981rRtoxESQ) · Pending visual review
+- [ ] [Ragefire Chasm / counterexample](https://www.youtube.com/watch?v=Y9yIajnOEIk) · Pending visual review
 
 ## Method sign-off
 
 Check only after linking reviewed evidence, recording gaps and independently validating the guide. Multiple methods in one dungeon require separate checks.
-
 - [ ] Zul'Farrak / Boss loop
 - [ ] Dire Maul East / Lasher packs
 - [ ] Dire Maul North / Tribute
@@ -73,6 +94,17 @@ Check only after linking reviewed evidence, recording gaps and independently val
 - [ ] Excavation Site: Wetlands / Solo research
 - [ ] City of Dalaran / Solo research
 - [ ] Upper Blackrock Spire / Solo research
+- [ ] Lower Blackrock Spire / Wyrmthalak only
+- [ ] Lower Blackrock Spire / Three-boss proposal
+- [ ] Shaper's Terrace / Mage pack route
+- [ ] Razorfen Kraul / Early bosses
+- [ ] Blackrock Depths / Pickpocket and Relic Coffers
+- [ ] Maraudon / Three bosses and herbs
+- [ ] Gnomeregan / Rogue boss subset
+- [ ] Wailing Caverns / Rogue gear route
+- [ ] Krol'dok Stronghold / Paladin pack route
+- [ ] Alcaz Prison / Paladin area pulls
+- [ ] Dire Maul North / Mage ledge pull
 
 ## Timestamp notes
 

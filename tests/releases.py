@@ -29,17 +29,33 @@ def render(source, plan):
         seen.add(key)
         versions[version].append((key, done, description))
     require(seen, 'Empty checklist')
-    if any(k=='G091' and status=='x' for rows in versions.values() for k,status,_ in rows):
-        coverage = (docs/'Farm-coverage.md').read_text(encoding='utf8')
-        methods = [line for line in coverage.split('## Method register')[-1].splitlines() if line.startswith('| ')][2:]
-        require(methods, 'Missing coverage evidence')
-        for line in methods:
-            fields = [x.strip() for x in line.strip('|').split('|')]
-            require(len(fields)==5 and all(fields), 'Missing method evidence')
-            _, evidence, build, live, release = fields
-            if evidence.startswith('Excluded') and '](' in evidence:
+    done_ids = {k for rows in versions.values() for k,status,_ in rows if status=='x'}
+    coverage = (docs/'Farm-coverage.md').read_text(encoding='utf8')
+    review = (docs/'Video-review.md').read_text(encoding='utf8')
+    method_rows = [line for line in coverage.split('## Method register')[-1].splitlines() if line.startswith('| ')][2:]
+    queue = review.split('## Method sign-off')[1].split('## Timestamp notes')[0]
+    names = [line[6:] for line in queue.splitlines() if line.startswith('- [')]
+    methods = {}
+    for line in method_rows:
+        fields = [x.strip() for x in line.strip('|').split('|')]
+        require(len(fields)==5 and all(fields), 'Missing method evidence')
+        name, evidence, build, live, release = fields
+        require(name not in methods, 'Duplicate method '+name)
+        methods[name] = (evidence,build,live,release)
+    require(names and sorted(names)==sorted(methods), 'Method register and visual queue differ')
+    def verified(row):
+        return row[0].startswith('Qualified') and all('](' in x for x in row)
+    for key,prefix in [('G092','Dire Maul North / Tribute'),('G093','Dire Maul East / Lasher packs'),
+                       ('G094','Lower Blackrock Spire / '),('G095','Maraudon / Princess loop')]:
+        require(key in seen, 'Missing delivery commitment '+key)
+        if key in done_ids:
+            require(any(name.startswith(prefix) and verified(row) for name,row in methods.items()), 'Missing playable release evidence for '+key)
+    if 'G091' in done_ids:
+        require({'G092','G093','G094','G095','G096'} <= done_ids, 'Named delivery or discovery incomplete')
+        for name,row in methods.items():
+            if row[0].startswith('Excluded') and '](' in row[0]:
                 continue
-            require(evidence.startswith('Qualified') and all('](' in x for x in (evidence,build,live,release)), 'Unverified farm '+fields[0])
+            require(verified(row), 'Unverified farm '+name)
     start = datetime.date.fromisoformat(plan['start'])
     out = ['# GoldieDaCoPilot release schedule', '',
            '[Category checklist](Delivery.md) · [Release process](Release-process.md) · [Video register](Video-review.md)', '',
@@ -87,7 +103,8 @@ def regression(source):
         except ValueError:
             continue
         raise AssertionError('Invalid intake accepted')
-    render(source.replace(line,line.replace('[ ]','[x]')),plan)
+    if 'G09' not in line:
+        render(source.replace(line,line.replace('[ ]','[x]')),plan)
 
 if __name__ == '__main__':
     flags = argparse.ArgumentParser()

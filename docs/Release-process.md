@@ -27,6 +27,14 @@ Each active or frozen version has a manifest of IDs and acceptance text fingerpr
 
 [Playable coverage](Farm-coverage.md) is a completion requirement across releases. The 1.8 date is a planning review until the number of qualifying routes is known. Insert separately numbered delivery sprints before that checkpoint and revise its forecast before it freezes. Do not claim the entire catalog is supported on a calendar date alone.
 
+## Forecast changes
+
+The first planning review found four missing playable deliverables. The research releases alone could have passed without a single new working guide. Reserve 1.3.1–1.3.3 for Tribute, Lashers and Princess. Reserve 1.4.1 for the first verified LBRS target route. The 1.4 forecast moves six weeks and 1.5 onward moves eight weeks. No frozen date or scope changes. Keep the 1.8 checkpoint provisional pending further research.
+
+## Regression log
+
+- **0.2.0-beta.46 · G006** · Maintainer. Simulated twelve terrain tiles with one zero file ID. Eleven tiles were drawn and the incomplete terrain was labeled usable. Require zero terrain tiles and a labeled route sketch for malformed maps. Fixed by validating all file IDs before drawing. Nine simulated clients passed, including missing, incomplete, wrong, erroring and zero-ID maps. Live verification remains open.
+
 ## Current blockers
 
 - **0.2.0-beta.46 · G006** · Open. Automatic approval review blocked the local map build installation. The maintainer must verify the approved candidate in WoW before signing off terrain and pin placement. No live map result yet.
