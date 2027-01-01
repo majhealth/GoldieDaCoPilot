@@ -8,6 +8,8 @@ Keep one authoritative checkbox per outcome in Delivery.md. Give new items the n
 
 At every request check scope, dependencies, capacity and the schedule. Assign new work to a later planned release only if it fits. Otherwise append a numbered release in releases.json with a deliverable and observable exit test. Update the specialist registers for any new evidence. Regenerate with `python tests/releases.py --write` and check with `python tests/releases.py`. If nothing changes, verify the existing assignment. Never edit generated Releases.md by hand.
 
+Follow the [continuity rule](../AGENTS.md#work-continuity) during intake. A new request does not interrupt the current phase. Resume at the first unfinished gate and continue independent checks while dependencies are pending.
+
 ## Cadence and scope
 
 The first sprint starts January 1, 2027. Target a candidate every two weeks. Freeze the beta sequence through 1.0 now. Later versions are forecasts. The active candidate is the first priority. Work on independent research while a live check is blocked, but leave changes for other versions out of the candidate. Keep experiments isolated. Treat cross-dungeon audit tasks as applying to the playable methods at the scope freeze. New methods repeat those tests in their own releases.

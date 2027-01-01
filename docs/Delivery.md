@@ -8,6 +8,8 @@ Development checks may cover a local build before release. A check covers only t
 
 Immediately record or update each request before starting the work. Split compound prompts into independently verifiable outcomes. Match repeats to the existing item, preserve new details and evidence, and add any newly discovered issue. Resolve duplicates and flag contradictions before proceeding. Keep superseded decisions under Retired. Follow [the project instructions](../AGENTS.md). Personal client requests stay on the private checklist.
 
+Keep the current phase moving through follow-ups. Answer questions and capture new work alongside existing commitments. Only an explicit pause, stop or replacement cancels that continuity. See [the continuity rule](../AGENTS.md#work-continuity).
+
 ## Visual evidence
 - [ ] **G001 · 1.7** Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require full visual coverage per method before enabling the guide. Check timestamps, detours, landmarks, exits and repeatability. Creator descriptions alone are insufficient.
 

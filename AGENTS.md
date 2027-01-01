@@ -1,5 +1,11 @@
 # GoldieDaCoPilot project instructions
 
+## Work continuity
+
+Every follow-up, including a spoken correction or status question, preserves all unfinished work by default. Capture the new request immediately, answer it, and continue the previous work in the same session without waiting for another prompt. Stop, pause or replace the affected work only on explicit direction. Apply corrections to the affected part and retain the rest.
+
+Run independent work concurrently when practical. Serialize shared edits, deployments and live input. If one step is blocked, record the precise dependency, advance other authorized work, and return when it clears. Preserve frozen scope and maintain a resumable next step for any unfinished gate. Only describe a background task as running when its execution is verified.
+
 ## Mandatory checklist rule
 
 Apply this on every turn, including voice follow-ups, corrections, tests and defects discovered during work.
