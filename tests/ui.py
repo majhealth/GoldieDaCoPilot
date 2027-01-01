@@ -18,7 +18,8 @@ function CreateFrame(kind,name,parent,template)
  frames[#frames+1]=o
  return o
 end
-function m:CreateTexture() return CreateFrame() end
+function m:CreateTexture() return CreateFrame(nil,nil,self) end
+function m:GetParent() return self.parent end
 m.CreateFontString=m.CreateTexture m.CreateMaskTexture=m.CreateTexture m.CreateLine=m.CreateTexture
 function m:RegisterEvent(e)self.events[e]=true end
 function m:HighlightText() self.selected=true end
@@ -27,6 +28,7 @@ function m:SetFocus() self.focus=true end
 function m:SetText(s) self.text=s end
 function m:HookScript(k,f)self.scripts[k]=f end
 m.SetScript=m.HookScript
+function m:SetWidth(x) self.width=x end
 function m:Show()self.visible=true end
 function m:Hide()self.visible=false end
 function m:SetShown(v)self.visible=v end
@@ -37,7 +39,7 @@ function m:SetPoint(...) self.point={...} end
 function m:StartMoving() self.drag=true end
 function m:StopMovingOrSizing() self.drag=false end
 function m:GetCenter() return 1440,540 end
-function m:GetWidth()return 1920 end
+function m:GetWidth()return self.width or 1920 end
 function m:GetFrameLevel()return 1 end
 function event(e,...)
  for _,o in ipairs(frames) do if o.events[e] then o.scripts.OnEvent(o,e,...) end end
@@ -55,7 +57,7 @@ function IsInInstance()return false end
 function IsInGroup()return false end
 function InCombatLockdown()return false end
 function IsShiftKeyDown()return false end
-function CStub()return 0 end\nC_Container={GetContainerNumSlots=CStub}\nfunction GetTime()return 100 end time=GetTime
+function CStub()return 0 end\nC_Container={GetContainerNumSlots=CStub,GetContainerNumFreeSlots=CStub}\nfunction GetTime()return 100 end time=GetTime
 function GetMoney()return 123 end
 C_Timer={After=function(_,f)f()end}
 C_Item={GetItemCount=function()return 0 end,GetItemInfo=function(id)return tostring(id)end,GetItemIconByID=function()return 1 end}
@@ -94,7 +96,75 @@ for _,f in ipairs(frames) do
  assert(f.text~="Full UI + DBM")
 end
 assert(fullChoice)
-click(rail,"Supplies & loot") assert(journal.active==2)
+local function pageOf(label)
+ for _,v in ipairs(frames) do if v.text==label and v.scripts.OnClick then return v.parent end end
+ error(label)
+end
+local farm,supply,stats,prefs=pageOf("Check supplies"),pageOf("Shopping list"),pageOf("Run ledger"),pageOf("Automatic")
+for _,v in ipairs(frames) do
+ if v.parent==prefs then assert(v.text~="Wall jump" and v.text~="Pack targets") end
+end
+click(prefs,"Appearance")
+local appearance=pageOf("Grove")
+assert(journal.active==6)
+local function styleCard(n)
+ for _,v in ipairs(frames) do
+  if v.text==n and v.parent and v.parent.parent==appearance then return v.parent end
+ end
+ error(n)
+end
+for k,name in ipairs({"Modern","Expedition","Royal","Classic"}) do
+ click(appearance,"All")
+ click(styleCard(name),"Apply to All")
+ click(styleCard(name),"In use")
+ for _,mod in ipairs({"Guide","Loot","Ledger","Alerts","Journal"}) do
+  assert(SoloGoldAtlasLog.styles[mod]==k)
+  click(appearance,mod=="Journal" and "Menu" or mod)
+  click(styleCard(k==1 and "Classic" or "Modern"),"Apply")
+  assert(SoloGoldAtlasLog.styles[mod]==(k==1 and 4 or 1))
+  click(styleCard(name),"Apply")
+ end
+end
+click(appearance,"All")
+click(styleCard("Expedition"),"Apply to All")
+for _,name in ipairs({"Frost","Grove","Ember","Journal"}) do
+ click(appearance,name) click(appearance,name)
+ assert(SoloGoldAtlasLog.theme==name and journal.visible and journal.active==6)
+ local colors={Journal="ffcf77",Frost="92eaff",Grove="bef68d",Ember="ffb992"}
+ assert(SoloGoldAtlasShopping.heading.text:find(colors[name]))
+end
+click(appearance,"Settings")
+for _,choice in ipairs({"Off","Review first","Automatic","Alerts off","Guide alerts"}) do
+ click(prefs,choice) click(prefs,choice) assert(journal.visible and journal.active==4)
+end
+click(rail,"Farm Journal") click(farm,"Check supplies")
+assert(journal.active==2)
+local shop=SoloGoldAtlasShopping
+for _,v in ipairs({{"Shopping list","Shopping"},{"Sale list","Sale list"},{"Drop history","History"},{"Shopping list","Shopping"}}) do
+ for i=1,2 do
+  click(supply,v[1]) click(shop,"Menu")
+  assert(shop.visible and shop.heading.text:find(v[2]) and journal.visible and journal.active==2)
+ end
+end
+click(supply,"Pack targets") click(supply,"Pack targets")
+local targets=SoloGoldAtlasTargets
+assert(targets.visible and journal.visible)
+for _,v in ipairs(frames) do if v.id==2455 and v.parent==targets then
+ local before=SoloGoldAtlasLog.minimum[v.id] or 0
+ click(v,"+") assert(SoloGoldAtlasLog.minimum[v.id]==before+1)
+ click(v,"-") assert(SoloGoldAtlasLog.minimum[v.id]==before)
+end end
+click(targets,"Close")
+click(supply,"Bag space") click(supply,"Bag space")
+assert(SoloGoldAtlasSpace.visible and journal.visible)
+click(supply,"Selling settings") assert(journal.active==4 and not SoloGoldAtlasSpace.visible)
+click(rail,"Earnings")
+click(stats,"Run ledger") click(stats,"Run ledger")
+assert(journal.visible and SoloGoldAtlasLedger.visible)
+click(SoloGoldAtlasLedger,"Close")
+click(stats,"Drop history") click(stats,"Drop history")
+assert(shop.visible and shop.heading.text:find("History") and journal.visible)
+click(rail,"Supplies & loot") click(supply,"Shopping list") assert(journal.active==2)
 click(rail,"Alert options")
 local alertPage
 for _,o in ipairs(frames) do if o.text=="Test & move alerts" then alertPage=o.parent end end
@@ -102,6 +172,9 @@ local msg=SoloGoldAtlasWarning
 local sounds=0
 function PlaySound()sounds=sounds+1 end
 assert(not msg.visible and not SoloGoldAtlasLog.noticePulse)
+for _,name in ipairs({"Warning text","Large type"}) do
+ click(alertPage,name.."   •   On") click(alertPage,name.."   •   Off")
+end
 click(alertPage,"Test & move alerts")
 assert(msg.visible and msg.test and sounds==1)
 msg.scripts.OnDragStart(msg) msg.scripts.OnDragStop(msg)
@@ -139,7 +212,8 @@ SoloGoldAtlasLog.history=history journal.refresh()
  click(box.parent,"Done")
  assert(not box.parent.visible and not box.focus)
 end
-cmd("menu") assert(not SoloGoldAtlasHub.visible)
+cmd("menu") assert(SoloGoldAtlasHub.visible)
+click(SoloGoldAtlasHub,"Close") assert(not SoloGoldAtlasHub.visible)
 cmd("spec")
 click(SoloGoldAtlasShopping,"Sale list")
 assert(SoloGoldAtlasShopping.heading.text:find("Sale list"))
@@ -272,7 +346,8 @@ ledger.scripts.OnDragStart(ledger)
 assert(ledger.drag)
 ledger.scripts.OnDragStop(ledger)
 assert(not ledger.drag and state.ledgerPoint[1]==0.25)
-cmd("stats") assert(not SoloGoldAtlasLedger.visible)
+cmd("stats") assert(SoloGoldAtlasLedger.visible)
+click(ledger,"Close") assert(not ledger.visible)
 cmd("stats") assert(ledger.point[4]==480)
 UIParent.screenHeight=720
 cmd("resetui") assert(not state.ledgerPoint and ledger.point[5]==40)
@@ -280,7 +355,8 @@ UIParent.screenHeight=1080
 cmd("stats")
 cmd("supplies")
 for _,s in ipairs({"Mana","Health","Stones","Next","Back","Bandages","Close"}) do click(SoloGoldAtlasTargets,s) end
-cmd("shop") assert(not SoloGoldAtlasShopping.visible)
+cmd("shop") assert(SoloGoldAtlasShopping.visible)
+click(SoloGoldAtlasShopping,"Hide") assert(not SoloGoldAtlasShopping.visible)
 cmd("shop") assert(SoloGoldAtlasShopping.visible)
 cmd("icon") assert(not SoloGoldAtlasMinimapButton.visible)
 cmd("icon") assert(SoloGoldAtlasMinimapButton.visible)

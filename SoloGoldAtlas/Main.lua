@@ -95,15 +95,187 @@ end
 local function zfMoney(c)
  return string.format("%dg %02ds %02dc", math.floor(c/10000),math.floor(c/100)%100,c%100)
 end
+local Theme={names={"Journal","Frost","Grove","Ember"},bindings={},labels={}}
+do
+ local palettes={
+  Journal={"1c110b","301f12","815c31","70401b","ffcf77","ecd6af","ffab25","a98e70"},
+  Frost={"091521","102b42","367fa8","144e72","92eaff","c4e3ff","49dcff","779aba"},
+  Grove={"071c16","153327","527e49","245234","bef68d","d6edc7","83ea48","7fa880"},
+  Ember={"200d18","391522","ac5246","802934","ffb992","f4d2d7","ff724e","b67681"}
+ }
+ for _,p in pairs(palettes) do
+  p.accent,p.muted="|cff"..p[5],"|cff"..p[6]
+  for i=1,8 do
+   local n=tonumber(p[i],16)
+   p[i]={math.floor(n/65536)/255,math.floor(n/256)%256/255,n%256/255}
+  end
+  p[9]={.035,.022,.02}
+ end
+ Theme.styles={"Modern","Expedition","Royal","Classic"}
+ Theme.modules={"Journal","Guide","Loot","Ledger","Alerts"}
+ Theme.parts={}
+ function Theme.style(module)
+  local d=SoloGoldAtlasLog or {}
+  local k=type(d.styles)=="table" and d.styles[module]
+  return Theme.styles[k] and k or 2
+ end
+ function Theme.art(o,kind,forced)
+  local module="Journal"
+  local obj=o
+  for i=1,8 do
+   if not obj or obj==UIParent then break end
+   if Theme.parts[obj] then module=Theme.parts[obj] break end
+   obj=obj.GetParent and obj:GetParent()
+  end
+  local function piece(anchor,x,y,w,h,angle,other,dx,dy)
+   local t=o:CreateTexture(nil,"ARTWORK",nil,1)
+   t:SetPoint(anchor,x,y)
+   if other then t:SetPoint(other,dx,dy) end
+   if w then t:SetWidth(w) end
+   if h then t:SetHeight(h) end
+   if angle then t:SetRotation(angle) end
+   return t
+  end
+  local button=kind=="button"
+  local slim=button or kind=="row"
+  local top=piece("TOPLEFT",2,-1,nil,1,nil,"TOPRIGHT",-2,-1)
+  local bottom=piece("BOTTOMLEFT",2,1,nil,1,nil,"BOTTOMRIGHT",-2,1)
+  local shade=piece("TOPLEFT",2,-2,nil,3,nil,"TOPRIGHT",-2,-2)
+  local left=piece("TOPLEFT",0,-2,2,nil,nil,"BOTTOMLEFT",0,2)
+  local right=piece("TOPRIGHT",0,-2,2,nil,nil,"BOTTOMRIGHT",0,2)
+  local corners={}
+  if not slim then
+   for i,anchor in ipairs({"TOPLEFT","TOPRIGHT","BOTTOMLEFT","BOTTOMRIGHT"}) do
+    local x=i%2==1 and 1 or -1
+    local y=i<=2 and -1 or 1
+    corners[i]={piece(anchor,2*x,2*y,13,2),piece(anchor,2*x,2*y,2,13),piece(anchor,3*x,3*y,5,5,.7854)}
+   end
+  end
+  local surface=o:CreateTexture(nil,"BACKGROUND",nil,-1)
+  surface:SetPoint("TOPLEFT",2,-2) surface:SetPoint("BOTTOMRIGHT",-2,2)
+  local grain={
+   [2]="Interface\\DialogFrame\\UI-DialogBox-Background",
+   [3]="Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar",
+   [4]="Interface\\Tooltips\\UI-Tooltip-Background"
+  }
+  local studs={}
+  for _,side in ipairs({"LEFT","RIGHT"}) do
+   local x=side=="LEFT" and 1 or -1
+   local rim=piece(side,2*x,0,5,5)
+   local pin=piece(side,3*x,0,3,3)
+   studs[#studs+1]={rim,pin}
+  end
+  local function fill(t,c,a)
+   t:SetColorTexture(c[1],c[2],c[3],a)
+  end
+  Theme.bind(function(p)
+   local k=forced or Theme.style(module)
+   local metal=k==4 and {.65,.64,.59} or k==3 and {1,.76,.32} or p[5]
+   local low=k==4 and {.24,.22,.19} or p[3]
+   local modern=k==1
+   surface:SetShown(not modern)
+   if not modern then
+    surface:SetTexture(grain[k])
+    surface:SetVertexColor(metal[1],metal[2],metal[3],k==3 and .20 or k==4 and .32 or .37)
+   end
+   for _,pair in ipairs(studs) do
+    local on=k==3 or k==4 and not slim
+    fill(pair[1],metal,on and 1 or 0)
+    fill(pair[2],k==3 and p[4] or p[9],on and 1 or 0)
+    pair[1]:SetRotation(k==3 and .7854 or 0)
+   end
+   fill(top,modern and p[7] or metal,modern and .35 or .88)
+   fill(bottom,k==3 and metal or p[9],.91)
+   fill(shade,k==4 and p[9] or metal,modern and 0 or k==3 and .17 or .09)
+   shade:SetHeight(k==3 and (slim and 6 or 9) or k==4 and 4 or 2)
+   fill(left,modern and p[7] or low,modern and .87 or .8)
+   fill(right,k==4 and metal or low,modern and 0 or .7)
+   left:SetWidth(modern and 3 or k==4 and 2 or 1)
+   right:SetWidth(k==4 and 2 or 1)
+   for _,v in ipairs(corners) do
+    fill(v[1],metal,modern and 0 or .88) fill(v[2],metal,modern and 0 or .88)
+    v[1]:SetWidth(k==3 and 23 or k==2 and 12 or 7)
+    v[2]:SetHeight(k==3 and 10 or k==2 and 12 or 7)
+    fill(v[3],k==4 and p[9] or k==2 and p[7] or metal,modern and 0 or 1)
+    v[3]:SetRotation(k==4 and 0 or .7854)
+   end
+  end)
+ end
+ Theme.colors=palettes.Journal
+ function Theme.bind(fn)
+  Theme.bindings[#Theme.bindings+1]=fn
+  fn(Theme.colors)
+ end
+ function Theme.tint(t,i,a,method)
+  Theme.bind(function(p)
+   local c=p[i]
+   if method=="text" then t:SetTextColor(c[1],c[2],c[3])
+   elseif method=="vertex" then t:SetVertexColor(c[1],c[2],c[3],a or 1)
+   else t:SetColorTexture(c[1],c[2],c[3],a or 1) end
+  end)
+ end
+ function Theme.text(t,s)
+  Theme.labels[t]=s
+  t:SetText((s:gsub("|cffffce74",Theme.colors.accent):gsub("|cffe6c792",Theme.colors.muted):gsub("|cffffcf64",Theme.colors.accent):gsub("|cfff4cd86",Theme.colors.accent):gsub("|cffffd58e",Theme.colors.accent)))
+ end
+ function Theme.apply(name)
+  Theme.colors=palettes[name] or palettes.Journal
+  Theme.name=palettes[name] and name or "Journal"
+  for _,fn in ipairs(Theme.bindings) do fn(Theme.colors) end
+  for t,s in pairs(Theme.labels) do Theme.text(t,s) end
+  if Theme.route then Theme.route() end
+ end
+ function Theme.swatch(b,name)
+  local t=b:CreateTexture(nil,"ARTWORK")
+  t:SetPoint("TOPLEFT",6,-3) t:SetPoint("TOPRIGHT",-6,-3) t:SetHeight(3)
+  t:SetColorTexture(unpack(palettes[name][7]))
+ end
+end
+ local function inset(o,layer,x,y,role,a)
+  local t=o:CreateTexture(nil,layer)
+  t:SetPoint("TOPLEFT",x,-y) t:SetPoint("BOTTOMRIGHT",-x,y)
+  Theme.tint(t,role,a)
+  if layer=="BACKGROUND" then t:SetDrawLayer(layer,-7+math.min(6,x+y)) end
+  return t
+ end
+ local function paint(o,role)
+  inset(o,"BACKGROUND",0,0,9)
+  inset(o,"BACKGROUND",1,1,3)
+  inset(o,"BACKGROUND",2,2,role or 1)
+  Theme.art(o,role and "row" or "frame")
+ end
+ local function brass(b,w,accent)
+  inset(b,"BACKGROUND",1,0,3)
+  inset(b,"BACKGROUND",0,2,3)
+  inset(b,"BACKGROUND",2,1,2)
+  inset(b,"BACKGROUND",1,3,2)
+  b.selected=inset(b,"BORDER",2,2,4)
+  if not accent then b.selected:Hide() end
+  Theme.art(b,"button")
+  inset(b,"HIGHLIGHT",2,2,5,.19)
+  Theme.bind(function(p)
+   local font=b.GetFontString and b:GetFontString()
+   if font then font:SetTextColor(unpack(p[5])) end
+  end)
+ end
 local ZFV={}
 -- Only the positioning preview accepts mouse input. Live warnings are click-through.
 do
  local f=CreateFrame("Frame","SoloGoldAtlasWarning",UIParent)
+  Theme.parts[f]="Alerts"
  f:SetFrameStrata("TOOLTIP") f:SetMovable(true) f:SetClampedToScreen(true)
  f:RegisterForDrag("LeftButton") f:EnableMouse(false) f:Hide()
  local label=f:CreateFontString(nil,"OVERLAY","GameFontNormalHuge")
  f.label=label
- label:SetPoint("CENTER") label:SetTextColor(1,.81,.29)
+ local rule=f:CreateTexture(nil,"ARTWORK")
+ rule:SetPoint("TOP",label,"BOTTOM",0,-7)
+ Theme.bind(function(p)
+  local k=Theme.style("Alerts")
+  rule:SetSize(({80,134,184,110})[k],k==4 and 3 or 2)
+  rule:SetColorTexture(unpack(p[k==1 and 7 or 5]))
+  label:SetShadowOffset(k==1 and 1 or 2,k==3 and -3 or -2)
+ end)
+ label:SetPoint("CENTER") Theme.tint(label,5,nil,"text")
  label:SetShadowColor(0,0,0,1) label:SetShadowOffset(2,-2)
  local veil=CreateFrame("Frame",nil,UIParent)
  veil:SetAllPoints(UIParent) veil:SetFrameStrata("HIGH") veil:EnableMouse(false) veil:Hide()
@@ -716,11 +888,11 @@ do
    local v=data().history[i]
    if v then gold=gold+earned(v) sec=sec+elapsedTime(v) end
   end
-  desk.slots:SetText((free<=3 and "|cffffae57" or "|cff61e5cb")..free.." free|r    /    "..left.." ZF resets left"..(left==0 and ("   •   ~"..math.ceil(wait/60).." min") or ""))
+  desk.slots:SetText((free<=3 and "|cffffae57" or "|cff72df89")..free.." free|r    /    "..left.." ZF resets left"..(left==0 and ("   •   ~"..math.ceil(wait/60).." min") or ""))
   desk.raw:SetText(zfMoney(r and r.raw or 0))
   desk.sold:SetText(zfMoney(r and r.sold or 0))
   desk.rate:SetText(sec>=60 and string.format("%.2f g/h",gold*.36/sec) or "Timing…")
-  desk.pending:SetText("This run   /   Eligible vendor stock    |cfff4cd86"..zfMoney(value).."|r    •    excluded from cash")
+  Theme.text(desk.pending,"This run   /   Eligible vendor stock    |cfff4cd86"..zfMoney(value).."|r    •    excluded from cash")
   local sum=0
   for i,row in ipairs(desk.rows) do
    local v=rows[i]
@@ -736,45 +908,43 @@ do
   end
   desk.empty:SetShown(#rows==0)
   desk.loss:SetText(#rows==0 and "No suggestions   •   Keep protected and uncertain items" or
-   ("Free "..math.min(5,#rows).." slots manually   /   Give up "..zfMoney(sum).." in vendor sales"))
+   ("Free "..math.min(5,#rows)..(#rows==1 and " slot" or " slots").." manually   /   Give up "..zfMoney(sum).." in vendor sales"))
  end
- function ZFV.toggleDesk()
+ function ZFV.openDesk()
   if InCombatLockdown() then return end
   if desk then
-   if desk:IsShown() then desk:Hide() else desk:Show() ZFV.refreshDesk() end
+   desk:Show() ZFV.refreshDesk()
    return
   end
   desk=CreateFrame("Frame","SoloGoldAtlasSpace",UIParent)
+  Theme.parts[desk]="Loot"
   desk:SetSize(532,422) desk:SetPoint("CENTER")
   desk:SetFrameStrata("DIALOG") desk:SetClampedToScreen(true)
   desk:SetMovable(true) desk:EnableMouse(true) desk:RegisterForDrag("LeftButton")
   desk:SetScript("OnDragStart",desk.StartMoving) desk:SetScript("OnDragStop",desk.StopMovingOrSizing)
   table.insert(UISpecialFrames,"SoloGoldAtlasSpace")
-  local function bg(parent,r,g,b)
-   local t=parent:CreateTexture(nil,"BACKGROUND") t:SetAllPoints() t:SetColorTexture(r,g,b,.99)
-  end
   local function txt(parent,x,y,w,label,font,right)
    local t=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlightSmall")
    t:SetPoint("TOPLEFT",x,-y) t:SetWidth(w) t:SetJustifyH(right and "RIGHT" or "LEFT")
-   t:SetWordWrap(false) t:SetText(label or "") return t
+   t:SetWordWrap(false) if label then Theme.text(t,label) else t:SetText("") end return t
   end
-  bg(desk,.025,.052,.081)
-  txt(desk,20,19,205,"|cff66ead3ZF   /   Field ledger|r","GameFontNormalLarge")
+  paint(desk)
+  txt(desk,20,19,205,"|cffffce74ZF   /   Bag space|r","GameFontNormalLarge")
   desk.slots=txt(desk,210,22,275,nil,nil,true)
   CreateFrame("Button",nil,desk,"UIPanelCloseButton"):SetPoint("TOPRIGHT",-4,-6)
   for i,key in ipairs({"raw","sold","rate"}) do
    local x=20+165*(i-1)
-   txt(desk,x,61,155,"|cff90acc1"..({"LATEST   /   CASH","CONFIRMED SALES","LAST 5   /   ACTIVE"})[i].."|r")
+   txt(desk,x,61,155,"|cffe6c792"..({"LATEST   /   CASH","CONFIRMED SALES","LAST 5   /   ACTIVE"})[i].."|r")
    desk[key]=txt(desk,x,80,159,nil,"GameFontNormalLarge")
   end
   desk.pending=txt(desk,20,115,494)
-  txt(desk,20,153,252,"|cff66ead3LOWEST VALUE   /   GREYS|r")
+  txt(desk,20,153,252,"|cffffce74LOWEST VALUE   /   GREYS|r")
   txt(desk,302,153,205,"BAG / SLOT               STACK VALUE",nil,true)
   desk.rows={}
   for i=1,5 do
    local row=CreateFrame("Frame",nil,desk)
    row:SetSize(496,35) row:SetPoint("TOPLEFT",18,-174-(i-1)*37)
-   bg(row,.05,.097,.14)
+   paint(row,2)
    row.icon=row:CreateTexture(nil,"ARTWORK") row.icon:SetSize(25,25) row.icon:SetPoint("LEFT",6,0)
    row.item=txt(row,40,10,213,nil,"GameFontHighlight")
    row.count=txt(row,255,11,38)
@@ -784,7 +954,7 @@ do
   end
   desk.empty=txt(desk,20,240,485,"No eligible grey stacks tracked this run.","GameFontHighlight")
   desk.loss=txt(desk,20,371,495,nil,"GameFontHighlight")
-  txt(desk,20,396,495,"|cff98b4c9Review only    •    Bag 0 is your backpack    •    Prices exclude auction value|r")
+  txt(desk,20,396,495,"|cffe6c792Review only    •    Bag 0 is your backpack    •    Prices exclude auction value|r")
   desk:RegisterEvent("PLAYER_REGEN_DISABLED")
   desk:RegisterEvent("BAG_UPDATE_DELAYED")
   desk:SetScript("OnEvent",ZFV.refreshDesk)
@@ -795,20 +965,17 @@ do
   ZFV.refreshDesk()
  end
 
- SlashCmdList.SGASPACE=ZFV.toggleDesk
+ SlashCmdList.SGASPACE=ZFV.openDesk
  local function makeReview()
   review=CreateFrame("Frame","SoloGoldAtlasReview",UIParent)
+  Theme.parts[review]="Loot"
   review:SetSize(498,446)
   review:SetPoint("CENTER")
   review:SetFrameStrata("DIALOG")
   review:EnableMouse(true)
   review:Hide()
   table.insert(UISpecialFrames,"SoloGoldAtlasReview")
-  local function bg(b,r,g,bl)
-   local t=b:CreateTexture(nil,"BACKGROUND")
-   t:SetAllPoints() t:SetColorTexture(r,g,bl,1)
-  end
-  bg(review,.014,.034,.058)
+  paint(review)
   local function txt(b,x,y,w,font)
    local t=b:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
    t:SetPoint("TOPLEFT",x,-y) t:SetWidth(w) t:SetJustifyH("LEFT") t:SetWordWrap(false)
@@ -819,11 +986,10 @@ do
    b:SetPoint("TOPLEFT",x,-y) b:SetSize(w,h)
    b:SetNormalFontObject("GameFontHighlight") b:SetText(label)
    b:SetScript("OnClick",fn)
-   bg(b,.04,accent and .35 or .09,accent and .3 or .13)
-   local t=b:CreateTexture(nil,"HIGHLIGHT") t:SetAllPoints() t:SetColorTexture(.2,.85,.79,.13)
+   brass(b,w,accent)
    return b
   end
-  txt(review,20,19,440,"GameFontNormalLarge"):SetText("|cff56dfc6ZF|r   |cffffffffReview vendor sale|r")
+  Theme.text(txt(review,20,19,440,"GameFontNormalLarge"),"|cffffce74ZF|r   |cffffffffReview vendor sale|r")
   txt(review,20,50,458):SetText("Uncheck anything you want to keep. Only checked stacks sell.")
   local rows={}
   for i=1,8 do
@@ -863,7 +1029,7 @@ do
     b.record=r b:SetShown(r~=nil)
     if r then
      b.checked=selected[r.g]==r.price
-     b.box:SetText(b.checked and "|cff56dfc6[X]|r" or "[  ]")
+     Theme.text(b.box,b.checked and "|cffffce74[X]|r" or "[  ]")
      b.name:SetText(r.n.." x  "..r.link)
      b.price:SetText(zfMoney(r.price))
     end
@@ -871,7 +1037,7 @@ do
    pages:SetText(page.." / "..max)
    prev:SetEnabled(page>1) more:SetEnabled(page<max)
    local n,v=totals(list,selected)
-   total:SetText(n.." checked     |cffffd58e"..zfMoney(v).."|r")
+   Theme.text(total,n.." checked     |cffffd58e"..zfMoney(v).."|r")
    confirm:SetEnabled(not previewOnly and n>0 and valid(seq) and not busy)
    confirm:SetText(previewOnly and "Preview only" or "Sell checked stacks")
   end
@@ -888,15 +1054,13 @@ do
   if not merchant and not next(db.items) then return end
   if not merchant then
    merchant=CreateFrame("Button","SoloGoldAtlasMerchant",UIParent)
+  Theme.parts[merchant]="Loot"
    merchant:SetPoint("TOPLEFT",MerchantFrame,"BOTTOMLEFT",16,-4)
    merchant:SetClampedToScreen(true)
    merchant:SetFrameStrata("DIALOG")
    merchant:SetSize(306,34)
    merchant:SetNormalFontObject("GameFontHighlight")
-   local bg=merchant:CreateTexture(nil,"BACKGROUND")
-   bg:SetAllPoints() bg:SetColorTexture(.015,.15,.17,1)
-   local hl=merchant:CreateTexture(nil,"HIGHLIGHT")
-   hl:SetAllPoints() hl:SetColorTexture(.1,.8,.67,.25)
+   brass(merchant,306,true)
    merchant:SetScript("OnClick",function()
     if busy or not valid(seq) then return end
     seq=seq+1
@@ -1100,12 +1264,6 @@ local function nearest(p,x,y)
 end
 local hud
 local bars={}
-local function fill(f,r,g,b,a)
- local t=f:CreateTexture(nil,"BACKGROUND")
- t:SetAllPoints()
- t:SetColorTexture(r,g,b,a)
- return t
-end
 local function anchor(f,key,x,y)
  local a=db[key]
  f:ClearAllPoints()
@@ -1142,7 +1300,7 @@ local function resetLayout()
  db.zfCard=nil db.zfArrow=nil db.ledgerPoint=nil
  if sheet then anchor(sheet,"ledgerPoint",0,ledgerOffset()) end
  if panel then
-  anchor(panel,"zfCard",-math.min(490,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
+  anchor(panel,"zfCard",-math.min(550,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
  end
 end
 local tiles,ink,used={}, {},0
@@ -1152,7 +1310,7 @@ local function buildMap()
  plot:SetSize(W,H)
  plot:SetPoint("TOPLEFT",14,-53)
  plot:SetClipsChildren(true)
- fill(plot,.035,.068,.09,1)
+ paint(plot)
  hud=CreateFrame("Frame",nil,plot)
  hud:SetAllPoints()
  dot=hud:CreateTexture(nil,"OVERLAY")
@@ -1161,10 +1319,10 @@ local function buildMap()
  dot:SetPoint("CENTER")
  plot.goal=hud:CreateTexture(nil,"ARTWORK")
  plot.goal:SetSize(11,11)
- plot.goal:SetColorTexture(1,.73,.25,1)
+ Theme.tint(plot.goal,5)
  local north=plot:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
  north:SetPoint("TOPRIGHT",-9,-8)
- north:SetTextColor(.98,.98,1)
+ Theme.tint(north,5,nil,"text")
  north:SetText("N")
  hud:Hide()
 end
@@ -1203,7 +1361,7 @@ local function terrain(left,top,z)
    local tex=tiles[n] or plot:CreateTexture(nil,"BACKGROUND",nil,1)
    tiles[n]=tex
    tex:SetTexture(t[1])
-   tex:SetVertexColor(.46,.53,.62,1)
+   tex:SetVertexColor(unpack(Theme.colors[8]))
    tex:SetTexCoord((a-x)/size,(c-x)/size,(b-y)/size,(d-y)/size)
    tex:ClearAllPoints()
    tex:SetPoint("TOPLEFT",plot,a,-b)
@@ -1289,14 +1447,15 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
   local pad=.55
   local x1,y1,x2,y2=a-dx*pad,b-dy*pad,c+dx*pad,d+dy*pad
   if before then
-   stroke(x1,y1,x2,y2,4,"BORDER",.45,.59,.65,1)
-   joint(c,d,4,"BORDER",.45,.59,.65)
+   stroke(x1,y1,x2,y2,4,"BORDER",.65,.52,.34,1)
+   joint(c,d,4,"BORDER",.65,.52,.34)
    return
   end
-  stroke(x1,y1,x2,y2,width+4,"BORDER",.015,.085,.11,1)
-  stroke(x1,y1,x2,y2,width,"ARTWORK",.035,.82,.69,1)
-  joint(a,b,width+4,"BORDER",.015,.085,.11)
-  joint(a,b,width,"ARTWORK",.035,.82,.69)
+  local route=Theme.colors[7]
+  stroke(x1,y1,x2,y2,width+4,"BORDER",.095,.045,.008,1)
+  stroke(x1,y1,x2,y2,width,"ARTWORK",route[1],route[2],route[3],1)
+  joint(a,b,width+4,"BORDER",.095,.045,.008)
+  joint(a,b,width,"ARTWORK",route[1],route[2],route[3])
   local interval=db.zfWide and 24 or 30
   local at=math.max(entered,nextChevron)
   at=at+(interval-(at-12)%interval)%interval
@@ -1347,6 +1506,13 @@ local function demo()
  local p={x=path[i],y=path[i+1],f=0}
  local x,y,g,k,a,b=nearest(path,p.x,p.y)
  ribbon(p,x,y,g,k,a,b,#path==2)
+end
+Theme.route=function()
+ if not panel then return end
+ for i,t in ipairs(bars) do
+  t:SetColorTexture(unpack(Theme.colors[i<step and 3 or i==step and 5 or 2]))
+ end
+ if preview and step then demo() end
 end
 local function inventory()
  local t={}
@@ -1450,17 +1616,17 @@ local function wallHint(phase)
  panel.wallText=hints[phase]
  note:SetText(panel.wallText)
  if panel.space then
-  panel.space:SetText(phase=="exit" and "Field ledger" or (phase=="seam" or phase=="launch") and "Retry" or "Pin gate")
+  panel.space:SetText(phase=="exit" and "Bag space" or (phase=="seam" or phase=="launch") and "Retry" or "Pin gate")
  end
 end
 local function resetWall()
  wall={} panel.wallText=nil
  candidate,last,air=nil,nil,false
  save:SetText("Save")
- if panel.space then panel.space:SetText("Field ledger") end
+ if panel.space then panel.space:SetText("Bag space") end
 end
 local function gateOrRetry()
- if not live or step~=4 then return ZFV.toggleDesk() end
+ if not live or step~=4 or wall.phase=="exit" then return ZFV.openDesk() end
  if InCombatLockdown() or IsFalling() then return end
  if wall.phase=="seam" or wall.phase=="launch" then
   local gate=wall.gate
@@ -1509,12 +1675,10 @@ local function stage(s,skip)
   local landed=step==5 and wall.landing
   resetWall() wall.landing=landed
  elseif step~=4 and step~=5 then wall.landing=nil panel.wallText=nil end
- title:SetText("|cff56dfc6"..string.format("%02d",step).."|r   "..steps[step][1])
- if options then options:SetShown(step~=4) end
+ Theme.text(title,"|cffffce74"..string.format("%02d",step).."|r   "..steps[step][1])
+ if options then options:SetShown(step~=4 or not live) end
  for i,t in ipairs(bars) do
-  if i<step then t:SetColorTexture(.08,.54,.49,1)
-  elseif i==step then t:SetColorTexture(.28,1,.81,1)
-  else t:SetColorTexture(.16,.23,.30,1) end
+  t:SetColorTexture(unpack(Theme.colors[i<step and 3 or i==step and 5 or 2]))
  end
 
  panel.waitStage=nil
@@ -1522,9 +1686,11 @@ local function stage(s,skip)
  routeNote()
 
 
- mark:SetShown(step==4)
- save:SetShown(step==4)
- nextBtn:SetText(step==4 and "Landed" or "Next")
+ mark:SetShown(live and step==4 or false)
+ save:SetShown(live and step==4 or false)
+ if panel.back then panel.back:SetShown(step>1) end
+ nextBtn:SetShown(step<#steps)
+ nextBtn:SetText(live and step==4 and "Landed" or "Next")
  nav:SetText(preview and "Preview    Drag window to move" or "Finding position...")
  clearMap()
  if preview then demo() end
@@ -1561,24 +1727,22 @@ local function button(txt,x,y,w,fn)
  b:SetSize(w,26)
  b:SetPoint("TOPLEFT",x,-y)
  local accent=txt=="Next" or txt=="Save"
- if accent then fill(b,.045,.36,.32,1) else fill(b,.105,.163,.22,1) end
- b:SetNormalFontObject("GameFontHighlight")
+ brass(b,w,accent)
+ b:SetNormalFontObject("GameFontHighlightSmall")
  b:SetText(txt)
- local hi=b:CreateTexture(nil,"HIGHLIGHT")
- hi:SetAllPoints()
- hi:SetColorTexture(.35,.95,.87,.18)
  b:SetScript("OnClick",fn)
  return b
 end
 local function build()
  panel=CreateFrame("Frame","SoloGoldAtlasGuide",UIParent)
+  Theme.parts[panel]="Guide"
  panel.updateRouteNote=routeNote
  panel:SetSize(350,354)
  local function syncExtra() if SoloGoldAtlasLayout then SoloGoldAtlasLayout() end end
  panel:HookScript("OnShow",syncExtra)
  panel:HookScript("OnHide",syncExtra)
- moveable(panel,"zfCard",-math.min(490,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
- fill(panel,.018,.039,.064,.965)
+ moveable(panel,"zfCard",-math.min(550,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
+ paint(panel)
  buildMap()
  for i=1,9 do
   local t=panel:CreateTexture(nil,"ARTWORK")
@@ -1587,7 +1751,7 @@ local function build()
   bars[i]=t
  end
  title=label(15,25,191,"GameFontNormalLarge")
- title:SetTextColor(.94,1,1)
+ Theme.tint(title,5,nil,"text")
  clockText=label(209,25,126,"GameFontHighlight")
  clockText:SetJustifyH("RIGHT")
  clockText:SetText("ZUL'FARRAK")
@@ -1604,20 +1768,20 @@ local function build()
  end
 
 
- panel.space=button("Field ledger",14,295,119,gateOrRetry)
+ panel.space=button("Bag space",14,295,119,gateOrRetry)
  panel.space:SetHeight(19)
  rateText=label(140,300,190,"GameFontHighlightSmall")
  rateText:SetJustifyH("RIGHT")
 
  note=label(15,263,320,"GameFontHighlight")
  note:SetSpacing(2)
- note:SetTextColor(.82,.88,.94)
+ Theme.tint(note,6,nil,"text")
  nav=label(15,227,320,"GameFontHighlight")
- nav:SetTextColor(.32,1,.83)
+ Theme.tint(nav,5,nil,"text")
  local stats=CreateFrame("Button",nil,panel)
  stats:SetSize(135,25) stats:SetPoint("TOPRIGHT",-12,-20)
  stats:SetScript("OnClick",function() dashboard() end)
- button("Back",14,316,49,function() stage(step-1) end)
+ panel.back=button("Back",14,316,49,function() if step>1 then stage(step-1) end end)
  nextBtn=button("Next",67,316,62,function()
   if step==4 and live then
    if IsFalling() or InCombatLockdown() then return end
@@ -1628,7 +1792,7 @@ local function build()
   if step==4 and live and (not db.jump or (wall.markedPath and candidate and candidate.manual)) and candidate and (candidate.manual or nearBlocks(candidate)) and GetTime()-candidate.at<120 and not IsFalling() then
    confirm()
   end
-  stage(step+1)
+  if step<#steps then stage(step+1) end
  end)
  mark=button("Mark",133,316,49,capture)
  save=button("Save",186,316,61,confirm)
@@ -2046,7 +2210,7 @@ local function update(_,dt)
   end
   clockText:SetText(string.format("%02d:%02d",math.floor((run.seconds-(run.excludedSeconds or 0))/60),(run.seconds-(run.excludedSeconds or 0))%60))
   local val,seconds=earned(run),elapsedTime(run)
-  rateText:SetText(string.format("|cff98b4c9Net  %.2fg     %s|r",val/10000,seconds>=60 and string.format("%.1fg/h",val*.36/seconds) or ""))
+  Theme.text(rateText,string.format("|cffe6c792Net  %.2fg     %s|r",val/10000,seconds>=60 and string.format("%.1fg/h",val*.36/seconds) or ""))
 
   local l=DungeonNavLocator
   if l and l.IsRunning and l.Available and l.Start and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
@@ -2167,7 +2331,7 @@ local function redraw()
  for i,r in ipairs(d.history) do
   if i<=5 then
    total=total+earned(r) t=t+elapsedTime(r) since=since+1
-   text[#text+1]=string.format("|cff56dfc6#%d|r    %s",r.id,summary(r))
+   text[#text+1]=string.format("|cffffce74#%d|r    %s",r.id,summary(r))
   end
  end
  sheet.cap:SetText(string.format("ZF resets   %d/5 available    •    Local estimate",left))
@@ -2177,14 +2341,14 @@ local function redraw()
   sheet.slots[i]:SetText(i.."   "..v)
   sheet.slots[i]:SetTextColor(r,g,b)
  end
- sheet.head:SetText(string.format("|cff56dfc6%.2fg|r     %.1fg/h     Recent runs  %d",total/10000,total*.36/math.max(1,t),since))
- sheet.rows:SetText(#text>0 and table.concat(text,"\n\n") or "Enter Zul'Farrak solo to start your first run.")
+ Theme.text(sheet.head,string.format("|cffffce74%.2fg|r     %.1fg/h     Recent runs  %d",total/10000,total*.36/math.max(1,t),since))
+ Theme.text(sheet.rows,#text>0 and table.concat(text,"\n\n") or "Enter Zul'Farrak solo to start your first run.")
  local latest=d.history[1]
  local avg,count,means=averages(d.history)
  local vendor,auction,unknown=ZFV.stock(latest and latest.id)
  local potential=latest and earned(latest)+vendor+auction or 0
  local rate=latest and elapsedTime(latest)>=60 and string.format("%.1fg/h",potential*.36/elapsedTime(latest)) or "--"
- sheet.estimate:SetText(string.format("Latest   •   Vendor %.2fg    AH est. %.2fg    Unpriced %d\nPotential including cash   |cff56dfc6%.2fg   %s|r",vendor/10000,auction/10000,unknown,potential/10000,rate))
+ Theme.text(sheet.estimate,string.format("Latest   •   Vendor %.2fg    AH est. %.2fg    Unpriced %d\nPotential including cash   |cffffce74%.2fg   %s|r",vendor/10000,auction/10000,unknown,potential/10000,rate))
  if InCombatLockdown() then sheet.estimate:SetText("Inventory estimates resume after combat.") end
  sheet.adjust:SetText(latest and string.format("Run #%d   •   Costs %.2fg   •   Other sales %.2fg   •   Extra time %ds",latest.id or 0,(latest.expenses or 0)/10000,(latest.settled or 0)/10000,latest.overhead or 0) or "")
  sheet.avg:SetText("Average to reset   "..duration(avg).."    •    "..count.." runs reaching Exit")
@@ -2196,16 +2360,17 @@ end
 dashboard=function()
  if not sheet then
   sheet=CreateFrame("Frame","SoloGoldAtlasLedger",UIParent)
+  Theme.parts[sheet]="Ledger"
   sheet:SetSize(536,608) sheet:SetFrameStrata("DIALOG")
   moveable(sheet,"ledgerPoint",0,ledgerOffset())
   sheet:Hide()
-  fill(sheet,.014,.034,.058,.99)
+  paint(sheet)
   table.insert(UISpecialFrames,"SoloGoldAtlasLedger")
   local function row(y,font)
    local l=sheet:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
    l:SetPoint("TOPLEFT",22,-y) l:SetWidth(492) l:SetJustifyH("LEFT") return l
   end
-  row(20,"GameFontNormalLarge"):SetText("|cff56dfc6ZF|r   |cffffffffRun ledger|r")
+  Theme.text(row(20,"GameFontNormalLarge"),"|cffffce74ZF|r   |cffffffffRun ledger|r")
   sheet.cap=row(56) sheet.head=row(121,"GameFontNormalLarge") sheet.rows=row(163)
   sheet.slots={}
   for i=1,5 do
@@ -2216,32 +2381,30 @@ dashboard=function()
   sheet.estimate=row(307)
   sheet.adjust=row(348,"GameFontHighlightSmall")
   sheet.avg=row(371)
-  row(392):SetText("|cff56dfc6Stage times    /    latest and mean|r")
+  Theme.text(row(392),"|cffffce74Stage times    /    latest and mean|r")
   sheet.split={}
   for i=1,8 do
    local t=sheet:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
    t:SetPoint("TOPLEFT",22+math.floor((i-1)/4)*250,-421-((i-1)%4)*23)
-   t:SetTextColor(.63,.76,.84)
+   Theme.tint(t,6,nil,"text")
    sheet.split[i]=t
   end
-  row(527):SetText("|cff9ab4c8Net uses recorded costs and extra time. Enter outside totals with /gdcfarm account RUN COSTc SALEc SECONDS. Potential includes unsold items after a 5% AH cut.|r")
+  Theme.text(row(527),"|cffe6c792Net uses recorded costs and extra time. Enter outside totals with /gdcfarm account RUN COSTc SALEc SECONDS. Potential includes unsold items after a 5% AH cut.|r")
   local b=CreateFrame("Button",nil,sheet)
-  b:SetPoint("TOPRIGHT",-14,-12) b:SetSize(65,28) fill(b,.05,.17,.2,1)
+  b:SetPoint("TOPRIGHT",-14,-12) b:SetSize(65,28) brass(b,65)
   b:SetNormalFontObject("GameFontHighlight") b:SetText("Close") b:SetScript("OnClick",function() sheet:Hide() end)
   local elapsed=0
   sheet:SetScript("OnUpdate",function(_,dt) elapsed=elapsed+dt if elapsed>1 then elapsed=0 redraw() end end)
  end
- if sheet:IsShown() then sheet:Hide() else
-  anchor(sheet,"ledgerPoint",0,ledgerOffset())
-  redraw() sheet:Show()
- end
+ if not sheet:IsShown() then anchor(sheet,"ledgerPoint",0,ledgerOffset()) end
+ redraw() sheet:Show()
 end
 local resetWatcher=CreateFrame("Frame")
 resetWatcher:RegisterEvent("CHAT_MSG_SYSTEM")
 resetWatcher:RegisterEvent("PLAYER_LOGIN")
 resetWatcher:SetScript("OnEvent",function(_,e,msg)
  if e=="PLAYER_LOGIN" then
-  data()
+  Theme.apply(data().theme)
   C_Timer.After(3,function()
    if not DungeonNavLocator or not DungeonNavData or not DungeonNavData[209] then
     StaticPopupDialogs["SGA_NAV_MISSING"]={text="GoldieDaCoPilot needs Dungeon Maps Navigation (DungeonNav) for map position and wall calibration. Install or enable it, then reload. Run and loot tracking remain available.",button1=OKAY,timeout=0,whileDead=true,hideOnEscape=true}
@@ -2314,7 +2477,7 @@ SlashCmdList.SGA=function(msg)
  elseif msg=="mark" then capture()
  elseif msg=="save" then confirm()
  elseif tonumber(msg) then paused=nil start() stage(math.floor(tonumber(msg)),true)
- elseif panel and panel:IsShown() then panel:Hide()
+ elseif panel and panel:IsShown() then return
  else paused=nil start() end
 end
 end
@@ -2327,35 +2490,18 @@ do
  local lists={mana,healing,stones,bandages}
  local titles={"Mana","Health","Stones","Bandages"}
  local shopping,showShop,showHub,updateShop,iconButton
- local function inset(o,layer,x,y,r,g,b,a)
-  local t=o:CreateTexture(nil,layer)
-  t:SetPoint("TOPLEFT",x,-y) t:SetPoint("BOTTOMRIGHT",-x,y)
-  t:SetColorTexture(r,g,b,a or 1)
-  return t
- end
- local function paint(o,r,g,b,a)
-  inset(o,"BACKGROUND",0,0,.05,.027,.012)
-  inset(o,"BACKGROUND",1,1,.43,.31,.15)
-  inset(o,"BACKGROUND",2,2,r,g,b,a)
- end
  local function caption(o,x,y,w,title)
   local t=o:CreateFontString(nil,"OVERLAY",title and "GameFontHighlight" or "GameFontHighlightSmall")
   t:SetPoint("TOPLEFT",x,-y) t:SetJustifyH("LEFT") t:SetWidth(w) t:SetWordWrap(false)
+  Theme.tint(t,6,nil,"text")
   return t
  end
  local function control(o,x,y,w,h,title,fn)
   local b=CreateFrame("Button",nil,o)
   b:SetSize(w,h) b:SetPoint("TOPLEFT",x,-y)
-  inset(b,"BACKGROUND",1,0,.36,.25,.13)
-  inset(b,"BACKGROUND",0,2,.36,.25,.13)
-  inset(b,"BACKGROUND",2,1,.16,.115,.075)
-  inset(b,"BACKGROUND",1,3,.16,.115,.075)
-  b.selected=inset(b,"BORDER",2,2,.45,.232,.057)
-  b.selected:Hide()
-  local lip=b:CreateTexture(nil,"ARTWORK")
-  lip:SetPoint("TOPLEFT",3,-1) lip:SetSize(w-6,1) lip:SetColorTexture(1,.8,.45,.27)
-  inset(b,"HIGHLIGHT",2,2,1,.72,.25,.19)
-  b:SetNormalFontObject(h>=32 and "GameFontNormal" or "GameFontNormalSmall") b:SetText(title)
+  brass(b,w)
+  b:SetNormalFontObject(h>=32 and "GameFontHighlight" or "GameFontHighlightSmall") b:SetText(title)
+  if b.GetFontString and b:GetFontString() then Theme.tint(b:GetFontString(),5,nil,"text") end
   b:SetScript("OnClick",fn)
   return b
  end
@@ -2375,10 +2521,11 @@ do
   settings()
   if targets then targets.refresh() targets:Show() return end
   local w=CreateFrame("Frame","SoloGoldAtlasTargets",UIParent)
+  Theme.parts[w]="Loot"
   targets=w w:SetSize(390,394) w:SetPoint("CENTER") w:SetFrameStrata("DIALOG")
   w:EnableMouse(true) table.insert(UISpecialFrames,"SoloGoldAtlasTargets")
-  paint(w,.105,.067,.041)
-  caption(w,16,16,270,true):SetText("|cffffce74GoldieDaCoPilot|r    Pack targets")
+  paint(w)
+  Theme.text(caption(w,16,16,270,true),"|cffffce74GoldieDaCoPilot|r    Pack targets")
   control(w,320,10,54,24,"Close",function() w:Hide() end)
   local tab,first,rows=1,1,{}
   function w.refresh()
@@ -2403,7 +2550,7 @@ do
   for i=1,8 do
    local row=CreateFrame("Frame",nil,w)
    rows[i]=row row:SetSize(358,29) row:SetPoint("TOPLEFT",16,-103-(i-1)*32)
-   paint(row,.155,.108,.065)
+   paint(row,2)
    row.icon=row:CreateTexture(nil,"ARTWORK") row.icon:SetSize(21,21) row.icon:SetPoint("LEFT",4,0)
    row.name=caption(row,32,8,172,false) row.qty=caption(row,208,8,77,false)
    local function adjust(delta)
@@ -2471,19 +2618,19 @@ do
   shopping:SetHeight(104+math.max(1,shown)*27)
   shopping.tab:SetText(saleView and "Shopping" or "Sale list")
   local history=saleView=="history"
-  shopping.heading:SetText(history and "|cffffcf64Goldie|r    History" or saleView and "|cffffcf64Goldie|r    Sale list" or "|cffffcf64Goldie|r    Shopping")
-  shopping.subtitle:SetText(history and "|cff91afc3ZF DROPS                              FOUND     STATUS|r" or saleView and "|cff91afc3AUCTION HOUSE                       QTY       EST. NET|r" or #records>0 and "|cff91afc3ITEM                                    BAG / GOAL       NEED|r" or "|cff91afc3PACK CHECK|r")
+  Theme.text(shopping.heading,history and "|cffffcf64Goldie|r    History" or saleView and "|cffffcf64Goldie|r    Sale list" or "|cffffcf64Goldie|r    Shopping")
+  Theme.text(shopping.subtitle,history and "|cffe6c792ZF DROPS                              FOUND     STATUS|r" or saleView and "|cffe6c792AUCTION HOUSE                       QTY       EST. NET|r" or #records>0 and "|cffe6c792ITEM                                    BAG / GOAL       NEED|r" or "|cffe6c792PACK CHECK|r")
   shopping.empty:SetShown(#records==0)
   local any=false
   for _,v in pairs(opts.minimum) do if v>0 then any=true break end end
-  shopping.empty:SetText(history and "No recorded ZF drops yet." or saleView and "No tracked AH drops in your bags." or any and "|cff56dfc6Ready   •   All targets met|r" or "Choose your starting quantities below.")
+  Theme.text(shopping.empty,history and "No recorded ZF drops yet." or saleView and "No tracked AH drops in your bags." or any and "|cffffce74Ready   •   All targets met|r" or "Choose your starting quantities below.")
   for i,b in ipairs(shopping.rows) do
    local r=records[(page-1)*size+i]
    b:SetShown(r~=nil)
    if r then
     b.id=r.id b.icon:SetTexture(C_Item.GetItemIconByID(r.id) or 134400)
     b.kept=history and data().zfVendor.keep and data().zfVendor.keep[r.id]
-    b.name:SetText(b.kept and ("|cff56dfc6Keep |r"..r.name) or r.name)
+    Theme.text(b.name,b.kept and ("|cffffce74Keep |r"..r.name) or r.name)
     b.help,b.quest,b.sale,b.link=r.help,r.quest,r.sale,r.link
     b.have:SetText(r.where or (r.have.." / "..r.target))
     b.need:SetText(r.task or ((r.stone and "Make " or "Get ")..r.need))
@@ -2493,23 +2640,25 @@ do
   for i,b in ipairs(shopping.footer) do
    b:ClearAllPoints() b:SetPoint("TOPLEFT",({12,168,264})[i],-y)
    if i==1 then b:SetText(history and "Sale list" or saleView and "Drop history" or "Set pack targets") end
-   if i==2 then b:SetShown(#records>size) b:SetText("Next   "..page.."/"..math.ceil(#records/size)) end
+   if i==2 then b:SetShown(#records>size) b:SetText((page*size>=#records and "First   " or "Next   ")..page.."/"..math.ceil(#records/size)) end
   end
  end
  local function makeShop()
   shopping=CreateFrame("Frame","SoloGoldAtlasShopping",UIParent)
+  Theme.parts[shopping]="Loot"
   local s=shopping
   s:Hide() s:SetWidth(320) s:SetClampedToScreen(true)
   s:EnableMouse(true) s:SetMovable(true) s:RegisterForDrag("LeftButton")
   local point=data().shopPoint
   if point then s:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",point[1]*UIParent:GetWidth(),point[2]*UIParent:GetHeight())
   else s:SetPoint("TOPLEFT",UIParent,"TOPLEFT",26,-124) end
+  s:SetScript("OnHide",function(self) self.manual=nil end)
   s:SetScript("OnDragStart",function(self) self:StartMoving() end)
   s:SetScript("OnDragStop",function(self)
    self:StopMovingOrSizing()
    data().shopPoint={self:GetLeft()/UIParent:GetWidth(),self:GetTop()/UIParent:GetHeight()}
   end)
-  paint(s,.105,.067,.041)
+  paint(s)
   s.heading=caption(s,14,13,148,true)
   s.tab=control(s,166,8,86,22,"Sale list",function() saleView=not saleView page=1 drawShop() end)
   s.subtitle=caption(s,14,40,300,false)
@@ -2519,7 +2668,7 @@ do
   for i=1,5 do
    local b=CreateFrame("Frame",nil,s)
    b:EnableMouse(true) b:SetSize(296,25) b:SetPoint("TOPLEFT",12,-(56+(i-1)*27))
-   s.rows[i]=b paint(b,.155,.108,.065)
+   s.rows[i]=b paint(b,2)
    b:SetScript("OnMouseUp",function(self,button)
     if button~="RightButton" or saleView~="history" or not self.id or InCombatLockdown() then return end
     SlashCmdList.SGAV((self.kept and "allow " or "keep ")..self.id)
@@ -2529,7 +2678,7 @@ do
    b.icon=b:CreateTexture(nil,"ARTWORK") b.icon:SetPoint("LEFT",4,0) b.icon:SetSize(18,18)
    b.name=caption(b,27,7,148,false)
    b.have=caption(b,176,7,54,false) b.have:SetJustifyH("CENTER")
-   b.need=caption(b,228,7,61,false) b.need:SetJustifyH("RIGHT") b.need:SetTextColor(1,.79,.44)
+   b.need=caption(b,228,7,61,false) b.need:SetJustifyH("RIGHT") Theme.tint(b.need,5,nil,"text")
    b:SetScript("OnEnter",function(self)
     GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
     if self.sale then
@@ -2555,7 +2704,7 @@ do
  updateShop=function()
   settings()
   local d=data()
-  if InCombatLockdown() or IsInInstance() or d.shopHidden then
+  if InCombatLockdown() or (IsInInstance() and not (shopping and shopping.manual)) or d.shopHidden then
    if shopping then shopping:Hide() end
    return
   end
@@ -2570,9 +2719,9 @@ do
   if InCombatLockdown() then return end
   settings()
   wantSales=wantSales=="history" and "history" or wantSales==true
-  if shopping and shopping:IsShown() and saleView==wantSales then data().shopHidden=true shopping:Hide() return end
-  saleView=wantSales page=1
+  if saleView~=wantSales then saleView=wantSales page=1 end
   if not shopping then makeShop() end
+  shopping.manual=true
   data().shopHidden=false
   drawShop() shopping:Show()
  end
@@ -2591,10 +2740,15 @@ do
    local b=CreateFrame("Button","SoloGoldAtlasMinimapButton",UIParent)
    iconButton=b b:SetSize(32,32) b:SetFrameStrata("MEDIUM") b:SetFrameLevel(Minimap:GetFrameLevel()+12)
    b:RegisterForClicks("LeftButtonUp","RightButtonUp","MiddleButtonUp") b:RegisterForDrag("LeftButton")
-   local t=b:CreateTexture(nil,"BACKGROUND") t:SetAllPoints() t:SetTexture("Interface\\Buttons\\WHITE8X8") t:SetVertexColor(.015,.055,.08,1)
+   local t=b:CreateTexture(nil,"BACKGROUND") t:SetAllPoints() t:SetTexture("Interface\\Buttons\\WHITE8X8") Theme.tint(t,2,1,"vertex")
    local mask=b:CreateMaskTexture() mask:SetAllPoints() mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask") t:AddMaskTexture(mask)
    local edge=b:CreateTexture(nil,"ARTWORK") edge:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder") edge:SetSize(53,53) edge:SetPoint("TOPLEFT",-1,1)
-  local l=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall") l:SetPoint("CENTER",0,0) l:SetText("|cffffce74GDC|r")
+   Theme.bind(function(p)
+    local k=Theme.style("Journal")
+    edge:SetShown(k~=1)
+    edge:SetVertexColor(unpack(k==4 and {.74,.74,.74} or k==3 and {1,.81,.35} or p[5]))
+   end)
+  local l=b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall") l:SetPoint("CENTER",0,0) Theme.text(l,"|cffffce74GDC|r")
    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
    b:SetScript("OnClick",function(_,button)
     if InCombatLockdown() then return end
@@ -2628,20 +2782,20 @@ do
  end
  showHub=function()
   if InCombatLockdown() then return end
-  if hub then hub:SetShown(not hub:IsShown()) return end
+  if hub then hub:Show() hub.refresh() return end
   local h=CreateFrame("Frame","SoloGoldAtlasHub",UIParent)
   hub=h h:SetSize(696,442) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
   h:SetScale(math.min(1,UIParent:GetWidth()/720,UIParent:GetHeight()/470))
   table.insert(UISpecialFrames,"SoloGoldAtlasHub")
-  paint(h,.105,.067,.041)
+  paint(h)
   local function block(parent,x,y,w,ht,r,g,b)
    local f=CreateFrame("Frame",nil,parent)
-   f:SetPoint("TOPLEFT",x,-y) f:SetSize(w,ht) paint(f,r,g,b)
+   f:SetPoint("TOPLEFT",x,-y) f:SetSize(w,ht) paint(f,r==.174 and 2 or 1)
    return f
   end
   local function title(parent,x,y,w,text)
    local t=caption(parent,x,y,w,true)
-   t:SetFontObject("GameFontNormalLarge") t:SetText(text)
+   t:SetFontObject("GameFontNormalLarge") t:SetText(text) Theme.tint(t,5,nil,"text")
    return t
   end
   title(h,20,17,320,"GoldieDaCoPilot")
@@ -2649,10 +2803,18 @@ do
   local rail=block(h,12,54,156,375,.174,.121,.071)
   local pages,tabs={},{}
   local function pick(index)
-   ZFV.stopTest() h.active=index
+   if h.active~=index then
+    ZFV.stopTest()
+    if h.detail then h.detail:Hide() h.detail=nil end
+    if h.closeReport then h.closeReport() end
+   end
+   h.active=index
    for i,v in ipairs(pages) do
     v:SetShown(i==index)
-    tabs[i].stripe:SetShown(i==index) tabs[i].selected:SetShown(i==index)
+    if i~=6 then
+     local active=i==index or (i==4 and index==6)
+     tabs[i].stripe:SetShown(active) tabs[i].selected:SetShown(active)
+    end
    end
    h.refresh()
   end
@@ -2662,10 +2824,23 @@ do
    local b=control(rail,8,10+(i-1)*42,140,36,label,function()pick(index)end)
    tabs[i]=b
    b.stripe=b:CreateTexture(nil,"OVERLAY") b.stripe:SetPoint("LEFT") b.stripe:SetSize(3,36)
-   b.stripe:SetColorTexture(1,.78,.3,1)
+   Theme.tint(b.stripe,5)
   end
   local function go(cmd)
-   return function() h:Hide() SlashCmdList.SGA(cmd) end
+   return function()
+    if InCombatLockdown() then return end
+    SlashCmdList.SGA(cmd)
+    local detail=cmd=="stats" and SoloGoldAtlasLedger or cmd=="bags" and SoloGoldAtlasSpace or cmd=="supplies" and targets
+    if detail and detail:IsShown() then
+     if h.detail and h.detail~=detail then h.detail:Hide() end
+     h.detail=detail
+     if UIParent:GetWidth()>=696+2*(detail:GetWidth()+20) then
+      detail:ClearAllPoints()
+      detail:SetPoint("CENTER",UIParent,"CENTER",358+detail:GetWidth()/2,0)
+     end
+     if detail.Raise then detail:Raise() end
+    end
+   end
   end
   local farm,supply,stats,prefs=unpack(pages)
   local card=block(farm,16,12,472,108,.08,.05,.03)
@@ -2694,10 +2869,10 @@ do
   local hint=caption(farm,16,284,474,false)
   local primary=control(farm,16,318,228,40,"Preview guide",function()
    if InCombatLockdown() then return end
-   h:Hide()
-   if not (SoloGoldAtlasGuide and SoloGoldAtlasGuide:IsShown()) then SlashCmdList.SGA("") end
+   SlashCmdList.SGA("guide")
   end)
   primary.selected:Show() primary:SetNormalFontObject("GameFontNormalLarge")
+  if primary.GetFontString and primary:GetFontString() then Theme.tint(primary:GetFontString(),5,nil,"text") end
   control(farm,256,318,232,40,"Check supplies",function()pick(2)end)
   title(supply,16,20,464,"Supplies & loot")
   caption(supply,16,60,468,true):SetText("Before you enter")
@@ -2731,8 +2906,74 @@ do
   local cleanButton=control(prefs,16,212,228,34,"Guide alerts",pref("clean"))
   local fullButton=control(prefs,256,212,232,34,"Alerts off",pref("full"))
   caption(prefs,16,261,470,false):SetText("Only Goldie warnings change. Other addons keep their own settings.")
-  control(prefs,16,315,228,40,"Pack targets",go("supplies"))
-  control(prefs,256,315,232,40,"Wall jump",go("4"))
+  local appearance=block(h,180,54,504,375,.174,.121,.071)
+  pages[6]=appearance
+  tabs[6]=tabs[4]
+  local scope="All"
+  control(prefs,16,305,472,44,"Appearance",function() scope="All" pick(6) end)
+  title(appearance,16,18,310,"Appearance")
+  control(appearance,392,12,96,27,"Settings",function()pick(4)end)
+  local scopes,cards={},{}
+  for i,key in ipairs({"All","Journal","Guide","Loot","Ledger","Alerts"}) do
+   local target=key
+   scopes[key]=control(appearance,16+(i-1)*80,51,72,28,key=="Journal" and "Menu" or key,function()
+    scope=target h.refresh()
+   end)
+  end
+  local hintStyle=caption(appearance,16,91,470,false)
+  local function applyStyle(k)
+   local d=data()
+   if type(d.styles)~="table" then d.styles={} end
+   for _,module in ipairs(Theme.modules) do
+    if scope=="All" or scope==module then d.styles[module]=k end
+   end
+   Theme.apply(d.theme) h.refresh()
+  end
+  for i,name in ipairs(Theme.styles) do
+   local k=i
+   local card=block(appearance,16+(i-1)*120,115,112,151)
+   local label=caption(card,4,12,104,true)
+   label:SetJustifyH("CENTER") label:SetText(name)
+   local sample=CreateFrame("Frame",nil,card)
+   sample:SetPoint("TOPLEFT",9,-35) sample:SetSize(94,66)
+   inset(sample,"BACKGROUND",0,0,2)
+   Theme.art(sample,"frame",k)
+   local bar=sample:CreateTexture(nil,"BORDER")
+   bar:SetPoint("TOPLEFT",10,-15) bar:SetSize(74,6) Theme.tint(bar,7)
+   local track=sample:CreateTexture(nil,"BORDER")
+   track:SetPoint("TOPLEFT",10,-24) track:SetSize(45,3) Theme.tint(track,6)
+   local mock=CreateFrame("Frame",nil,sample)
+   mock:SetSize(72,19) mock:SetPoint("BOTTOM",0,10)
+   inset(mock,"BACKGROUND",0,0,4) Theme.art(mock,"button",k)
+   local line=mock:CreateTexture(nil,"BORDER")
+   line:SetSize(32,2) line:SetPoint("CENTER") Theme.tint(line,5)
+   cards[k]=control(card,6,111,100,30,"Apply to All",function() applyStyle(k) end)
+  end
+  caption(appearance,16,282,470,true):SetText("Colors    /    All windows")
+  local function refreshStyles()
+   for target,b in pairs(scopes) do b.selected:SetShown(scope==target) end
+   local current=Theme.style(scope=="All" and "Journal" or scope)
+   if scope=="All" then
+    for _,key in ipairs(Theme.modules) do if Theme.style(key)~=current then current=0 break end end
+   end
+   local info={All="All windows",Journal="Journal, settings and reports",Guide="Route and preview",Loot="Shopping, history, bags and vendor",Ledger="Run ledger",Alerts="Encounter warnings"}
+   hintStyle:SetText(info[scope].."    /    "..(Theme.styles[current] or "Mixed styles"))
+   for k,b in ipairs(cards) do
+    b.selected:SetShown(current==k)
+    b:SetText(current==k and "In use" or scope=="All" and "Apply to All" or "Apply")
+   end
+  end
+  local themeButtons={}
+  for i,name in ipairs(Theme.names) do
+   local key=name
+   local b=control(appearance,16+(i-1)*120,309,112,40,key,function()
+    data().theme=key
+    Theme.apply(key)
+    h.refresh()
+   end)
+   Theme.swatch(b,key)
+   themeButtons[key]=b
+  end
   local warning=pages[5]
   title(warning,16,20,470,"Guide alerts")
   caption(warning,16,52,472,true):SetText("Customize solo warnings. Preview works outside combat.")
@@ -2763,7 +3004,10 @@ do
   control(warning,256,315,232,40,"Reset position",function()
    local d=data() d.noticeX=nil d.noticeY=nil ZFV.stopTest()
   end)
-  h:HookScript("OnHide",ZFV.stopTest)
+  h:HookScript("OnHide",function()
+   ZFV.stopTest()
+   if h.detail then h.detail:Hide() h.detail=nil end
+  end)
   local slots=block(h,466,13,132,26,.102,.067,.033)
   h.resetLights={}
   for i=1,5 do
@@ -2802,6 +3046,8 @@ do
   end)
   h.refresh=function()
    local d=data()
+   refreshStyles()
+   for key,b in pairs(themeButtons) do b.selected:SetShown(key==Theme.name) end
    for _,update in ipairs(options) do update(d) end
    local gold,seconds,n=0,0,0
    for _,v in ipairs(d.history) do
@@ -2833,14 +3079,15 @@ do
   pick(1)
   local report=CreateFrame("Frame",nil,h)
   report:SetSize(506,132) report:SetPoint("CENTER") report:SetFrameLevel(h:GetFrameLevel()+10)
-  report:EnableMouse(true) paint(report,.105,.067,.041)
+  report:EnableMouse(true) paint(report)
   caption(report,14,12,360,true):SetText("Report a bug on GitHub")
   caption(report,14,36,360,false):SetText("Press Ctrl+C to copy, then paste into your browser.")
   local box=CreateFrame("EditBox",nil,report)
   box:SetSize(478,26) box:SetPoint("TOPLEFT",14,-55)
   box:SetFontObject("GameFontHighlightSmall") box:SetAutoFocus(false)
-  paint(box,.07,.044,.026)
+  paint(box)
   local function closeReport() box:ClearFocus() report:Hide() end
+  h.closeReport=closeReport
   box:SetScript("OnEscapePressed",closeReport)
   box:SetScript("OnEnterPressed",closeReport)
   box:SetScript("OnMouseUp",function() box:HighlightText() end)
@@ -2848,6 +3095,7 @@ do
   h:HookScript("OnHide",closeReport)
   report:Hide()
   control(h,20,383,140,34,"Report a bug",function()
+   ZFV.stopTest()
    report:Show()
    box:SetText("https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md")
    box:SetFocus() box:HighlightText()
@@ -2864,6 +3112,7 @@ do
  boot:RegisterEvent("UI_SCALE_CHANGED")
  for _,event in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","BAG_UPDATE_DELAYED"}) do boot:RegisterEvent(event) end
  boot:SetScript("OnEvent",function(_,event)
+  if event=="PLAYER_ENTERING_WORLD" and shopping then shopping.manual=nil end
   if event=="PLAYER_REGEN_DISABLED" then
    for _,w in pairs({shopping,hub,targets}) do if w then w:Hide() end end
    return

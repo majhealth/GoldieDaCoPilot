@@ -4,6 +4,10 @@
 
 Plan a solo Zul'Farrak run, learn the wall skip and compare what you earned across runs. This beta supports the nine-stage Zul'Farrak route in WoW Forever.
 
+## Appearance
+
+Open **Settings → Appearance**. Choose **All** and click **Apply to All** under a preview, or select **Menu**, **Guide**, **Loot**, **Ledger** or **Alerts** first to change only that group. The color row applies across Goldie and preserves your frame choices. The default is Expedition with Journal colors.
+
 ## Before you enter
 
 Open **/gdcfarm menu** or use the minimap icon. Set supply targets by item rank and check the Mallet of Zul'Farrak reminder. Hide the list when you're ready.

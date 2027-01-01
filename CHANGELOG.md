@@ -1,4 +1,9 @@
-# GoldieDaCoPilot 0.2.0-beta.41
+# GoldieDaCoPilot 0.2.0-beta.42
+
+- Add Settings > Appearance with four frame styles, previews, per-module styles, Apply to All and independent color choices.
+- Keep the Journal open when browsing tools. Reopening a destination preserves it. Remove duplicate settings shortcuts and restrict wall calibration to live runs.
+
+## 0.2.0-beta.41
 
 - Leave RareScanner in place. Show encounter warnings without class-specific ability recommendations or button overlays.
 

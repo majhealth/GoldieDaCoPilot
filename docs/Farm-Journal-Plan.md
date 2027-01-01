@@ -6,6 +6,10 @@ A first-time solo player should be able to choose a suitable farm, reach it, run
 
 ## Product decisions · supersede previous suppression and build recommendations
 
+### Appearance
+
+Settings opens four side-by-side cards with a miniature window and button rendered by the same drawing code as the live controls. Modern, Expedition, Royal and Classic change the frame treatment independently of color. All applies one style everywhere. Menu, Guide, Loot, Ledger and Alerts allow individual choices. Indicate mixed styles and the current choice. Preserve data, layout and behavior. Use original drawing code and the client's own interface textures with no dependency on another UI addon.
+
 ### Visual hierarchy
 
 - Use five reset lights shared with the guide’s timing rules. Green means ready, amber means five minutes or less, red means occupied. Vary shape too. Hover for exact countdowns. Remove the duplicate journal subtitle.

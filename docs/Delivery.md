@@ -4,6 +4,15 @@
 
 A check covers only the specific observation described. Open rows include partially implemented features. The first release still requires a successful recorded solo loop.
 
+## Settings and Appearance
+- [x] Verify four independent color palettes in WoW. Colors alone do not count as styles.
+- [x] Reopen Shopping list from Menu repeatedly without closing either. Repeat Preview, Pack targets, Bag space and Run ledger. Remove the global wall-jump shortcut and keep live calibration out of preview.
+- [x] Provide four distinct styles with illustrated previews of actual frame art, buttons, trim and indicators under Settings > Appearance. Identify the active style.
+- [x] Apply to All in one click. Allow separate styles for Journal and settings, guide, supplies and sales, ledger and alerts. Show mixed choices clearly.
+- [ ] Save each choice and verify it across reloads. Preserve positions, alert preferences, vendor rules, history and route progress. Leave other addons unchanged.
+- [ ] Check every style on the Journal, settings, report dialog, minimap, preview and live guide, shopping, sale list, history, targets, bags, merchant review, ledger and encounter alerts.
+- [ ] Verify hover, pressed and selected states, legibility, scaling and repeat clicks in WoW. Keep reset states, warning visibility and item quality readable in every palette.
+
 ## Journal and controls
 - [x] Inspect the illustrated ZF card, supplies, earnings, settings and alert preview in WoW. Verify the minimap shortcut, five green diamonds, five Ready rows on hover and removal of both redundant labels.
 - [ ] Verify spent and near-expiry shapes, rolling countdowns and uncertainty live. Simulations cover the five-minute boundary. Keep server limits distinct from the local estimate.

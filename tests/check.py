@@ -245,15 +245,29 @@ function m:SetText(t) self.txt=t end function m:GetCenter() return 1200,800 end
 function m:GetWidth() return 3400 end
 function m:GetHeight() return 1440 end
 function m:SetEndPoint(_,_,x,y) self.x=x self.y=y end
-local ZFV={toggleDesk=function() end}
+local ZFV={openDesk=function() end}
 UIParent=stub()
 CreateFrame=stub
 function InCombatLockdown() return false end
 function GetTime() return 100 end
 function IsFalling() return false end
-""" +p[p.index('local entrance={'):p.index('local function update(_,dt)')]+"""
+""" +p[p.index('local Theme='):p.index('local ZFV={}')] +p[p.index('local entrance={'):p.index('local function update(_,dt)')]+"""
 DungeonNavData={[209]={terrain={{209802,0,0,1066.67},{209810,1066.67,1066.67,1066.67}}}} db={} live=true run={}
 build()
+live=false preview=true
+stage(1)
+function m:SetShown(show) self.visible=show end
+stage(1) assert(not panel.back.visible)
+for i=2,9 do
+ nextBtn.handlers.OnClick()
+ assert(panel.routeStage==i and not mark.visible and not save.visible and options.visible)
+ if i==4 then assert(nextBtn.txt=="Next") end
+end
+assert(not nextBtn.visible)
+for i=8,1,-1 do panel.back.handlers.OnClick() assert(panel.routeStage==i) end
+for _,theme in ipairs(Theme.names) do Theme.apply(theme) assert(panel.routeStage==1) end
+live=true preview=false
+stage(4) assert(mark.visible and save.visible and not options.visible and nextBtn.txt=="Landed")
 for i=1,9 do stage(i) guide({x=1200,y=1800,err=1,age=.1,f=0}) end
 panel.handlers.OnDragStart(panel) panel.handlers.OnDragStop(panel)
 assert(db.zfCard)
