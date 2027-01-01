@@ -39,8 +39,7 @@ C_Item={DoesItemExist=function(l)return l and items[l]~=nil end,GetItemGUID=func
 C_Container={GetContainerNumSlots=function(b)return b==0 and 12 or 0 end,GetContainerItemInfo=function(b,s)return items[s] end,GetContainerItemPurchaseInfo=nilf,GetBackpackSellJunkDisabled=no,GetContainerItemQuestInfo=function(b,s)return items[s].q end,UseContainerItem=function(b,s)gold=gold+30*items[s].stackCount items[s]=nil end}
 ItemLocation={CreateFromBagAndSlot=function(_,b,s)return s end,CreateFromEquipmentSlot=nilf}
 NaowhForever=nil
-EUI_CategoryManager={IsJunkBlocked=no,GetSetGearLookup=function() return {[6]=true} end,GetAssignment=nilf}
-EUI_Bags={IsItemProtected=no,IsItemPinned=no,PinnedItems=nilf,IsShown=no}
+C_EquipmentSet={GetEquipmentSetIDs=function() return {1} end,GetItemIDs=function() return {983} end}
 MerchantFrame={IsShown=yes,selectedTab=1}
 InCombatLockdown=no CursorHasItem=no UnitIsDeadOrGhost=no IsShiftKeyDown=no
 local function put(s,id,q,c,bind,n)
@@ -56,6 +55,14 @@ handler(nil,"PLAYER_ENTERING_WORLD")
 put(2,18082,3,2,1) receipt(18082)
 put(3,9906,2,4,2) receipt(9906)
 put(4,4338,1,7,0,8) receipt(4338,8)
+assert(ZFV.category(4338,0,4)=="vendor")
+TSM_API={GetCustomPriceValue=function()return 100 end}
+assert(ZFV.category(4338,0,4)=="vendor")
+TSM_API={GetCustomPriceValue=function()return 2000 end}
+assert(ZFV.category(4338,0,4)=="AH")
+SoloGoldAtlasLog.zfVendor.items.guid4.ah=nil
+TSM_API=nil
+SoloGoldAtlasLog.zfVendor.allMargins=true
 put(5,1520,0,15,0,3) receipt(1520,3)
 put(6,983,3,4,1) receipt(983)
 put(7,925,1,0,0) items[7].q={isQuestItem=true} receipt(925)
@@ -117,12 +124,12 @@ assert(#SoloGoldAtlasLog.zfVendor.sales==1)
 handler(nil,"MERCHANT_CLOSED")
 SoloGoldAtlasLog.zfVendor.reviewOnly=nil
 put(10,12470,3,4,1) receipt(12470)
-EUI_CategoryManager.GetAssignment=function()return "Custom_99" end
+SlashCmdList.SGAV("keep 12470")
 assert(ZFV.category(12470,0,10)=="hold")
-EUI_CategoryManager.GetAssignment=nilf
+SlashCmdList.SGAV("allow 12470")
 C_EquipmentSet={GetEquipmentSetIDs=function()return {1} end,GetItemIDs=function()return {12470} end}
 assert(ZFV.category(12470,0,10)=="hold")
-C_EquipmentSet=nil
+C_EquipmentSet={GetEquipmentSetIDs=function() return {1} end,GetItemIDs=function() return {983} end}
 assert(ZFV.category(12470,0,10)=="vendor")
 put(11,155,0,15,0) receipt(155)
 put(12,156,1,9,0) receipt(156)
@@ -134,7 +141,9 @@ handler(nil,"MERCHANT_SHOW") items[11]=nil delayed()
 assert(gold==220 and not items[10] and items[12] and items[6] and items[1] and items[3])
 assert(#SoloGoldAtlasLog.zfVendor.sales==2)
 handler(nil,"MERCHANT_CLOSED")
-EUI_Bags=nil EUI_CategoryManager=nil
+
+SlashCmdList.SGAV("keep 156")
+SlashCmdList.SGAV("keep 9906")
 put(10,157,2,2,1) items[10].g="new10" receipt(157)
 put(11,158,0,15,0) items[11].g="new11" receipt(158)
 handler(nil,"MERCHANT_SHOW") delayed()
@@ -181,9 +190,10 @@ handler(nil,"MERCHANT_SHOW") delayed()
 assert(not items[9] and data().history[1].sold==60 and data().history[2].sold==90)
 assert(gold==520 and items[10] and items[11])
 handler(nil,"MERCHANT_CLOSED")
-local found={id=7777,at=1,link="|Hitem:7777:0|h[Example]|h",dungeon="ZulFarrak"}
+local found={n=1,id=7777,at=1,link="|Hitem:7777:0|h[Example]|h",dungeon="ZulFarrak"}
 local other={id=7778,at=2,link="|Hitem:7778:0|h[Other]|h",dungeon="Other"}
 NaowhForever={Journal={Looted={Latest=function()return {found,other} end},Runs={List=function()return {{dungeon="ZulFarrak",loot={found}}} end}}}
+SoloGoldAtlasLog.zfVendor.archive={old=found}
 handler(nil,"PLAYER_ENTERING_WORLD") handler(nil,"PLAYER_ENTERING_WORLD")
 local matches=0
 for _,row in ipairs(ZFV.history()) do
@@ -206,7 +216,7 @@ for n=1,9 do
  put(n,id,3,4,n==9 and 2 or 1)
  local link="|Hitem:"..id.."::::::::60:11::1|h[Example]|h"
  items[n].hyperlink=link index[link]=n
- loot[n]={id=id,at=n==7 and -604810 or 1,link=link,dungeon="ZulFarrak"}
+ loot[n]={n=1,id=id,at=n==7 and -604810 or 1,link=link,dungeon="ZulFarrak"}
 end
 items[8].hyperlink="|Hitem:408:2:::::::60:11::1|h[Example]|h"
 items[6].q={isQuestItem=true}
@@ -214,8 +224,25 @@ state.zfVendor.items.guid1={id=401,n=1,at=1,map=209}
 NaowhForever.Journal.Looted.Latest=function()return loot end
 AucAdvanced={API={GetMarketValue=function(link) assert(link==items[9].hyperlink) return 31 end}}
 handler(nil,"PLAYER_ENTERING_WORLD") handler(nil,"PLAYER_ENTERING_WORLD")
-for n=1,4 do assert(ZFV.category(400+n,0,n)=="vendor") end
-for n=5,9 do assert(not ZFV.category(400+n,0,n)) end
+assert(ZFV.category(401,0,1)=="vendor")
+for n=2,9 do assert(not ZFV.category(400+n,0,n)) end
+state.zfVendor.items.guid2={id=402,n=1,at=1,map=209,protectedByBags=true}
+handler(nil,"PLAYER_ENTERING_WORLD")
+assert(ZFV.category(402,0,2)=="vendor" and state.zfVendor.items.guid2.manualReview)
+assert(not (state.zfVendor.keep and state.zfVendor.keep[402]))
+state.zfVendor.keep={[402]=true,[403]=true}
+state.zfVendor.items.guid2.reviewed=true
+handler(nil,"PLAYER_ENTERING_WORLD") handler(nil,"PLAYER_ENTERING_WORLD")
+assert(ZFV.category(402,0,2)=="hold")
+SlashCmdList.SGAV("reconcile 402 403")
+assert(state.zfVendor.keep[403] and not state.zfVendor.keep[402])
+SlashCmdList.SGAV("keep 402")
+SlashCmdList.SGAV("reconcile 402")
+assert(state.zfVendor.keep[402])
+SlashCmdList.SGAV("allow 403")
+SlashCmdList.SGAV("allow 402")
+assert(ZFV.category(402,0,2)=="vendor")
+state.zfVendor.items.guid9={id=409,n=1,at=1,map=209}
 assert(#ZFV.auctions()==0)
 AucAdvanced.API.GetMarketValue=function() return 50 end
 assert(ZFV.auctions()[1].value==47)
@@ -228,17 +255,23 @@ TSM_API.GetCustomPriceValue=function() return 100 end
 assert(ZFV.category(409,0,9)=="AH")
 local before=gold
 handler(nil,"MERCHANT_SHOW") delayed()
-assert(gold==before+120 and #state.zfVendor.sales==4 and items[9])
+assert(gold==before+30 and #state.zfVendor.sales==1 and items[9] and items[2])
+handler(nil,"MERCHANT_CLOSED")
+put(1,402,3,4,1) items[1].hyperlink=loot[2].link
+state.zfVendor.items.guid1={id=402,n=1,at=1,map=209}
+handler(nil,"MERCHANT_SHOW") delayed()
+assert(gold==before+60 and #state.zfVendor.sales==2 and items[9] and items[2] and not items[1])
 handler(nil,"MERCHANT_CLOSED")
 put(2,402,3,4,1) items[2].g="replacement" items[2].hyperlink=loot[2].link
 handler(nil,"PLAYER_ENTERING_WORLD")
 assert(not ZFV.category(402,0,2))
+state.zfVendor.archive={old=loot[2]}
 GetInventoryItemLink=function(_,slot) if slot==8 then return loot[2].link end end
 local worn=false
 for _,row in ipairs(ZFV.history()) do if row.id==402 then worn=row.task=="Worn" end end
 assert(worn)
-print("Four-item recovery, replacement exclusion and provider price tests passed")
-print("Simulated vendor, historical import, market checks, mixed stacks and cross-run attribution passed")
+print("Legacy hold migration, replacement exclusion and provider price tests passed")
+print("Simulated vendor, archive isolation, market checks, mixed stacks and cross-run attribution passed")
 """)
 L.execute("""function UnitClass() return "Druid","DRUID" end local m={}
 local function stub() return setmetatable({handlers={}}, {__index=function(_,k) return m[k] or function() end end}) end
@@ -256,7 +289,14 @@ function InCombatLockdown() return false end
 function GetTime() return 100 end
 function IsFalling() return false end
 """ +p[p.index('local Theme='):p.index('local ZFV={}')] +p[p.index('local entrance={'):p.index('local function update(_,dt)')]+"""
-DungeonNavData={[209]={terrain={{209802,0,0,1066.67},{209810,1066.67,1066.67,1066.67}}}} db={} live=true run={}
+UnitPosition=function() return 1212,842,9,209 end
+GetPlayerFacing=function()return 0 end
+IsMounted=function()return false end
+assert(pos().x==1516 and math.abs(pos().y-2909)<1)
+UnitPosition=function()error("no location") end assert(not pos())
+UnitPosition=function()return 1212,842,9,1 end assert(not pos())
+UnitPosition=nil assert(not pos())
+db={} live=true run={}
 build()
 live=false preview=true
 stage(1)
@@ -295,13 +335,17 @@ assert(completed==3 and note.txt:find("surviving undead"))
 completed=nil stage(5)
 watcher.handlers.OnEvent(nil,"ENCOUNTER_START",600,"Chief Ukorz Sandscalp",1,5)
 guide(nil) assert(note.txt:find("Ruuzlu") and step==5)
-DungeonNavCharDB={run={map=209,killed={[7797]=true}}}
+UnitGUID=function()return "Creature-0-1-209-1-7797-0001" end
+UnitIsDeadOrGhost=function()return true end
+watcher.handlers.OnEvent(nil,"UNIT_HEALTH","target")
+assert(run.killed[7797])
+UnitIsDeadOrGhost=function()return false end
 enemy="Chief Ukorz Sandscalp"
 UnitCanAttack=function()return true end UnitHealthMax=function()return 100 end UnitHealth=function()return 35 end
 guide(nil) assert(step==6 and note.txt:find("Sandfury"))
 watcher.handlers.OnEvent(nil,"ENCOUNTER_END",600,enemy,1,5,1)
 guide(nil) assert(completed==6 and note.txt:find("Chief down"))
-DungeonNavCharDB=nil enemy=nil panel.cleanup=nil
+enemy=nil panel.cleanup=nil
 completed=nil stage(1)
 do
  local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time
@@ -320,10 +364,10 @@ do
  RARESCANNER_BUTTON={entityID=10082,IsShown=function() return true end}
  rare.check() assert(not rare.id)
  RARESCANNER_BUTTON.entityID=10081
- rare.check() assert(rare.id==10081 and rare.source=="Scanner")
+ rare.check() assert(not rare.id)
  RARESCANNER_BUTTON=nil rare.check() assert(not rare.id and step==1)
  run,live,UnitIsDeadOrGhost,time=oldRun,oldLive,oldDead,oldTime
- print("Rare targets, scanner fallback, wall priority and corpse suppression passed")
+ print("Rare targets, scanner independence, wall priority and corpse suppression passed")
 end
 stage(4) assert(note.txt:find("seam"))
 stage(8) assert(note.txt==steps[8][3])
@@ -360,6 +404,19 @@ for i=3,4 do
  for _,spot in ipairs({{1516,2908},{1532,2266},{1536,1973}}) do
   guide({x=spot[1],y=spot[2],err=.2,age=.1,f=0,at=100})
   assert(nav.txt:find("Return via scarabs"))
+ end
+end
+for _,spec in ipairs({{.082,151,12,322,139},{.136,168,24,348,232}}) do
+ local routes,stops,links=ZFV.overview(unpack(spec))
+ assert(#routes==9 and #stops==9 and links[5] and links[7] and links[9] and not links[2])
+ for i,p in ipairs(paths) do
+  assert(#routes[i]==#p)
+  for j=1,#p,2 do
+   local x,y=routes[i][j],routes[i][j+1]
+   assert(x>=0 and x<=spec[4] and y>=0 and y<=spec[5])
+   assert(math.abs((x-spec[2])/spec[1]+1300-p[j])<.001)
+   assert(math.abs((y-spec[3])/spec[1]+1500-p[j+1])<.001)
+  end
  end
 end
 for pass=1,2 do db.zfWide=pass==2 for s,path in ipairs(paths) do stage(s) demo() for i=1,#path,2 do guide({x=path[i],y=path[i+1],err=.2,age=.1,f=0,at=100}) end end end
@@ -539,12 +596,8 @@ local prior=d.history[1]
 local fresh=newEntry(d,now+7205,3000)
 assert(prior.closedForInactivity and fresh~=prior and fresh.seconds==0 and fresh.baseTime==0)
 assert(fresh.start==3000 and fresh.raw==0 and #d.resets==1 and not prior.resetAt)
-DungeonNavCharDB={run={map=209,zone="a"}}
 assert(newEntry(d,now+7206,3000)==fresh)
-assert(newEntry(d,now+17206,3000)==fresh)
-DungeonNavCharDB.run.zone="b"
-assert(newEntry(d,now+17210,3000)~=fresh and fresh.changedCopy and #d.resets==1)
-DungeonNavCharDB=nil
+assert(newEntry(d,now+17206,3000)~=fresh and #d.resets==1)
 local old={id=1,started=1,time=50000,seconds=1330,baseTime=1000,splitAt=1000,baseCash=0,stage=1,last=50330,raw=15}
 local fixture={history={old},openRun=1}
 assert(newEntry(fixture,50340,500)==old and old.baseTime==330 and old.priorSeconds==1000 and old.baseCash==15)
@@ -592,16 +645,4 @@ local avg,n,s=averages({{resetAt=1,stage=9,seconds=100,splits={10,50}},{stage=1,
 local mixed,count=averages({{resetAt=1,stage=9,seconds=900,partial=true},{resetAt=2,stage=9,seconds=300,excludedSeconds=300},{resetAt=3,stage=9,seconds=200,excludedSeconds=40,overhead=20}})
 assert(mixed==180 and count==1)
 assert(avg==150 and n==2 and s[1]==20 and s[2]==50 and duration(avg)=="2:30")
-""")
-
-L.execute("""
-local owned,map,stopped=true,1448,0
-function GetInstanceInfo()return nil,nil,nil,nil,nil,nil,nil,map end
-DungeonNavLocator={Stop=function()stopped=stopped+1 end,IsRunning=function()return true end}
-""" +p[p.index("local function releaseLocator()"):p.index("local function update(_,dt)")]+"""
-releaseLocator() releaseLocator() assert(stopped==1 and not owned)
-map=209 DungeonNavDB={overlay={on=true}} owned=true releaseLocator() assert(stopped==1)
-map=1448 owned=true releaseLocator() assert(stopped==2)
-owned=false releaseLocator() assert(stopped==2)
-print("Released Atlas locator after map change without stopping other owners")
 """)

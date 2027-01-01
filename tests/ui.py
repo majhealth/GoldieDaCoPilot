@@ -50,6 +50,31 @@ function click(parent,s)
  for _,o in ipairs(frames) do if o.parent==parent and o.text==s and o.scripts.OnClick then o.scripts.OnClick(o) return end end
  error(s)
 end
+-- Exercise complete and unusable native maps without depending on an addon.
+tileCount=0
+function m:SetTexture(file)
+ if type(file)=="number" and file>=91000001 and file<=91000012 then
+  tileCount=tileCount+1
+ end
+end
+if cls~="PALADIN" then
+ C_Map={
+  GetMapInfo=function(id)
+   assert(id==219)
+   if cls=="PRIEST" then return nil end
+   return {name=cls=="MAGE" and "Other dungeon" or "Zul'Farrak"}
+  end,
+  GetMapArtLayerTextures=function(id,layer)
+   assert(id==219 and layer==1)
+   if cls=="ROGUE" then error("unavailable") end
+   if cls=="SHAMAN" then return nil end
+   local t={}
+   for i=1,(cls=="HUNTER" and 11 or 12) do t[i]=91000000+i end
+   if cls=="WARLOCK" then t[8]=0 end
+   return t
+  end
+ }
+end
 UIParent=CreateFrame() Minimap=CreateFrame()
 UISpecialFrames={} SlashCmdList={}
 function strtrim(s)return s end
@@ -70,9 +95,8 @@ SoloGoldAtlasLog={fight={minimum={[3928]=3}},jump={x=1}}
 StaticPopupDialogs={}
 local notices=0
 function StaticPopup_Show(key) assert(key=="SGA_NAV_MISSING") notices=notices+1 end
-event("PLAYER_LOGIN") assert(notices==1 and StaticPopupDialogs.SGA_NAV_MISSING.text:find("DungeonNav"))
-DungeonNavLocator={} DungeonNavData={[209]={}}
-event("PLAYER_LOGIN") assert(notices==1)
+event("PLAYER_LOGIN") assert(notices==0)
+assert(not StaticPopupDialogs.SGA_NAV_MISSING)
 event("PLAYER_ENTERING_WORLD")
 assert(not SoloGoldAtlasLog.profile and not SoloGoldAtlasLog.healAt)
 assert(SoloGoldAtlasLog.jump.x==1 and SoloGoldAtlasLog.minimum[3928]==3 and not SoloGoldAtlasLog.fight)
@@ -106,6 +130,49 @@ local farm,supply,stats,prefs=pageOf("Check supplies"),pageOf("Shopping list"),p
 for _,v in ipairs(frames) do
  if v.parent==prefs then assert(v.text~="Wall jump" and v.text~="Pack targets") end
 end
+click(rail,"All dungeons") assert(journal.active==8)
+local directory
+for _,b in ipairs(frames) do if b.place and b.method and b.status then directory=b.parent break end end
+local seen={}
+for p=1,6 do
+ local count=0
+ for _,b in ipairs(frames) do
+  if b.parent==directory and b.place then
+   count=count+1 b.scripts.OnClick(b) assert(b.selected.visible)
+   local key=b.place.text.."/"..b.method.text
+   assert(not seen[key]) seen[key]=true
+  end
+ end
+ assert(count==6)
+ if p<6 then click(directory,"Next") end
+end
+for p=1,5 do click(directory,"Previous") end
+assert(seen["Dire Maul North/Tribute"] and seen["Dire Maul East/Lasher packs"])
+click(rail,"Farm Journal")
+click(farm,"Map & loot") assert(journal.active==9 and not rail.visible)
+local atlas=pageOf("Next boss")
+local pins=0
+for _,b in ipairs(frames) do
+ if b.bossIndex then pins=pins+1 b.scripts.OnClick(b) assert(b.selected.visible) end
+end
+assert(pins==14)
+local terrain=(cls=="DRUID" or cls=="WARRIOR")
+assert(tileCount==(terrain and 12 or 0),cls.." tile count "..tileCount)
+local legend=false
+for _,o in ipairs(frames) do
+ if o.parent==atlas and type(o.text)=="string" and o.text:find(terrain and "Approximate locations" or "Route sketch") then legend=true end
+end
+assert(legend,"missing terrain fallback indicator")
+local labels=0
+for _,o in ipairs(frames) do
+ if o.parent and o.parent.parent==atlas and o.text=="Entrance" then labels=labels+1 end
+end
+assert(labels==(terrain and 0 or 1),"schematic labels")
+for i=1,14 do click(atlas,"Next boss") end
+for i=1,14 do click(atlas,"Previous boss") end
+click(atlas,"Return") assert(journal.active==1 and rail.visible)
+click(rail,"All dungeons") click(directory,"Map & loot") assert(journal.active==9)
+click(atlas,"Return") assert(journal.active==8)
 click(rail,"Farm Journal")
 click(farm,"Class reports") assert(journal.active==7)
 local reports=pageOf("Back")
@@ -158,7 +225,7 @@ for _,name in ipairs({"Frost","Grove","Ember","Journal"}) do
  assert(SoloGoldAtlasShopping.heading.text:find(colors[name]))
 end
 click(appearance,"Settings")
-for _,choice in ipairs({"Off","Review first","Automatic","Alerts off","Guide alerts"}) do
+for _,choice in ipairs({"Off","Review first","Automatic","Any AH profit","ZF quick sales","Alerts off","Guide alerts"}) do
  click(prefs,choice) click(prefs,choice) assert(journal.visible and journal.active==4)
 end
 click(rail,"Farm Journal") click(farm,"Check supplies")
@@ -258,13 +325,13 @@ local found=false
 for _,f in ipairs(frames) do if f.text=="4.0" then found=true end end
 assert(found)
 SoloGoldAtlasLog.history=history journal.refresh()
- click(SoloGoldAtlasHub,"Report a bug")
+ click(rail,"Report a bug")
  local box
  for _,o in ipairs(frames) do if o.text=="https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md" then box=o end end
  assert(box and box.selected and box.focus and box.parent.visible)
  box.scripts.OnEscapePressed()
  assert(not box.focus and not box.parent.visible)
- click(SoloGoldAtlasHub,"Report a bug")
+ click(rail,"Report a bug")
  click(box.parent,"Done")
  assert(not box.parent.visible and not box.focus)
 end

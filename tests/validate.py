@@ -15,7 +15,7 @@ with zipfile.ZipFile(a.zip) as z:
             if event not in {"UNIT_SPELLCAST_START","UNIT_SPELLCAST_SUCCEEDED"}: sys.exit("Unexpected event "+event)
         # Only allow a literal target query for the terrace encounter. No player health logic.
         if re.search(r'\bUnitHealth(?:Max)?\s*\((?!"target"\))',s,re.I): sys.exit("Unexpected non-target health read")
-        for x in ['MajContinuity' ,'MajBagLog','nagaGrid','EllesmereUIDB','NaowhForeverDB','SetCVar','PlaceAction','UnitName("player"','UnitHealthPercent(', 'GetSpecialization(', 'buildInfo', 'showAlert(', 'SecureAction','SetOverrideBinding','SetBinding','CastSpell','TargetUnit','RunMacro','/click ','/cast','/target','/zfs','ZFSolo','CreateMacro','EditMacro','DeleteMacro','SendChatMessage','C_ChatInfo','https://','Bearer ','ghp_','github_pat_','PRIVATE KEY','Users/','Users'+chr(92)]:
+        for x in ['DungeonNav','RARESCANNER_BUTTON','EUI_Bags','EUI_CategoryManager','NaowhForever.Journal','NaowhForever.AccountSettings','MajContinuity' ,'MajBagLog','nagaGrid','EllesmereUIDB','NaowhForeverDB','SetCVar','PlaceAction','UnitName("player"','UnitHealthPercent(', 'GetSpecialization(', 'buildInfo', 'showAlert(', 'SecureAction','SetOverrideBinding','SetBinding','CastSpell','TargetUnit','RunMacro','/click ','/cast','/target','/zfs','ZFSolo','CreateMacro','EditMacro','DeleteMacro','SendChatMessage','C_ChatInfo','https://','Bearer ','ghp_','github_pat_','PRIVATE KEY','Users/','Users'+chr(92)]:
             checked=s.replace('box:SetText("https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md")','') if x=='https://' else s
             if x.lower() in checked.lower(): sys.exit('Unexpected '+x)
 for test in ['check.py','ui.py']:

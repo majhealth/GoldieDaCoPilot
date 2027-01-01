@@ -1,4 +1,9 @@
-# GoldieDaCoPilot 0.2.0-beta.45
+# GoldieDaCoPilot 0.2.0-beta.46
+
+- Add a dungeon directory and a first interactive ZF farm map with 14 encounters. Mark optional rares and skipped encounters. Show item values without counting them as receipts.
+- Remove navigation, scanner, loot history and bag dependencies. Expand ZF directions and add quick-sale margin settings.
+
+## 0.2.0-beta.45
 
 - Cover all nine classes in the ZF report. Distinguish functional farms from partial attempts and keep the pyramid skip in route details.
 

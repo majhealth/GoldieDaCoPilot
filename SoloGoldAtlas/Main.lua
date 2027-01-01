@@ -1,4 +1,4 @@
--- English WoW Forever client. Optional integrations read local history only.
+-- English WoW Forever client. External addons supply optional auction prices only.
 local function data()
  SoloGoldAtlasLog=SoloGoldAtlasLog or {}
  local db=SoloGoldAtlasLog
@@ -31,13 +31,8 @@ end
 local function newEntry(db,at,gold)
  local r=db.history[1]
  -- Separate accounting after a long absence without inventing a reset.
- local dn=DungeonNavCharDB and DungeonNavCharDB.run
- local zone=dn and dn.map==209 and dn.zone or nil
- local changed=r and zone and r.copy and r.copy~=zone
- local stale=r and r.last and at-r.last>=7200 and not (zone and zone==r.copy)
- if r and r.id==db.openRun and (changed or stale) then
-  r.closedForInactivity=stale or nil
-  r.changedCopy=changed or nil
+ if r and r.id==db.openRun and r.last and at-r.last>=7200 then
+  r.closedForInactivity=true
   db.openRun=nil
  end
  if not r or not db.openRun or r.id~=db.openRun then
@@ -67,7 +62,7 @@ local function newEntry(db,at,gold)
   end
  end
  r.sessionVersion=1
- r.copy=zone or r.copy
+
  r.trace=r.trace or {}
  r.baseCash=r.raw r.baseTime=r.seconds r.time=at r.start=gold r.last=at
  return r
@@ -393,7 +388,7 @@ do
     if r.n==0 then requests[id]=nil end
    end
    if r and now-r.at<4 and added[g] and math.abs(added[g]-r.at)<4 and not db.items[g] and i.stackCount<=r.n then
-    db.items[g]={id=id,map=209,n=i.stackCount,at=time(),run=data().openRun,protectedByBags=(EUI_CategoryManager or EUI_Bags) and true or nil}
+    db.items[g]={id=id,map=209,n=i.stackCount,at=time(),run=data().openRun}
     r.n=r.n-i.stackCount
     added[g]=nil
     if r.n==0 then requests[id]=nil end
@@ -419,7 +414,7 @@ do
    end
   end)
   ready=true
-  if changed and not InCombatLockdown() and EUI_Bags and EUI_Bags.IsShown and EUI_Bags:IsShown() and EUI_Bags.RefreshInventory then EUI_Bags:RefreshInventory() end
+
  end
  local patterns={}
  for _,fmt in ipairs({LOOT_ITEM_SELF_MULTIPLE,LOOT_ITEM_SELF}) do
@@ -488,6 +483,19 @@ do
   if ask and ref and math.floor(math.max(ask,ref)*95/100)>price then return "hold",0 end
   return "vendor",0
  end
+ function ZFV.catalogValue(id)
+  local name,link,q,_,_,_,_,_,_,_,price,c,_,bind=C_Item.GetItemInfo(id)
+  if not name or not price or not q or not c or bind==nil then return name,"Checking","—" end
+  local d=data().zfVendor or {}
+  if d.keep and d.keep[id] then return name,"Keep list",price>0 and zfMoney(price) or "—" end
+  if c==12 or c==13 or bind==4 or id==8444 or id==8548 or id==9523 then return name,"Keep","—" end
+  if q>=4 or price<=0 then return name,"Review","—" end
+  if bind==1 then return name,"Vendor",zfMoney(price) end
+  local result,net=compare(id,link,price)
+  if result=="AH" and (d.allMargins or q>=3 or net-price>=10000) then return name,"AH net",zfMoney(net) end
+  if result=="hold" or result=="check" then return name,"Check AH","Vend. "..zfMoney(price) end
+  return name,"Vendor",zfMoney(price)
+ end
  -- Dungeon-specific AH defaults. Family rules also cover random suffixes
  -- and world drops that cannot be exhaustively identified by boss tables.
  local auctionRules={
@@ -537,16 +545,7 @@ do
   if r.recovered and (i.isBound~=true or signature(link)~=r.recovered) then return "hold" end
   if id==9240 or id==9241 or reserve(id) then return "hold" end
   if not link or i.isLocked or not C_Container.GetContainerItemQuestInfo then return "hold" end
-  local cm,bags=EUI_CategoryManager,EUI_Bags
-  if r.protectedByBags and not (cm and bags) then return "hold" end
-  if cm or bags then
-   if not (cm and bags and bags.IsItemProtected and bags.IsItemPinned and bags.PinnedItems) then return "hold" end
-   if bags.IsItemProtected(id) or bags.IsItemPinned(bags.PinnedItems(),link,id) or cm:IsJunkBlocked(id) then return "hold" end
-   local gear=cm:GetSetGearLookup()
-   if not gear or gear[b*1000+s] then return "hold" end
-  end
-  local locks=NaowhForever and NaowhForever.AccountSettings and NaowhForever.AccountSettings().bagsLocked
-  if locks and locks[id] then return "hold" end
+  if r.protectedByBags then return "hold" end
   if b==0 then
    if C_Container.GetBackpackSellJunkDisabled() then return "hold" end
   elseif C_Container.GetBagSlotFlag(b,Enum.BagSlotFlags.ExcludeJunkSell) then return "hold" end
@@ -564,8 +563,6 @@ do
     for _,item in pairs(ids) do if item==id then return "hold" end end
    end
   end
-  local a=cm and cm:GetAssignment(id)
-  if a and a~=cm.JUNK_KEY then return "hold" end
   local bound=i.isBound
   if bound==nil and bind==1 and C_Item.IsBound then
    bound=C_Item.IsBound(ItemLocation:CreateFromBagAndSlot(b,s))
@@ -576,11 +573,17 @@ do
   if count<1 then return "hold" end
   local vendor=price*count
   if bind==1 then
-   if not i.hasNoValue and price>0 and not r.mixed and bound==true and quality<4 then return "vendor",vendor,true end
+   if not i.hasNoValue and price>0 and not r.mixed and bound==true and quality<4 then return "vendor",vendor,not r.manualReview end
    return "hold"
   end
   if bound or bind==nil then return "hold" end
   local decision,net=compare(id,link,price)
+  -- ZF quick sales use a per-stack margin, after the auction cut.
+  if r.map==209 and not db.allMargins and not r.mixed and price>0 and not i.hasNoValue and quality<3 and not r.ah then
+   if (decision=="AH" and (net-price)*count<10000) or (decision=="check" and cloth[id]) then
+    return "vendor",vendor,not r.manualReview
+   end
+  end
   if decision=="AH" then
    r.ah=true
    return "AH",net*count,false,count,"Above vendor after 5% fee"
@@ -589,86 +592,10 @@ do
    return "check",0,false,count,"No usable quote"
   end
   if r.mixed or i.hasNoValue or price<=0 then return "hold" end
-  return "vendor",vendor,true
- end
- -- The journal stores loot links per character, without original bag GUIDs.
- local function importJournal()
-  local j=NaowhForever and NaowhForever.Journal
-  if not j or not db then return end
-  local archive=db.archive or {}
-  db.archive=archive
-  local function take(x)
-   if type(x)~="table" or x.dungeon~="ZulFarrak" or type(x.id)~="number" or type(x.at)~="number" or type(x.link)~="string" then return end
-   if tonumber(x.link:match("|Hitem:(%d+)"))~=x.id then return end
-   local key=x.id.."@"..x.at
-   archive[key]=archive[key] or {id=x.id,at=x.at,link=x.link,n=1}
-  end
-  if j.Runs and j.Runs.List then
-   local ok,runs=pcall(j.Runs.List)
-   if ok and type(runs)=="table" then
-    for _,r in pairs(runs) do
-     if r.dungeon=="ZulFarrak" then for _,x in ipairs(r.loot or {}) do take(x) end end
-    end
-   end
-  end
-  if j.Looted and j.Looted.Latest then
-   local ok,list=pcall(j.Looted.Latest,50,{})
-   if ok and type(list)=="table" then for _,x in ipairs(list) do take(x) end end
-  end
-  local keys={}
-  for k in pairs(archive) do keys[#keys+1]=k end
-  if #keys>300 then
-   table.sort(keys,function(a,b)return archive[a].at>archive[b].at end)
-   for i=301,#keys do archive[keys[i]]=nil end
-  end
+  return "vendor",vendor,not r.manualReview
  end
  local function dropKey(id,link)
   return id.."|"..(type(link)=="string" and link:match("|h%[(.-)%]|h") or "")
- end
- local function recover()
-  if not db or InCombatLockdown() or not GetInventoryItemID or not C_Container.GetContainerNumSlots(0) or C_Container.GetContainerNumSlots(0)==0 then return end
-  local now=time()
-  local unique,blocked={},{}
-  for _,x in pairs(db.archive or {}) do
-   if now>=x.at and now-x.at<604800 then
-    if unique[x.id] or x.checked then blocked[x.id]=true end
-    unique[x.id]=x
-   end
-  end
-  if not next(unique) then return end
-  for _,r in pairs(db.items) do blocked[r.id]=true end
-  for _,r in ipairs(db.sales) do if unique[r.id] and r.at>=unique[r.id].at then blocked[r.id]=true end end
-  for n=1,19 do
-   local id=GetInventoryItemID("player",n)
-   if id then blocked[id]=true end
-  end
-  local bag={}
-  scan(function(g,i,b,s)
-   local id=i.itemID
-   if bag[id] then blocked[id]=true end
-   bag[id]={g=g,i=i,b=b,s=s}
-  end)
-  for id,x in pairs(unique) do
-   local slot=bag[id]
-   if not x.checked then
-    x.checked=true
-    if slot and not blocked[id] then
-     local i,g=slot.i,slot.g
-     local sig=signature(i.hyperlink)
-     if not sig or i.isLocked then x.checked=nil
-     elseif i.stackCount==1 and i.isBound==true and sig==signature(x.link) then
-      local name,_,q,_,_,_,_,_,_,_,_,class,_,bind=C_Item.GetItemInfo(i.hyperlink)
-      if not name then x.checked=nil
-      elseif bind==1 and (class==2 or class==4) and q and q<4 then
-       local r={id=id,map=209,n=1,at=x.at,link=i.hyperlink,recovered=sig,protectedByBags=(EUI_CategoryManager or EUI_Bags) and true or nil}
-       db.items[g]=r
-       local ok,k=pcall(assess,g,i,slot.b,slot.s)
-       if not ok or k~="vendor" then db.items[g]=nil end
-      end
-     end
-    end
-   end
-  end
  end
  function ZFV.history()
   local rows,byKey,windows={},{},{}
@@ -695,7 +622,7 @@ do
    for _,v in ipairs(windows[dropKey(x.id,x.link)] or {}) do
     if x.at>=(v.first or v.at)-3 and x.at<=v.at+3 then duplicate=true break end
    end
-   if not duplicate then add(x,"Dungeon Journal") end
+   if not duplicate then add(x,"Archived drop") end
   end
   for _,x in pairs(db.items) do
    if type(x.link)=="string" and not byKey[dropKey(x.id,x.link)] then add(x,"Goldie") end
@@ -793,7 +720,7 @@ do
    if count>0 then print("GoldieDaCoPilot: "..count.." stacks sold for "..zfMoney(total)) end
   end
   local function step()
-   if not valid(token) or (EUI_Bags and EUI_Bags._junkSelling) or (automatic and db.reviewOnly) then finish() return end
+   if not valid(token) or (automatic and db.reviewOnly) then finish() return end
    local sent=false
    scan(function(g,i,b,s)
     if not approved[g] or seen[g] or not db.items[g] then return end
@@ -1093,12 +1020,12 @@ do
   if review and review:IsShown() and not previewOnly then draw() end
  end
  -- One pass per merchant visit. Rebuild after other junk sellers settle.
+ function ZFV.cancelReview()
+  seq=seq+1 busy=nil
+  if review then review:Hide() end
+ end
  local function autoSale(token,tries)
   if not valid(token) or busy or db.reviewOnly or (review and review:IsShown()) then return end
-  if EUI_Bags and EUI_Bags._junkSelling then
-   if tries<20 then C_Timer.After(.25,function() autoSale(token,tries+1) end) end
-   return
-  end
   local batch={}
   scan(function(g,i,b,s)
    if not db.items[g] then return end
@@ -1119,12 +1046,19 @@ do
    data()
    SoloGoldAtlasLog.zfVendor=SoloGoldAtlasLog.zfVendor or {items={},sales={}}
    db=SoloGoldAtlasLog.zfVendor
+   -- The old flag recorded bag addon presence, never a deliberate Keep.
+   -- Restrict uncertain copies to review without changing future drops.
+   for _,x in pairs(db.items) do
+    if x.protectedByBags or x.recovered or x.reviewed then
+     x.manualReview=true
+     if x.reviewed and db.keep and db.keep[x.id] then x.legacyConflict=true end
+     x.protectedByBags=nil x.reviewed=nil
+    end
+   end
    scan(function(g,i)
     local x=db.items[g]
     if x and x.id==i.itemID and x.n==i.stackCount and type(i.hyperlink)=="string" then x.link=i.hyperlink end
    end)
-   pcall(importJournal)
-   C_Timer.After(3,function() if not InCombatLockdown() then pcall(importJournal) pcall(recover) end end)
    if not db.pause and not db.reviewOnly and not db.marketNotice then
     print("GoldieDaCoPilot  •  Auto-sale enabled for eligible ZF drops after price checks. Use /gdcfarm vendor review to require confirmation.")
     db.marketNotice=true
@@ -1163,10 +1097,29 @@ do
 
  SlashCmdList.SGAV=function(arg)
   if not db then return end
+  -- Only reconcile IDs confirmed against a pre-migration backup.
+  -- Never infer which beta Keep entries were explicit from the new table.
+  if arg:match("^reconcile [%d ]+$") then
+   local changed=0
+   for token in arg:gmatch("%d+") do
+    local id=tonumber(token)
+    for _,x in pairs(db.items) do
+     if x.id==id and x.legacyConflict then
+      if db.keep and db.keep[id] then db.keep[id]=nil changed=changed+1 end
+      x.legacyConflict=nil
+     end
+    end
+   end
+   print("Goldie  •  Restored normal rules for "..changed.." item types. Old stacks require review.")
+   return
+  end
   local mode,id=arg:match("^(%a+)%s+(%d+)$")
   if (mode=="keep" or mode=="allow") and tonumber(id)>0 then
    db.keep=db.keep or {}
    db.keep[tonumber(id)]=mode=="keep" or nil
+   for _,x in pairs(db.items) do
+    if x.id==tonumber(id) then x.legacyConflict=nil end
+   end
    if review and review:IsShown() then
     if previewOnly then previewOnly=inventoryList() end
     draw()
@@ -1178,7 +1131,7 @@ do
    if not next(db.keep or {}) then print("No manual exclusions") end
    return
   end
-  if arg=="list" then pcall(recover) end
+
   if arg=="preview" then showReview({{g=1,link="Sample armor",n=1,price=12345},{g=2,link="Sample trinket",n=2,price=3750}}) return end
   if arg=="off" or arg=="review" or arg=="auto" or arg=="on" then
    db.pause=arg=="off"
@@ -1216,22 +1169,22 @@ local paths={entrance,{1850,1706,1711,1708,1586,1723,1530,1734,1493,1794,1462,17
  {1462,1767,1412,1755,1385,1700,1332,1661,1275,1634,1215,1589,1165,1576,1166,1507},
  {1166,1507,1166,1575},{1162,1871},{1158,1871},{850,1947},{850,1947,853,1934,814,1943,774,1943},exit}
 local steps={
- {"Antu'sul",8127,"Follow the ravine to the eastern cave."},
- {"Theka",7272,"Return to the fork and head northwest."},
- {"Zum'rah",7271,"Follow the path into the graveyard."},
- {"Wall jump",0,"Mount on the block. Jump into the seam.\nDismount midair. Steady on the wall."},
- {"Ruuzlu",7797,"From the ledge, head to the terrace."},
- {"Chief Ukorz",7267,"Continue across the terrace to the chief."},
- {"Velratha",7795,"Drop toward the pool and find the gong."},
- {"Gahz'rilla",7273,"Use the Mallet of Zul'Farrak at the gong."},
- {"Exit",0,"Ride south to the entrance. Check rare spawns.\nLeave the instance before resetting."}
+ {"Antu'sul",8127,"Follow the ravine north, then turn east.\nWatch patrols. Stealth past if possible.\nOtherwise wait for a gap or clear blockers.\nStop outside the cave before pulling."},
+ {"Theka",7272,"Loot the cave and return to the fork.\nHead northwest toward the scarabs.\nIsolate Theka from the nearby patrol.\nCheck for surviving scarabs before moving."},
+ {"Zum'rah",7271,"Follow the path into the graveyard.\nLeave graves closed on this boss route.\nClear space around the witch doctor.\nFinish surviving zombies before looting."},
+ {"Wall jump",0,"Return to the gate and mount on the block.\nAim for the seam and jump toward it.\nDismount in the air. Steady on the wall.\nPress Landed only after you are across."},
+ {"Ruuzlu",7797,"Stay on the ledge past the pyramid.\nApproach the terrace without starting it.\nMake room for the paired bosses.\nFocus Ruuzlu, then switch to the chief."},
+ {"Chief Ukorz",7267,"Stay on the terrace with Chief Ukorz.\nWatch for more adds as he gets low.\nClear survivors before stopping to loot.\nCheck both bosses for drops."},
+ {"Velratha",7795,"Drop toward the pool and find Velratha.\nWait for her patrol to separate.\nClear a safe path to the gong.\nCheck for the mallet before continuing."},
+ {"Gahz'rilla",7273,"Clear the shoreline beside the gong.\nUse the Mallet of Zul'Farrak to summon.\nKeep a wall behind you for knockbacks.\nLoot, then head back toward the ravine."},
+ {"Exit",0,"Ride south. Exit before a manual reset.\nRepeat while slots and bags allow.\nHearth or ride to Gadgetzan, sell, return.\nWait for a green slot before the next run."}
 }
 local clockText,options,rateText
 
 local dashboard
 local frame=CreateFrame("Frame")
 local panel,title,note,nav,mark,save,nextBtn,plot,dot
-local db,step,preview,owned,baseline,delta,paused
+local db,step,preview,baseline,delta,paused
 local last,candidate,air,elapsed,slow=nil,nil,false,0,0
 local function label(x,y,w,font)
  local t=panel:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
@@ -1240,18 +1193,22 @@ local function label(x,y,w,font)
  t:SetJustifyH("LEFT")
  return t
 end
+-- Native north/west coordinates in yards. Never substitute a stale reading.
+local function nativePosition()
+ local n,w,z,map=UnitPosition("player")
+ local facing=GetPlayerFacing()
+ for _,v in pairs({n,w,z,map,facing}) do
+  if (issecretvalue and issecretvalue(v)) or type(v)~="number" or v~=v then return end
+ end
+ if map~=209 or not n or not w or not z or not facing then return end
+ local x,y=3200-2*w,16000/3-2*n
+ if x<400 or x>2200 or y<1100 or y>3100 then return end
+ return {x=x,y=y,z=z,f=facing,age=0,err=0,at=GetTime(),mount=IsMounted()}
+end
 local function pos()
- local l=DungeonNavLocator
- if not l or not l.IsRunning or not l.Shown or not l.Get or not DungeonNavData or not DungeonNavData[209] or not l.IsRunning() then return end
- local x,y,z,face,age,_,err=l.Shown()
- if not x or not y or not age or age>1.5 or not err or err>6 then return end
- local a,b,c,_,rawAge,_,spread=l.Get()
- local f=(GetPlayerFacing and GetPlayerFacing()) or face
- if not f then return end
- local t=DungeonNavData[209].w2p
- if not t then return end
- if a and b and rawAge and spread and rawAge<.4 and spread<3 then x,y,z,age,err=a,b,c,rawAge,spread end
- return {x=t[1]*x+t[2]*y+t[3],y=t[4]*x+t[5]*y+t[6],z=z,f=f,err=err,age=age,at=GetTime(),mount=IsMounted()}
+ if not UnitPosition or not GetPlayerFacing then return end
+ local ok,p=pcall(nativePosition)
+ if ok then return p end
 end
 local function nearest(p,x,y)
  local best,bx,by,k=math.huge,p[1],p[2],1
@@ -1321,9 +1278,10 @@ local function resetLayout()
   anchor(panel,"zfCard",-math.min(550,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
  end
 end
-local tiles,ink,used={}, {},0
-local W,H=322,166
+local ink,used={},0
+local W,H=322,139
 local function buildMap()
+ panel.mapLabels={}
  plot=CreateFrame("Frame",nil,panel)
  plot:SetSize(W,H)
  plot:SetPoint("TOPLEFT",14,-53)
@@ -1354,40 +1312,12 @@ local function stroke(x,y,u,v,w,layer,r,g,b,a,flow,len)
  if not l then l=plot:CreateLine(nil,layer) slot[key]=l end
  if slot.active and slot.active~=l then slot.active:Hide() end
  slot.active=l
- if flow then
-  l:SetTexture("Interface\\AddOns\\DungeonNav\\Media\\Art\\RouteArrow","REPEAT","CLAMP")
-  l:SetTexCoord(flow/26,(flow+len)/26,0,1)
-  l:SetVertexColor(1,1,1,1)
- else
-  l:SetVertexColor(1,1,1,1)
-  l:SetColorTexture(r,g,b,a)
- end
+ l:SetVertexColor(1,1,1,1)
+ l:SetColorTexture(r,g,b,a)
  l:SetThickness(w)
  l:SetStartPoint("TOPLEFT",plot,x,-y)
  l:SetEndPoint("TOPLEFT",plot,u,-v)
  l:Show()
-end
-local function terrain(left,top,z)
- local data=DungeonNavData and DungeonNavData[209]
- local n=0
- for _,t in ipairs(data and data.terrain or {}) do
-  local size=t[4]*z
-  local x,y=(t[2]-left)*z,(t[3]-top)*z
-  local a,b,c,d=math.max(0,x),math.max(0,y),math.min(W,x+size),math.min(H,y+size)
-  if c-a>.01 and d-b>.01 then
-   n=n+1
-   local tex=tiles[n] or plot:CreateTexture(nil,"BACKGROUND",nil,1)
-   tiles[n]=tex
-   tex:SetTexture(t[1])
-   tex:SetVertexColor(unpack(Theme.colors[8]))
-   tex:SetTexCoord((a-x)/size,(c-x)/size,(b-y)/size,(d-y)/size)
-   tex:ClearAllPoints()
-   tex:SetPoint("TOPLEFT",plot,a,-b)
-   tex:SetSize(c-a,d-b)
-   tex:Show()
-  end
- end
- for i=n+1,#tiles do tiles[i]:Hide() end
 end
 local joins,jcount={},0
 local function joint(x,y,size,layer,r,g,b)
@@ -1431,21 +1361,40 @@ for stageID,path in ipairs(paths) do
  end
  if #path>2 then add(path[#path-1],path[#path]) end
 end
+-- Both overview sizes use the live guide coordinates. Gaps are bearings only.
+function ZFV.overview(scale,ox,oy)
+ local routes,stops,links={},{},{}
+ for i,p in ipairs(paths) do
+  local points={}
+  for j=1,#p,2 do
+   points[j]=ox+(p[j]-1300)*scale
+   points[j+1]=oy+(p[j+1]-1500)*scale
+  end
+  routes[i]=points
+  stops[i]={points[#points-1],points[#points],steps[i][1]}
+  local prev=stops[i-1]
+  if prev and (prev[1]~=points[1] or prev[2]~=points[2]) then
+   links[i]={prev[1],prev[2],points[1],points[2]}
+  end
+ end
+ return routes,stops,links
+end
 local function clearMap()
  for i=1,jcount do joins[i]:Hide() end
  jcount=0
- for _,t in ipairs(tiles) do t:Hide() end
+
  for i=1,used do ink[i].active:Hide() end
  used=0
  hud:Hide()
 end
 local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
+ for _,t in ipairs(panel.mapLabels or {}) do t:Hide() end
  local path=recorded or bends[step]
  local previous=jcount
  jcount=0
  local z=db.zfWide and .38 or 1.05
  local left,top=p.x-W/(2*z),p.y-H/(2*z)
- terrain(left,top,z)
+
  local old=used
  used=0
  local function px(x,y) return (x-left)*z,(y-top)*z end
@@ -1481,7 +1430,9 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
    local mx,my=a+dx*(at-entered),b+dy*(at-entered)
    if mx>7 and mx<W-7 and my>7 and my<H-7 and (mx-W/2)^2+(my-H/2)^2>260 then
     local half=width*.95
-    stroke(mx-dx*half,my-dy*half,mx+dx*half,my+dy*half,width,"OVERLAY",1,1,1,1,0,26)
+    for sign=-1,1,2 do
+     stroke(mx-(dx+sign*dy)*half*.46,my-(dy-sign*dx)*half*.46,mx+dx*half*.36,my+dy*half*.36,2,"OVERLAY",1,1,1,1)
+    end
    end
    at=at+interval
   end
@@ -1518,19 +1469,50 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
  dot:Show()
  hud:Show()
 end
+-- North-up stage diagram. Markers are landmarks, never a player estimate.
 local function demo()
- local path=paths[step]
- local i=#path>=12 and 5 or 1
- local p={x=path[i],y=path[i+1],f=0}
- local x,y,g,k,a,b=nearest(path,p.x,p.y)
- ribbon(p,x,y,g,k,a,b,#path==2)
+ clearMap()
+ local routes,nodes,links=ZFV.overview(.082,151,12)
+ local labels=panel.mapLabels or {} panel.mapLabels=labels
+ local function draw(p,focus,dotted)
+  local col=Theme.colors[focus and 7 or 3]
+  for j=1,#p-2,2 do
+   local x,y,u,v=unpack(p,j,j+3)
+   local length=math.sqrt((u-x)^2+(v-y)^2)
+   if length>.1 then
+    local count=dotted and math.ceil(length/6) or 1
+    for k=0,count-1 do
+     local a,b=k/count,(k+(dotted and .5 or 1))/count
+     stroke(x+a*(u-x),y+a*(v-y),x+b*(u-x),y+b*(v-y),focus and 3 or 1.5,focus and "ARTWORK" or "BORDER",col[1],col[2],col[3],1)
+    end
+   end
+  end
+ end
+ for i,p in ipairs(routes) do
+  if links[i] then draw(links[i],i==step,true) end
+  draw(p,i==step,false)
+ end
+ for i,v in ipairs(nodes) do
+  local c=Theme.colors[i==step and 5 or 4]
+  if i==step or (i~=4 and i~=6 and i~=7 and not (step==4 and i==3) and not (step==6 and i==5) and not (step==7 and i==8)) then
+   joint(v[1],v[2],i==step and 9 or 5,"OVERLAY",c[1],c[2],c[3])
+  end
+  local label=labels[i]
+  if not label then
+   label=hud:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+   label:SetPoint("LEFT",hud,"TOPLEFT",v[1]+9,-v[2])
+   labels[i]=label
+  end
+  label:SetText(v[3]) label:SetTextColor(unpack(Theme.colors[5])) label:SetShown(i==step)
+ end
+ dot:Hide() plot.goal:Hide() hud:Show()
 end
 Theme.route=function()
  if not panel then return end
  for i,t in ipairs(bars) do
   t:SetColorTexture(unpack(Theme.colors[i<step and 3 or i==step and 5 or 2]))
  end
- if preview and step then demo() end
+ if (preview or panel.waitStage) and step then demo() end
 end
 local function inventory()
  local t={}
@@ -1593,7 +1575,6 @@ function rare.unit(u)
 end
 function rare.check()
  if not live or not run then return end
- local scanner=_G.RARESCANNER_BUTTON
  local id,dead=rare.unit("target")
  if not id and not InCombatLockdown() then
   for i=1,40 do
@@ -1601,8 +1582,7 @@ function rare.check()
    if ok and n and not d then id=n break end
   end
  end
- local source=id and "Seen" or "Scanner"
- if not id and scanner and scanner:IsShown() then id=tonumber(scanner.entityID) end
+ local source="Seen"
  if not rare.names[id] then id=nil end
  if id then
   run.rares=run.rares or {}
@@ -1644,7 +1624,7 @@ local function resetWall()
  if panel.space then panel.space:SetText("Bag space") end
 end
 local function gateOrRetry()
- if not live or step~=4 or wall.phase=="exit" then return ZFV.openDesk() end
+ if not live or step~=4 or panel.waitStage==4 or wall.phase=="exit" then return ZFV.openDesk() end
  if InCombatLockdown() or IsFalling() then return end
  if wall.phase=="seam" or wall.phase=="launch" then
   local gate=wall.gate
@@ -1711,6 +1691,7 @@ local function stage(s,skip)
  nextBtn:SetText(live and step==4 and "Landed" or "Next")
  nav:SetText(preview and "Preview    Drag window to move" or "Finding position...")
  clearMap()
+ if panel.zoom then panel.zoom:SetShown(not preview) end
  if preview then demo() end
 end
 local function precise(p)
@@ -1791,10 +1772,10 @@ local function build()
  rateText=label(140,300,190,"GameFontHighlightSmall")
  rateText:SetJustifyH("RIGHT")
 
- note=label(15,263,320,"GameFontHighlight")
+ note=label(15,234,320,"GameFontHighlight")
  note:SetSpacing(2)
  Theme.tint(note,6,nil,"text")
- nav=label(15,227,320,"GameFontHighlight")
+ nav=label(15,199,320,"GameFontHighlight")
  Theme.tint(nav,5,nil,"text")
  local stats=CreateFrame("Button",nil,panel)
  stats:SetSize(135,25) stats:SetPoint("TOPRIGHT",-12,-20)
@@ -1819,8 +1800,9 @@ local function build()
  zoom=button(db.zfWide and "Near" or "Far",251,316,41,function()
   db.zfWide=not db.zfWide
   zoom:SetText(db.zfWide and "Near" or "Far")
-  if preview then demo() end
+  if preview or panel.waitStage then demo() end
  end)
+ panel.zoom=zoom
  button("Hide",296,316,41,function() panel:Hide() end)
 end
 
@@ -1829,11 +1811,27 @@ local function wrap(a) return (a+math.pi)%(2*math.pi)-math.pi end
 local encounterStage={[595]=1,[596]=2,[597]=3,[600]=6,[593]=7,[594]=8}
 local completed
 local watcher=CreateFrame("Frame")
+local function recordBoss(unit)
+ if not UnitExists(unit) or not UnitIsDeadOrGhost(unit) then return end
+ local g=UnitGUID(unit)
+ if not g or (issecretvalue and issecretvalue(g)) then return end
+ local npc=tonumber(g:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
+ if npc and step and steps[step][2]==npc then
+  run.killed=run.killed or {}
+  run.killed[npc]=true
+  completed=step
+ end
+end
+watcher:RegisterEvent("UNIT_HEALTH")
 watcher:RegisterEvent("ENCOUNTER_START")
 watcher:RegisterEvent("ENCOUNTER_END")
 watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
  if not live or not run or select(8,GetInstanceInfo())~=209 then return end
  if issecretvalue and (issecretvalue(id) or issecretvalue(success) or issecretvalue(name)) then return end
+ if event=="UNIT_HEALTH" then
+  if type(id)=="string" and (id=="target" or id:match("^nameplate%d+$") or id:match("^boss%d+$")) then pcall(recordBoss,id) end
+  return
+ end
  if id==600 then
   panel.chief=event=="ENCOUNTER_START"
   panel.late=false panel.cleanup=false
@@ -1845,6 +1843,7 @@ watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
   end
  end
  if event=="ENCOUNTER_START" then return end
+ if success==1 and id==600 and step==5 then stage(6) end
  if success==1 and step and step<9 and step~=4 and (encounterStage[id]==step or name==steps[step][1]) then
   completed=step
   if step==3 and InCombatLockdown() and db and not db.fullUI and panel:IsShown() and not IsInGroup()
@@ -1864,8 +1863,13 @@ local function waiting()
   dot:Hide()
   plot.goal:Hide()
   panel.waitStage=step
+  panel.zoom:Hide()
+  if step==4 then
+   mark:Hide() save:Hide() options:Show() panel.space:SetText("Bag space")
+  end
  end
- nav:SetText("Route preview  /  Waiting for position")
+ if panel.hintActive then panel.hintActive=nil routeNote() end
+ nav:SetText("Route preview  /  No live position")
 end
 -- Rejoin the scarab passage from the portal after a death. The wall
 -- itself is behind terrain and a straight bearing cuts through it.
@@ -1877,8 +1881,7 @@ end
 local function guide(p)
  if InCombatLockdown() then
   if (step==5 or step==6) and (panel.chief or panel.cleanup) then
-   local k=DungeonNavCharDB and DungeonNavCharDB.run
-   if step==5 and k and k.map==209 and k.killed and k.killed[7797] and (not run.copy or run.copy==k.zone) then stage(6) end
+   if step==5 and run.killed and run.killed[7797] then stage(6) end
    local tip=panel.cleanup and "Chief down. Clear remaining adds." or step==5 and "Both bosses cleave. Focus Ruuzlu first." or "Watch for late adds and enrage."
    note:SetText(tip)
    panel.hintActive=true
@@ -1903,6 +1906,10 @@ local function guide(p)
  panel.cleanup=nil
  if panel.hintActive then panel.hintActive=nil routeNote() end
  if p.err>3 or p.age>.55 then waiting() return end
+ if panel.waitStage then
+  panel.zoom:Show()
+  if step==4 then mark:Show() save:Show() options:Hide() panel.space:SetText("Pin gate") end
+ end
  panel.waitStage=nil
  if (step==3 and p.y>1800 or step==4 and p.x>1245 and not wall.passed and not wall.crossing) then
   local x,y,gap,k,ax,ay=nearest(returnPath,p.x,p.y)
@@ -2186,19 +2193,9 @@ local function trackWall(p)
   if not wall.confirmed then landing(p,falling) end
  end
 end
--- DungeonNav samples map pins. Release our sampler even if the client has
--- already switched map IDs before PLAYER_LEAVING_WORLD.
-local function releaseLocator()
- if not owned then return end
- owned=nil
- local l=DungeonNavLocator
- if not l or not l.Stop or not l.IsRunning or not l.IsRunning() then return end
- if select(8,GetInstanceInfo())==209 and DungeonNavDB and DungeonNavDB.overlay and DungeonNavDB.overlay.on then return end
- l.Stop()
-end
 local function update(_,dt)
  if not live or select(8,GetInstanceInfo())~=209 then
-  releaseLocator()
+
   return
  end
  elapsed=elapsed+dt
@@ -2212,11 +2209,7 @@ local function update(_,dt)
     if step==completed then stage(step+1) end
     completed=nil
    end
-   local kills=DungeonNavCharDB and DungeonNavCharDB.run
-   if kills and kills.map==209 and kills.killed then
-    run.copy=run.copy or kills.zone
-    while step<9 and step~=4 and kills.killed[steps[step][2]] do stage(step+1) end
-   end
+    while step<9 and step~=4 and run.killed and run.killed[steps[step][2]] do stage(step+1) end
   end
   run.last=time()
   run.seconds=(run.baseTime or 0)+math.max(1,time()-run.time)
@@ -2230,8 +2223,6 @@ local function update(_,dt)
   local val,seconds=earned(run),elapsedTime(run)
   Theme.text(rateText,string.format("|cffe6c792Net  %.2fg     %s|r",val/10000,seconds>=60 and string.format("%.1fg/h",val*.36/seconds) or ""))
 
-  local l=DungeonNavLocator
-  if l and l.IsRunning and l.Available and l.Start and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
  end
  if InCombatLockdown() then
   if step==4 then abandon() wall.ride=nil last=nil air=false end
@@ -2246,7 +2237,7 @@ local function update(_,dt)
   if step==4 then abandon() wall.ride=nil end
 
 
-  if DungeonNavLocator then waiting() else clearMap() nav:SetText("Install Dungeon Maps Navigation") end
+  waiting()
   return
  end
  if run and p.err<=2 and p.age<.35 then
@@ -2262,7 +2253,7 @@ local function update(_,dt)
  guide(p)
 end
 local function stop()
- releaseLocator()
+
  completed=nil
  if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() end
  frame:SetScript("OnUpdate",nil)
@@ -2271,7 +2262,7 @@ local function stop()
   local _,_,_,left=capacity()
   print("ZF  "..summary(run).."    "..left.." ZF resets left")
  end
- live,preview,owned,run,last,candidate,air=nil,nil,nil,nil,nil,nil,false
+ live,preview,run,last,candidate,air=nil,nil,nil,nil,nil,false
 end
 local function inside()
  return select(8,GetInstanceInfo())==209 and not IsInGroup()
@@ -2426,12 +2417,6 @@ resetWatcher:RegisterEvent("PLAYER_LOGIN")
 resetWatcher:SetScript("OnEvent",function(_,e,msg)
  if e=="PLAYER_LOGIN" then
   Theme.apply(data().theme)
-  C_Timer.After(3,function()
-   if not DungeonNavLocator or not DungeonNavData or not DungeonNavData[209] then
-    StaticPopupDialogs["SGA_NAV_MISSING"]={text="GoldieDaCoPilot needs Dungeon Maps Navigation (DungeonNav) for map position and wall calibration. Install or enable it, then reload. Run and loot tracking remain available.",button1=OKAY,timeout=0,whileDead=true,hideOnEscape=true}
-    StaticPopup_Show("SGA_NAV_MISSING")
-   end
-  end)
   return
  end
  if not msg or not INSTANCE_RESET_SUCCESS or (issecretvalue and issecretvalue(msg)) then return end
@@ -2891,7 +2876,9 @@ do
     if h.detail then h.detail:Hide() h.detail=nil end
     if h.closeReport then h.closeReport() end
    end
+   rail:SetShown(index~=9)
    h.active=index
+   if tabs[8] then tabs[8].selected:SetShown(index==8) end
    for i,v in ipairs(pages) do
     v:SetShown(i==index)
     if i<=5 then
@@ -2916,6 +2903,92 @@ do
    end
   end
   local farm,supply,stats,prefs=unpack(pages)
+  do
+   local directory=block(h,180,54,504,375,.174,.121,.071)
+   pages[8]=directory
+   local browse=control(rail,8,220,140,36,"All dungeons",function() pick(8) end)
+   tabs[8]=browse
+   local entries={
+    {"Zul'Farrak","Boss loop","Guide","Follow the nine stages and skip the pyramid event.","Stealth bypasses packs. Otherwise clear blockers.","Use Farm Journal for the guide and class reports."},
+    {"Dire Maul East","Lasher packs","Reported","Gather Whip Lashers in the garden. Avoid elite packs.","Frost Mage or Protection Paladin. Optional herbs.","Nature immunity rules out a Hurricane-based farm."},
+    {"Dire Maul North","Tribute","Reported","Bypass guards, spare Cho'Rush and kill King Gordok.","Hunter • Collect tribute from Mizzle. Budget for doors.","Hunter guides 55–90 g/h. One claims 90–100."},
+    {"Maraudon","Princess loop","Reported","Use the Scepter shortcut. Loot Princess and Gizlock.","Affliction Warlock or Protection Warrior reports.","Add Rotgrip or Landslide if the extra time pays."},
+    {"Lower Blackrock Spire","Two bosses","Reported","Bypass trash for a short two-boss vendor loop.","Feral Druid • Bear solo runs reported.","Wyrmthalak trinket binds on pickup. No AH sale."},
+    {"Blackrock Depths","Boss circuit","Reported","Skip low-value packs and sell bound boss gear.","Feral Druid • Bear route. Check door access first.","Extra elemental kills may slow the loop."},
+    {"Dire Maul East","Caster route","Reported","Target bosses and satyrs for gear and Felcloth.","Shadow Priest • Separate from the garden farm.","Price shards, essences and books separately."},
+    {"Zul'Farrak","Graveyard","Reported","Open graves in batches and kite the zombies.","Frost Mage • Area damage and slows.","A trash loop earns differently from a boss loop."},
+    {"Sunken Temple","Area pulls","Reported","Gather trash in manageable waves for area damage.","Mage • Solo run published. Spec unconfirmed.","Check repair and drinking time between pulls."},
+    {"Alcaz Prison","Short clear","Reported","Start with two bosses. Extend only with strong gear.","Warrior • Longer clears depend on equipment.","Rare loot can dominate a short sample."},
+    {"Blackmaw Hold","Pouch farm","Reported","Clear outside packs for reputation pouches.","Warrior • Skip slow interior bosses.","Auction demand matters. Rare drops vary widely."},
+    {"The Drowned City","Pickpocket","Reported","Stealth between humanoids and pick pockets.","Rogue • Skip bosses and avoid unnecessary pulls.","Check coin and box returns after resets."},
+    {"Stratholme","Street packs","Reported","Start in King's Square. Clear small undead groups.","Paladin • Watch patrols and avoid overpulling.","Count cloth separately from guaranteed coin."},
+    {"Scarlet Monastery","Armory","Reported","Clear soldiers up to Herod and loot the boss.","Protection Paladin • Cloth and vendor gear.","Pair with Cathedral. Budget two instance entries."},
+    {"Scarlet Monastery","Cathedral","Reported","Clear the courtyard and church before the bosses.","Protection Paladin • Silk and gear sales.","Compare each wing separately before combining."},
+    {"Ruins of Lordaeron","Blueprint","Reported","Repeat short runs to Rath'mael for the blueprint.","A leveling run was reported. Spec unconfirmed.","Do not count unsold blueprints as cash."},
+    {"Wailing Caverns","Low-level clear","Limited","Solo leveling reported. Time a loot-only circuit.","Keep experience gains separate from income.","No comparable hourly earnings confirmed."},
+    {"Gnomeregan","Pummeler","Limited","Target the Manual Crowd Pummeler for personal use.","Beta solo report only. Recheck current drops.","Equipment utility does not establish gold income."},
+    {"Krol'dok Stronghold","Mage pulls","Changed","Older Mage routes were affected by changes.","Verify current enemy behavior before relying on it.","Old estimates excluded."},
+    {"Scholomance","Locked chests","Changed","Rogue chest farming changed. Check current access.","A cloth route would need separate testing.","Previous rates excluded."},
+    {"Shaper's Terrace","Crystal exchange","Changed","Check crystal conversion costs against sale prices.","Mage lasher pulls changed with Poison Bolt.","Solo access to the exchange needs confirmation."},
+    {"Shadowfang Keep","Cloth","Candidate","Clear courtyard and tower for wool and linen."},
+    {"Blackfathom Deeps","Pearls","Candidate","Try naga and cultists for clam drops and cloth."},
+    {"Razorfen Kraul","Cloth","Candidate","Test quillboar packs for wool and silk."},
+    {"Uldaman","Cloth and stone","Candidate","Check trogg and dwarf packs for cloth and stone."},
+    {"Ragefire Chasm","Entry packs","Candidate","Compare early trash coin with time to return."},
+    {"The Deadmines","Pirate packs","Candidate","Test ship packs for cloth and vendor drops."},
+    {"The Stockade","Cell blocks","Candidate","Compare short humanoid pulls with a full circuit."},
+    {"Scarlet Monastery","Graveyard","Candidate","Check graveyard trash and rares separately."},
+    {"Scarlet Monastery","Library","Candidate","Test humanoid packs on the way to Arcanist Doan."},
+    {"Razorfen Downs","Undead packs","Candidate","Test a short undead circuit before extending."},
+    {"Dire Maul West","Entrance packs","Candidate","Check first packs and accessible loot before bosses."},
+    {"The Hall of Thanes","Solo research","Unknown","No reliable repeatable solo method found yet."},
+    {"Excavation Site: Wetlands","Solo research","Unknown","No reliable repeatable solo method found yet."},
+    {"City of Dalaran","Solo research","Unknown","No reliable repeatable solo method found yet."},
+    {"Upper Blackrock Spire","Solo research","Unknown","No reliable repeatable solo method found yet."},
+   }
+   local page,buttons,lines=1,{},{}
+   title(directory,16,14,250,"Dungeon farms")
+   local pageText=caption(directory,363,19,54,true)
+   local back,forward
+   local mapOpen=control(directory,361,336,127,28,"Map & loot",function() h.openFarmMap(8) end)
+   local function selectEntry(i)
+    mapOpen:SetShown(page==1 and i==1)
+    local row=entries[(page-1)*6+i]
+    for k,b in ipairs(buttons) do b.selected:SetShown(k==i) end
+    lines[1]:SetText(row[1].."  •  "..row[2])
+    lines[2]:SetText(row[4])
+    lines[3]:SetText(row[5] or "Solo feasibility and returns unverified.")
+    lines[4]:SetText(row[6] or "No reliable hourly estimate.")
+   end
+   local function show(n)
+    page=math.max(1,math.min(n,math.ceil(#entries/6)))
+    pageText:SetText(page.." / "..math.ceil(#entries/6))
+    back:SetShown(page>1) forward:SetShown(page*6<#entries)
+    for i,b in ipairs(buttons) do
+     local r=entries[(page-1)*6+i]
+     b:SetShown(r~=nil)
+     if r then
+      b.place:SetText(r[1]) b.method:SetText(r[2])
+      local shade=({Guide="76efae",Reported="8ad6fe",Changed="ffa878"})[r[3]] or "ebcc95"
+      b.status:SetText("|cff"..shade..r[3].."|r")
+     end
+    end
+    selectEntry(1)
+   end
+   back=control(directory,278,10,72,28,"Previous",function() show(page-1) end)
+   forward=control(directory,416,10,72,28,"Next",function() show(page+1) end)
+   for i=1,6 do
+    local k=i
+    local b=control(directory,14,48+(i-1)*32,476,31,"",function() selectEntry(k) end)
+    buttons[k]=b
+    b.place=caption(b,8,9,193,true)
+    b.method=caption(b,208,10,154,false)
+    b.status=caption(b,375,10,94,false)
+   end
+   for i=1,4 do lines[i]=caption(directory,16,249+(i-1)*21,475,i==1) end
+   caption(directory,16,346,338,false):SetText("Only the ZF boss loop is guided.")
+   show(1)
+  end
   local card=block(farm,16,12,472,108,.08,.05,.03)
   local art=card:CreateTexture(nil,"BORDER")
   art:SetPoint("TOPLEFT",3,-3) art:SetSize(466,102)
@@ -2977,8 +3050,156 @@ do
    caption(reports,16,350,470,false):SetText("Reports cover different routes. A farm may skip bosses.")
    choose(1)
   end
-  caption(farm,16,258,474,true):SetText("Bring the Mallet of Zul'Farrak for Gahz'rilla.")
-  local hint=caption(farm,16,284,474,false)
+  do
+   -- Numbering follows the guided farm. Optional spawns are search areas.
+   local bosses={
+    {"Antu'sul",233,66,"Cave",9641,9640,9639,9379},
+    {"Theka the Martyr",191,62,"Scarab field",274638,274639,274641,10660},
+    {"Witch Doctor Zum'rah",159,39,"Graveyard",18083,18082,274642},
+    {"Ruuzlu",101,40,"Terrace after jump",274654,274655},
+    {"Chief Ukorz Sandscalp",119,41,"Terrace",9479,9476,9478,9477,11086},
+    {"Hydromancer Velratha",125,85,"Pool patrol",274651,274652,274653,9234,10661},
+    {"Gahz'rilla",108,102,"Summon at gong",9469,9467,274657,8707},
+    {"Sandfury Executioner",84,37,"Pyramid",8444},
+    {"Sergeant Bly",68,55,"Pyramid",8548,274646,274647,274648},
+    {"Nekrum Gutchewer",85,72,"Pyramid",274643,274644,274645,9471},
+    {"Shadowpriest Sezz'ziz",103,63,"Pyramid",9470,9473,9474,9475},
+    {"Sandarr Dunereaver",151,96,"West fork",274659,274660,9523},
+    {"Dustwraith",178,108,"Central ruins",12471,12469},
+    {"Zerillis",196,132,"Patrol",12470,274658},
+   }
+   local atlas=block(h,12,54,672,375,.174,.121,.071)
+   pages[9]=atlas
+   local backTo=1
+   local function openMap(from) backTo=from pick(9) end
+   h.openFarmMap=openMap
+   control(farm,365,259,123,30,"Map & loot",function() openMap(1) end)
+   local cardHit=CreateFrame("Button",nil,card)
+   cardHit:SetAllPoints() cardHit:SetScript("OnClick",function() openMap(1) end)
+   title(atlas,15,13,350,"Zul'Farrak   /   Boss loop")
+   control(atlas,570,8,88,28,"Return",function()pick(backTo)end)
+   local map=block(atlas,14,45,348,232)
+   local artwork=false
+   if C_Map and C_Map.GetMapArtLayerTextures and C_Map.GetMapInfo then
+    pcall(function()
+     local info=C_Map.GetMapInfo(219)
+     if not info or info.name~="Zul'Farrak" then return end
+     local tiles=C_Map.GetMapArtLayerTextures(219,1)
+     if not tiles or #tiles~=12 then return end
+     -- Validate the complete set before painting even one tile.
+     for n=1,12 do
+      local file=tiles[n]
+      if type(file)~="number" or not (file>0 and file<math.huge) or file%1~=0 then return end
+     end
+     for n,file in ipairs(tiles) do
+      local u,v=(n-1)%4*256,math.floor((n-1)/4)*256
+      local w,hgt=math.min(256,1002-u),math.min(256,668-v)
+      local t=map:CreateTexture(nil,"ARTWORK")
+      t:SetPoint("TOPLEFT",348*u/1002,-232*v/668) t:SetSize(348*w/1002,232*hgt/668)
+      t:SetTexture(file) t:SetTexCoord(0,w/256,0,hgt/256)
+     end
+     artwork=true
+    end)
+   end
+   local function stroke(o,x,y,u,v,w,r,g,b,layer)
+    local l=o:CreateLine(layer or "OVERLAY")
+    l:SetStartPoint("TOPLEFT",o,x,-y) l:SetEndPoint("TOPLEFT",o,u,-v)
+    l:SetThickness(w) l:SetColorTexture(r,g,b,1)
+   end
+   if not artwork then
+    local routes,stops,links=ZFV.overview(.136,168,24)
+    for i,stage in ipairs({1,2,3,5,6,7,8}) do
+     local p=stops[stage]
+     local dx=({0,0,0,-10,10,10,-10})[i]
+     bosses[i][2],bosses[i][3]=p[1]+dx,p[2]
+    end
+    for i,p in ipairs({{48,40},{75,40},{48,66},{75,66},{139,121},{177,122},{223,116}}) do
+     bosses[i+7][2],bosses[i+7][3]=p[1],p[2]
+    end
+    for _,v in ipairs({{29,10,"Pyramid"},{89,9,"Graveyard"},{255,49,"Cave"},
+      {206,26,"Scarabs"},{47,79,"Pool"},{105,146,"Ruins"},{212,208,"Entrance"},{88,40,"Wall jump"}}) do
+     caption(map,v[1],v[2],84,false):SetText(v[3])
+    end
+    local function trace(p,out,dotted)
+     for j=1,#p-2,2 do
+      local x,y,u,v=unpack(p,j,j+3)
+      local n=dotted and math.max(1,math.ceil(math.sqrt((u-x)^2+(v-y)^2)/7)) or 1
+      local shift=out and -4 or 0
+      for k=0,n-1 do
+       local a,b=k/n,(k+(dotted and .5 or 1))/n
+       local ax,ay,bx,by=x+a*(u-x)+shift,y+a*(v-y),x+b*(u-x)+shift,y+b*(v-y)
+       if not dotted then stroke(map,ax,ay,bx,by,8,.28,.18,.09,"ARTWORK") end
+       stroke(map,ax,ay,bx,by,2,out and .35 or 1,out and .88 or .83,out and 1 or .25)
+      end
+     end
+    end
+    for i,p in ipairs(routes) do
+     if links[i] then trace(links[i],i==9,true) end
+     trace(p,i==9,false)
+    end
+   end
+   local name=title(atlas,378,49,282,"")
+   local role=caption(atlas,378,76,278,false)
+   local pins,rows,chosen={},{},1
+   local function render()
+    local boss=bosses[chosen]
+    name:SetText(boss[1])
+    role:SetText((chosen<=7 and ("Stop "..chosen.." of 7") or chosen<=11 and "Skip" or "Optional rare").."   •   "..boss[4])
+    for i,pin in ipairs(pins) do pin.selected:SetShown(i==chosen) end
+    for j,row in ipairs(rows) do
+     local id=boss[4+j]
+     row:SetShown(id~=nil) row.item=id
+     if id then
+      local label,action,value=ZFV.catalogValue(id)
+      row.icon:SetTexture(C_Item.GetItemIconByID(id) or 134400)
+      row.label:SetText(label or "Loading item…")
+      row.action:SetText(action) row.value:SetText(value)
+     end
+    end
+   end
+   local function choose(i) chosen=(i-1)%#bosses+1 render() end
+   for j=1,5 do
+    local row=block(atlas,374,98+(j-1)*44,284,42)
+    rows[j]=row row:EnableMouse(true)
+    row.icon=row:CreateTexture(nil,"ARTWORK") row.icon:SetPoint("LEFT",6,0) row.icon:SetSize(30,30)
+    row.label=caption(row,44,5,233,true)
+    row.action=caption(row,44,23,104,false) row.value=caption(row,146,23,130,false)
+    row.value:SetJustifyH("RIGHT")
+    row:SetScript("OnEnter",function(s)
+     if s.item then GameTooltip:SetOwner(s,"ANCHOR_RIGHT") GameTooltip:SetItemByID(s.item) GameTooltip:Show() end
+    end)
+    row:SetScript("OnLeave",function()GameTooltip:Hide()end)
+   end
+   for i,boss in ipairs(bosses) do
+    local k=i
+    local pin=control(map,boss[2]-8,boss[3]-8,16,16,i<=7 and tostring(i) or i<=11 and "" or "|cff74eaffR|r",function()choose(k)end)
+    pins[k]=pin pin.bossIndex=k
+    if i>=8 and i<=11 then
+     for n=0,11 do
+      local a,b=n*math.pi/6,(n+1)*math.pi/6
+      stroke(pin,8+6*math.cos(a),8+6*math.sin(a),8+6*math.cos(b),8+6*math.sin(b),2,1,.25,.2)
+     end
+     stroke(pin,4,4,12,12,2,1,.25,.2)
+    end
+    pin:SetScript("OnEnter",function(s)
+     GameTooltip:SetOwner(s,"ANCHOR_TOP") GameTooltip:SetText(bosses[k][1])
+     GameTooltip:AddLine(k<=7 and "Farm stop" or k<=11 and "Skip this event" or "Possible rare spawn") GameTooltip:Show()
+    end)
+    pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
+   end
+   caption(atlas,16,288,348,true):SetText("|cffffd45e1–7  Route|r     |cff6beaffExit|r     |cffff8272Slash  Skip|r     R  Rare")
+   caption(atlas,16,312,348,false):SetText(artwork and "Approximate locations. Route alignment pending." or "Route sketch • Dashes show bearings only.")
+   caption(atlas,16,338,348,false):SetText("Vendor by default. AH estimates include a 5% cut.")
+   control(atlas,374,332,134,30,"Previous boss",function()choose(chosen-1)end)
+   control(atlas,524,332,134,30,"Next boss",function()choose(chosen+1)end)
+   atlas:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+   atlas:SetScript("OnEvent",function(_,_,id,ok)
+    if ok and h.active==9 then for _,r in ipairs(rows) do if r.item==id then render() break end end end
+   end)
+   h.refreshMap=render
+  end
+  caption(farm,16,258,340,true):SetText("Bring the Mallet of Zul'Farrak for Gahz'rilla.")
+  local hint=caption(farm,16,288,344,false)
   local primary=control(farm,16,318,228,40,"Preview guide",function()
    if InCombatLockdown() then return end
    SlashCmdList.SGA("guide")
@@ -3015,10 +3236,22 @@ do
   local reviewButton=control(prefs,177,90,150,34,"Review first",pref("vendor review"))
   local autoButton=control(prefs,338,90,150,34,"Automatic",pref("vendor auto"))
   caption(prefs,16,137,470,false):SetText("Automatic sells eligible drops on merchant open, including possible upgrades.")
-  local alerts=caption(prefs,16,186,470,true)
-  local cleanButton=control(prefs,16,212,228,34,"Guide alerts",pref("clean"))
-  local fullButton=control(prefs,256,212,232,34,"Alerts off",pref("full"))
-  caption(prefs,16,261,470,false):SetText("Only Goldie warnings change. Other addons keep their own settings.")
+  local function margin(on)
+   if InCombatLockdown() then return end
+   local v=data().zfVendor
+   if not v then return end
+   v.allMargins=on
+   if SoloGoldAtlasMerchant and SoloGoldAtlasMerchant:IsShown() then SlashCmdList.SGAV("list") end
+   if ZFV.cancelReview then ZFV.cancelReview() end
+   h.refresh()
+  end
+  local quick=control(prefs,16,156,228,29,"ZF quick sales",function() margin(false) end)
+  local every=control(prefs,256,156,232,29,"Any AH profit",function() margin(true) end)
+  caption(prefs,16,193,470,false):SetText("Quick sells spare cloth without a quote and ordinary stacks below 1g profit.")
+  local alerts=caption(prefs,16,221,470,true)
+  local cleanButton=control(prefs,16,243,228,34,"Guide alerts",pref("clean"))
+  local fullButton=control(prefs,256,243,232,34,"Alerts off",pref("full"))
+  caption(prefs,16,285,470,false):SetText("Only Goldie warnings change. Other addons keep their own settings.")
   local appearance=block(h,180,54,504,375,.174,.121,.071)
   pages[6]=appearance
   tabs[6]=tabs[4]
@@ -3159,6 +3392,7 @@ do
   end)
   h.refresh=function()
    local d=data()
+   if h.active==9 then h.refreshMap() end
    refreshStyles()
    for key,b in pairs(themeButtons) do b.selected:SetShown(key==Theme.name) end
    for _,update in ipairs(options) do update(d) end
@@ -3175,6 +3409,8 @@ do
    spent:SetText(n>0 and string.format("%.2f",seconds/3600) or "—")
    local v=d.zfVendor or {}
    local text="Vendor mode   •   "..(v.pause and "Off" or v.reviewOnly and "Review first" or "Automatic")
+   quick.selected:SetShown(not v.allMargins)
+   every.selected:SetShown(not not v.allMargins)
    sell:SetText(text) mode:SetText(text)
    offButton.selected:SetShown(not not v.pause)
    reviewButton.selected:SetShown(not v.pause and not not v.reviewOnly)
@@ -3185,7 +3421,7 @@ do
    fit:SetText("Solo farm reports across all 9 classes")
    local here=select(8,GetInstanceInfo())==209 and not IsInGroup()
    primary:SetText(here and "Show guide" or "Preview guide")
-   hint:SetText(not DungeonNavLocator and "Install DungeonNav for position guidance." or here and "Solo route active in Zul'Farrak." or "Enter Zul'Farrak solo to begin tracking.")
+   hint:SetText(here and "Solo route active in Zul'Farrak." or "Enter Zul'Farrak solo to begin tracking.")
    refreshLights()
   end
   h:SetScript("OnShow",function() h.refresh() end)
@@ -3207,7 +3443,7 @@ do
   control(report,396,92,96,26,"Done",closeReport)
   h:HookScript("OnHide",closeReport)
   report:Hide()
-  control(h,20,383,140,34,"Report a bug",function()
+  control(rail,8,329,140,34,"Report a bug",function()
    ZFV.stopTest()
    report:Show()
    box:SetText("https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md")

@@ -11,12 +11,15 @@
 | Categories | Maps & Minimap, Dungeons |
 | Summary | Guide solo Zul'Farrak runs with wall-skip navigation, stage splits, supply checks, gold tracking and automatic loot sales. |
 | Source | https://github.com/majhealth/ZF-Solo-Farm |
+| Wiki / player home | https://github.com/majhealth/ZF-Solo-Farm/blob/main/docs/Home.md |
 | Issues | https://github.com/majhealth/ZF-Solo-Farm/issues |
 | Logo | GoldieDaCoPilot.png (512 × 512) |
 | Description | Description.md |
 | Change notes | CHANGELOG.md |
 | Optional dependencies | Dungeon Maps Navigation (DungeonNav), TradeSkillMaster, Auctioneer (Auc-Advanced), Naowh Forever Dungeon Journal |
-| Game file | GoldieDaCoPilot-0.2.0-beta.45.zip |
+| Game file | GoldieDaCoPilot-0.2.0-beta.46.zip |
+
+Use the repository home document until the native GitHub wiki is public. Verify the wiki destination before switching both links. Set up the optional Buy me a coffee link in the project donations section and the GitHub Tips section using a verified hosted PayPal URL. Do not embed account emails, donation prompts or mail-gold requests in the client. Keep bug reporting independent of funding.
 
 1. Complete the live checks in docs/Validation.md. Confirm the name and slug remain available in the author portal.
 2. Confirm ownership and select a license. All Rights Reserved is suggested pending the owner's decision.
