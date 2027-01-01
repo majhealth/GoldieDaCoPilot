@@ -2926,6 +2926,8 @@ do
    return
   end
   if zone~=1448 or (UnitOnTaxi and UnitOnTaxi("player")) or (IsInInstance and IsInInstance()) then x,y=nil,nil end
+  local dead=UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")
+  if dead then x,y=nil,nil end
   if x and not arrived then
    local best=math.huge
    for i,p in ipairs(stops) do
@@ -2958,6 +2960,10 @@ do
    if horror("target") or horror("mouseover") then
     detail="|cff80e8a0Toxic Horror spotted|r   /   Check the tag before pulling. Follow the green shoreline to the next bank."
    end
+  end
+  if dead then
+   label="Return to your body"
+   detail="Follow the corpse marker. Shoreline guidance resumes when you revive."
   end
   card.destination:SetText(string.format("%s   /   %.1f, %.1f",t[3],t[1],t[2]))
   card.direction:SetText(label)

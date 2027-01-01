@@ -284,6 +284,13 @@ do
  assert(not w.total.text:find("in bags"))
  visit(1448,.54,.2342)
  assert(not w.total.text:find("in bags"),w.total.text)
+ do
+  local old=UnitIsDeadOrGhost
+  UnitIsDeadOrGhost=function()return true end
+  visit(1448,.514,.2342)
+  assert(not w.total.text:find("in bags") and w.direction.text=="Return to your body")
+  UnitIsDeadOrGhost=old
+ end
  visit(1448,.514,.2342)
  assert(w.total.text:find("in bags"),w.total.text)
  do
@@ -306,6 +313,10 @@ do
  UnitGUID=function(u) return u=="mouseover" and "Creature-0-1-2-3-7132-ABC" or "Creature-0-1-2-3-71320-ABC" end
  UnitIsDeadOrGhost=function()return false end
  visit(1448,.514,.2342) assert(w.detail.text:find("Toxic Horror spotted"))
+ local before=w.destination.text
+ UnitIsDeadOrGhost=function(u)return u=="player" end
+ visit(1448,.496,.230)
+ assert(w.destination.text==before and w.direction.text=="Return to your body" and w.earn.text:find("Wallet") and not w.detail.text:find("spotted"))
  UnitIsDeadOrGhost=function(u)return u=="mouseover" end
  visit(1448,.514,.2342) assert(not w.detail.text:find("spotted"))
  UnitGUID,UnitIsDeadOrGhost=guid,dead
