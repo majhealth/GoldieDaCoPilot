@@ -96,13 +96,81 @@ local function zfMoney(c)
  return string.format("%dg %02ds %02dc", math.floor(c/10000),math.floor(c/100)%100,c%100)
 end
 local ZFV={}
-local suggestions={
- [209]={DRUID="Feral (Bear)",HUNTER="Beast Mastery",MAGE="Frost",PALADIN="Protection",
- PRIEST="Shadow",ROGUE="Combat",SHAMAN="Enhancement",WARLOCK="Demonology",WARRIOR="Protection"}
-}
-function ZFV.suggestion()
- return suggestions[209][select(2,UnitClass("player"))] or "Any comfortable build"
+-- Only the positioning preview accepts mouse input. Live warnings are click-through.
+do
+ local f=CreateFrame("Frame","SoloGoldAtlasWarning",UIParent)
+ f:SetFrameStrata("TOOLTIP") f:SetMovable(true) f:SetClampedToScreen(true)
+ f:RegisterForDrag("LeftButton") f:EnableMouse(false) f:Hide()
+ local label=f:CreateFontString(nil,"OVERLAY","GameFontNormalHuge")
+ f.label=label
+ label:SetPoint("CENTER") label:SetTextColor(1,.81,.29)
+ label:SetShadowColor(0,0,0,1) label:SetShadowOffset(2,-2)
+ local veil=CreateFrame("Frame",nil,UIParent)
+ veil:SetAllPoints(UIParent) veil:SetFrameStrata("HIGH") veil:EnableMouse(false) veil:Hide()
+ local wash=veil:CreateTexture(nil,"BACKGROUND")
+ wash:SetAllPoints() wash:SetColorTexture(.95,.04,.015,.13)
+ local last=-100
+ local function place()
+  local d=data()
+  local w,h=UIParent:GetWidth(),UIParent:GetHeight()
+  local scale=d.smallNotice and 1 or 1.28
+  f:SetSize(math.min(840,w-20),96)
+  label:SetScale(scale) label:SetWidth((math.min(840,w-20)-12)/scale)
+  f:ClearAllPoints()
+  f:SetPoint("CENTER",UIParent,"BOTTOMLEFT",(d.noticeX or .5)*w,(d.noticeY or .73)*h)
+ end
+ local function save()
+  if not f.dragging then return end
+  f:StopMovingOrSizing() f.dragging=nil
+  local x,y=f:GetCenter()
+  if x and y then
+   local d=data()
+   d.noticeX=x/UIParent:GetWidth() d.noticeY=y/UIParent:GetHeight()
+  end
+ end
+ f:SetScript("OnDragStart",function()
+  if f.test and not InCombatLockdown() then f.dragging=true f:StartMoving() end
+ end)
+ f:SetScript("OnDragStop",save)
+ function ZFV.clearNotice()
+  save() f.castEnd=nil f.test=nil f.untilTime=nil f:EnableMouse(false) f:Hide() veil:Hide()
+ end
+ function ZFV.warn(text,deadline,test)
+  local d=data()
+  if test and InCombatLockdown() then return end
+  local now=GetTime()
+  if not test and f.castEnd and f.castEnd>now and not deadline then return end
+  save()
+  f.test=test f.castEnd=deadline
+  f.untilTime=deadline or now+(test and 15 or 3)
+  place() f:SetAlpha(1) f:EnableMouse(test==true)
+  label:SetText(text)
+  f:SetShown(test or not d.hideNotice)
+  if now-last>=2 then
+   last=now
+   if not d.muteNotice and PlaySound then pcall(PlaySound,SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959,"Master") end
+   if d.noticePulse then veil.start=now veil:SetAlpha(0) veil:Show() end
+  end
+ end
+ veil:SetScript("OnUpdate",function()
+  local t=(GetTime()-veil.start)/.85
+  if t>=1 then veil:Hide() else veil:SetAlpha(math.sin(math.pi*t)) end
+ end)
+ f:SetScript("OnUpdate",function()
+  local left=(f.untilTime or 0)-GetTime()
+  if left<=0 and not f.dragging then ZFV.clearNotice()
+  elseif not f.test then f:SetAlpha(math.min(1,left*4)) end
+ end)
+ function ZFV.stopTest() if f.test then ZFV.clearNotice() end end
+ function ZFV.endCast()
+  if f.castEnd then f.castEnd=nil ZFV.clearNotice() end
+ end
+ f:RegisterEvent("PLAYER_REGEN_DISABLED") f:RegisterEvent("PLAYER_LEAVING_WORLD")
+ f:SetScript("OnEvent",function(_,ev)
+  if ev=="PLAYER_REGEN_DISABLED" then ZFV.stopTest() else ZFV.clearNotice() end
+ end)
 end
+
 do
  local f=CreateFrame("Frame")
  local db,tracking,known,requests,added,ready,open,seq=nil,false,{},{},{},false,false,0
@@ -1606,17 +1674,17 @@ watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
   panel.late=false panel.cleanup=false
   if success==1 and (step==5 or step==6) then
    panel.cleanup=true
-   if db and db.fullUI==false and panel:IsShown() and not IsInGroup() and InCombatLockdown() and RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo then
-    pcall(RaidNotice_AddMessage,RaidWarningFrame,"Chief down • Check for surviving adds",ChatTypeInfo.RAID_WARNING)
+   if db and not db.fullUI and panel:IsShown() and not IsInGroup() and InCombatLockdown() then
+    ZFV.warn("Chief down • Check for surviving adds")
    end
   end
  end
  if event=="ENCOUNTER_START" then return end
  if success==1 and step and step<9 and step~=4 and (encounterStage[id]==step or name==steps[step][1]) then
   completed=step
-  if step==3 and InCombatLockdown() and db and db.fullUI==false and panel:IsShown() and not IsInGroup()
-     and RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo then
-   pcall(RaidNotice_AddMessage,RaidWarningFrame,"Zum'rah down • Clear surviving undead before looting",ChatTypeInfo.RAID_WARNING)
+  if step==3 and InCombatLockdown() and db and not db.fullUI and panel:IsShown() and not IsInGroup()
+     then
+   ZFV.warn("Zum'rah down • Clear surviving undead before looting")
   end
  end
 end)
@@ -1653,8 +1721,8 @@ local function guide(p)
     local hp,maxhp=UnitHealth("target"),UnitHealthMax("target")
     if not (issecretvalue and (issecretvalue(hp) or issecretvalue(maxhp))) and maxhp and maxhp>0 and hp and hp>0 and hp<=maxhp*.35 then
      panel.late=true
-     if db and db.fullUI==false and panel:IsShown() and not IsInGroup() and RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo then
-      pcall(RaidNotice_AddMessage,RaidWarningFrame,"Chief low • Prepare for adds",ChatTypeInfo.RAID_WARNING)
+     if db and not db.fullUI and panel:IsShown() and not IsInGroup() then
+      ZFV.warn("Chief low • Prepare for adds")
      end
     end
    end
@@ -2247,7 +2315,7 @@ SlashCmdList.SGA=function(msg)
   end
   print("Use /gdcfarm account RUN COST_IN_COPPER OUTSIDE_SALES_IN_COPPER EXTRA_SECONDS")
  elseif msg=="spec" then
-  print("Zul'Farrak   •   Optional solo spec   /   "..ZFV.suggestion())
+  print("Zul'Farrak   •   Class and spec suitability under review.")
  elseif msg=="history" then SlashCmdList.SGASHOP("history")
  elseif msg=="sales" then SlashCmdList.SGASHOP(true)
  elseif msg=="shop" or msg=="list" then SlashCmdList.SGASHOP()
@@ -2282,9 +2350,16 @@ do
  local lists={mana,healing,stones,bandages}
  local titles={"Mana","Health","Stones","Bandages"}
  local shopping,showShop,showHub,updateShop,iconButton
+ local function inset(o,layer,x,y,r,g,b,a)
+  local t=o:CreateTexture(nil,layer)
+  t:SetPoint("TOPLEFT",x,-y) t:SetPoint("BOTTOMRIGHT",-x,y)
+  t:SetColorTexture(r,g,b,a or 1)
+  return t
+ end
  local function paint(o,r,g,b,a)
-  local t=o:CreateTexture(nil,"BACKGROUND")
-  t:SetAllPoints() t:SetColorTexture(r,g,b,a or .98)
+  inset(o,"BACKGROUND",0,0,.05,.027,.012)
+  inset(o,"BACKGROUND",1,1,.43,.31,.15)
+  inset(o,"BACKGROUND",2,2,r,g,b,a)
  end
  local function caption(o,x,y,w,title)
   local t=o:CreateFontString(nil,"OVERLAY",title and "GameFontHighlight" or "GameFontHighlightSmall")
@@ -2294,9 +2369,16 @@ do
  local function control(o,x,y,w,h,title,fn)
   local b=CreateFrame("Button",nil,o)
   b:SetSize(w,h) b:SetPoint("TOPLEFT",x,-y)
-  paint(b,.045,.114,.155)
-  local t=b:CreateTexture(nil,"HIGHLIGHT") t:SetAllPoints() t:SetColorTexture(.15,.82,.74,.18)
-  b:SetNormalFontObject("GameFontHighlightSmall") b:SetText(title)
+  inset(b,"BACKGROUND",1,0,.36,.25,.13)
+  inset(b,"BACKGROUND",0,2,.36,.25,.13)
+  inset(b,"BACKGROUND",2,1,.16,.115,.075)
+  inset(b,"BACKGROUND",1,3,.16,.115,.075)
+  b.selected=inset(b,"BORDER",2,2,.45,.232,.057)
+  b.selected:Hide()
+  local lip=b:CreateTexture(nil,"ARTWORK")
+  lip:SetPoint("TOPLEFT",3,-1) lip:SetSize(w-6,1) lip:SetColorTexture(1,.8,.45,.27)
+  inset(b,"HIGHLIGHT",2,2,1,.72,.25,.19)
+  b:SetNormalFontObject(h>=32 and "GameFontNormal" or "GameFontNormalSmall") b:SetText(title)
   b:SetScript("OnClick",fn)
   return b
  end
@@ -2318,7 +2400,7 @@ do
   local w=CreateFrame("Frame","SoloGoldAtlasTargets",UIParent)
   targets=w w:SetSize(390,394) w:SetPoint("CENTER") w:SetFrameStrata("DIALOG")
   w:EnableMouse(true) table.insert(UISpecialFrames,"SoloGoldAtlasTargets")
-  paint(w,.014,.034,.058)
+  paint(w,.105,.067,.041)
   caption(w,16,16,270,true):SetText("|cffffce74GoldieDaCoPilot|r    Pack targets")
   control(w,320,10,54,24,"Close",function() w:Hide() end)
   local tab,first,rows=1,1,{}
@@ -2344,7 +2426,7 @@ do
   for i=1,8 do
    local row=CreateFrame("Frame",nil,w)
    rows[i]=row row:SetSize(358,29) row:SetPoint("TOPLEFT",16,-103-(i-1)*32)
-   paint(row,.035,.074,.102)
+   paint(row,.155,.108,.065)
    row.icon=row:CreateTexture(nil,"ARTWORK") row.icon:SetSize(21,21) row.icon:SetPoint("LEFT",4,0)
    row.name=caption(row,32,8,172,false) row.qty=caption(row,208,8,77,false)
    local function adjust(delta)
@@ -2412,7 +2494,7 @@ do
   shopping:SetHeight(104+math.max(1,shown)*27)
   shopping.tab:SetText(saleView and "Shopping" or "Sale list")
   local history=saleView=="history"
-  shopping.heading:SetText(history and "|cff56dfc6Goldie|r    History" or saleView and "|cff56dfc6Goldie|r    Sale list" or "|cff56dfc6Goldie|r    Shopping")
+  shopping.heading:SetText(history and "|cffffcf64Goldie|r    History" or saleView and "|cffffcf64Goldie|r    Sale list" or "|cffffcf64Goldie|r    Shopping")
   shopping.subtitle:SetText(history and "|cff91afc3ZF DROPS                              FOUND     STATUS|r" or saleView and "|cff91afc3AUCTION HOUSE                       QTY       EST. NET|r" or #records>0 and "|cff91afc3ITEM                                    BAG / GOAL       NEED|r" or "|cff91afc3PACK CHECK|r")
   shopping.empty:SetShown(#records==0)
   local any=false
@@ -2450,7 +2532,7 @@ do
    self:StopMovingOrSizing()
    data().shopPoint={self:GetLeft()/UIParent:GetWidth(),self:GetTop()/UIParent:GetHeight()}
   end)
-  paint(s,.014,.034,.058)
+  paint(s,.105,.067,.041)
   s.heading=caption(s,14,13,148,true)
   s.tab=control(s,166,8,86,22,"Sale list",function() saleView=not saleView page=1 drawShop() end)
   s.subtitle=caption(s,14,40,300,false)
@@ -2460,7 +2542,7 @@ do
   for i=1,5 do
    local b=CreateFrame("Frame",nil,s)
    b:EnableMouse(true) b:SetSize(296,25) b:SetPoint("TOPLEFT",12,-(56+(i-1)*27))
-   s.rows[i]=b paint(b,.036,.074,.103)
+   s.rows[i]=b paint(b,.155,.108,.065)
    b:SetScript("OnMouseUp",function(self,button)
     if button~="RightButton" or saleView~="history" or not self.id or InCombatLockdown() then return end
     SlashCmdList.SGAV((self.kept and "allow " or "keep ")..self.id)
@@ -2542,12 +2624,12 @@ do
     if button=="RightButton" then showHub()
     elseif button=="MiddleButton" then SlashCmdList.SGA("stats")
     elseif select(8,GetInstanceInfo())==209 then SlashCmdList.SGA("")
-    else showShop() end
+    else showHub() end
    end)
    b:SetScript("OnEnter",function(self)
     GameTooltip:SetOwner(self,"ANCHOR_LEFT") GameTooltip:SetText("GoldieDaCoPilot")
-    GameTooltip:AddLine("Left   •   Shopping list or ZF guide",.45,1,.86)
-    GameTooltip:AddLine("Right   •   Menu and commands",1,1,1)
+    GameTooltip:AddLine("Left   •   Farm Journal or ZF guide",.45,1,.86)
+    GameTooltip:AddLine("Right   •   Farm Journal and settings",1,1,1)
     GameTooltip:AddLine("Middle   •   Run ledger",1,1,1)
     GameTooltip:AddLine("Drag to reposition",.62,.76,.85) GameTooltip:Show()
    end)
@@ -2571,39 +2653,216 @@ do
   if InCombatLockdown() then return end
   if hub then hub:SetShown(not hub:IsShown()) return end
   local h=CreateFrame("Frame","SoloGoldAtlasHub",UIParent)
-  hub=h h:SetSize(312,450) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
+  hub=h h:SetSize(696,442) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
+  h:SetScale(math.min(1,UIParent:GetWidth()/720,UIParent:GetHeight()/470))
   table.insert(UISpecialFrames,"SoloGoldAtlasHub")
-  paint(h,.014,.034,.058)
-  caption(h,15,15,238,true):SetText("|cffffce74GoldieDaCoPilot|r    Zul'Farrak")
-  control(h,248,10,50,22,"Close",function()h:Hide()end)
-  for i,r in ipairs({
-   {"Shopping list","/gdcfarm shop","shop"},{"Pack targets","/gdcfarm supplies","supplies"},
-   {"Run ledger","/gdcfarm stats","stats"},{"Bag space","/gdcfarm bags","bags"},
-   {"Route guide","/gdcfarm",""},{"Wall jump","/gdcfarm 4","4"},
-   {"Sale list","/gdcfarm sales","sales"},{"Drop history","/gdcfarm history","history"},
-  }) do
-   local cmd=r[3]
-   local b=control(h,14,43+(i-1)*34,284,31,"",function()
-    h:Hide()
-    SlashCmdList.SGA(cmd)
-   end)
-   caption(b,9,9,148,true):SetText(r[1])
-   local text=caption(b,148,10,128,false) text:SetJustifyH("RIGHT")
-   text:SetText("|cff56dfc6"..r[2].."|r")
+  paint(h,.105,.067,.041)
+  local function block(parent,x,y,w,ht,r,g,b)
+   local f=CreateFrame("Frame",nil,parent)
+   f:SetPoint("TOPLEFT",x,-y) f:SetSize(w,ht) paint(f,r,g,b)
+   return f
   end
-  caption(h,16,326,282,true):SetText("Optional solo spec   •   "..ZFV.suggestion())
-  caption(h,16,349,282,false):SetText("Any build can follow this route.")
-  control(h,14,371,137,28,"Guide alerts",function() SlashCmdList.SGA("clean") h:Hide() end)
-  control(h,158,371,137,28,"Full UI + DBM",function() SlashCmdList.SGA("full") h:Hide() end)
+  local function title(parent,x,y,w,text)
+   local t=caption(parent,x,y,w,true)
+   t:SetFontObject("GameFontNormalLarge") t:SetText(text)
+   return t
+  end
+  title(h,20,17,320,"GoldieDaCoPilot")
+  control(h,614,13,64,26,"Close",function()h:Hide()end)
+  local rail=block(h,12,54,156,375,.174,.121,.071)
+  local pages,tabs={},{}
+  local function pick(index)
+   ZFV.stopTest() h.active=index
+   for i,v in ipairs(pages) do
+    v:SetShown(i==index)
+    tabs[i].stripe:SetShown(i==index) tabs[i].selected:SetShown(i==index)
+   end
+   h.refresh()
+  end
+  for i,label in ipairs({"Farm Journal","Supplies & loot","Earnings","Settings","Alert options"}) do
+   local index=i
+   pages[i]=block(h,180,54,504,375,.174,.121,.071)
+   local b=control(rail,8,10+(i-1)*42,140,36,label,function()pick(index)end)
+   tabs[i]=b
+   b.stripe=b:CreateTexture(nil,"OVERLAY") b.stripe:SetPoint("LEFT") b.stripe:SetSize(3,36)
+   b.stripe:SetColorTexture(1,.78,.3,1)
+  end
+  local function go(cmd)
+   return function() h:Hide() SlashCmdList.SGA(cmd) end
+  end
+  local farm,supply,stats,prefs=unpack(pages)
+  local card=block(farm,16,12,472,108,.08,.05,.03)
+  local art=card:CreateTexture(nil,"BORDER")
+  art:SetPoint("TOPLEFT",3,-3) art:SetSize(466,102)
+  art:SetTexture(608230) art:SetTexCoord(.04,.64,.19,.47)
+  local function band(anchor,height)
+   local t=card:CreateTexture(nil,"ARTWORK")
+   t:SetPoint(anchor) t:SetSize(466,height) t:SetColorTexture(.035,.018,.006,.73)
+  end
+  band("TOP",32) band("BOTTOM",24)
+  title(card,12,7,260,"Zul'Farrak")
+  caption(card,350,10,110,true):SetText("Tanaris")
+  caption(card,12,89,448,true):SetText("Wall jump   •   9 stages   •   Skip the pyramid")
+  local function metric(parent,x,y,label)
+   local tile=block(parent,x,y,150,62,.111,.075,.046)
+   caption(tile,10,10,132,false):SetText(label)
+   return title(tile,10,30,132,"—")
+  end
+  local rate=metric(farm,16,128,"Your net gold / hr")
+  local avg=metric(farm,177,128,"Avg. run time")
+  local count=metric(farm,338,128,"Finished runs")
+  caption(farm,16,202,472,false):SetText("Exit + reset required. Includes logged costs and extra time.")
+  local fit=caption(farm,16,233,474,true)
+  caption(farm,16,258,474,true):SetText("Bring the Mallet of Zul'Farrak for Gahz'rilla.")
+  local hint=caption(farm,16,284,474,false)
+  local primary=control(farm,16,318,228,40,"Preview guide",function()
+   if InCombatLockdown() then return end
+   h:Hide()
+   if not (SoloGoldAtlasGuide and SoloGoldAtlasGuide:IsShown()) then SlashCmdList.SGA("") end
+  end)
+  primary.selected:Show() primary:SetNormalFontObject("GameFontNormalLarge")
+  control(farm,256,318,232,40,"Check supplies",function()pick(2)end)
+  title(supply,16,20,464,"Supplies & loot")
+  caption(supply,16,60,468,true):SetText("Before you enter")
+  control(supply,16,87,228,36,"Shopping list",go("shop"))
+  control(supply,256,87,232,36,"Pack targets",go("supplies"))
+  caption(supply,16,151,468,true):SetText("After a run")
+  control(supply,16,178,228,36,"Sale list",go("sales"))
+  control(supply,256,178,232,36,"Drop history",go("history"))
+  control(supply,16,226,228,36,"Bag space",go("bags"))
+  control(supply,256,226,232,36,"Selling settings",function()pick(4)end)
+  local sell=caption(supply,16,302,470,true)
+  title(stats,16,20,464,"Earnings")
+  local total=metric(stats,16,69,"Net gold")
+  local spent=metric(stats,177,69,"Logged hours")
+  local runs=metric(stats,338,69,"Finished runs")
+  caption(stats,16,161,470,true):SetText("Cash and recorded sales less logged costs.")
+  caption(stats,16,189,470,true):SetText("Unsold loot is excluded. The ledger shows its potential.")
+  caption(stats,16,218,470,false):SetText("Only finished, reset routes count toward Journal averages.")
+  control(stats,16,315,228,40,"Run ledger",go("stats"))
+  control(stats,256,315,232,40,"Drop history",go("history"))
+  title(prefs,16,20,464,"Settings")
+  local mode=caption(prefs,16,63,468,true)
+  local function pref(cmd)
+   return function() if not InCombatLockdown() then SlashCmdList.SGA(cmd) h.refresh() end end
+  end
+  local offButton=control(prefs,16,90,150,34,"Off",pref("vendor off"))
+  local reviewButton=control(prefs,177,90,150,34,"Review first",pref("vendor review"))
+  local autoButton=control(prefs,338,90,150,34,"Automatic",pref("vendor auto"))
+  caption(prefs,16,137,470,false):SetText("Automatic sells eligible drops on merchant open, including possible upgrades.")
+  local alerts=caption(prefs,16,186,470,true)
+  local cleanButton=control(prefs,16,212,228,34,"Guide alerts",pref("clean"))
+  local fullButton=control(prefs,256,212,232,34,"Alerts off",pref("full"))
+  caption(prefs,16,261,470,false):SetText("Only Goldie warnings change. Other addons keep their own settings.")
+  control(prefs,16,315,228,40,"Pack targets",go("supplies"))
+  control(prefs,256,315,232,40,"Wall jump",go("4"))
+  local warning=pages[5]
+  title(warning,16,20,470,"Guide alerts")
+  caption(warning,16,52,472,true):SetText("Customize solo warnings. Preview works outside combat.")
+  local options={}
+  local function option(key,name,x,y,invert)
+   local button=control(warning,x,y,228,36,name,function()
+    local d=data()
+    d[key]=not d[key]
+    ZFV.stopTest() h.refresh()
+   end)
+   options[#options+1]=function(d)
+    local on=(not not d[key])~=invert
+    button.selected:SetShown(on)
+    button:SetText(name..(on and "   •   On" or "   •   Off"))
+   end
+  end
+  option("hideNotice","Warning text",16,90,true)
+  option("muteNotice","Sound",256,90,true)
+  option("noticePulse","Red screen pulse",16,138,false)
+  option("smallNotice","Large type",256,138,true)
+  caption(warning,16,198,470,true):SetText("The optional red tint fades once. Sound and tint have a cooldown.")
+  caption(warning,16,229,470,true):SetText("Drag the sample text to move it. Release to save its position.")
+  caption(warning,16,254,470,false):SetText("Preview shows text for 15 seconds even if live text is off.")
+  local preview=control(warning,16,315,228,40,"Test & move alerts",function()
+   ZFV.warn("TEST   •   Interrupt Healing Wave",nil,true)
+  end)
+  preview.selected:Show()
+  control(warning,256,315,232,40,"Reset position",function()
+   local d=data() d.noticeX=nil d.noticeY=nil ZFV.stopTest()
+  end)
+  h:HookScript("OnHide",ZFV.stopTest)
+  local slots=block(h,466,13,132,26,.102,.067,.033)
+  h.resetLights={}
+  for i=1,5 do
+   local light=slots:CreateTexture(nil,"OVERLAY")
+   light:SetPoint("CENTER",slots,"LEFT",18+(i-1)*24,0)
+   light:SetTexture("Interface\\Buttons\\WHITE8X8")
+   light:SetRotation(math.pi/4)
+   h.resetLights[i]=light
+  end
+  local function refreshLights()
+   local _,_,_,free=capacity()
+   local now=time()
+   if slots.hover then GameTooltip:SetText("Zul'Farrak  •  "..free.." of 5 resets ready") end
+   for i,light in ipairs(h.resetLights) do
+    local text,r,g,b=slotTime(i,now)
+    local ready=text=="Ready"
+    local soon=not ready and g>.5
+    light.state=ready and "ready" or soon and "soon" or "spent"
+    light:SetSize(10,ready and 10 or soon and 6 or 3)
+    light:SetVertexColor(r,g,b)
+    if slots.hover then GameTooltip:AddDoubleLine("Reset "..i,text,1,.85,.55,r,g,b) end
+   end
+   if slots.hover then GameTooltip:Show() end
+  end
+  slots:EnableMouse(true)
+  slots:SetScript("OnEnter",function(self)
+   self.hover=true GameTooltip:SetOwner(self,"ANCHOR_BOTTOM") refreshLights()
+  end)
+  local function leave(self)
+   if self.hover then self.hover=nil GameTooltip:Hide() end
+  end
+  slots:SetScript("OnLeave",leave)
+  slots:SetScript("OnHide",leave)
+  slots:SetScript("OnUpdate",function(self)
+   if self.tick~=time() then self.tick=time() refreshLights() end
+  end)
+  h.refresh=function()
+   local d=data()
+   for _,update in ipairs(options) do update(d) end
+   local gold,seconds,n=0,0,0
+   for _,v in ipairs(d.history) do
+    if v.resetAt and v.stage==9 and not v.skipped and not v.partial and (v.seconds or 0)>0 then
+     gold=gold+earned(v) seconds=seconds+elapsedTime(v) n=n+1
+    end
+   end
+   rate:SetText(n>0 and string.format("%.1f",gold*.36/seconds) or "—")
+   avg:SetText(n>0 and string.format("%d:%02d",math.floor(seconds/n/60),math.floor(seconds/n)%60) or "—")
+   count:SetText(tostring(n)) runs:SetText(tostring(n))
+   total:SetText(n>0 and string.format("%.2f",gold/10000) or "—")
+   spent:SetText(n>0 and string.format("%.2f",seconds/3600) or "—")
+   local v=d.zfVendor or {}
+   local text="Vendor mode   •   "..(v.pause and "Off" or v.reviewOnly and "Review first" or "Automatic")
+   sell:SetText(text) mode:SetText(text)
+   offButton.selected:SetShown(not not v.pause)
+   reviewButton.selected:SetShown(not v.pause and not not v.reviewOnly)
+   autoButton.selected:SetShown(not v.pause and not v.reviewOnly)
+   cleanButton.selected:SetShown(not d.fullUI)
+   fullButton.selected:SetShown(not not d.fullUI)
+   alerts:SetText("Encounter display   •   "..(d.fullUI and "Alerts off" or "Guide alerts"))
+   fit:SetText("Class and spec suitability under review.")
+   local here=select(8,GetInstanceInfo())==209 and not IsInGroup()
+   primary:SetText(here and "Show guide" or "Preview guide")
+   hint:SetText(not DungeonNavLocator and "Install DungeonNav for position guidance." or here and "Solo route active in Zul'Farrak." or "Enter Zul'Farrak solo to begin tracking.")
+   refreshLights()
+  end
+  h:SetScript("OnShow",function() h.refresh() end)
+  pick(1)
   local report=CreateFrame("Frame",nil,h)
   report:SetSize(506,132) report:SetPoint("CENTER") report:SetFrameLevel(h:GetFrameLevel()+10)
-  report:EnableMouse(true) paint(report,.014,.034,.058)
+  report:EnableMouse(true) paint(report,.105,.067,.041)
   caption(report,14,12,360,true):SetText("Report a bug on GitHub")
   caption(report,14,36,360,false):SetText("Press Ctrl+C to copy, then paste into your browser.")
   local box=CreateFrame("EditBox",nil,report)
   box:SetSize(478,26) box:SetPoint("TOPLEFT",14,-55)
   box:SetFontObject("GameFontHighlightSmall") box:SetAutoFocus(false)
-  paint(box,.045,.114,.155)
+  paint(box,.07,.044,.026)
   local function closeReport() box:ClearFocus() report:Hide() end
   box:SetScript("OnEscapePressed",closeReport)
   box:SetScript("OnEnterPressed",closeReport)
@@ -2611,7 +2870,7 @@ do
   control(report,396,92,96,26,"Done",closeReport)
   h:HookScript("OnHide",closeReport)
   report:Hide()
-  control(h,14,405,281,28,"Report a bug",function()
+  control(h,20,383,140,34,"Report a bug",function()
    report:Show()
    box:SetText("https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md")
    box:SetFocus() box:HighlightText()
@@ -2641,11 +2900,9 @@ do
 end
 do
  local w=CreateFrame("Frame")
- local hidden,watched={},{}
- local pending,leaving,due=false,false,false
- local names={"ForeverAIOInstTimer","ForeverDungeonRoutesMini","ForeverAIODungeonMiniMap"}
+ local leaving=false
  local function compact()
-  return not leaving and SoloGoldAtlasGuide and SoloGoldAtlasGuide:IsShown() and SoloGoldAtlasLog and SoloGoldAtlasLog.fullUI==false and select(8,GetInstanceInfo())==209 and not IsInGroup()
+  return not leaving and SoloGoldAtlasGuide and SoloGoldAtlasGuide:IsShown() and SoloGoldAtlasLog and not SoloGoldAtlasLog.fullUI and select(8,GetInstanceInfo())==209 and not IsInGroup()
  end
  -- Local notices only. Never change a target, binding or action.
  local alerts=CreateFrame("Frame")
@@ -2770,9 +3027,9 @@ do
    local line=(mode==1 and "Interrupt" or "Try control").." • "..name.."  /  "..cast
    if panel then panel.mechanic=line panel.mechanicUntil=finish/1000 end
    interruptUntil=finish/1000
-   if lastAnnounce~=key and RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo then
+   if lastAnnounce~=key then
     lastAnnounce=key
-    pcall(RaidNotice_AddMessage,RaidWarningFrame,line,ChatTypeInfo.RAID_WARNING)
+    ZFV.warn(line,finish/1000)
    end
    if live and run then run.stopCues=(run.stopCues or 0)+1 end
    rim:Hide()
@@ -2784,6 +3041,7 @@ do
   local panel=SoloGoldAtlasGuide
   if activeAbility then
    if panel and panel.mechanicUntil==interruptUntil then panel.mechanicUntil=nil end
+   ZFV.endCast()
    activeCast,activeAbility,interruptUntil=nil,nil,0
    rim:Hide()
   end
@@ -2812,10 +3070,7 @@ do
    panel.mechanic="|cffffcc66"..text.."|r"
    panel.mechanicUntil=now+3
   end
-  if not (RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING
-    and pcall(RaidNotice_AddMessage,RaidWarningFrame,text,ChatTypeInfo.RAID_WARNING)) then
-   if UIErrorsFrame then UIErrorsFrame:AddMessage(text,1,.75,.2) else print("Goldie  •  "..text) end
-  end
+  ZFV.warn(text)
   if live and run then
    run.notices=run.notices or {}
    run.notices[text]=(run.notices[text] or 0)+1
@@ -2847,7 +3102,7 @@ do
  alerts:RegisterEvent("PLAYER_TARGET_CHANGED")
  alerts:SetScript("OnEvent",function(self,event,unit,...)
   if event=="PLAYER_TARGET_CHANGED" then unit="target" end
-  if not SoloGoldAtlasLog or SoloGoldAtlasLog.fullUI~=false then return end
+  if not SoloGoldAtlasLog or SoloGoldAtlasLog.fullUI then return end
   pcall(watch,self,event,unit,...)
  end)
  -- A ward can outlive its cast notice. Recheck only the visible live plates.
@@ -2871,92 +3126,22 @@ do
    end
   end
  end)
- local pausedDBM
- -- Use the Journal's own close action so its background recording continues.
- local hiddenRun,handledRun
- local function journalPanel(hide)
-  local j=NaowhForever and NaowhForever.Journal
-  if not j or not j.RunPanel or not j.Runs or not NaowhForever_ToggleRunPanel then return end
-  local active=j.Runs.Open()
-  if not active or not j.Runs.Inside() or not j.Runs.On() then hiddenRun=nil return end
-  if hide then
-   if active~=handledRun and j.RunPanel.IsShown() then
-    NaowhForever_ToggleRunPanel()
-    hiddenRun,handledRun=active,active
-   end
-  else
-   if not leaving and hiddenRun==active and not j.RunPanel.IsShown() then NaowhForever_ToggleRunPanel() end
-   hiddenRun,handledRun=nil,nil
-  end
- end
- local function restore()
-  if InCombatLockdown() then due=true return end
-  pcall(journalPanel,false)
-  if pausedDBM then
-   if DBM==pausedDBM and not DBM:IsEnabled() then pcall(DBM.Enable,DBM) end
-   pausedDBM=nil
-  end
-  for f,name in pairs(hidden) do
-   hidden[f]=nil
-   if _G[name]==f and not f:IsShown() then pcall(f.Show,f) end
-  end
- end
- local function quiet(f,name)
-  if InCombatLockdown() then due=true return end
-  if compact() and f:IsShown() then
-   hidden[f]=name
-   f:Hide()
-  end
- end
- local function manage(name)
-  local f=_G[name]
-  if not f or not f.IsShown or not f.HookScript then return end
-  if not watched[f] then
-   watched[f]=true
-   f:HookScript("OnShow",function(self)
-    if compact() then C_Timer.After(0,function() quiet(self,name) end) end
-   end)
-  end
-  quiet(f,name)
- end
- local function layout()
-  if not compact() then restore() return end
-  pcall(journalPanel,true)
-  if not pausedDBM and DBM and DBM.Enable and DBM.Disable and DBM.IsEnabled and DBM:IsEnabled() then
-   if pcall(DBM.Disable,DBM,false) then pausedDBM=DBM print("Goldie  •  Guide alerts active. /gdcfarm full restores DBM.") end
-  end
-  for _,name in ipairs(names) do pcall(manage,name) end
- end
- local function maintain()
-  if InCombatLockdown() then due=true return end
-  due=false
-  layout()
- end
  local hooked
- local function watchGuide()
+ SoloGoldAtlasLayout=function()
   local g=SoloGoldAtlasGuide
   if g and g~=hooked and g.HookScript then
    hooked=g
-   g:HookScript("OnShow",maintain)
-   g:HookScript("OnHide",maintain)
+   g:HookScript("OnHide",SoloGoldAtlasLayout)
+  end
+  if not compact() then
+   clearCue()
+   if not SoloGoldAtlasWarning.test then ZFV.clearNotice() end
   end
  end
- SoloGoldAtlasLayout=function() watchGuide() maintain() end
- local function later()
-  if pending then return end
-  pending=true
-  C_Timer.After(.45,function() pending=false watchGuide() maintain() end)
- end
- for _,ev in ipairs({"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","ADDON_LOADED","GROUP_ROSTER_UPDATE","PLAYER_REGEN_ENABLED","ZONE_CHANGED_NEW_AREA"}) do w:RegisterEvent(ev) end
- w:SetScript("OnEvent",function(_,ev,name)
-  if ev=="PLAYER_LEAVING_WORLD" then leaving=true restore() return end
-  if ev=="ADDON_LOADED" then
-   if not IsLoggedIn() or (name~="ForeverAIO" and name~="DBM-Core" and name~="NaowhForever_DungeonJournal") then return end
-  elseif ev=="PLAYER_ENTERING_WORLD" or ev=="PLAYER_LOGIN" then
-   leaving=false
-   C_Timer.After(2.5,maintain)
-   C_Timer.After(7,maintain)
-  elseif ev=="PLAYER_REGEN_ENABLED" and not due and not next(hidden) then return end
-  later()
+ for _,ev in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","GROUP_ROSTER_UPDATE","ZONE_CHANGED_NEW_AREA"}) do w:RegisterEvent(ev) end
+ w:SetScript("OnEvent",function(_,ev)
+  if ev=="PLAYER_LEAVING_WORLD" then leaving=true
+  elseif ev=="PLAYER_ENTERING_WORLD" then leaving=false end
+  SoloGoldAtlasLayout()
  end)
 end

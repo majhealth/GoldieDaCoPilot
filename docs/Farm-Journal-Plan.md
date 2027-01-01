@@ -1,8 +1,37 @@
 # GoldieDaCoPilot · Farm Journal plan
 
-Design agreed • Implementation pending • First release gate: one complete Zul’Farrak loop
+Implementation in progress • First release gate: one complete Zul’Farrak loop
 
 A first-time solo player should be able to choose a suitable farm, reach it, run it without a video, exit, sell and understand the return on their time. A repeat player should be able to resume in one click. Keep combat manual. No personal client settings, character names, class-specific bindings or combat automation in Goldie.
+
+## Product decisions · supersede previous suppression and build recommendations
+
+### Visual hierarchy
+
+- Use five reset lights shared with the guide’s timing rules. Green means ready, amber means five minutes or less, red means occupied. Vary shape too. Hover for exact countdowns. Remove the duplicate journal subtitle.
+- Prefer familiar icons and status marks with hover details across all pages. Keep short labels for unfamiliar actions and urgent instructions. Test without color, at smaller UI scales and with the timer changing while open.
+
+### Independent encounter warnings
+
+- Leave every other addon alone, including boss alerts, sounds, timers, maps and dungeon tracking. Never silence, hide, reconfigure or reactivate another addon. Preserve player choices even when another alert duplicates Goldie. Deduplicate only Goldie’s own events. Retain old commands as Goldie-only preferences.
+- [x] Provide a text-only movable warning with no idle panel. Give text, size, sound and a single optional soft red tint independent controls. Default the tint off. Include out-of-combat preview, drag to save, reset, timed dismissal and click-through live warnings.
+- [x] Inspect the preview outside ZF in WoW. Confirm the sample is readable, the sound plays, dragging works and reset dismisses it. Nine-class simulations cover the basic controls.
+- [ ] Test the pulse, persistence across reload and real combat timing in-game. Check overlapping casts, interrupted casts, simultaneous adds, deaths, stealth, re-entry, group changes and transitions. Keep urgent instructions visible first. Never strobe or replay the same cue every frame.
+- [ ] For **every farm and every fight** inventory bosses, trash packs, patrols, optional encounters, rares, summons, post-kill threats and hazards. Record trigger, evidence, short action wording, priority, duration, dismissal, repeat rule and fallback when data is unavailable. Include an explicit no-warning decision for routine fights. Test each trigger and non-trigger with stored fixtures and observed runs before claiming coverage.
+- [ ] Use encounter actions such as “Interrupt Healing Wave” and “Destroy the healing ward”. Retire class-specific ability coaching. Do not prescribe rotations, talents or forms. Do not perform actions for players.
+
+### Route suitability for everyone
+
+- [ ] Each farm card should summarize fit and open a complete class-by-spec view for that exact route. Every player sees the same information regardless of their current class. Remove personalized recommendations. Let anyone start a route.
+- [ ] Record demonstrated, conditional, untested and unsuitable results separately. Show requirements such as stealth, alternate skips, gear and consumables, source, build, date and repeatability. Unknown does not mean impossible. Distinguish a single clear from reliable gold farming.
+- [ ] Research ZF wall jump for Rogue, Druid and alternatives. Test whether stealth is actually required. Investigate broad Maraudon viability separately for each route. Neither “only Rogue and Druid” nor “all classes” is established. Apply the same evidence standard to Dire Maul, LBRS and future farms.
+- Keep opt-in aggregate class/spec comparisons separate from recommendations. No talent or identity exports.
+
+### Visual direction and privacy
+
+Use ExehnTV’s DungeonJournal as the primary visual reference. Use warm brown panels, brass borders, gold headings and a two-column gallery of illustrated routes as the catalog grows. Keep the route title readable over art. Match settings, alerts, supply and sales screens. Improve image sharpness and small text contrast.
+
+Keep raw uploads in the contributor’s browser. Submit approved fields only to an isolated hosted validator with independent size, schema, rate and duplicate checks. No home network access or raw uploads to local infrastructure. Separate public reports from release credentials. No hosting or uploads enabled by this plan.
 
 ## 1 · Establish the reference and the route evidence
 
@@ -16,7 +45,7 @@ A first-time solo player should be able to choose a suitable farm, reach it, run
 | View | First thing to understand | Primary action and recovery |
 | --- | --- | --- |
 | Farm Journal | Which route suits me? Searchable left list and illustrated cards with aligned Your g/h, Community g/h and signed difference. Sort by rate or fit. | Select a card to preview. Keep search, selection and scroll on return. Clear empty searches in one click. |
-| Route preview | Entrance, map, time, prerequisites, optional class/spec fit, evidence and risks. Detect spec changes without forcing a build. | Start guide or resume. Offer directions to missing supplies. |
+| Route preview | Entrance, map, time, prerequisites, all researched class/spec options, evidence and risks. | Start guide or resume. Offer directions to missing supplies. |
 | Supplies | What am I short of? Show item icon, name and quantity needed first. | Edit supply goals by rank. Keep Sales adjacent, collapse and reopen easily. |
 | Guide | Where next? One prominent instruction with distance, continuous path, route stage and compact elapsed time. | Movable and collapsible. Recover a missed turn or landing, pause or resume. Keep the center clear. |
 | Earnings | What did I earn and where did time go? | Expand a loop for runs, splits, deaths, drops, cash, attributed sales, expenses and unrealized estimates. |
@@ -29,7 +58,7 @@ Use one emphasized action per view. Secondary actions stay quiet. Use words and 
 ## 3 · Validate a complete farming cycle
 
 - [ ] Route from the actual current position to the right entrance. Compare feasible walking, riding, known flight paths, boats, portals and available cooldowns by travel time. Account for faction, cost and unavailable connections. Recalculate after zoning or diversion. When position is unknown show a named landmark and manual recovery. Never spend or move automatically.
-- [ ] Confirm the selected instance before advancing. Validate DungeonNav and missing-dependency behavior. Check skips, rare detours, wards, encounter warnings, optional interrupt cues and automatic recording of successful jumps. Never replace a good path with a failed attempt. Suppress duplicate boss notifications only during the selected solo guide and restore prior behavior on exit.
+- [ ] Confirm the selected instance before advancing. Validate DungeonNav and missing-dependency behavior. Check skips, rare detours, wards, encounter warnings, optional interrupt cues and automatic recording of successful jumps. Never replace a good path with a failed attempt. Verify that other addons remain untouched throughout.
 - [ ] Guide from the last profitable objective to loot, exit, manual reset and re-entry. Track distinct instances separately from reset confirmations. Test deaths, reloads, failed resets and same-instance returns. Verify actual Forever limits before promising availability. Pair five status dots with a count, next expiry and uncertainty text.
 - [ ] After a batch, full bags or lockout, guide to an accessible vendor and back. Track only acquired quantities still present. Protect existing inventory, equipped or excluded items and uncertain matches. Recheck before sale, skip already sold items, compare net AH proceeds against vendor value, and explain missing prices. Cover materials, cloth needs, BoEs and bound drops. No automatic auction posting or deletion.
 - [ ] Preserve existing routes, local history, protections and slash commands on upgrade. Simulate sales before any authorized live merchant test.
@@ -44,7 +73,7 @@ Use one emphasized action per view. Secondary actions stay quiet. Use words and 
 
 ## 5 · Computer-use sign-off for every iteration
 
-Baseline observation: the current shopping panel showed one shortage with four similar controls. Test whether a player sees the shortage before the controls. This is the only live visual observation for this plan so far.
+Baseline observation: the current shopping panel showed one shortage with four similar controls. Test whether a player sees the shortage before the controls. The Journal tabs and alert preview were also inspected on an ultrawide display. Multi-scale and in-fight checks remain open.
 
 - [ ] For each row in section 2 capture the live in-game view before and after changes. Record build, resolution, UI scale, state, expected result, observed result, defect and retest. Keep private screenshots out of releases.
 - [ ] Functional pass: exercise every control, hover, scroll, back, close, reopen, resize, saved setting and reload. Test empty, populated, long translated names, large numbers, missing data, sharing off, no prices and missing integrations.

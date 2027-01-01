@@ -10,11 +10,11 @@ Open **/gdcfarm menu** or use the minimap icon. Set supply targets by item rank 
 
 Follow the route through the graveyard and over the wall to skip the pyramid. Install **Dungeon Maps Navigation (DungeonNav)** separately for position guidance and recording successful jumps. You can correct a missed landing manually.
 
-The menu offers one optional solo spec for your class. All routes work with any build. GoldieDaCoPilot records checkpoints, wall crossings and rare sightings. Full mode keeps boss alerts. Guide alerts show local warnings for selected ZF casts, adds and visible healing wards. They depend on readable enemy events and nameplates. Quiet mode pauses DBM only while the solo ZF guide is visible. Use /gdcfarm full to restore alerts.
+Goldie leaves other addons alone. In Settings, Guide alerts enables Goldie warnings for selected solo ZF mechanics. Alerts off silences Goldie encounter warnings. The old clean and full commands control Goldie only. In Alert options, test the sound and movable text outside combat. A single red pulse is optional and off by default. Route suitability is under review.
 
 ### Interrupt cues
 
-With the solo guide open in quiet mode, target a casting enemy. A teal outline marks a ready interrupt. Amber indicates conditional control such as a stun, which can fail on immune enemies. The cue uses your current spellbook, form, resource availability, range and cooldown. It clears when the target or cast changes. The game must expose the cast and spell checks. Macros must resolve to a spell for button highlighting on Blizzard or Ellesmere bars. Your bindings and actions stay under your control.
+With the solo guide open with Guide alerts enabled, target a casting enemy. A teal outline marks a ready interrupt. Amber indicates conditional control such as a stun, which can fail on immune enemies. The cue uses your current spellbook, form, resource availability, range and cooldown. It clears when the target or cast changes. The game must expose the cast and spell checks. Macros must resolve to a spell for button highlighting on Blizzard or Ellesmere bars. Your bindings and actions stay under your control.
 
 ## After a run
 

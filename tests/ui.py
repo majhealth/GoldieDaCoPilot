@@ -76,6 +76,58 @@ assert(SLASH_SGA1=="/gdcfarm" and SLASH_SGA2=="/goldatlas")
 local cmd=SlashCmdList.SGA
 cmd("menu") assert(SoloGoldAtlasHub.visible)
 do
+local journal=SoloGoldAtlasHub
+local rail
+for _,f in ipairs(frames) do if f.text=="Farm Journal" then rail=f.parent end end
+assert(journal.active==1)
+local savedResets=SoloGoldAtlasLog.resets
+SoloGoldAtlasLog.resets={time()-3300,time()-120}
+journal.refresh()
+local lights=journal.resetLights
+assert(#lights==5 and lights[1].state=="soon" and lights[2].state=="spent" and lights[3].state=="ready")
+SoloGoldAtlasLog.resets=savedResets journal.refresh()
+click(rail,"Settings") assert(journal.active==4)
+local fullChoice=false
+for _,f in ipairs(frames) do
+ if f.text=="Alerts off" then fullChoice=true end
+ assert(f.text~="Full UI + DBM")
+end
+assert(fullChoice)
+click(rail,"Supplies & loot") assert(journal.active==2)
+click(rail,"Alert options")
+local alertPage
+for _,o in ipairs(frames) do if o.text=="Test & move alerts" then alertPage=o.parent end end
+local msg=SoloGoldAtlasWarning
+local sounds=0
+function PlaySound()sounds=sounds+1 end
+assert(not msg.visible and not SoloGoldAtlasLog.noticePulse)
+click(alertPage,"Test & move alerts")
+assert(msg.visible and msg.test and sounds==1)
+msg.scripts.OnDragStart(msg) msg.scripts.OnDragStop(msg)
+assert(SoloGoldAtlasLog.noticeX==.75 and SoloGoldAtlasLog.noticeY==.5)
+click(alertPage,"Reset position")
+assert(not msg.visible and not SoloGoldAtlasLog.noticeX)
+click(alertPage,"Sound   •   On")
+click(alertPage,"Red screen pulse   •   Off")
+local clock=GetTime
+GetTime=function()return 103 end
+click(alertPage,"Test & move alerts")
+assert(msg.visible and sounds==1 and SoloGoldAtlasLog.noticePulse)
+GetTime=function()return 119 end
+msg.scripts.OnUpdate(msg)
+assert(not msg.visible)
+GetTime=clock
+click(alertPage,"Red screen pulse   •   On")
+click(alertPage,"Sound   •   Off")
+click(rail,"Earnings") assert(journal.active==3)
+click(rail,"Farm Journal") assert(journal.active==1)
+local history=SoloGoldAtlasLog.history
+SoloGoldAtlasLog.history={{resetAt=10,stage=9,seconds=1800,raw=10000},{resetAt=12,stage=9,seconds=1800,sold=30000},{stage=9,seconds=5,raw=1000000}}
+journal.refresh()
+local found=false
+for _,f in ipairs(frames) do if f.text=="4.0" then found=true end end
+assert(found)
+SoloGoldAtlasLog.history=history journal.refresh()
  click(SoloGoldAtlasHub,"Report a bug")
  local box
  for _,o in ipairs(frames) do if o.text=="https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md" then box=o end end
@@ -125,20 +177,28 @@ local combat,group,map=false,false,1
 function InCombatLockdown()return combat end
 function IsInGroup()return group end
 function GetInstanceInfo()return nil,nil,nil,nil,nil,nil,nil,map end
+ForeverAIOInstTimer=CreateFrame()
+ForeverDungeonRoutesMini=CreateFrame()
+ForeverAIODungeonMiniMap=CreateFrame()
 DBM={on=true,Disable=function(self,force)assert(force==false)self.on=false end,Enable=function(self)self.on=true end,IsEnabled=function(self)return self.on end}
 SoloGoldAtlasGuide=CreateFrame()
 cmd("clean") assert(DBM.on)
 local journalOpen,jrun=true,{}
 NaowhForever={Journal={Runs={Open=function()return jrun end,On=function()return true end,Inside=function()return true end},RunPanel={IsShown=function()return journalOpen end}}}
 function NaowhForever_ToggleRunPanel() journalOpen=not journalOpen end
-map=209 SoloGoldAtlasLayout() assert(not DBM.on and not journalOpen)
+map=209 SoloGoldAtlasLayout() assert(DBM.on and journalOpen)
+assert(ForeverAIOInstTimer.visible and ForeverDungeonRoutesMini.visible and ForeverAIODungeonMiniMap.visible)
 combat=true
 local signals={}
 function UnitCanAttack(_,u)return u=="target" end
 function UnitIsDeadOrGhost()return false end
 function UnitName()return "Greater Healing Ward" end
 ChatTypeInfo={RAID_WARNING={}} RaidWarningFrame={}
-function RaidNotice_AddMessage(_,msg)signals[#signals+1]=msg end
+function SoloGoldAtlasWarning.label:SetText(msg)
+ signals[#signals+1]=msg
+ self.text=msg
+end
+
 event("UNIT_SPELLCAST_SUCCEEDED","target","cast",11899)
 assert(#signals==1)
 event("UNIT_SPELLCAST_START","target","cast",4971)
@@ -220,10 +280,10 @@ combat=true group=true SoloGoldAtlasLayout()
 event("UNIT_SPELLCAST_START","target","cast",12491)
 assert(#signals==6)
 GetTime=savedClock
-SoloGoldAtlasLayout() assert(not DBM.on)
+SoloGoldAtlasLayout() assert(DBM.on and journalOpen)
 combat=false event("PLAYER_REGEN_ENABLED") assert(DBM.on and journalOpen)
 group=false DBM.on=false SoloGoldAtlasLayout() cmd("full") assert(not DBM.on)
-DBM.on=true cmd("clean") assert(not DBM.on)
+DBM.on=true cmd("clean") assert(DBM.on and journalOpen)
 event("PLAYER_LEAVING_WORLD") assert(DBM.on)
 map=1 event("PLAYER_ENTERING_WORLD")
 for i=1,1000 do SoloGoldAtlasLayout() end

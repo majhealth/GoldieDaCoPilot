@@ -1,4 +1,24 @@
-# GoldieDaCoPilot 0.2.0-beta.35
+# GoldieDaCoPilot 0.2.0-beta.40
+
+- Leave other addons untouched and retire personal build suggestions.
+
+## 0.2.0-beta.39
+
+- Preview and drag guide alerts. Configure warning text, size, sound and a single optional red pulse.
+
+## 0.2.0-beta.38
+
+- Use generic encounter labels and describe support limits.
+
+## 0.2.0-beta.37
+
+- Warm brass controls, highlighted choices and a panoramic route card.
+
+## 0.2.0-beta.36
+
+- Open the Farm Journal from the minimap outside ZF. Review personal results and switch vendor and guide modes in Settings.
+
+## 0.2.0-beta.35
 
 - Added Report a bug in the menu with a selectable GitHub link.
 
