@@ -2,7 +2,20 @@
 
 [Delivery checklist](Delivery.md) · [Release schedule](Releases.md) · [Validation](Validation.md)
 
-This review covers the available Journal, farm coverage, navigation and interface discussion through the Supplies & Loot zoning report. Repeated requests share one owner. Each row below describes a separate outcome. Delivery owns completion status. A simulation or a single entrance view cannot certify a complete run.
+This review covers the available Journal, farm coverage, navigation and interface discussion through the terrain recovery retest and release audit. Repeated requests share one owner. Each row below describes a separate outcome. Delivery owns completion status. A simulation or a single entrance view cannot certify a complete run.
+
+## Reconciliation and evidence
+
+The January 1 review supersedes historical topic numbers. See [live observations](Validation.md) for the distinction between simulation, stationary checks and field tests. The release generator links completed baseline checks to follow-up work and rejects dangling references. No future sprint gains credit for those earlier checks.
+
+| Request | Checklist | Evidence or limit |
+| --- | --- | --- |
+| Preserve both directions through the ravine | G006, G007 | Gold edges and cyan return verified after reload. Missing tile recovery simulated. |
+| Prevent stacked Journal pages | G006 | Live reload and fourth stop selection passed after correcting line creation. |
+| Keep every request scheduled | G090 | Update the private index, check references and carry outstanding verification into the timeline. |
+| Keep the project independent and upgradeable | G010, G065, G076, G085 | Preserve saved choices, no personal settings in releases. Clean-client checks remain open. |
+| Test complete and incomplete runs | G049, G052, G056, G073 | Verify changes to extra time, pending receipts, live splits and actual repeat loop. |
+| Respect earlier corrections | G038, G054, G061, G080, G086, G089 | Retire combat and suppression, keep warnings. Preserve merchant choices. Optional auction prices only. No file sharing or in-game solicitations. |
 
 ## Active map and follow view
 
@@ -11,14 +24,14 @@ This review covers the available Journal, farm coverage, navigation and interfac
 | Resume after questions and status checks | G090 | Keep independent work moving. Record changes immediately, reconcile duplicates and releases, preserve frozen scope. Pause on explicit stop or conflicting input. |
 | Preserve working close follow | G007 | Camera-forward view, low player arrow and look-ahead. Test while turning and moving. The tilted tile projection alone does not satisfy G098. |
 | Switch between zoom levels | G007 | Cycle near, far, overview and back without changing the current objective or ledger. |
-| Inspect a later section | G068, G087 | North-up preview with Back and Next. Preserve live progress and indicate relative position when reliable. |
+| Inspect a later section | G068, G087, G101 | North-up preview with Back and Next. Preserve live progress and indicate relative position when reliable. |
 | Stop cycling between preview, locating and degrees | G007 | Test marker refresh, temporary loss, stale fix expiry and reacquisition. Suppress unsupported precision. |
 | Understand the earlier position feed | G010, G099 | Independently reproduce positioning from game observations. Check missing coordinates, camera bearings, scale, floors and interference with existing waypoints. |
 | Use maps as reference | G006, G098 | Compare terrain and landmarks at matching scales. Record independently verified game facts. Keep third-party art, code and proprietary datasets outside the build. |
 | Keep paths walkable | G007, G087 | Compare each segment in card, preview and follow. No straight shortcut through rock, walls or across floors. Show uncertain connections distinctly. |
 | Correct the early wall turn | G007, G009 | Follow recorded bend past scarabs, barred gate and pot, then carved slab and high block. Check the double-back against footage. |
 | Reach the block | G009, G048 | End approach on the higher block. This replaces pixel-perfect launch alignment. Capture only reliable voluntary attempts. No manual coordinate surveys or automated dungeon traversals. |
-| Teach the jump visually | G068 | Explore a short authorized clip or original perspective illustration at that step. Show start, aim and landing. Keep the skip independent of the pyramid event and out of global settings. |
+| Teach the jump visually | G068, G100 | Explore a short authorized clip or original perspective illustration at that step. Show start, aim and landing. Keep the skip independent of the pyramid event and out of global settings. |
 | Keep learning safe | G048, G066 | Reject failures and stale estimates. Test automatic success, fallback, undo and reload without recording an entire new run for each death. |
 | Distinguish objectives from markers | G008, G087, G097 | Count farm bosses only. Replace letters and numbers on pins with portraits and hover names. Keep rares distinct and skipped bosses crossed out and inspectable. |
 | Reconcile earlier Keep regression | G011, G028, G079 | Preserve real exclusions. Old ambiguous stacks require review. Fresh Vise Grips follow vendor rules. Never infer Keep from a loaded addon. |
@@ -31,9 +44,9 @@ This review covers the available Journal, farm coverage, navigation and interfac
 | Move camera selection | G007 | Upper left inside the map, with discoverable hover help. |
 | Replace Menu | G007, G074 | Gear opens the Journal repeatedly without closing other windows. |
 | Replace Hide | G067, G075 | Top-right minus restores from a compact control at the same location. Verify timer and stage continuity. |
-| Use consistent close symbols | G029, G037, G075 | Test each window and theme, including hover, Escape, repeated clicks, narrow screens and merchant cancellation. |
+| Use consistent close symbols | G029, G037, G075, G103 | Test each window and theme, including hover, Escape, repeated clicks, narrow screens and merchant cancellation. |
 | Remove Bag Space from guide | G078, G081 | Reach it from Supplies & Loot. Preserve read-only free slots, stack location, value and foregone sale comparisons. |
-| Keep supplies visible inside | G078, G088 | Enter and leave with panel expanded, minimized and manually opened when stocked. Verify placement, restore and reload separately. |
+| Keep supplies visible inside | G078, G088, G102 | Enter and leave with panel expanded, minimized and manually opened when stocked. Verify placement, restore and reload separately. |
 | Use a coherent Journal design | G023–G037, G074–G076 | Illustrated styles and separate colors, global and per-window choices, readable icons and reset lights. Check the guide and secondary dialogs as carefully as Settings. |
 | Leave other addons alone | G010, G038–G042 | No suppression, repositioning or runtime navigation dependency. Optional AH prices only. Check a clean client separately. |
 

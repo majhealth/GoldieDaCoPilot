@@ -56,6 +56,16 @@ def render(source, plan):
             if row[0].startswith('Excluded') and '](' in row[0]:
                 continue
             require(verified(row), 'Unverified farm '+name)
+    owners = {k:v for v,rows in versions.items() for k,_,_ in rows}
+    follow = dict(zip("002 005 023 024 025 026 027 031 035 036 038 039 040 043 044 050 051 052 057 061 090".split(),
+                      "003 006 075 074 075 075 075 032 065 037 041 072 072 001 045 078 055 056 058 060 065".split()))
+    require(set(follow)=={k[1:] for k,_,_ in versions['Baseline']},'Missing baseline regression assignment')
+    for record in ((docs/'Request-review.md').read_text(encoding='utf8'),coverage):
+        for ref in re.findall(r'\bG[0-9]+\b',record):
+            require(ref in seen, 'Missing checklist reference '+ref)
+    for name,row in methods.items():
+        require(re.search(r'\bG[0-9]+\b',row[3]) or '](' in row[3], 'Unscheduled method '+name)
+    require(all('G'+k in seen for k in follow.values()),'Missing follow-up')
     start = datetime.date.fromisoformat(plan['start'])
     out = ['# GoldieDaCoPilot release schedule', '',
            '[Category checklist](Delivery.md) · [Release process](Release-process.md) · [Video register](Video-review.md)', '',
@@ -91,11 +101,16 @@ def render(source, plan):
     order = [dict(Released=0, Active=1, Frozen=2, Planned=3)[p['state']] for p in plan['phases']]
     require(order == sorted(order), 'Release phases out of order')
     out += ['', '**Current priority** · '+active[0], '', 'Already verified before scheduling · '+', '.join(k for k,_,_ in versions['Baseline']), '']
+    details += ['## Baseline regression assignments', '', 'Each prior result is retained. Its follow-up must pass independently in the listed release.', '',
+                '| Verified baseline | Next check | Release |','| --- | --- | --- |']
+    for key,_,desc in versions['Baseline']:
+        nxt='G'+follow[key[1:]]
+        details.append(f'| {key} · {desc} | {nxt} | {owners[nxt]} |')
     return '\n'.join(out+details).rstrip()+'\n'
 
 def regression(source):
     line = next(x for x in source.splitlines() if x.startswith('- [ ]') and ' · '+next(p['version'] for p in plan['phases'] if p['state']=='Active')+'**' in x)
-    for bad in (source+'\n'+line, source+'\n- [ ] Unassigned',
+    for bad in (source.replace('G100 ·','G999 ·'), source+'\n'+line, source+'\n- [ ] Unassigned',
                 source.replace(line, line+' Extra scope'), source.replace(line, ''),
                 source+'\n'+re.sub(r'G[0-9]+', 'G9999999', line)):
         try:

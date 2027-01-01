@@ -13,7 +13,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
 | 1.0 | 2027-04-08 | Zul’Farrak public release | Frozen | 0/3 |
-| 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/7 |
+| 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/11 |
 | 1.2 | 2027-05-06 | Travel and bag planning | Planned | 0/3 |
 | 1.3 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
 | 1.3.1 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
@@ -120,7 +120,11 @@ Test search, return state, version changes, shared class evidence and map availa
 - **G097** · Open · Replace G008 number and letter pins on every farm map with recognizable boss and rare portraits or icons. Show the full encounter name on hover, retain a distinct rare frame and red slash for skips, and show route order in details. Verify hover, click-to-loot, missing artwork, tight clusters and small UI scales in WoW without other addons.
 - **G098** · Open · Build a standalone interactive 3D map of the actual dungeon for each supported method, starting with Zul'Farrak. Use verified geometry and elevation with pan, zoom, orbit and reset. Trace entrance, traversable turns, height changes, wall jump, each farm boss, optional rares and the exit from the same route data as G007. Integrate G097 hover and loot selection. Validate against footage and live movement including stacked floors, occlusion and the return trip. A schematic or flat image cannot pass. Use DungeonNav only as a visual reference. Compare the two views in WoW at matching scales using the [map review](Validation.md#interactive-map-review). Pass the [independent accuracy check](Validation.md#map-accuracy) for each route revision before marking it verified.
 - **G034** · Open · Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Separate playable farms from research. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
-- **G045** · Open · Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
+- **G045** · Open · Repeat the class and spec search before enabling each new farm. Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
+- **G100** · Open · Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
+- **G101** · Open · Inspect later stages while a run is active. Show the current reliable position relative to the selected section, return to live follow and verify no changes to splits, navigation, learned route or objective.
+- **G102** · Open · Verify Supplies & Loot stays where placed across entry, exit, reload and combat. Repeat expanded, minimized and deliberately hidden, including a manually opened fully stocked list. Live shortage reload passed. Actual zoning remains open.
+- **G103** · Open · Recheck installed guide controls across themes and scales. Verify the header gear, reversible minus, upper-left camera, navigation-only footer, stage-specific jump controls and Bag space confined to Supplies & Loot in menus. Check close or minimize icons and tooltips on every secondary window. Entrance spot checks passed.
 - **G086** · Open · Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
 
 ## 1.2 · Travel and bag planning
@@ -202,3 +206,31 @@ Reconcile all method records and video gaps. Keep unproven opportunities open. S
 Before freezing this release, schedule each outstanding video-qualified method in a separate preceding delivery sprint. Reforecast this planned checkpoint explicitly. No credit for listing a farm without a playable, tested release.
 
 - **G091** · Open · Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
+
+## Baseline regression assignments
+
+Each prior result is retained. Its follow-up must pass independently in the listed release.
+
+| Verified baseline | Next check | Release |
+| --- | --- | --- |
+| G002 · Simulate selection of all 36 entries in the [dungeon directory](Dungeons.md) across six pages. Entries include unverified leads. | G003 | 1.1 |
+| G005 · Simulate opening the ZF map from the Journal and directory, all 14 pins, next and previous encounter and returning to the originating page. | G006 | 0.2.0-beta.46 |
+| G023 · Verify four independent color palettes in WoW. Colors alone do not count as styles. | G075 | 0.2.0-beta.51 |
+| G024 · Reopen Shopping list from Menu repeatedly without closing either. Repeat Preview, Pack targets, Bag space and Run ledger. Remove the global wall-jump shortcut and keep live calibration out of preview. | G074 | 0.2.0-beta.51 |
+| G025 · Provide four distinct styles with illustrated previews of actual frame art, buttons, trim and indicators under Settings > Appearance. Identify the active style. | G075 | 0.2.0-beta.51 |
+| G026 · Apply to All in one click. Allow separate styles for Journal and settings, guide, supplies and sales, ledger and alerts. Show mixed choices clearly. | G075 | 0.2.0-beta.51 |
+| G027 · Verify mixed styles, palette, moved alert, toggles, review mode, shopping goal and ledger history across a live UI reload. | G075 | 0.2.0-beta.51 |
+| G031 · Inspect the illustrated ZF card, supplies, earnings, settings and alert preview in WoW. Verify the minimap shortcut, five green diamonds, five Ready rows on hover and removal of both redundant labels. | G032 | 0.2.0-beta.50 |
+| G035 · Test Report a bug selection, copy/paste, Escape, Done and reopen with ledger visible. No issue submitted. | G065 | 1.0 |
+| G036 · Reproduce and fix the Shopping → Set pack targets overlap. Test narrow paired layout in simulation. | G037 | 0.2.0-beta.51 |
+| G038 · Remove boss-mod suppression, run-panel hiding, scanner repositioning and class-based interrupt suggestions from the implementation. Verify class-neutral Healing Wave in simulations. | G041 | 0.2.0-beta.48 |
+| G039 · Preview movable large text, hear sound, drag and reset in game. No idle warning panel. | G072 | 0.2.0-beta.48 |
+| G040 · Test independent controls, soft tint, timed dismissal, saved placement and reset in preview in WoW. | G072 | 0.2.0-beta.48 |
+| G043 · Add [creator reports and chapter references](Route-evidence.md) for ZF and initial research leads for four more farms. Keep unrelated routes separate. | G001 | 1.7 |
+| G044 · Search by class and spec for ZF. Display functional reports, limited attempts and unknowns for every spec. The ZF report review is complete. Further farm research belongs to G045. | G045 | 1.1 |
+| G050 · Exercise plus/minus controls on both pages of supplies in WoW, verify shortages and restore goals. Test all 37 individual values in simulations. | G078 | 0.2.0-beta.51 |
+| G051 · Test actual bag preview, repeated opens, deselection, Cancel and history protection without making sales. | G055 | 0.2.0-beta.49 |
+| G052 · Use the same completion and elapsed-time rules for both averages. Test partial records and adjusted times. | G056 | 0.2.0-beta.50 |
+| G057 · Publish the [repository player home](Home.md), Tips section and direct GitHub Issues link. Keep reporting independent of funding. | G058 | 1.0 |
+| G061 · Review the proposed gold-by-mail option against [Blizzard policy](https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534/1). No explicit gold exception found. Keep donation prompts out of the game. | G060 | 1.6 |
+| G090 · Assign every checklist item to a version or verified baseline. Maintain a release timeline, fixed scope, dependencies, computer-use tests and regression checks. Update the plan on every request and prioritize finishing the next release. | G065 | 1.0 |

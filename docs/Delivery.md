@@ -77,8 +77,8 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 
 ## Research and routing
 - [x] **G043 · Baseline** Add [creator reports and chapter references](Route-evidence.md) for ZF and initial research leads for four more farms. Keep unrelated routes separate.
-- [x] **G044 · Baseline** Search by class and spec for ZF. Display functional reports, limited attempts and unknowns for every spec. Repeat this review before adding each new farm.
-- [ ] **G045 · 1.1** Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
+- [x] **G044 · Baseline** Search by class and spec for ZF. Display functional reports, limited attempts and unknowns for every spec. The ZF report review is complete. Further farm research belongs to G045.
+- [ ] **G045 · 1.1** Repeat the class and spec search before enabling each new farm. Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
 - [ ] **G046 · 1.7** Compare ZF, Dire Maul East Lashers, North Tribute, Maraudon variants, LBRS and further candidates. Include prerequisites, alternatives, per-route loot rules, timing and realistic income.
 - [ ] **G047 · 1.2** Compute feasible travel from current location to the correct entrance, including faction, transport, cooldowns, diversions and unavailable map data.
 - [ ] **G048 · 0.2.0-beta.47** Observe a failed jump and successful automatic takeoff, facing, approach and landing capture. Reload and replay the improved path. Verify manual fallback and undo.
@@ -113,7 +113,7 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 ### Guide and encounter behavior
 - [ ] **G066 · 0.2.0-beta.47** Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
 - [ ] **G067 · 0.2.0-beta.47** Verify a movable, resizable, collapsible guide with a continuous racing line, readable turns, arrow, distance, next landmark, pause, resume, back and next. Show uncertainty if precise position is unavailable. Walk all nine ZF stages in order, skipping the pyramid. Verify turns, recovery, rare detours and missing navigation data.
-G068 design proposal for the wall step only. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
+- [ ] **G100 · 1.1** Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
 
 - [ ] **G068 · 0.2.0-beta.47** Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
 - [ ] **G069 · 0.2.0-beta.50** Distinguish encounter evade/reset from manual instance reset. Confirm actual rolling limits, existing lockouts, re-entry and unknown history. Track each expiration and never infer a fresh instance from death.
@@ -137,6 +137,12 @@ G068 design proposal for the wall step only. At the high block, show a compact o
 - [ ] **G083 · 1.5** Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
 - [ ] **G084 · 1.5** Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
 
+## Guide and window follow-through
+
+- [ ] **G101 · 1.1** Inspect later stages while a run is active. Show the current reliable position relative to the selected section, return to live follow and verify no changes to splits, navigation, learned route or objective.
+- [ ] **G102 · 1.1** Verify Supplies & Loot stays where placed across entry, exit, reload and combat. Repeat expanded, minimized and deliberately hidden, including a manually opened fully stocked list. Live shortage reload passed. Actual zoning remains open.
+- [ ] **G103 · 1.1** Recheck installed guide controls across themes and scales. Verify the header gear, reversible minus, upper-left camera, navigation-only footer, stage-specific jump controls and Bag space confined to Supplies & Loot in menus. Check close or minimize icons and tooltips on every secondary window. Entrance spot checks passed.
+
 ## Product boundaries and repeatability
 
 - [ ] **G085 · 0.2.0-beta.51** Audit each release for character, account, profession, realm, UI scale and class assumptions. Detect capabilities on login and reload, refresh on bag, profession, spec and zone changes, and expose meaningful overrides. Class reports must not change player settings or gate access.
@@ -146,6 +152,8 @@ G068 design proposal for the wall step only. At the high block, show a compact o
 - [ ] **G089 · 1.5** Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
 
 ## Release planning
+
+G090 audit. The [request review](Request-review.md) maps current outcomes to release actions. Historical completions have follow-up gates in the schedule. Keep raw prompts and personal setup separate.
 
 - [x] **G090 · Baseline** Assign every checklist item to a version or verified baseline. Maintain a release timeline, fixed scope, dependencies, computer-use tests and regression checks. Update the plan on every request and prioritize finishing the next release.
 
