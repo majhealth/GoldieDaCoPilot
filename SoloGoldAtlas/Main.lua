@@ -1259,7 +1259,7 @@ local steps={
  {"Chief Ukorz",7267,"Stay on the terrace with Chief Ukorz.\nWatch for more adds as he gets low.\nClear survivors before stopping to loot.\nCheck both bosses for drops."},
  {"Velratha",7795,"Drop toward the pool and find Velratha.\nWait for her patrol to separate.\nClear a safe path to the gong.\nCheck for the mallet before continuing."},
  {"Gahz'rilla",7273,"Clear the shoreline beside the gong.\nUse the Mallet of Zul'Farrak to summon.\nKeep a wall behind you for knockbacks.\nLoot, then head back toward the ravine."},
- {"Exit",0,"Leave the pool southeast around the ruins.\nCurve northeast to the fork, then head south.\nExit before resetting. Check green slots.\nSell in Gadgetzan when full, then return."}
+ {"Exit",0,"Follow the pool lane southeast.\nBend northeast, then take the south ravine.\nExit before resetting. Check green slots.\nSell in Gadgetzan when full, then return."}
 }
 -- Navigation stages include the wall jump and exit. Only encounters own a pin number.
 ZFV.stopStages={}
@@ -2283,7 +2283,7 @@ local function landmarkCue(gap,k)
   return "Find Velratha by the pool"
  end
  if step==9 and k and k<=#exit-28 then
-  return k<17 and "Exit estimate  /  Round the ruins southeast" or "Exit estimate  /  Northeast to the fork"
+  return k<17 and "Exit  /  Follow the pool lane southeast" or "Exit  /  Keep rocks right to the fork"
  end
  if step==9 and gap>12 then return "Find the south ravine  /  Exit route" end
 end
@@ -3699,7 +3699,7 @@ do
     pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
    end
    caption(atlas,16,288,348,true):SetText("|cffffd45e1–7  Route|r     |cff6beaffExit|r     |cffff8272Slash  Skip|r     R  Search area")
-   caption(atlas,16,312,348,false):SetText(#(map.ground or {})>0 and "Approximate pins and pool return." or "Route sketch. Gaps are unverified.")
+   caption(atlas,16,312,348,false):SetText(#(map.ground or {})>0 and "Pool to portal  /  Follow the cyan arrows." or "Exit  /  Take the south ravine to the portal.")
    caption(atlas,16,338,348,false):SetText("Vendor by default. AH estimates include a 5% cut.")
    control(atlas,374,332,134,30,"Previous boss",function()choose(chosen-1)end)
    control(atlas,524,332,134,30,"Next boss",function()choose(chosen+1)end)

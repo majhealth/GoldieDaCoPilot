@@ -617,6 +617,11 @@ do
   fixAt(x,y)
   local msg=nav.txt
   assert(msg:find(word) and not msg:find("Rejoin"),msg)
+  if i==9 then
+   assert(msg:find("southeast") and not msg:lower():find("estimate"))
+   assert(landmarkCue(0,19):find("rocks right"))
+   assert(not landmarkCue(0,#paths[9]-27))
+  end
   guide({x=x,y=y,err=.2,age=.1,f=0,at=100})
   assert(nav.txt==msg and step==i)
   fixAt(paths[i][1],paths[i][2])

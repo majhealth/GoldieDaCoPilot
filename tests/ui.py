@@ -195,7 +195,7 @@ local terrain=(cls=="DRUID" or cls=="PRIEST")
 assert(tileCount==0,cls.." tile count "..tileCount)
 local legend=false
 for _,o in ipairs(frames) do
- if o.parent==atlas and type(o.text)=="string" and o.text:find(terrain and "Approximate pins" or "Route sketch") then legend=true end
+ if o.parent==atlas and type(o.text)=="string" and o.text:find(terrain and "Pool to portal" or "Take the south ravine") then legend=true end
 end
 assert(legend,"missing terrain fallback indicator")
 local painted=0

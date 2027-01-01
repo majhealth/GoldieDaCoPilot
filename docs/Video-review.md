@@ -6,7 +6,7 @@ Watch each run from entry to finish. Log the player clock, cuts, speed changes, 
 
 ## Video queue
 - [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Pending visual review
-- [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Pending visual review
+- [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Partial review. [Pool departure and return](https://www.youtube.com/watch?v=KmDl3lyW5NY&t=309s) at 5m09s–5m16s. The minimap shows the southeast lane from the water, the northeast bend with the rocky outcrop on the right, then the south ravine. Use landmark cues. This confirms the sequence, not surveyed coordinates. The final portal segment uses the recorded entrance in reverse.
 - [ ] [Zul'Farrak / Feral Druid](https://www.youtube.com/watch?v=ABQKm9HmS3s) · Pending visual review
 - [ ] [Zul'Farrak / Shadow Priest](https://www.youtube.com/watch?v=rYm7zI8tEMs) · Pending visual review
 - [ ] [Zul'Farrak / Rogue](https://www.youtube.com/watch?v=l7UG-ZnkFI0) · Pending visual review
