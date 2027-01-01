@@ -634,7 +634,26 @@ end
 do
  local zf="Zul'Farrak/Boss loop"
  local north="Dire Maul North/"
+ -- Counts are observed loot records. Stack size uses the midpoint pending receipts.
+ local function drops(npc,total,rows,kills)
+  local boss={npc,kills=kills}
+  for _,v in ipairs(rows) do
+   boss[#boss+1]={v[1],10000*v[2]/total,v[3],v[4]}
+  end
+  return boss
+ end
+ local lashers=drops(13022,8168,{{18224,840,1728,2},{18222,558,3070,1.5},{18223,347,6142}},70)
+ local overlord=drops(9568,11403,{
+  {13161,1869,65200},{22321,1736,20800},{13163,1693,68500},{13162,1540,18300},
+  {16679,1524,22400},{13164,661,10539},{13143,307,27800}})
+ local quartermaster=drops(9736,12202,{
+  {13252,1195,12500},{13253,1248,9948},{16713,1202,11300},{16696,1080,9023},
+  {16703,1132,8512},{13444,1781,1500,3},{13446,1896,1000,3}})
  ZFV.forecasts={
+  ["Dire Maul East/Lasher packs"]={seconds=720,loot={lashers}},
+  ["Dire Maul East/Lasher packs with Herbalism"]={seconds=720,loot={lashers}},
+  ["Lower Blackrock Spire/Two bosses"]={seconds=720,loot={quartermaster,overlord}},
+  ["Lower Blackrock Spire/Wyrmthalak only"]={seconds=720,loot={overlord}},
   [zf]={seconds=720,loot={
    -- boss NPC, then item, chance per kill, vendor copper
    {8127,{9641,2675,11217},{9640,2477,9870},{9639,2874,28042},{9379,1013,28042}},
@@ -667,7 +686,7 @@ do
   for _,boss in ipairs(f.loot or {}) do
    for j=2,#boss do
     local drop=boss[j]
-    copper=copper+drop[2]*drop[3]/10000
+    copper=copper+(boss.kills or 1)*(drop[4] or 1)*drop[2]*drop[3]/10000
    end
   end
   return (copper-(f.cost or 0))*.36/math.max(720,f.seconds)

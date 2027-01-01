@@ -25,7 +25,12 @@ Forever item records for [Sang'thraze](https://www.wowhead.com/forever/item=9379
 
 At 17 minutes the guard would need 4.95g of loot to match the charge. A skeleton key below 3.09g wins at 15 minutes. Failed access, additional pulls or slower exits further reduce the fallback. At a 20-minute cycle it gives 46.45g/h. Do not promote this as a proven route until actual key receipts, spare guards, timed chest runs and costs are checked.
 
-[Maraudon](https://conquestcapped.com/guides/wow-forever/maraudon-solo-farm/) uses 3.50g Princess plus 2.10g Rotgrip and 2.55g Gizlock for the longer variant. No speculative herb sales. Both are draft equipment comparisons. East and Lower Spire still need supported per-pack and per-boss inputs.
+[Maraudon](https://conquestcapped.com/guides/wow-forever/maraudon-solo-farm/) uses 3.50g Princess plus 2.10g Rotgrip and 2.55g Gizlock for the longer variant. No speculative herb sales. Both are draft equipment comparisons.
+### East and Lower Spire drafts
+
+[Lasher drops](https://www.wowhead.com/forever/npc=13022) use 8,168 observations and three vendor items, [root](https://foreverbase.org/en/db/item/18224/), [vine](https://www.wowhead.com/forever/item=18222) and [petal](https://foreverbase.org/en/db/item/18223/). Model the [seven-pack proposal](https://www.youtube.com/watch?v=Kt9bLgK7MPA&t=19s) with ten enemies per pack as a sensitivity case. Verify actual counts, average stacks and the extra time for herbs before listing. The two variants have an identical vendor baseline pending herb receipts.
+
+[Wyrmthalak](https://www.wowhead.com/forever/npc=9568) uses seven pieces over 11,403 observations. The [license](https://zephras.com/forever/enUS/item/272018/) is a quest item. Include only the [Heart vendor price](https://wowcensus.io/forever/item/22321), never a promised buyer payment. [Zigris](https://www.wowhead.com/forever/npc=9736) adds five gear drops and two potion types over 12,202 observations. Prices use the same WoWCensus item lookup by ID and the [scale](https://www.wowhead.com/forever/item=13164). Stack quantities use the midpoint of reported ranges. Use a five-cycle scenario for both dungeons. These drafts exclude other enemies, consumable expenses, gathering and auction premiums. Confirm actual receipts, kill counts and time before listing.
 
 ## Release snapshot
 

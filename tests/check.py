@@ -1038,6 +1038,12 @@ do
  ZFV.reports[id]=published
  assert(ZFV.forecast("Dire Maul North/Tribute with inner-door bypass")==66)
  assert(math.abs(ZFV.forecast("Dire Maul North/Mol'dar key and reduced tribute")-54.65268)<.001)
+ local east=ZFV.forecast("Dire Maul East/Lasher packs")
+ assert(math.abs(east-350*(840*2*1728+558*1.5*3070+347*6142)/8168/10000)<0.0001)
+ assert(east==ZFV.forecast("Dire Maul East/Lasher packs with Herbalism"))
+ local boss=ZFV.forecast("Lower Blackrock Spire/Wyrmthalak only")
+ assert(boss>0 and boss<ZFV.forecast("Lower Blackrock Spire/Two bosses"))
+ for name,method in pairs(ZFV.methods) do if method.stages then assert(ZFV.forecast(name),name) end end
  assert(not ZFV.forecast("unknown"))
 end
 assert(#ZFV.stopStages==7)

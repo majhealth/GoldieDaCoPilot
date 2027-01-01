@@ -278,7 +278,7 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [ ] **G077 · 0.2.0-beta.52** Review repository, issue and release permissions and scan public files and package for secrets and personal information. Separate untrusted reports from builds, publishing privileges and private infrastructure.
 
 ### Money, supplies and community
-G116-G119 [model and release checks](Earnings.md). ZF gear seed and North access scenarios have automated checks. Require a scoped forecast for each new listing. Validate real door outcomes, timed receipts, all methods and opt-in collection before closing.
+G116-G119 [model and release checks](Earnings.md). ZF gear and eight draft variants have baseline checks. East pack size and potion yields still need receipts. Require a scoped forecast for each new listing. Validate real door outcomes, timed receipts, all methods and opt-in collection before closing.
 - [ ] **G116 · 0.2.0-beta.56** Compare Mol'dar's location, key receipt, courtyard key, access costs, chest penalty and time against the G092 bypass. Publish a break-even test per access method.
 - [ ] **G117 · 0.2.0-beta.55** Model every listed method from planned kill counts, loot probabilities, quantities, coin, sale prices, costs and full cycle times. Check creator recaps and loot frames including the five-run ZF video. Show an estimate on first install with personal history separate.
 - [ ] **G118 · 0.2.0-beta.62** Replace estimates per route and version only after enough reviewed community loops. Aggregate total net over total time, refresh dated data every release and test small samples, corrections, privacy and stale snapshots. Keep the one-clear spec rule separate.
