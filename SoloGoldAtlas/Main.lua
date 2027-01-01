@@ -80,10 +80,16 @@ local function confirmReset(db,now)
  db.openRun=nil
  table.insert(db.resets,now)
 end
-local function recordSale(id,v)
+local function recordSale(id,v,source)
  if not id then return end
  for _,r in ipairs(data().history) do
-  if r.id==id then r.sold=(r.sold or 0)+v return end
+  if r.id==id then
+   r.sold=(r.sold or 0)+v
+   -- Rare sales are a breakdown of the confirmed run sale, never extra cash.
+   local record=source and r.rares and r.rares[source]
+   if record then record.sold=(record.sold or 0)+v end
+   return
+  end
  end
 end
 local function earned(r)
@@ -1120,6 +1126,7 @@ do
    end
    local id=i.itemID
    local r=requests[id]
+   if r and r.origin~=data().openRun then requests[id]=nil r=nil end
    local old=sizes[g]
    sizes[g]=i.stackCount
    if old and i.stackCount>old and not db.items[g] and r and now-r.at<4 and i.stackCount-old<=r.n then
@@ -1129,7 +1136,8 @@ do
     if r.n==0 then requests[id]=nil end
    end
    if r and now-r.at<4 and added[g] and math.abs(added[g]-r.at)<4 and not db.items[g] and i.stackCount<=r.n then
-    db.items[g]={id=id,map=209,n=i.stackCount,at=time(),run=data().openRun}
+    db.items[g]={id=id,map=209,n=i.stackCount,at=time(),run=data().openRun,
+     rare=r.n==i.stackCount and r.rare or nil}
     r.n=r.n-i.stackCount
     added[g]=nil
     if r.n==0 then requests[id]=nil end
@@ -1145,6 +1153,7 @@ do
       m.parts=m.parts or {[m.run]=m.n-(m.mixed or 0)}
       m.parts[origin]=(m.parts[origin] or 0)+gain
      end
+     if m.parts or m.rare~=r.rare then m.rare=nil end
      m.n=i.stackCount m.at=time()
      r.n=r.n-gain
      if r.n==0 then requests[id]=nil end
@@ -1166,13 +1175,17 @@ do
   local d=data()
   local run=d.history[1]
   if not run or run.id~=d.openRun then return end
+  if ZFV.repeatRare and ZFV.repeatRare(run,id,n) then return false end
   run.finds=run.finds or {}
   local key=id.."|"..(link:match("|h%[(.-)%]|h") or "")
   local x=run.finds[key] or {id=id,link=link,n=0}
   run.finds[key]=x
   x.n=x.n+n x.at=time() x.first=x.first or x.at
   -- The receipt above is authoritative. Source tagging never changes its quantity.
-  if ZFV.rareReceipt then pcall(ZFV.rareReceipt,run,id,n) end
+  if ZFV.rareReceipt then
+   local ok,source=pcall(ZFV.rareReceipt,run,id,n)
+   if ok then return source end
+  end
  end
  local function receipt(msg)
   if not ready or not tracking or (IsInGroup and IsInGroup()) or select(8,GetInstanceInfo())~=209 or (issecretvalue and issecretvalue(msg)) then return end
@@ -1180,10 +1193,12 @@ do
    local link,n=msg:match(pat)
    local id=link and tonumber((link:match("|Hitem:(%d+)")))
    if id then
-    rememberDrop(id,link,tonumber(n) or 1)
+    local source=rememberDrop(id,link,tonumber(n) or 1)
+    if source==false then return end
     local r=requests[id]
     local now=GetTime()
-    requests[id]={n=(tonumber(n) or 1)+(r and now-r.at<4 and r.n or 0),at=now}
+    local pending=r and r.origin==data().openRun and now-r.at<4 and r.n or 0
+    requests[id]={n=(tonumber(n) or 1)+pending,at=now,origin=data().openRun,rare=pending==0 and source or nil}
     C_Timer.After(.18,fresh)
     return
    end
@@ -1530,9 +1545,9 @@ do
       db.items[g]=nil
       if receipt.parts then
        for origin,n in pairs(receipt.parts) do recordSale(origin,price/receipt.n*n) end
-      else recordSale(receipt.run,price) end
+      else recordSale(receipt.run,price,receipt.rare) end
       total=total+price count=count+1
-      table.insert(db.sales,1,{run=receipt.run,parts=receipt.parts,id=i.itemID,link=i.hyperlink,n=i.stackCount,copper=price,at=time()})
+      table.insert(db.sales,1,{run=receipt.run,parts=receipt.parts,rare=receipt.rare,id=i.itemID,link=i.hyperlink,n=i.stackCount,copper=price,at=time()})
       db.sales[101]=nil
       C_Timer.After(.12,step)
      elseif tries<9 and valid(token) then C_Timer.After(.12,settle)
@@ -3052,7 +3067,7 @@ function rare.capture()
   if id then
    local guid,n,other=GetLootSourceInfo(slot)
    if issecretvalue and (issecretvalue(guid) or issecretvalue(n) or issecretvalue(other)) then return end
-   local npc=type(guid)=="string" and tonumber((guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")))
+   local npc=type(guid)=="string" and tonumber((guid:match("^Creature%-%d+%-%d+%-209%-%d+%-(%d+)%-")))
    -- The same item in multiple slots or from multiple corpses is ambiguous.
    if items[id]~=nil or other or not rare.names[npc] or type(n)~="number" or n<=0 then
     items[id]=false
@@ -3061,7 +3076,13 @@ function rare.capture()
    end
   end
  end
- rare.window={run=run,items=items}
+ rare.window={run=run,items=items,accepted={}}
+end
+function ZFV.repeatRare(origin,id,n)
+ -- A single-source slot has a known exact quantity. Do not deduplicate
+ -- ambiguous drops or a new loot window by link, name or elapsed time.
+ local w=rare.window
+ return w and w.run==origin and w.accepted[id]==n
 end
 function ZFV.rareReceipt(origin,id,n)
  local w=rare.window
@@ -3069,11 +3090,13 @@ function ZFV.rareReceipt(origin,id,n)
  local item=w.items[id]
  w.items[id]=nil
  if not item or item.n~=n then return end
+ w.accepted[id]=n
  local at=time()
  origin.rares=origin.rares or {}
  local r=origin.rares[item.npc] or {stage=step,at=at}
  origin.rares[item.npc]=r
  r.dead=true r.deadAt=r.deadAt or at r.lootedAt=at
+ if r.engagedAt and not r.observedSeconds then r.observedSeconds=math.max(0,r.deadAt-r.engagedAt) end
  r.finds=r.finds or {}
  r.finds[id]=(r.finds[id] or 0)+n
  return item.npc

@@ -6,6 +6,8 @@
 
 Development checks may cover a local build before release. A check covers only the specific observation described. Open rows include partially implemented features. The first release still requires a successful recorded solo loop.
 
+G014. Checked prior history for native source data. None was present. [Rare drop handling](Safety.md#rare-drops) passed replay for all three rare IDs, combat resets, repeated notifications, mixed stacks, a wrong instance, a delayed receipt after reset and an unknown source. A simulated 180 copper sale credited the earlier run once, including 60 copper from the confirmed rare. No merchant action in WoW.
+
 G094. The [first LBRS attempt](Video-review.md#lbrs-attempt-one) shows all three bosses. A reset precedes the second spider. The draft compares independent kill and pickup events, with grouped attempts separate and no buyer payment assumed. Verify full travel and net value before listing.
 
 G006 / G007. [189 replay checks](Route-audit.md) cover the fork after death and the return toward the graveyard. A rare-specific diversion, the missing terrace span and a continuous pool-to-fork trace remain unverified. Earlier samples of actual movement and reversed or projected inputs are identified separately.
@@ -213,7 +215,7 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 
 - [ ] **G012 · 0.2.0-beta.48** Identify farm-relevant rares for each route. Check Sandarr, Dustwraith and Zerillis against footage. Detect live sightings with native events, avoid duplicate and corpse alerts.
 - [ ] **G013 · 0.2.0-beta.48** Explain each worthwhile detour, encounter hazards, loot and how to rejoin the route. Preserve progress if skipped. Verify timing during higher priority alerts.
-- [ ] **G014 · 0.2.0-beta.48** Attribute sightings, kills, time, drops and receipts to the correct rare and run. Count each item once. Check prior records and leave unknown sources unattributed.
+- [x] **G014 · 0.2.0-beta.48** Attribute sightings, kills, time, drops and receipts to the correct rare and run. Count each item once. Check prior records and leave unknown sources unattributed.
 - [ ] **G015 · 0.2.0-beta.49** Audit every boss and rare drop, common trash and valuable world drops. Check item IDs, binding, icons, tooltips, value loading and missing data against live Forever.
 - [ ] **G016 · 0.2.0-beta.49** Show vendor value, net AH estimate and recommended disposition per item. Explain fee, margin, stack size and conflicting or missing data. Match the bag sale list and merchant rules.
 - [ ] **G017 · 0.2.0-beta.49** Keep ZF vendor-first for speed. Test selling spare cloth versus listing costs, profession needs, exclusions and material AH wins. Evaluate the provisional one-gold stack margin against actual trip time.

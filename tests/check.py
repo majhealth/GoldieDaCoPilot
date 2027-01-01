@@ -249,6 +249,41 @@ for _,row in ipairs(ZFV.history()) do
  assert(row.id~=7778)
 end
 assert(matches==1)
+-- Cash follows the original run, including after leaving and resetting.
+do
+ local state=data()
+ local history,origin,oldGold,oldItems,oldDB=state.history,state.openRun,gold,items,state.zfVendor
+ local first={id=81,rares={[10082]={dead=true}}}
+ state.history={first} state.openRun=81 items={} state.zfVendor=nil
+ handler(nil,"PLAYER_ENTERING_WORLD")
+ local prior=ZFV.rareReceipt
+ ZFV.rareReceipt=function(r,id,n)
+  assert(r==first)
+  if id==502 or (id==503 and n==2) then return 10082 end
+ end
+ put(1,502,0,15,0,2) receipt(502,2)
+ put(2,503,0,15,0,2) receipt(503,2)
+ items[2].stackCount=3 receipt(503)
+ put(3,504,0,15,0) receipt(504)
+ local ledger=state.zfVendor
+ assert(ledger.items.guid1.rare==10082 and not ledger.items.guid2.rare and not ledger.items.guid3.rare)
+ receipt(505)
+ state.openRun=82 table.insert(state.history,1,{id=82,rares={[10082]={}}})
+ put(4,505,0,15,0) handler(nil,"BAG_UPDATE_DELAYED")
+ assert(not ledger.items.guid4)
+ handler(nil,"MERCHANT_SHOW") delayed() handler(nil,"MERCHANT_CLOSED")
+ assert(first.sold==180 and first.rares[10082].sold==60 and earned(first)==180)
+ assert(not state.history[1].sold and not state.history[1].rares[10082].sold)
+ local attributed=0
+ for _,sale in ipairs(ledger.sales) do
+  if sale.rare then assert(sale.run==81 and sale.id==502) attributed=attributed+sale.copper end
+ end
+ assert(attributed==60 and #ledger.sales==3)
+ ZFV.rareReceipt=prior
+ state.history,state.openRun,gold,items,state.zfVendor=history,origin,oldGold,oldItems,oldDB
+ handler(nil,"PLAYER_ENTERING_WORLD")
+ print("Prior-run rare sales, mixed provenance and no double-counting passed")
+end
 -- Five historical finds. Only the original intact unprotected receipt may sell.
 do
  local oldItems,oldGold,oldDB,info=items,gold,SoloGoldAtlasLog.zfVendor,C_Item.GetItemInfo

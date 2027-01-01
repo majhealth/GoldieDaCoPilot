@@ -8,7 +8,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | --- | --- | --- | --- | --- |
 | 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 5/7 |
 | 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 1/5 |
-| 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 0/8 |
+| 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 1/8 |
 | 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 3/8 |
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
@@ -60,7 +60,7 @@ Test warnings, interrupted casts and surviving adds. Confirm rare loot is attrib
 
 - **G012** · Open · Identify farm-relevant rares for each route. Check Sandarr, Dustwraith and Zerillis against footage. Detect live sightings with native events, avoid duplicate and corpse alerts.
 - **G013** · Open · Explain each worthwhile detour, encounter hazards, loot and how to rejoin the route. Preserve progress if skipped. Verify timing during higher priority alerts.
-- **G014** · Open · Attribute sightings, kills, time, drops and receipts to the correct rare and run. Count each item once. Check prior records and leave unknown sources unattributed.
+- **G014** · Checked · Attribute sightings, kills, time, drops and receipts to the correct rare and run. Count each item once. Check prior records and leave unknown sources unattributed.
 - **G041** · Open · Verify live dismissal, priority, duplicate prevention and normal third-party behavior during a run.
 - **G042** · Open · Audit each boss, trash group, patrol, optional rare and aftermath. Include Antu’sul wards, heals, servants and overlapping late adds, Theka scarabs, Zum’rah undead, the paired chiefs and their adds, Velratha and Gahz’rilla. Verify locked casts, dead targets, failed pulls and recoveries. Repeat for every new route.
 - **G070** · Open · Test Healing Wave, healing and slowing wards, late double spawns, surviving adds after boss death, loot timing and safe departure. Never let a stage change erase a continuing hazard.

@@ -4,6 +4,10 @@
 
 GoldieDaCoPilot matches solo farm loot receipts to bag item identities. At the merchant it checks identity, quantity, binding and value again. It skips missing, changed, equipped, locked, quest, refundable, protected and mixed inventory. A tracked stack that grows through verified farm receipts can span runs. GoldieDaCoPilot attributes the proceeds by quantity. Unverified changes can drop that stack from tracking. Vendor records expire after seven days.
 
+## Rare drops
+
+The run total counts an item once. When a native loot slot identifies one ZF rare and the exact quantity matches, Goldie can also show where the drop came from. A verified sale on a later visit credits that original run. The rare subtotal is part of those earnings. A stack mixed with unrelated loot loses the source tag. Old records without a source stay unattributed.
+
 ## ZF auction list
 
 The watchlist protects unpriced BoEs, materials, uncommon or better items and selected supplies. **Check** means the price is unknown. A quote must beat vendor after an assumed 5% fee to earn an AH recommendation. Conflicting estimates across that threshold block automatic sale. A known lower or equal net value permits vendor sale of eligible tracked items. Deposits and expiry risk are excluded.

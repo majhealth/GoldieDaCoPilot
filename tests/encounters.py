@@ -85,6 +85,7 @@ slots={{link,guid,2}}
 open()
 rememberDrop(123,link,2)
 watcher:OnEvent("LOOT_OPENED")
+assert(rememberDrop(123,link,2)==false)
 assert(not ZFV.rareReceipt(run,123,2))
 assert(run.rares[10082].finds[123]==2 and run.finds["123|Example"].n==2)
 assert(run.rares[10082].lootedAt==clock and run.rares[10082].deadAt==clock)
@@ -96,7 +97,19 @@ slots={{link,guid,2},{link,guid,2}} open() assert(not ZFV.rareReceipt(run,123,2)
 slots={{link,"Creature-0-1-209-1-8127-002",2}} open() assert(not ZFV.rareReceipt(run,123,2))
 slots={{link,guid,2}}
 party=true open() assert(not ZFV.rareReceipt(run,123,2))
-party=false GetLootSourceInfo=nil open() rememberDrop(123,link,1)
-assert(run.rares[10082].finds[123]==2 and run.finds["123|Example"].n==3)
+party=false
+slots={{link,"Creature-0-1-429-1-10082-002",2}} open() assert(not ZFV.rareReceipt(run,123,2))
+for _,npc in ipairs({10080,10081}) do
+ slots={{link,"Creature-0-1-209-1-"..npc.."-002",1}}
+ run.rares[npc]={stage=step,at=clock-12,engagedAt=clock-4}
+ open()
+ local before=run.finds["123|Example"].n
+ assert(rememberDrop(123,link,1)==npc)
+ assert(rememberDrop(123,link,1)==false)
+ assert(run.finds["123|Example"].n==before+1)
+ assert(run.rares[npc].observedSeconds==4 and run.rares[npc].finds[123]==1)
+end
+GetLootSourceInfo=nil open() rememberDrop(123,link,1)
+assert(run.rares[10082].finds[123]==2 and run.finds["123|Example"].n==5)
 """)
 print("Encounter cleanup, ward priority, overlap and rare loot provenance passed")
