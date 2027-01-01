@@ -1228,6 +1228,14 @@ do
   local p=fmt:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])","%%%1")
   patterns[#patterns+1]="^"..p:gsub("%%%%s","(.+)"):gsub("%%%%d","(%%d+)").."$"
  end
+ function ZFV.personalDrop(msg)
+  if not msg or (issecretvalue and issecretvalue(msg)) then return end
+  for _,pat in ipairs(patterns) do
+   local link,n=msg:match(pat)
+   local id=link and tonumber((link:match("|Hitem:(%d+)")))
+   if id then return id,tonumber(n) or 1 end
+  end
+ end
  local function rememberDrop(id,link,n)
   local d=data()
   local run=d.history[1]
@@ -2880,12 +2888,32 @@ do
   if C_SuperTrack and C_SuperTrack.IsSuperTrackingUserWaypoint and not C_SuperTrack.IsSuperTrackingUserWaypoint() then return end
   if pcall(function() C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(1448,t[1]/100,t[2]/100)) end) then ownedPin=t end
  end
+ local session,quote,quotedAt
+ local function earnings(seconds,units)
+  if not quotedAt or time()-quotedAt>=60 then
+   local price,live=ZFV.waterPrice()
+   quote={price=price,live=live} quotedAt=time()
+  end
+  local cash=GetMoney()-session.wallet
+  local loot=math.max(0,units)*quote.price
+  local missing=false
+  for id,n in pairs(session.items) do
+   local price=select(11,C_Item.GetItemInfo(id))
+   if price then
+    loot=loot+math.min(n,C_Item.GetItemCount(id,false) or 0)*price/10000
+   else missing=true end
+  end
+  local rate=seconds>=60 and string.format("%.1f GPH",(cash/10000+loot)*3600/seconds) or "GPH after 1 min"
+  card.earn:SetText(string.format("Wallet %+.2fg    Loot %.2fg%s",cash/10000,loot,missing and " +" or ""))
+  card.help:SetText(rate.."   /   "..(quote.live and "AH" or "Model").." Essence + vendor"..(missing and " (partial)" or ""))
+ end
  local function horror(u)
   local id=UnitGUID and UnitGUID(u)
   return id and id:match("^Creature%-%d+%-%d+%-%d+%-%d+%-7132%-") and not UnitIsDeadOrGhost(u)
  end
  local function refresh()
   local x,y,zone=pos()
+  card.earn:SetText("")
   local zf=db.plannedFarm=="zf"
   local label,detail,via=travel(zone,zf,x,y)
   card.via=via
@@ -2904,7 +2932,10 @@ do
     local d=(x-p[1])^2+((y-p[2])*2/3)^2
     if d<best then index,best=i,d end
    end
-   if best<.64 then arrived=true at=time() base=count() end
+   if best<.64 then
+    arrived=true at=time() base=count()
+    session={wallet=GetMoney(),items={}}
+   end
   end
   local t=via or stops[index]
   if x and arrived then
@@ -2932,6 +2963,7 @@ do
   card.direction:SetText(label)
   card.detail:SetText(detail)
   local seconds=at and math.max(0,time()-at) or 0
+  if arrived then earnings(seconds,count()-base) end
   card.total:SetText(arrived and string.format("Essence of Water   %+d in bags     %d:%02d",count()-base,math.floor(seconds/60),seconds%60) or "Irontree Woods   /   No profession required")
  end
  local function pin()
@@ -2983,8 +3015,17 @@ do
    card.destination=text(51,"GameFontNormalLarge")
    card.direction=text(77)
    card.detail=text(105)
-   card.total=text(176,"GameFontNormal")
-   card.help=text(202,"GameFontHighlightSmall")
+   card.total=text(158,"GameFontNormal")
+   card.earn=text(181,"GameFontNormal")
+   card.help=text(206,"GameFontHighlightSmall")
+   card:RegisterEvent("CHAT_MSG_LOOT")
+   card:SetScript("OnEvent",function(_,event,msg)
+    if not arrived or not db or db.plannedFarm~="felwood" then return end
+    local x,y,zone=pos()
+    if zone~=1448 or not x or x<47 or x>52 or y<21 or y>29 or (IsInInstance and IsInInstance()) then return end
+    local id,n=ZFV.personalDrop(msg)
+    if id and id~=7080 then session.items[id]=(session.items[id] or 0)+n end
+   end)
    local function button(x,w,name,fn)
     local b=CreateFrame("Button",nil,card)
     b:SetPoint("TOPLEFT",x,-242) b:SetSize(w,31)

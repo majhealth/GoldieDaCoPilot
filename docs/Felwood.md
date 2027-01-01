@@ -7,6 +7,8 @@ Open **Farm Journal > Felwood > Select farm** or enter `/gdcfarm felwood`. Close
 3. Pull one Toxic Horror at a time. Follow the water around obstacles. Leave contested spawns and loop back on the opposite bank.
 4. Check local auction prices for Essence of Water. The timer and bag change begin near the pools. Moving or selling items affects the count. Goldie does not auto-sell this farm or record unsold loot as cash.
 
+The guide shows wallet change separately from unsold loot. Essence uses the after-fee auction quote or the labeled model. Other personal drops received around the pools use vendor prices, capped at the number still in bags. A plus sign and partial label indicate missing item prices. After one minute the hourly figure includes both wallet change and loot value. Spending, trades and moving items during the session can affect it. The Journal compares Essence alone for consistency with earlier runs.
+
 The circuit goes north (49.6, 23.0), west (48.3, 24.3), southwest (49.1, 26.6), south (50.0, 27.1), southeast (50.8, 27.0), east (51.1, 23.4), then repeats. These are search areas adapted from [ForeverDB](https://foreverdb.net/npc/7132-toxic-horror) and the [NPC atlas](https://wowforever.gg/en/atlas/knowledge/npcs/toxic-horror-n7132/). See the [shoreline guide](https://www.magicgameworld.com/wow-forever-essence-of-water-and-air-farming-routes-in-felwood-and-silithus/) and [farm video](https://www.youtube.com/watch?v=7no2Zh4wbDo&t=38s). A creator's auction valuation is not a realized hourly rate.
 
 ## Choosing a farm

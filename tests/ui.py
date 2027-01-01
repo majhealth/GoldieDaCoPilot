@@ -11,6 +11,8 @@ for standalone,cls in product((True, False), "DRUID MAGE HUNTER WARLOCK ROGUE PR
     L.execute("""
 local m={}
 frames={}
+LOOT_ITEM_SELF_MULTIPLE="You receive loot: %sx%d."
+LOOT_ITEM_SELF="You receive loot: %s."
 function CreateFrame(kind,name,parent,template)
  assert(not template or not template:find("Secure"))
  local o=setmetatable({scripts={},events={},visible=true,parent=parent},{__index=function(_,k)
@@ -284,6 +286,22 @@ do
  assert(not w.total.text:find("in bags"),w.total.text)
  visit(1448,.514,.2342)
  assert(w.total.text:find("in bags"),w.total.text)
+ do
+  local money,info,get,clock=GetMoney,C_Item.GetItemInfo,C_Item.GetItemCount,time
+  local start=time()
+  time=function()return start+120 end
+  GetMoney=function()return 5123 end
+  C_Item.GetItemCount=function(id)return id==7080 and 1 or 5 end
+  C_Item.GetItemInfo=function()return "Loot",nil,nil,nil,nil,nil,nil,nil,nil,nil,100 end
+  local function loot(msg) w.scripts.OnEvent(w,"CHAT_MSG_LOOT",msg) end
+  loot("You receive loot: |Hitem:7080|h[Essence]|h.")
+  loot("You receive loot: |Hitem:7079|h[Globe]|hx3.")
+  loot("Other receives loot: |Hitem:7079|h[Globe]|h.")
+  visit(1448,.514,.2342)
+  assert(w.earn.text=="Wallet +0.50g    Loot 2.88g",w.earn.text)
+  assert(w.help.text:find("101.4 GPH"),w.help.text)
+  GetMoney,C_Item.GetItemInfo,C_Item.GetItemCount,time=money,info,get,clock
+ end
  local guid,dead=UnitGUID,UnitIsDeadOrGhost
  UnitGUID=function(u) return u=="mouseover" and "Creature-0-1-2-3-7132-ABC" or "Creature-0-1-2-3-71320-ABC" end
  UnitIsDeadOrGhost=function()return false end

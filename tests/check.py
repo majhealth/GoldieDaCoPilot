@@ -1496,6 +1496,21 @@ do
  flat(16,false)
  function InCombatLockdown()return false end
  assert(step==4 and not db.jump)
+ -- G066: death at the last settling sample must cancel the crossing.
+ -- A resurrected player standing on the upper ledge is not a fresh jump.
+ local oldDead=UnitIsDeadOrGhost
+ start()
+ for i=1,4 do sample(912,1650,14,false,false) end
+ assert(wall.attempt and wall.attempt.samples==4 and step==4)
+ UnitIsDeadOrGhost=function(unit)return unit=="player" end
+ sample(912,1650,14,false,false)
+ assert(not wall.crossing and not wall.attempt and not wall.ride and not candidate)
+ UnitIsDeadOrGhost=oldDead
+ flat(14,false)
+ assert(step==4 and not db.jump and not db.jumpApproach and not db.jumpLanding)
+ start() flat(14,false)
+ assert(step==5 and db.jump.auto and db.jumpLanding.z==14 and db.jumpApproach)
+ print("Wall learning rejected death before confirmation and recovered on a fresh jump")
  GetTime=oldtime
  print("Hands-free wall learning, failed jumps, replay, stale fixes and manual calibration passed")
 end
