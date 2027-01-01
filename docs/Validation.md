@@ -2,6 +2,15 @@
 
 Install the Python dependencies with `python -m pip install -r tests/requirements.txt`, then run `python tests/build.py`. The build checks the two archived files against source, scans for forbidden API and secret patterns, and runs simulated game and UI tests.
 
+## Map accuracy
+
+For G007 and G098, record the game build, method, route revision, video timestamps and evidence for each segment. Never treat agreement with another addon as ground truth.
+
+1. Calibrate scale, orientation, origin and vertical units from live landmarks. Reserve an independent complete traversal for validation. Never score calibration samples against themselves.
+2. Check the entrance, forks, boss areas, both sides of skips, takeoff, landing, detours, return and exit. Compare the map and arrow with the same live position and facing. Record horizontal and vertical error in yards, maximum error, floor, and any incorrect turn. Mark roaming enemies as patrol areas.
+3. Define the allowed error from the traversable width and measured landing clearance before the test. Require the entire uncertainty range to fit the safe surface. Reject wrong floors, wall crossings, shortcuts across voids and paths that only work in one camera orientation. Review turns and jumps frame by frame.
+4. Repeat with zoom and rotation changed. Test missing, stale and restored coordinates. Suppress precision cues without reliable data. Leave the affected segment unverified until independently reproduced. Revalidate after geometry changes.
+
 ## Interactive map review
 
 For G098, compare the same dungeon locations at matching UI scales in separate passes. Use DungeonNav as a visual benchmark only. Build Goldie independently using original or licensed materials and record provenance. Repeat the Goldie pass with other addons off.
