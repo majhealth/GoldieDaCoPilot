@@ -1,4 +1,9 @@
-# GoldieDaCoPilot 0.2.0-beta.21
+# GoldieDaCoPilot 0.2.0-beta.22
+
+- Show a labeled route preview without a player marker while waiting for a reliable fix.
+- Add Fevered Plague and Plague Cloud cast warnings.
+
+## 0.2.0-beta.21
 
 - Pause the map at its last known position during combat so missing position data cannot obscure an alert.
 - Recognize delayed upgrades after later checkpoints when the first split was missing and every drop belongs to this visit.

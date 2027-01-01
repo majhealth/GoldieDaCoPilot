@@ -1465,6 +1465,7 @@ local function stage(s,skip)
   else t:SetColorTexture(.16,.23,.30,1) end
  end
 
+ panel.waitStage=nil
  panel.routeStage=step
  routeNote()
 
@@ -1605,6 +1606,15 @@ local encounterHints={
  [2]="Watch for scarabs when Theka transforms.",
  [3]="Watch the graves and destroy wards."
 }
+local function waiting()
+ if panel.waitStage~=step then
+  demo()
+  dot:Hide()
+  plot.goal:Hide()
+  panel.waitStage=step
+ end
+ nav:SetText("Route preview  /  Waiting for position")
+end
 local function guide(p)
  if InCombatLockdown() then
   if encounterHints[step] then
@@ -1616,7 +1626,8 @@ local function guide(p)
  end
 
  if panel.hintActive then panel.hintActive=nil routeNote() end
- if p.err>3 or p.age>.55 then clearMap() nav:SetText("Waiting for a stronger position fix") return end
+ if p.err>3 or p.age>.55 then waiting() return end
+ panel.waitStage=nil
  local x,y,gap,k,ax,ay=nearest(paths[step],p.x,p.y)
  local j=step==4 and db.jump
  local approach=step==4 and (p.y>=1550 or p.x<1120 or wall.passed)
@@ -1915,7 +1926,7 @@ local function update(_,dt)
   if l and l.IsRunning and l.Available and l.Start and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
  end
  if InCombatLockdown() then
-  if step==4 then abandon() wall.ride=nil end
+  if step==4 then abandon() wall.ride=nil last=nil air=false end
   if elapsed>=.1 then elapsed=0 guide(nil) end
   return
  end
@@ -1927,7 +1938,7 @@ local function update(_,dt)
   if step==4 then abandon() wall.ride=nil end
 
 
-  clearMap() nav:SetText(DungeonNavLocator and "Locating player..." or "Install Dungeon Maps Navigation")
+  if DungeonNavLocator then waiting() else clearMap() nav:SetText("Install Dungeon Maps Navigation") end
   return
  end
  if run and p.err<=2 and p.age<.35 then
@@ -2530,6 +2541,7 @@ do
   [11895]="Interrupt Healing Wave", [15982]="Interrupt Healing Wave",
   [12491]="Interrupt Healing Wave", [4971]="Destroy the healing ward",
   [11899]="Destroy the healing ward", [17843]="Interrupt Flash Heal",
+  [8600]="Fevered Plague incoming", [3256]="Move away from Plague Cloud",
   [8376]="Earthgrab totem incoming", [15245]="Interrupt Shadow Bolt Volley",
   [11836]="Freeze Solid incoming", [12039]="Interrupt the heal", [8362]="Interrupt Renew"
  }
