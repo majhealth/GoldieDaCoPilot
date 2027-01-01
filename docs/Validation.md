@@ -2,6 +2,13 @@
 
 Install the Python dependencies with `python -m pip install -r tests/requirements.txt`, then run `python tests/build.py`. The build checks the two archived files against source, scans for forbidden API and secret patterns, and runs simulated game and UI tests.
 
+## Phase one control and route review
+
+- Live, stationary at the ZF entrance. The guide minimized to a compact control and reopened at Antu'sul. Position reacquired after restoring. The gear opened Journal. The camera cycled from close to wide to north-up overview and back. The timer continued. No Bag Space control remained on the guide.
+- Live, same session. Check supplies opened Supplies & Loot with Bag space available. Shopping stayed open alongside the guide. Its minus left a compact restore button. Closing the Journal left both independent controls available. Supplies reopened at the same location.
+- Simulated only. Zoning with supplies open and minimized, restoring after combat, and the newer shared terrain implementation. The Journal overlay test checks every segment endpoint against the overview projection, exit styling, absence of extra connectors and the selected name for each of seven intended stops. Complete and incomplete minimap tile sets are covered. Alternate world art must never suppress the route.
+- Still open. Real entry and exit, stocked panel across reload, fresh Journal render on the new build, accurate marker placement and detour rejoin, movement and standalone-client checks. Other addons were active during the entrance observations.
+
 ## Map accuracy
 
 For G007 and G098, record the game build, method, route revision, video timestamps and evidence for each segment. Never treat agreement with another addon as ground truth.

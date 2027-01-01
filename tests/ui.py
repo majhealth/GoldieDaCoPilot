@@ -19,8 +19,12 @@ function CreateFrame(kind,name,parent,template)
  return o
 end
 function m:CreateTexture() return CreateFrame(nil,nil,self) end
+function m:CreateLine(layer) local line=CreateFrame(nil,nil,self) line.layer=layer return line end
+function m:SetStartPoint(_,_,x,y) self.x1=x self.y1=-y end
+function m:SetEndPoint(_,_,x,y) self.x2=x self.y2=-y end
+function m:SetThickness(w) self.lineWeight=w end
 function m:GetParent() return self.parent end
-m.CreateFontString=m.CreateTexture m.CreateMaskTexture=m.CreateTexture m.CreateLine=m.CreateTexture
+m.CreateFontString=m.CreateTexture m.CreateMaskTexture=m.CreateTexture
 function m:RegisterEvent(e)self.events[e]=true end
 function m:HighlightText() self.selected=true end
 function m:ClearFocus() self.focus=false end
@@ -47,14 +51,14 @@ function event(e,...)
  for _,o in ipairs(frames) do if o.events[e] then o.scripts.OnEvent(o,e,...) end end
 end
 function click(parent,s)
- for _,o in ipairs(frames) do if o.parent==parent and o.text==s and o.scripts.OnClick then o.scripts.OnClick(o) return end end
+ for _,o in ipairs(frames) do if o.parent==parent and (o.text==s or o.symbol==s) and o.scripts.OnClick then o.scripts.OnClick(o) return end end
  error(s)
 end
 -- Exercise complete and unusable native maps without depending on an addon.
 tileCount=0
 function m:GetTextureFileID() return self.file end
 function m:SetTexture(file)
- if cls=="PRIEST" or (cls=="ROGUE" and file~=209811) then self.file=file end
+ if cls=="PRIEST" or cls=="DRUID" or (cls=="ROGUE" and file~=209811) then self.file=file end
  if type(file)=="number" and file>=91000001 and file<=91000012 then
   tileCount=tileCount+1
  end
@@ -92,7 +96,7 @@ C_Timer={After=function(_,f)f()end}
 C_Item={GetItemCount=function()return 0 end,GetItemInfo=function(id)return tostring(id)end,GetItemIconByID=function()return 1 end}
 SoloGoldAtlasLog={fight={minimum={[3928]=3}},jump={x=1}}
 """)
-    L.execute(src)
+    L.execute(src + "\n_testAtlas=ZFV")
     L.execute("""
 StaticPopupDialogs={}
 local notices=0
@@ -158,11 +162,11 @@ for _,b in ipairs(frames) do
  if b.bossIndex then pins=pins+1 b.scripts.OnClick(b) assert(b.selected.visible) end
 end
 assert(pins==14)
-local terrain=(cls=="DRUID" or cls=="WARRIOR")
-assert(tileCount==(terrain and 12 or 0),cls.." tile count "..tileCount)
+local terrain=(cls=="DRUID" or cls=="PRIEST")
+assert(tileCount==0,cls.." tile count "..tileCount)
 local legend=false
 for _,o in ipairs(frames) do
- if o.parent==atlas and type(o.text)=="string" and o.text:find((terrain or cls=="PRIEST") and "Approximate locations" or "Route sketch") then legend=true end
+ if o.parent==atlas and type(o.text)=="string" and o.text:find(terrain and "Approximate pins" or "Route sketch") then legend=true end
 end
 assert(legend,"missing terrain fallback indicator")
 local painted=0
@@ -172,12 +176,40 @@ for _,obj in ipairs(frames) do
   assert(obj.width>0 and obj.height>0 and obj.width<146 and obj.height<146)
  end
 end
-assert(painted==(cls=="PRIEST" and 6 or 0),"unexpected minimap tiles "..painted)
+assert(painted==(terrain and 6 or 0),"unexpected minimap tiles "..painted)
 local labels=0
 for _,o in ipairs(frames) do
  if o.parent and o.parent.parent==atlas and o.text=="Entrance" then labels=labels+1 end
 end
-assert(labels==(terrain and 0 or 1),"schematic labels")
+assert(labels==1,"entrance label")
+local routes,stops=_testAtlas.overview(.136,168,24)
+local lines={}
+for _,line in ipairs(frames) do
+ if line.parent and line.parent.parent==atlas and line.layer=="OVERLAY" and (line.lineWeight==3 or line.lineWeight==1.5) then
+  lines[#lines+1]=line
+ end
+end
+local index=0
+for i,p in ipairs(routes) do
+ for j=1,#p-2,2 do
+  index=index+1
+  local l=lines[index]
+  assert(l and l.lineWeight==(i==9 and 1.5 or 3))
+  assert(l.x1==p[j] and l.y1==p[j+1] and l.x2==p[j+2] and l.y2==p[j+3],"Journal path deviates from guide")
+ end
+end
+assert(index>0 and index==#lines,"unexpected connector")
+for _,pin in ipairs(frames) do
+ if pin.bossIndex and pin.bossIndex<=7 then
+  pin.scripts.OnClick(pin)
+  local expected=stops[_testAtlas.stopStages[pin.bossIndex]][3]
+  local found=false
+  for _,label in ipairs(frames) do
+   if label.parent==atlas and type(label.text)=="string" and label.text:find(expected,1,true) then found=true end
+  end
+  assert(found,"wrong boss at "..expected)
+ end
+end
 for i=1,14 do click(atlas,"Next boss") end
 for i=1,14 do click(atlas,"Previous boss") end
 click(atlas,"Return") assert(journal.active==1 and rail.visible)
@@ -243,7 +275,7 @@ assert(journal.active==2)
 local shop=SoloGoldAtlasShopping
 for _,v in ipairs({{"Shopping list","Shopping"},{"Sale list","Sale list"},{"Drop history","History"},{"Shopping list","Shopping"}}) do
  for i=1,2 do
-  click(supply,v[1]) click(shop,"Menu")
+  click(supply,v[1]) click(shop,"gear")
   assert(shop.visible and shop.heading.text:find(v[2]) and journal.visible and journal.active==2)
  end
 end
@@ -282,7 +314,7 @@ do
  assert(n==37 and seen[9421]:find("Base") and seen[19012]:find("+1",1,true) and seen[19013]:find("+2",1,true))
  click(targets,"Mana")
 end
-click(targets,"Close")
+click(targets,"close")
 click(supply,"Bag space") click(supply,"Bag space")
 assert(SoloGoldAtlasSpace.visible and journal.visible)
 click(supply,"Preview vendor list")
@@ -294,7 +326,7 @@ click(supply,"Selling settings") assert(journal.active==4 and not SoloGoldAtlasS
 click(rail,"Earnings")
 click(stats,"Run ledger") click(stats,"Run ledger")
 assert(journal.visible and SoloGoldAtlasLedger.visible)
-click(SoloGoldAtlasLedger,"Close")
+click(SoloGoldAtlasLedger,"close")
 click(stats,"Drop history") click(stats,"Drop history")
 assert(shop.visible and shop.heading.text:find("History") and journal.visible)
 click(rail,"Supplies & loot") click(supply,"Shopping list") assert(journal.active==2)
@@ -346,7 +378,7 @@ SoloGoldAtlasLog.history=history journal.refresh()
  assert(not box.parent.visible and not box.focus)
 end
 cmd("menu") assert(SoloGoldAtlasHub.visible)
-click(SoloGoldAtlasHub,"Close") assert(not SoloGoldAtlasHub.visible)
+click(SoloGoldAtlasHub,"close") assert(not SoloGoldAtlasHub.visible)
 cmd("spec")
 click(SoloGoldAtlasShopping,"Sale list")
 assert(SoloGoldAtlasShopping.heading.text:find("Sale list"))
@@ -480,19 +512,29 @@ assert(ledger.drag)
 ledger.scripts.OnDragStop(ledger)
 assert(not ledger.drag and state.ledgerPoint[1]==0.25)
 cmd("stats") assert(SoloGoldAtlasLedger.visible)
-click(ledger,"Close") assert(not ledger.visible)
+click(ledger,"close") assert(not ledger.visible)
 cmd("stats") assert(ledger.point[4]==480)
 UIParent.screenHeight=720
 cmd("resetui") assert(not state.ledgerPoint and ledger.point[5]==40)
 UIParent.screenHeight=1080
 cmd("stats")
 cmd("supplies")
-for _,s in ipairs({"Mana","Health","Stones","Next","Back","Bandages","Close"}) do click(SoloGoldAtlasTargets,s) end
+for _,s in ipairs({"Mana","Health","Stones","Next","Back","Bandages","close"}) do click(SoloGoldAtlasTargets,s) end
 cmd("shop") assert(SoloGoldAtlasShopping.visible)
-click(SoloGoldAtlasShopping,"Hide") assert(not SoloGoldAtlasShopping.visible)
+local shop=SoloGoldAtlasShopping
+IsInInstance=function()return true end
+event("PLAYER_ENTERING_WORLD") assert(shop.visible)
+click(shop,"minimize") assert(not shop.visible and shop.restore.visible)
+IsInInstance=function()return false end
+event("PLAYER_ENTERING_WORLD") assert(not shop.visible and shop.restore.visible)
+shop.restore.scripts.OnClick() assert(shop.visible and not shop.restore.visible)
+click(shop,"minimize") assert(not shop.visible)
 cmd("shop") assert(SoloGoldAtlasShopping.visible)
 cmd("icon") assert(not SoloGoldAtlasMinimapButton.visible)
 cmd("icon") assert(SoloGoldAtlasMinimapButton.visible)
 event("PLAYER_REGEN_DISABLED") assert(not SoloGoldAtlasShopping.visible)
+event("PLAYER_REGEN_ENABLED") assert(shop.visible and state.shopOpen)
+click(shop,"minimize") assert(state.shopHidden and not state.shopOpen)
+event("PLAYER_ENTERING_WORLD") assert(shop.restore.visible and not shop.visible)
 """)
 print("Menu, pack targets, ledger, migration and shopping passed across nine classes")

@@ -258,6 +258,66 @@ end
    if font then font:SetTextColor(unpack(p[5])) end
   end)
  end
+function Theme.symbol(parent,kind,x,y,help,action)
+ local b=CreateFrame("Button",nil,parent)
+ b:SetSize(26,26)
+ b:SetPoint(kind=="view" and "TOPLEFT" or "TOPRIGHT",x,-y)
+ b.symbol=kind
+ local function line(x1,y1,x2,y2,width)
+  local l=b:CreateLine(nil,"OVERLAY")
+  l:SetStartPoint("CENTER",b,x1,y1)
+  l:SetEndPoint("CENTER",b,x2,y2)
+  l:SetThickness(width or 2)
+  Theme.tint(l,5)
+ end
+ if kind=="gear" then
+  for i=0,15 do
+   local a=i*math.pi/8
+   local u,v=math.cos(a),math.sin(a)
+   line(5*u,5*v,5*math.cos(a+math.pi/8),5*math.sin(a+math.pi/8),3)
+   if i%2==0 then line(5*u,5*v,8*u,8*v,3) end
+  end
+ elseif kind=="view" then
+  local bg=b:CreateTexture(nil,"BACKGROUND")
+  bg:SetAllPoints() bg:SetColorTexture(.04,.028,.015,.85)
+  line(-8,5,2,5) line(-8,-5,2,-5) line(-8,5,-8,-5) line(2,5,2,-5)
+  line(2,1,8,5) line(8,5,8,-5) line(8,-5,2,-1)
+ elseif kind=="minimize" then line(-6,-3,6,-3)
+ else line(-5,-5,5,5) line(-5,5,5,-5) end
+ local bright=b:CreateTexture(nil,"HIGHLIGHT")
+ bright:SetAllPoints() Theme.tint(bright,5,.2)
+ b:SetScript("OnEnter",function()
+  GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
+  GameTooltip:SetText(type(help)=="function" and help() or help)
+  GameTooltip:Show()
+ end)
+ b:SetScript("OnLeave",function() GameTooltip:Hide() end)
+ b:SetScript("OnClick",function() if GameTooltip then GameTooltip:Hide() end action() end)
+ return b
+end
+function Theme.fold(parent,title,callback)
+ local mini=CreateFrame("Button",nil,UIParent)
+ mini:SetSize(146,29)
+ mini:SetPoint("TOPLEFT",parent,"TOPLEFT")
+ mini:SetClampedToScreen(true)
+ local bg=mini:CreateTexture(nil,"BACKGROUND")
+ bg:SetAllPoints() bg:SetColorTexture(.045,.033,.026,.96)
+ mini:SetNormalFontObject("GameFontNormal")
+ mini:SetText(title.."     +")
+ mini:SetScript("OnClick",function()
+  mini:Hide()
+  callback(false)
+  parent:Show()
+ end)
+ mini:Hide()
+ parent:HookScript("OnShow",function() mini:Hide() end)
+ parent.restore=mini
+ return function()
+  parent:Hide()
+  callback(true)
+  mini:Show()
+ end
+end
 local ZFV={}
 -- Only the positioning preview accepts mouse input. Live warnings are click-through.
 do
@@ -863,7 +923,7 @@ do
   paint(desk)
   txt(desk,20,19,205,"|cffffce74ZF   /   Bag space|r","GameFontNormalLarge")
   desk.slots=txt(desk,210,22,275,nil,nil,true)
-  CreateFrame("Button",nil,desk,"UIPanelCloseButton"):SetPoint("TOPRIGHT",-4,-6)
+  Theme.symbol(desk,"close",-10,13,"Close bag space",function()desk:Hide()end)
   for i,key in ipairs({"raw","sold","rate"}) do
    local x=20+165*(i-1)
    txt(desk,x,61,155,"|cffe6c792"..({"LATEST   /   CASH","CONFIRMED SALES","LAST 5   /   ACTIVE"})[i].."|r")
@@ -908,6 +968,7 @@ do
   review:Hide()
   table.insert(UISpecialFrames,"SoloGoldAtlasReview")
   paint(review)
+  Theme.symbol(review,"close",-10,13,"Cancel review",function() review:Hide() end)
   local function txt(b,x,y,w,font)
    local t=b:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
    t:SetPoint("TOPLEFT",x,-y) t:SetWidth(w) t:SetJustifyH("LEFT") t:SetWordWrap(false)
@@ -1907,17 +1968,18 @@ local function wallHint(phase)
  panel.wallText=hints[phase]
  note:SetText(panel.wallText)
  if panel.space then
-  panel.space:SetText(phase=="exit" and "Bag space" or (phase=="seam" or phase=="launch") and "Retry" or "Pin gate")
+  panel.space:SetShown(step==4 and phase~="exit")
+  panel.space:SetText((phase=="seam" or phase=="launch") and "Retry" or "Pin gate")
  end
 end
 local function resetWall()
  wall={} panel.wallText=nil
  candidate,last,air=nil,nil,false
  save:SetText("Save")
- if panel.space then panel.space:SetText("Bag space") end
+ if panel.space then panel.space:Hide() end
 end
 local function gateOrRetry()
- if not live or step~=4 or panel.waitStage==4 or wall.phase=="exit" then return ZFV.openDesk() end
+ if not live or step~=4 or panel.waitStage==4 or wall.phase=="exit" then return end
  if InCombatLockdown() or IsFalling() then return end
  if wall.phase=="seam" or wall.phase=="launch" then
   local gate=wall.gate
@@ -1968,7 +2030,8 @@ local function stage(s,skip)
  elseif step~=4 and step~=5 then wall.landing=nil panel.wallText=nil end
  local number=ZFV.stopNumbers[step]
  Theme.text(title,(number and string.format("|cffffce74%02d|r   ",number) or "")..steps[step][1])
- if options then options:SetShown(step~=4 or not live) end
+ options:Show()
+ panel.space:SetShown(step==4 and live or false)
  for i,t in ipairs(bars) do
   t:SetColorTexture(unpack(Theme.colors[i<step and 3 or i==step and 5 or 2]))
  end
@@ -2044,17 +2107,17 @@ local function build()
   t:SetSize(32,3)
   bars[i]=t
  end
- title=label(15,25,191,"GameFontNormalLarge")
+ title=label(15,25,150,"GameFontNormalLarge")
  Theme.tint(title,5,nil,"text")
- clockText=label(209,25,126,"GameFontHighlight")
+ clockText=label(226,25,53,"GameFontHighlight")
  clockText:SetJustifyH("RIGHT")
- clockText:SetText("ZUL'FARRAK")
+ clockText:SetText("")
  panel.dots={}
  for i=1,5 do
   local dot={}
   for k=1,3 do
    local t=panel:CreateTexture(nil,"OVERLAY")
-   t:SetPoint("CENTER",panel,"TOPLEFT",213+(i-1)*14,-32)
+   t:SetPoint("CENTER",panel,"TOPLEFT",169+(i-1)*12,-32)
    t:SetSize(k==2 and 8 or (k==1 and 4 or 10),k==2 and 8 or (k==1 and 10 or 4))
    dot[k]=t
   end
@@ -2062,9 +2125,9 @@ local function build()
  end
 
 
- panel.space=button("Bag space",14,295,119,gateOrRetry)
- panel.space:SetHeight(19)
- rateText=label(140,300,190,"GameFontHighlightSmall")
+ panel.space=button("Pin gate",251,316,86,gateOrRetry)
+ panel.space:Hide()
+ rateText=label(15,300,315,"GameFontHighlightSmall")
  rateText:SetJustifyH("RIGHT")
 
  note=label(15,234,320,"GameFontHighlight")
@@ -2073,7 +2136,7 @@ local function build()
  nav=label(15,199,320,"GameFontHighlight")
  Theme.tint(nav,5,nil,"text")
  local stats=CreateFrame("Button",nil,panel)
- stats:SetSize(135,25) stats:SetPoint("TOPRIGHT",-12,-20)
+ stats:SetSize(119,25) stats:SetPoint("TOPRIGHT",-70,-20)
  stats:SetScript("OnClick",function() dashboard() end)
  panel.back=button("Back",14,316,49,function() if step>1 then stage(step-1) end end)
  nextBtn=button("Next",67,316,62,function()
@@ -2090,20 +2153,21 @@ local function build()
  end)
  mark=button("Mark",133,316,49,capture)
  save=button("Save",186,316,61,confirm)
- options=button("Menu",133,316,114,function() SlashCmdList.SGAMENU() end)
+ options=Theme.symbol(panel,"gear",-40,19,"Open Farm Journal",function() SlashCmdList.SGAMENU() end)
  local zoom
- zoom=button(db.zfWide and "Map" or "Far",251,316,41,function()
+ zoom=Theme.symbol(hud,"view",6,6,function()
+  return panel.overview and "Return to close guidance" or db.zfWide and "Show route overview" or "Zoom out"
+ end,function()
   if panel.overview then
    panel.overview=nil db.zfWide=false
   elseif db.zfWide then
    panel.overview=true
    demo()
   else db.zfWide=true end
-  zoom:SetText(panel.overview and "GPS" or db.zfWide and "Map" or "Far")
   if preview then demo() end
  end)
  panel.zoom=zoom
- button("Hide",296,316,41,function() panel:Hide() end)
+ panel.minimize=Theme.symbol(panel,"minimize",-12,19,"Minimize guide",Theme.fold(panel,"Goldie Guide",function() end))
 end
 
 local function wrap(a) return (a+math.pi)%(2*math.pi)-math.pi end
@@ -2172,7 +2236,7 @@ local function waiting()
   panel.waitStage=step
   panel.zoom:Hide()
   if step==4 then
-   mark:Hide() save:Hide() options:Show() panel.space:SetText("Bag space")
+   mark:Hide() save:Hide() panel.space:Hide()
   end
  end
  if panel.hintActive then panel.hintActive=nil routeNote() end
@@ -2239,7 +2303,7 @@ local function guide(p)
  if p.err>3 or p.age>.55 then waiting() return end
  if panel.waitStage then
   panel.zoom:Show()
-  if step==4 then mark:Show() save:Show() options:Hide() panel.space:SetText("Pin gate") end
+  if step==4 then mark:Show() save:Show() panel.space:Show() panel.space:SetText("Pin gate") end
  end
  panel.waitStage=nil
  if (step==3 and p.y>1800 or step==4 and p.x>1245 and not wall.passed and not wall.crossing) then
@@ -2606,7 +2670,7 @@ end
 local function stop()
  locator.stop()
  completed=nil
- if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() end
+ if panel then panel.restore:Hide() resetWall() panel.routeStage=nil rare.id=nil panel:Hide() end
  frame:SetScript("OnUpdate",nil)
  if live then
   run.last=time()
@@ -2756,9 +2820,7 @@ dashboard=function()
    sheet.split[i]=t
   end
   Theme.text(row(527),"|cffe6c792Net uses recorded costs and extra time. Enter outside totals with /gdcfarm account RUN COSTc SALEc SECONDS. Potential includes unsold items after a 5% AH cut.|r")
-  local b=CreateFrame("Button",nil,sheet)
-  b:SetPoint("TOPRIGHT",-14,-12) b:SetSize(65,28) brass(b,65)
-  b:SetNormalFontObject("GameFontHighlight") b:SetText("Close") b:SetScript("OnClick",function() sheet:Hide() end)
+  Theme.symbol(sheet,"close",-12,12,"Close ledger",function() sheet:Hide() end)
   local elapsed=0
   sheet:SetScript("OnUpdate",function(_,dt) elapsed=elapsed+dt if elapsed>1 then elapsed=0 redraw() end end)
  end
@@ -2912,7 +2974,7 @@ do
   w:EnableMouse(true) table.insert(UISpecialFrames,"SoloGoldAtlasTargets")
   paint(w)
   Theme.text(caption(w,16,16,270,true),"|cffffce74GoldieDaCoPilot|r    Pack targets")
-  control(w,320,10,54,24,"Close",function() w:Hide() end)
+  Theme.symbol(w,"close",-10,9,"Close pack targets",function() w:Hide() end)
   local tab,first,rows,filters=1,1,{},{}
   function w.refresh()
    for i,row in ipairs(rows) do
@@ -3063,7 +3125,12 @@ do
   s.middle=caption(s,180,40,72,false) s.middle:SetJustifyH("CENTER")
   s.last=caption(s,238,40,63,false) s.last:SetJustifyH("RIGHT")
   s.empty=caption(s,15,64,293,true)
-  control(s,259,8,49,22,"Hide",function() data().shopHidden=true s:Hide() end)
+  Theme.symbol(s,"minimize",-9,6,"Minimize supplies",Theme.fold(s,"Supplies",function(folded)
+   data().shopHidden=folded
+   data().shopOpen=not folded
+   if not folded then drawShop() end
+  end))
+  Theme.symbol(s,"gear",-37,6,"Open Farm Journal",function()showHub()end)
   s.rows={}
   for i=1,5 do
    local b=CreateFrame("Frame",nil,s)
@@ -3097,18 +3164,22 @@ do
    b:SetScript("OnLeave",function()GameTooltip:Hide()end)
   end
   s.footer={control(s,12,0,141,25,"Set pack targets",function() if saleView then saleView=saleView=="history" and true or "history" page=1 drawShop() else SlashCmdList.SGATARGETS() end end),
-   control(s,168,0,88,25,"Next",function() page=page*5>=#shoppingRows() and 1 or page+1 drawShop() end),
-   control(s,264,0,44,25,"Menu",function()showHub()end)}
+   control(s,168,0,88,25,"Next",function() page=page*5>=#shoppingRows() and 1 or page+1 drawShop() end)}
   s:SetScript("OnUpdate",function(self,dt) self.delay=(self.delay or 0)+dt if self.delay>=2 then self.delay=0 drawShop() end end)
  end
  updateShop=function()
   settings()
   local d=data()
-  if InCombatLockdown() or (IsInInstance() and not (shopping and shopping.manual)) or d.shopHidden then
+  if d.shopHidden then
+   if not shopping then makeShop() end
+   shopping:Hide() shopping.restore:Show()
+   return
+  end
+  if InCombatLockdown() then
    if shopping then shopping:Hide() end
    return
   end
-  if #shoppingRows()==0 and not (shopping and shopping:IsShown()) then
+  if not d.shopOpen and #shoppingRows()==0 and not (shopping and shopping:IsShown()) then
    if #ZFV.auctions()==0 then return end
    saleView=true page=1
   end
@@ -3121,7 +3192,8 @@ do
   wantSales=wantSales=="history" and "history" or wantSales==true
   if saleView~=wantSales then saleView=wantSales page=1 end
   if not shopping then makeShop() end
-  shopping.manual=true
+  data().shopOpen=true
+  shopping.restore:Hide()
   data().shopHidden=false
   drawShop() shopping:Show()
  end
@@ -3241,7 +3313,7 @@ do
    return t
   end
   title(h,20,17,320,"GoldieDaCoPilot")
-  control(h,614,13,64,26,"Close",function()h:Hide()end)
+  Theme.symbol(h,"close",-12,12,"Close Farm Journal",function()h:Hide()end)
   local rail=block(h,12,54,156,375,.174,.121,.071)
   local pages,tabs={},{}
   local function pick(index)
@@ -3453,36 +3525,15 @@ do
    title(atlas,15,13,350,"Zul'Farrak   /   Boss loop")
    control(atlas,570,8,88,28,"Return",function()pick(backTo)end)
    local map=block(atlas,14,45,348,232)
-   local artwork=false
-   if C_Map and C_Map.GetMapArtLayerTextures and C_Map.GetMapInfo then
-    pcall(function()
-     local info=C_Map.GetMapInfo(219)
-     if not info or info.name~="Zul'Farrak" then return end
-     local tiles=C_Map.GetMapArtLayerTextures(219,1)
-     if not tiles or #tiles~=12 then return end
-     -- Validate the complete set before painting even one tile.
-     for n=1,12 do
-      local file=tiles[n]
-      if type(file)~="number" or not (file>0 and file<math.huge) or file%1~=0 then return end
-     end
-     for n,file in ipairs(tiles) do
-      local u,v=(n-1)%4*256,math.floor((n-1)/4)*256
-      local w,hgt=math.min(256,1002-u),math.min(256,668-v)
-      local t=map:CreateTexture(nil,"ARTWORK")
-      t:SetPoint("TOPLEFT",348*u/1002,-232*v/668) t:SetSize(348*w/1002,232*hgt/668)
-      t:SetTexture(file) t:SetTexCoord(0,w/256,0,hgt/256)
-     end
-     artwork=true
-    end)
-   end
+   -- Only minimap tiles share the verified scale of the route projection.
    local function stroke(o,x,y,u,v,w,r,g,b,layer)
     local l=o:CreateLine(layer or "OVERLAY")
     l:SetStartPoint("TOPLEFT",o,x,-y) l:SetEndPoint("TOPLEFT",o,u,-v)
     l:SetThickness(w) l:SetColorTexture(r,g,b,1)
    end
-   if not artwork then
+   do
     for _,t in ipairs(ZFV.ground(map,348,232,.136,168,24)) do t:Show() end
-    local routes,stops,links=ZFV.overview(.136,168,24)
+    local routes,stops=ZFV.overview(.136,168,24)
     for i,stage in ipairs(ZFV.stopStages) do
      local p=stops[stage]
      local dx=({0,0,0,-10,10,10,-10})[i]
@@ -3495,22 +3546,15 @@ do
       {206,26,"Scarabs"},{47,79,"Pool"},{105,146,"Ruins"},{212,208,"Entrance"},{88,40,"Wall jump"}}) do
      caption(map,v[1],v[2],84,false):SetText(v[3])
     end
-    local function trace(p,out,dotted)
+    for i,p in ipairs(routes) do
+     local out=i==9
      for j=1,#p-2,2 do
       local x,y,u,v=unpack(p,j,j+3)
-      local n=dotted and math.max(1,math.ceil(math.sqrt((u-x)^2+(v-y)^2)/7)) or 1
-      local shift=out and -4 or 0
-      for k=0,n-1 do
-       local a,b=k/n,(k+(dotted and .5 or 1))/n
-       local ax,ay,bx,by=x+a*(u-x)+shift,y+a*(v-y),x+b*(u-x)+shift,y+b*(v-y)
-       if not dotted then stroke(map,ax,ay,bx,by,8,.28,.18,.09,"ARTWORK") end
-       stroke(map,ax,ay,bx,by,2,out and .35 or 1,out and .88 or .83,out and 1 or .25)
-      end
+      -- Keep the exit trace on the actual path and let the gold route
+      -- remain visible beside it where the return retraces the entrance.
+      stroke(map,x,y,u,v,out and 3 or 5,.08,.05,.03,"ARTWORK")
+      stroke(map,x,y,u,v,out and 1.5 or 3,out and .35 or 1,out and .88 or .83,out and 1 or .25)
      end
-    end
-    for i,p in ipairs(routes) do
-     -- Omit unverified connectors between stages.
-     trace(p,i==9,false)
     end
    end
    local name=title(atlas,378,49,282,"")
@@ -3563,7 +3607,7 @@ do
     pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
    end
    caption(atlas,16,288,348,true):SetText("|cffffd45e1–7  Route|r     |cff6beaffExit|r     |cffff8272Slash  Skip|r     R  Rare")
-   caption(atlas,16,312,348,false):SetText(artwork and "Approximate locations. Route alignment pending." or (#(map.ground or {})>0 and "Approximate locations • Dashes show bearings." or "Route sketch • Dashes show bearings only."))
+   caption(atlas,16,312,348,false):SetText(#(map.ground or {})>0 and "Approximate pins. Gaps are unverified." or "Route sketch. Gaps are unverified.")
    caption(atlas,16,338,348,false):SetText("Vendor by default. AH estimates include a 5% cut.")
    control(atlas,374,332,134,30,"Previous boss",function()choose(chosen-1)end)
    control(atlas,524,332,134,30,"Next boss",function()choose(chosen+1)end)
@@ -3812,6 +3856,7 @@ do
   paint(box)
   local function closeReport() box:ClearFocus() report:Hide() end
   h.closeReport=closeReport
+  Theme.symbol(report,"close",-8,5,"Close report",closeReport)
   box:SetScript("OnEscapePressed",closeReport)
   box:SetScript("OnEnterPressed",closeReport)
   box:SetScript("OnMouseUp",function() box:HighlightText() end)
@@ -3837,7 +3882,6 @@ do
  for _,event in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","BAG_UPDATE_DELAYED"}) do boot:RegisterEvent(event) end
  boot:SetScript("OnEvent",function(_,event)
   if event=="UI_SCALE_CHANGED" then layoutDetail() end
-  if event=="PLAYER_ENTERING_WORLD" and shopping then shopping.manual=nil end
   if event=="PLAYER_REGEN_DISABLED" then
    for _,w in pairs({shopping,hub,targets}) do if w then w:Hide() end end
    return

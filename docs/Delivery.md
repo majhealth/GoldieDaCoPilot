@@ -1,6 +1,6 @@
 # GoldieDaCoPilot delivery checklist
 
-[Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
+[Request review](Request-review.md) · [Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
 
 Development checks may cover a local build before release. A check covers only the specific observation described. Open rows include partially implemented features. The first release still requires a successful recorded solo loop.
 
@@ -21,6 +21,10 @@ Keep the current phase moving through follow-ups. Answer questions and capture n
 - [x] **G005 · Baseline** Simulate opening the ZF map from the Journal and directory, all 14 pins, next and previous encounter and returning to the originating page.
 - [ ] **G006 · 0.2.0-beta.46** Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
 - [ ] **G007 · 0.2.0-beta.46** Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
+
+G006 regression. Verify that alternate world-map art cannot replace the shared projection or suppress the route. Reject incomplete terrain as a unit. G078 also covers restoring a manually opened, fully stocked panel after a reload or combat.
+
+Guide controls (G007, with all-window checks under G075). Put view selection on the map at top left. Use a header gear for the Journal and a reversible minimize symbol for the guide. Prefer consistent top-right symbols with hover help across windows. Keep Bag space under Supplies & Loot only, separate from jump actions. Preserve Supplies & Loot position and expanded or minimized state across instance transitions. Retain explicit confirmation controls for sales.
 
 G007 regressions to verify visually: steady guidance through marker refreshes, restore the zoomed follow view and check for an early turn at the wall against footage. Guide to the high block. Exact launch coordinates and guaranteed jumps are outside the success criteria. No manual coordinate collection required from players. Keep the preview north-up, offer a tilted camera-forward follow view with near/far zoom and an overview. Suppress shortcuts through unverified terrain. Compare scale and landmark placement visually with the reference map and independently check numeric facts against game data. Apply this pattern to every method under G098/G099. Use research, recorded footage and independently sourced map facts, without running characters through each dungeon to collect telemetry.
 - [x] **G008 · 0.2.0-beta.46** Number only farm stops. Red circle and slash for skipped bosses, distinct optional rare markers. Keep all encounters inspectable. Never advance the guide for a skipped boss.

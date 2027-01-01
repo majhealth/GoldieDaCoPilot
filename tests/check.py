@@ -26,7 +26,7 @@ local function stub()
  function o:IsShown() return self.visible==true end
  function o:Show() self.visible=true end
  function o:Hide() self.visible=false end
- o.CreateTexture=stub o.CreateFontString=stub
+ o.CreateTexture=stub o.CreateFontString=stub o.CreateLine=stub
  function o:SetText(t) controls[t]=self end
  function o:SetScript(k,v) if k=="OnEvent" then handler=v end self.scripts[k]=v end
  function o:SetPoint(pt,frame,_,x,y) if pt=="TOPLEFT" and frame==20 then controls[_]=self end end
@@ -383,14 +383,14 @@ function m:SetShown(show) self.visible=show end
 stage(1) assert(not panel.back.visible)
 for i=2,9 do
  nextBtn.handlers.OnClick()
- assert(panel.routeStage==i and not mark.visible and not save.visible and options.visible)
+ assert(panel.routeStage==i and not mark.visible and not save.visible and not panel.space.visible and options.visible)
  if i==4 then assert(nextBtn.txt=="Next") end
 end
 assert(not nextBtn.visible)
 for i=8,1,-1 do panel.back.handlers.OnClick() assert(panel.routeStage==i) end
 for _,theme in ipairs(Theme.names) do Theme.apply(theme) assert(panel.routeStage==1) end
 live=true preview=false
-stage(4) assert(mark.visible and save.visible and not options.visible and nextBtn.txt=="Landed")
+stage(4) assert(mark.visible and save.visible and options.visible and panel.space.visible and nextBtn.txt=="Landed")
 for i=1,9 do stage(i) guide({x=1200,y=1800,err=1,age=.1,f=0}) end
 panel.handlers.OnDragStart(panel) panel.handlers.OnDragStop(panel)
 assert(db.zfCard)
