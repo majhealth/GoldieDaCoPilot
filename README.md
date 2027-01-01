@@ -1,6 +1,6 @@
 # GoldieDaCoPilot
 
-[Player home](docs/Home.md) · [Report a bug](https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md) · [Tips](docs/Home.md#tips)
+[Player home](docs/Home.md) · [Report a bug](https://github.com/majhealth/GoldieDaCoPilot/issues/new?template=bug_report.md) · [Tips](docs/Home.md#tips)
 
 [Release schedule](docs/Releases.md) · [Delivery checklist](docs/Delivery.md) · [Farm Journal plan](docs/Farm-Journal-Plan.md)
 
@@ -51,6 +51,6 @@ If a legacy timer included time from another session, use `/gdcfarm trim RUN SEC
 
 ## Help and feedback
 
-[Source code](https://github.com/majhealth/ZF-Solo-Farm) · [Search issues](https://github.com/majhealth/ZF-Solo-Farm/issues) · [Report a bug](https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md)
+[Source code](https://github.com/majhealth/GoldieDaCoPilot) · [Search issues](https://github.com/majhealth/GoldieDaCoPilot/issues) · [Report a bug](https://github.com/majhealth/GoldieDaCoPilot/issues/new?template=bug_report.md)
 
 In game, open **/gdcfarm menu → Report a bug** and press Ctrl+C to copy the link. Include your addon version, route, steps, expected behavior and what happened. Reports are public. Remove names, chat and private details. Never attach your saved variables.

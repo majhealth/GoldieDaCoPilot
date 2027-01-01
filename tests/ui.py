@@ -260,7 +260,7 @@ assert(found)
 SoloGoldAtlasLog.history=history journal.refresh()
  click(SoloGoldAtlasHub,"Report a bug")
  local box
- for _,o in ipairs(frames) do if o.text=="https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md" then box=o end end
+ for _,o in ipairs(frames) do if o.text=="https://github.com/majhealth/GoldieDaCoPilot/issues/new?template=bug_report.md" then box=o end end
  assert(box and box.selected and box.focus and box.parent.visible)
  box.scripts.OnEscapePressed()
  assert(not box.focus and not box.parent.visible)

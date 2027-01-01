@@ -3210,7 +3210,7 @@ do
   control(h,20,383,140,34,"Report a bug",function()
    ZFV.stopTest()
    report:Show()
-   box:SetText("https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md")
+   box:SetText("https://github.com/majhealth/GoldieDaCoPilot/issues/new?template=bug_report.md")
    box:SetFocus() box:HighlightText()
   end)
  end

@@ -2,7 +2,7 @@
 
 A solo gold-farming guide for WoW Forever. The beta covers the Zul’Farrak boss loop and pyramid skip. You control movement, combat and instance resets.
 
-[Start here](#first-run) · [Report a bug](https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md) · [Search issues](https://github.com/majhealth/ZF-Solo-Farm/issues) · [Tips](#tips)
+[Start here](#first-run) · [Report a bug](https://github.com/majhealth/GoldieDaCoPilot/issues/new?template=bug_report.md) · [Search issues](https://github.com/majhealth/GoldieDaCoPilot/issues) · [Tips](#tips)
 
 ## First run
 
@@ -15,7 +15,7 @@ A solo gold-farming guide for WoW Forever. The beta covers the Zul’Farrak boss
 
 ## Report a bug
 
-[Open a bug report](https://github.com/majhealth/ZF-Solo-Farm/issues/new?template=bug_report.md) with your build, dungeon, route step, what you tried and what happened. Reports are public. Remove personal details and chat from screenshots. Do not upload saved variables.
+[Open a bug report](https://github.com/majhealth/GoldieDaCoPilot/issues/new?template=bug_report.md) with your build, dungeon, route step, what you tried and what happened. Reports are public. Remove personal details and chat from screenshots. Do not upload saved variables.
 
 ## Tips
 

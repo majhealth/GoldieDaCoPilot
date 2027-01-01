@@ -10,8 +10,8 @@
 | Type | Addon, Beta |
 | Categories | Maps & Minimap, Dungeons |
 | Summary | Guide solo Zul'Farrak runs with wall-skip navigation, stage splits, supply checks, gold tracking and automatic loot sales. |
-| Source | https://github.com/majhealth/ZF-Solo-Farm |
-| Issues | https://github.com/majhealth/ZF-Solo-Farm/issues |
+| Source | https://github.com/majhealth/GoldieDaCoPilot |
+| Issues | https://github.com/majhealth/GoldieDaCoPilot/issues |
 | Logo | GoldieDaCoPilot.png (512 × 512) |
 | Description | Description.md |
 | Change notes | CHANGELOG.md |
