@@ -2705,8 +2705,11 @@ do
   if pet then return GetPetActionInfo(b:GetID())==name end
   local slot=b:GetAttribute("action") or b.action
   if not slot or slot==0 then return end
-  local kind,id=GetActionInfo(slot)
-  if kind=="macro" then id=GetMacroSpell(id) elseif kind~="spell" then return end
+  local kind,id,subtype=GetActionInfo(slot)
+  if kind=="macro" then
+   if subtype=="item" then return end
+   if subtype~="spell" then id=GetMacroSpell(id) end
+  elseif kind~="spell" then return end
   return id and C_Spell.GetSpellName(id)==name
  end
  local function highlight(name,mode)

@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.33
+# GoldieDaCoPilot 0.2.0-beta.34
+
+- Recognize interrupt macros reported by spell ID as well as by macro index.
+
+## 0.2.0-beta.33
 
 - Update the terrace guide during combat when DungeonNav confirms Ruuzlu's death. Warn about late Sandfury adds and cleanup after the Chief.
 

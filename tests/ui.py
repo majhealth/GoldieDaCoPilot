@@ -168,8 +168,8 @@ do
  local kit={DRUID=8983,MAGE=2139,ROGUE=1766,WARRIOR=6552,PRIEST=15487,WARLOCK=19647,HUNTER=34490,SHAMAN=8042,PALADIN=853}
  local id=kit[cls]
  local known,range,cd,immune=true,true,0,false
- function GetActionInfo(s)assert(s==81) return "macro",3 end
- function GetMacroSpell()return id end
+ function GetActionInfo(s)assert(s==81) if cls=="DRUID" then return "macro",id,"spell" end return "macro",3 end
+ function GetMacroSpell(index)assert(index==3) return id end
  function IsSpellKnown(n)return known and n==id end
  function UnitExists()return true end
  C_Spell={GetSpellName=function(n)return "Test"..n end,GetSpellInfo=function()return nil end,IsSpellUsable=function()return true end,
