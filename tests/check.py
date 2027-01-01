@@ -961,6 +961,25 @@ do
  ZFV.listings[bypass]="approved"
  assert(#ZFV.guides()==2 and ZFV.guides()[1][2]=="Spare the guard")
  ZFV.methods[key].profile=nil ZFV.methods[bypass].profile=nil ZFV.profiles[-2]=nil
+ -- Exercise every registered strategy without exposing test profiles to the game.
+ local expected=0
+ ZFV.listings={}
+ for id,method in pairs(ZFV.methods) do
+  ZFV.listings[id]="approved"
+  if method.objectives then expected=expected+1 end
+  if not method.profile then ZFV.register(-3,id,{{1}},{{1}},"test") end
+ end
+ local checked={}
+ for _,entry in ipairs(ZFV.guides()) do
+  assert(entry.farm.objectives and not checked[entry.farm.id])
+  checked[entry.farm.id]=true
+ end
+ assert(#ZFV.guides()==expected and expected>=48)
+ for id,method in pairs(ZFV.methods) do
+  assert(checked[id]==(method.objectives and true or nil))
+  if method.profile.map==-3 then method.profile=nil end
+ end
+ ZFV.profiles[-3]=nil
  ZFV.listings=listings
  for _,row in ipairs(ZFV.directory) do
   local first=assert(ZFV.method(row))

@@ -45,7 +45,7 @@ The first pass covers 34 entries and 36 methods or research slots. Reported mean
 
 ## Strategy selection
 
-The 36 entries describe leads. Use Next strategy for East pack-only versus herb gathering, North bypass versus guard key and their different prerequisites. LBRS subsets remain research-only pending a measured winner. [Per-method evidence](Farm-coverage.md) controls delivery. Class reports start unknown for each option. An example class in the discovery table does not certify the spec.
+The initial survey below feeds the research register. Review East pack-only versus herb gathering and North bypass versus guard key under their own access conditions. Only approved methods with working guides appear in the player catalog. LBRS subsets remain research-only pending a measured winner. [Per-method evidence](Farm-coverage.md) controls delivery. Class reports start unknown for each option. An example class in the discovery table does not certify the spec.
 
 ## Discovery pass · January 1, 2027
 

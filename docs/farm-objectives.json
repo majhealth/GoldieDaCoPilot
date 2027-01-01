@@ -52,5 +52,210 @@
     "terrace",
     "pool",
     "final loot"
+  ],
+  "Blackrock Depths / Boss circuit": [
+    "first boss",
+    "optional pack skips",
+    "last boss",
+    "boss loot"
+  ],
+  "Dire Maul East / Caster route": [
+    "satyr corridor",
+    "boss selection",
+    "satyr loot",
+    "final boss loot"
+  ],
+  "Zul'Farrak / Graveyard": [
+    "graveyard approach",
+    "grave activation",
+    "zombie pull",
+    "corpse loot"
+  ],
+  "Sunken Temple / Area pulls": [
+    "pack gathering",
+    "Wyrmkin pull",
+    "pack loot"
+  ],
+  "Alcaz Prison / Short clear": [
+    "first boss",
+    "second boss",
+    "boss loot"
+  ],
+  "Blackmaw Hold / Pouch farm": [
+    "outer packs",
+    "pouch drop",
+    "last pull"
+  ],
+  "The Drowned City / Pickpocket": [
+    "stealth approach",
+    "first pocket",
+    "last pocket",
+    "coin or lockbox"
+  ],
+  "Stratholme / Street packs": [
+    "street entry",
+    "undead packs",
+    "cloth or vendor loot"
+  ],
+  "Scarlet Monastery / Armory": [
+    "armory corridor",
+    "soldier packs",
+    "Herod",
+    "boss loot"
+  ],
+  "Scarlet Monastery / Cathedral": [
+    "courtyard",
+    "church packs",
+    "boss encounter",
+    "boss loot"
+  ],
+  "Ruins of Lordaeron / Blueprint": [
+    "approach",
+    "Rath'mael",
+    "loot inspection"
+  ],
+  "Wailing Caverns / Low-level clear": [
+    "opening packs",
+    "last pull",
+    "sellable loot"
+  ],
+  "Gnomeregan / Pummeler": [
+    "boss access",
+    "target kill",
+    "sellable loot"
+  ],
+  "Krol'dok Stronghold / Mage pulls": [
+    "first gather",
+    "current pack behavior",
+    "last pack loot"
+  ],
+  "Scholomance / Locked chests": [
+    "access",
+    "lock opening",
+    "chest loot"
+  ],
+  "Shaper's Terrace / Crystal exchange": [
+    "crystal source",
+    "crystal collection",
+    "exchange result"
+  ],
+  "Shadowfang Keep / Cloth": [
+    "courtyard",
+    "tower pulls",
+    "cloth loot"
+  ],
+  "Blackfathom Deeps / Pearls": [
+    "naga packs",
+    "clam loot",
+    "clam opening"
+  ],
+  "Razorfen Kraul / Cloth": [
+    "quillboar pulls",
+    "last pack",
+    "cloth loot"
+  ],
+  "Uldaman / Cloth and stone": [
+    "trogg or dwarf packs",
+    "last pull",
+    "material loot"
+  ],
+  "Ragefire Chasm / Entry packs": [
+    "opening pull",
+    "turnaround point",
+    "loot"
+  ],
+  "The Deadmines / Pirate packs": [
+    "ship approach",
+    "pirate pulls",
+    "loot"
+  ],
+  "The Stockade / Cell blocks": [
+    "cell block entry",
+    "Defias packs",
+    "last pack loot"
+  ],
+  "Scarlet Monastery / Graveyard": [
+    "first pull",
+    "graveyard packs",
+    "last loot"
+  ],
+  "Scarlet Monastery / Library": [
+    "library packs",
+    "Doan",
+    "boss loot"
+  ],
+  "Razorfen Downs / Undead packs": [
+    "undead pull",
+    "last pack",
+    "loot"
+  ],
+  "Dire Maul West / Entrance packs": [
+    "entry pull",
+    "last pack",
+    "loot"
+  ],
+  "City of Dalaran / Blueprint search": [
+    "sentinels",
+    "Fallen Mage packs",
+    "loot inspection"
+  ],
+  "Razorfen Kraul / Early bosses": [
+    "first boss",
+    "last included boss",
+    "boss loot"
+  ],
+  "Blackrock Depths / Pickpocket and Relic Coffers": [
+    "stealth crossing",
+    "pocket receipts",
+    "coffer key use",
+    "coffer loot"
+  ],
+  "Maraudon / Three bosses and herbs": [
+    "first boss",
+    "second boss",
+    "third boss",
+    "herb gathering",
+    "final loot"
+  ],
+  "Gnomeregan / Rogue boss subset": [
+    "stealth skips",
+    "selected bosses",
+    "boss loot"
+  ],
+  "Wailing Caverns / Rogue gear route": [
+    "stealth skips",
+    "target kill",
+    "sellable loot"
+  ],
+  "Krol'dok Stronghold / Paladin pack route": [
+    "pack approach",
+    "area pull",
+    "pack loot"
+  ],
+  "Alcaz Prison / Paladin area pulls": [
+    "pack approach",
+    "area pull",
+    "pack loot"
+  ],
+  "Dire Maul North / Mage ledge pull": [
+    "ledge approach",
+    "pack gathering",
+    "ledge position",
+    "pack loot"
+  ],
+  "Shaper's Terrace / Mage pack route": [
+    "pack approach",
+    "solo pull",
+    "pack loot"
+  ],
+  "Stratholme / The Unforgiven": [
+    "street approach",
+    "The Unforgiven",
+    "boss loot"
+  ],
+  "Stratholme / Baron Rivendare": [
+    "gate access",
+    "Baron Rivendare",
+    "boss loot"
   ]
 }

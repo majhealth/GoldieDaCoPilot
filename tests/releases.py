@@ -131,6 +131,17 @@ def render(source, plan):
     comparisons=json.loads((docs/'route-comparisons.json').read_text(encoding='utf8'))
     targets=json.loads((docs/'farm-objectives.json').read_text(encoding='utf8'))
     require(set(targets)<=set(methods),'Unknown farm objective')
+    for name,row in methods.items():
+        if not row[0].startswith('Excluded '):
+            require(name in targets,'Missing objectives for '+name)
+    for name,points in targets.items():
+        require(len(points)>=2 and len(set(points))==len(points) and
+                all(isinstance(s,str) and s.strip() and s not in ('entry','finish') for s in points),
+                'Invalid objectives for '+name)
+    objective_lua=addon.split(' ZFV.objectives={',1)[1].split(' }',1)[0]
+    runtime={d+' / '+m:json.loads('['+points+']')
+             for d,m,points in re.findall(r'\[key\("([^"]+)","([^"]+)"\)\]=\{(.*?)\},',objective_lua)}
+    require(runtime==targets, 'Game objectives differ from the review register')
     winners=efficient_methods(comparisons,methods)
     for group in comparisons:
         if group['winner'] in efficient_methods([group],methods):
@@ -234,6 +245,22 @@ def render(source, plan):
     for key,_,desc in versions['Baseline']:
         nxt='G'+follow[key[1:]]
         details.append(f'| {key} · {desc} | {nxt} | {owners[nxt]} |')
+    details += ['## Dungeon review by wing', '',
+        'Each count represents methods. A video lead earns no confirmation. A beta guide may precede final evidence. Release requires a verified method with delivery links.', '',
+        '| Dungeon or wing | Candidates | Excluded | Video confirmed | Beta guides | Released |',
+        '| --- | ---: | ---: | ---: | ---: | ---: |']
+    totals=[0]*5
+    for dungeon in sorted(roster):
+        rows=[(n,r) for n,r in methods.items() if
+              (n.replace(' / ',' ') if n.startswith('Scarlet Monastery / ') else n.split(' / ')[0])==dungeon]
+        require(rows,'No method review for '+dungeon)
+        excluded_count=sum(excluded(r) for _,r in rows)
+        counts=[len(rows)-excluded_count,excluded_count,sum(n in reviewed for n,_ in rows),
+                sum(listed.get(n)=='beta' for n,_ in rows),sum(verified(r) for _,r in rows)]
+        totals=[a+b for a,b in zip(totals,counts)]
+        details.append('| '+dungeon+' | '+' | '.join(map(str,counts))+' |')
+    require(sum(totals[:2])==len(methods),'Unmapped farm method')
+    details.append('| **Total** | '+' | '.join(map(str,totals))+' |')
     return '\n'.join(out+details).rstrip()+'\n'
 
 def regression(source):

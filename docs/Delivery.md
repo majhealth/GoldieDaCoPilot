@@ -111,7 +111,13 @@ G108 developer check. Synthetic accepted counts override both unknown and blocke
 
 G104 live check. After reload the Journal showed one nine-stage ZF boss loop with the pyramid skipped. Balance, Protection Paladin, Retribution, Enhancement and Affliction showed green checks. The remaining 22 specs showed question marks. The active guide stayed on Antu’sul.
 
-G113 catalog. [Footage by farm](Footage.md) links all 51 candidate methods and questions across 34 dungeons and wings to 68 videos. This includes group and quest references for layout only. Maintain the split between a visual lead, a verified solo clear and a complete efficient farm. Do not use another method’s completion, route or sell rules.
+G113 follow-up. Reconcile each method with its actual objective, available footage and exit plan. Track discovery, video confirmation, playable implementation and earnings separately. Do not count a catalog record as a guide.
+
+G113 regression passed in simulation. With temporary test profiles and approvals, all 48 candidates appeared exactly once and three excluded placeholders stayed hidden. This does not verify a playable route. Record per-dungeon evidence and delivery counts in the release schedule.
+
+G113 defect. The legacy display table covered only 38 of 51 method identifiers after variant expansion. Require discoverability for every candidate with a working profile and approval, including entries outside that table. Exclude the three unanswered research placeholders.
+
+G113 catalog. [Footage by farm](Footage.md) links all 51 candidate methods and questions across 34 dungeons and wings to 69 videos. This includes group and quest references for layout only. Maintain the split between a visual lead, a verified solo clear and a complete efficient farm. Do not use another method’s completion, route or sell rules.
 
 G109 release check. The build now rejects qualified methods without a winning complete-loop comparison. Synthetic tests reject missing exits, unprofitable detours and tied challengers. No real comparison accepted yet. LBRS alternatives are research-only.
 
@@ -122,6 +128,8 @@ G012 / G013 simulated pass. Native nameplate and target events supplement pollin
 G012 regression. A dead targeted rare must not mask a different living rare on a nearby nameplate. Suppress corpses without losing the recorded death or changing the objective.
 
 G007 route replay. Interpolate between mapped vertices in both zooms and position modes. Require a persistent marker, no false rejoin on the centerline and no boss progress changes. Keep geometry and real movement distinct from this replay.
+
+G006 cross-check. The [Forever boss guide](https://www.icy-veins.com/wow-forever/zulfarrak-guide) also describes the southern pool route for Sandarr and the Theka junction for Zerillis, but places Dustwraith on the approach to the altar. The pool and altar reports disagree. Leave G006 open until a visual sighting establishes the patrol. Do not change the active waypoint on a guidebook report.
 
 G006 rare search areas. The [Forever dungeon walkthrough](https://wowforever.be/guides/dungeons/zul-farrak/guide/) describes Dustwraith by the pool, Sandarr along the exit and Zerillis before the Theka turn. Use these as search hints only. Test all three labels and selection without changing the live guide. In WoW, all three revised pins opened matching loot and left the active boss unchanged. Exact patrols still need visual confirmation.
 
@@ -219,7 +227,7 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 
 G114 live check, 2027-01-01. After reload in Zul'Farrak, opening the Journal from the guide showed the boss loop with no research directory or redundant single-farm tab. The active guide and supply panel remained visible. Multiple qualified farms still need a live check.
 
-G114 validation. The beta Journal now hides the research directory. Test one qualifying variant, both, neither and a missing profile. Reject a local winner below a comparable alternative or with an unfavorable effort review. G001 uses [objective checkpoints](farm-objectives.json) for the first nine methods. Checkpoints alone do not establish full playback.
+G114 validation. The beta Journal now hides the research directory. Test one qualifying variant, both, neither and a missing profile. Reject a local winner below a comparable alternative or with an unfavorable effort review. G001 uses [objective checkpoints](farm-objectives.json) for all 48 non-excluded methods. The three research-only exclusions have no objectives. Checkpoints alone do not establish full playback.
 
 G114 screening, 2027-01-01. Hall of Thanes, Excavation Site: Wetlands and Upper Blackrock Spire have no confirmed solo earning loop in the reviewed material. Reopen on new solo evidence. No conclusion about impossibility.
 

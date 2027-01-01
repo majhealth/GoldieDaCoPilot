@@ -258,3 +258,44 @@ Each prior result is retained. Its follow-up must pass independently in the list
 | G057 · Publish the [repository player home](Home.md), Tips section and direct GitHub Issues link. Keep reporting independent of funding. | G058 | 0.2.0-beta.52 |
 | G061 · Review the proposed gold-by-mail option against [Blizzard policy](https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534/1). No explicit gold exception found. Keep donation prompts out of the game. | G060 | 0.2.0-beta.62 |
 | G090 · Assign every checklist item to a version or verified baseline. Maintain a release timeline, fixed scope, dependencies, computer-use tests and regression checks. Update the plan on every request and prioritize finishing the next release. | G065 | 0.2.0-beta.52 |
+## Dungeon review by wing
+
+Each count represents methods. A video lead earns no confirmation. A beta guide may precede final evidence. Release requires a verified method with delivery links.
+
+| Dungeon or wing | Candidates | Excluded | Video confirmed | Beta guides | Released |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Alcaz Prison | 2 | 0 | 0 | 0 | 0 |
+| Blackfathom Deeps | 1 | 0 | 0 | 0 | 0 |
+| Blackmaw Hold | 1 | 0 | 0 | 0 | 0 |
+| Blackrock Depths | 2 | 0 | 0 | 0 | 0 |
+| City of Dalaran | 1 | 0 | 0 | 0 | 0 |
+| Dire Maul East | 3 | 0 | 0 | 0 | 0 |
+| Dire Maul North | 3 | 0 | 0 | 0 | 0 |
+| Dire Maul West | 1 | 0 | 0 | 0 | 0 |
+| Excavation Site: Wetlands | 0 | 1 | 0 | 0 | 0 |
+| Gnomeregan | 2 | 0 | 0 | 0 | 0 |
+| Krol'dok Stronghold | 2 | 0 | 0 | 0 | 0 |
+| Lower Blackrock Spire | 3 | 0 | 0 | 0 | 0 |
+| Maraudon | 2 | 0 | 0 | 0 | 0 |
+| Ragefire Chasm | 1 | 0 | 0 | 0 | 0 |
+| Razorfen Downs | 1 | 0 | 0 | 0 | 0 |
+| Razorfen Kraul | 2 | 0 | 0 | 0 | 0 |
+| Ruins of Lordaeron | 1 | 0 | 0 | 0 | 0 |
+| Scarlet Monastery Armory | 1 | 0 | 0 | 0 | 0 |
+| Scarlet Monastery Cathedral | 1 | 0 | 0 | 0 | 0 |
+| Scarlet Monastery Graveyard | 1 | 0 | 0 | 0 | 0 |
+| Scarlet Monastery Library | 1 | 0 | 0 | 0 | 0 |
+| Scholomance | 1 | 0 | 0 | 0 | 0 |
+| Shadowfang Keep | 1 | 0 | 0 | 0 | 0 |
+| Shaper's Terrace | 2 | 0 | 0 | 0 | 0 |
+| Stratholme | 3 | 0 | 0 | 0 | 0 |
+| Sunken Temple | 1 | 0 | 0 | 0 | 0 |
+| The Deadmines | 1 | 0 | 0 | 0 | 0 |
+| The Drowned City | 1 | 0 | 0 | 0 | 0 |
+| The Hall of Thanes | 0 | 1 | 0 | 0 | 0 |
+| The Stockade | 1 | 0 | 0 | 0 | 0 |
+| Uldaman | 1 | 0 | 0 | 0 | 0 |
+| Upper Blackrock Spire | 0 | 1 | 0 | 0 | 0 |
+| Wailing Caverns | 2 | 0 | 0 | 0 | 0 |
+| Zul'Farrak | 2 | 0 | 0 | 1 | 0 |
+| **Total** | 48 | 3 | 0 | 1 | 0 |

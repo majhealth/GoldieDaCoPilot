@@ -442,6 +442,77 @@ do
   end
   return ZFV.methods[id]
  end
+ ZFV.objectives={
+  [key("Dire Maul North","Tribute with inner-door bypass")]={"courtyard key","guard spared","inner door bypass","King Gordok","tribute chest"},
+  [key("Dire Maul North","Mol'dar key and reduced tribute")]={"Mol'dar key","courtyard key","inner door opened","King Gordok","tribute chest"},
+  [key("Dire Maul East","Lasher packs")]={"garden","lasher packs","pack loot"},
+  [key("Dire Maul East","Lasher packs with Herbalism")]={"garden","lasher packs","herb gathering","pack loot"},
+  [key("Maraudon","Princess loop")]={"approach","Princess","boss loot"},
+  [key("Lower Blackrock Spire","Two bosses")]={"first target","second target","boss loot"},
+  [key("Lower Blackrock Spire","Three-boss proposal")]={"first target","second target","third target","boss loot"},
+  [key("Lower Blackrock Spire","Wyrmthalak only")]={"boss skips","Wyrmthalak","boss loot"},
+  [key("Zul'Farrak","Boss loop")]={"cave","graveyard","carved slab","terrace","pool","final loot"},
+  [key("Blackrock Depths","Boss circuit")]={"first boss","optional pack skips","last boss","boss loot"},
+  [key("Dire Maul East","Caster route")]={"satyr corridor","boss selection","satyr loot","final boss loot"},
+  [key("Zul'Farrak","Graveyard")]={"graveyard approach","grave activation","zombie pull","corpse loot"},
+  [key("Sunken Temple","Area pulls")]={"pack gathering","Wyrmkin pull","pack loot"},
+  [key("Alcaz Prison","Short clear")]={"first boss","second boss","boss loot"},
+  [key("Blackmaw Hold","Pouch farm")]={"outer packs","pouch drop","last pull"},
+  [key("The Drowned City","Pickpocket")]={"stealth approach","first pocket","last pocket","coin or lockbox"},
+  [key("Stratholme","Street packs")]={"street entry","undead packs","cloth or vendor loot"},
+  [key("Scarlet Monastery","Armory")]={"armory corridor","soldier packs","Herod","boss loot"},
+  [key("Scarlet Monastery","Cathedral")]={"courtyard","church packs","boss encounter","boss loot"},
+  [key("Ruins of Lordaeron","Blueprint")]={"approach","Rath'mael","loot inspection"},
+  [key("Wailing Caverns","Low-level clear")]={"opening packs","last pull","sellable loot"},
+  [key("Gnomeregan","Pummeler")]={"boss access","target kill","sellable loot"},
+  [key("Krol'dok Stronghold","Mage pulls")]={"first gather","current pack behavior","last pack loot"},
+  [key("Scholomance","Locked chests")]={"access","lock opening","chest loot"},
+  [key("Shaper's Terrace","Crystal exchange")]={"crystal source","crystal collection","exchange result"},
+  [key("Shadowfang Keep","Cloth")]={"courtyard","tower pulls","cloth loot"},
+  [key("Blackfathom Deeps","Pearls")]={"naga packs","clam loot","clam opening"},
+  [key("Razorfen Kraul","Cloth")]={"quillboar pulls","last pack","cloth loot"},
+  [key("Uldaman","Cloth and stone")]={"trogg or dwarf packs","last pull","material loot"},
+  [key("Ragefire Chasm","Entry packs")]={"opening pull","turnaround point","loot"},
+  [key("The Deadmines","Pirate packs")]={"ship approach","pirate pulls","loot"},
+  [key("The Stockade","Cell blocks")]={"cell block entry","Defias packs","last pack loot"},
+  [key("Scarlet Monastery","Graveyard")]={"first pull","graveyard packs","last loot"},
+  [key("Scarlet Monastery","Library")]={"library packs","Doan","boss loot"},
+  [key("Razorfen Downs","Undead packs")]={"undead pull","last pack","loot"},
+  [key("Dire Maul West","Entrance packs")]={"entry pull","last pack","loot"},
+  [key("City of Dalaran","Blueprint search")]={"sentinels","Fallen Mage packs","loot inspection"},
+  [key("Razorfen Kraul","Early bosses")]={"first boss","last included boss","boss loot"},
+  [key("Blackrock Depths","Pickpocket and Relic Coffers")]={"stealth crossing","pocket receipts","coffer key use","coffer loot"},
+  [key("Maraudon","Three bosses and herbs")]={"first boss","second boss","third boss","herb gathering","final loot"},
+  [key("Gnomeregan","Rogue boss subset")]={"stealth skips","selected bosses","boss loot"},
+  [key("Wailing Caverns","Rogue gear route")]={"stealth skips","target kill","sellable loot"},
+  [key("Krol'dok Stronghold","Paladin pack route")]={"pack approach","area pull","pack loot"},
+  [key("Alcaz Prison","Paladin area pulls")]={"pack approach","area pull","pack loot"},
+  [key("Dire Maul North","Mage ledge pull")]={"ledge approach","pack gathering","ledge position","pack loot"},
+  [key("Shaper's Terrace","Mage pack route")]={"pack approach","solo pull","pack loot"},
+  [key("Stratholme","The Unforgiven")]={"street approach","The Unforgiven","boss loot"},
+  [key("Stratholme","Baron Rivendare")]={"gate access","Baron Rivendare","boss loot"},
+ }
+ -- Build every candidate from its own objectives. Nothing here grants publication.
+ do
+  local covered={}
+  for _,row in ipairs(ZFV.directory) do
+   local options=ZFV.options[key(row[1],row[2])]
+   for i=1,options and #options or 1 do covered[ZFV.method(row,i).id]=true end
+  end
+  local extra={}
+  for id,points in pairs(ZFV.objectives) do
+   local method=assert(ZFV.methods[id])
+   method.objectives=points
+   if not covered[id] then extra[#extra+1]=id end
+  end
+  table.sort(extra)
+  for _,id in ipairs(extra) do
+   local method=ZFV.methods[id]
+   local points=method.objectives
+   ZFV.directory[#ZFV.directory+1]={method.place,method.method,"Candidate",
+    "First objective: "..points[1],"Finish: "..points[#points]}
+  end
+ end
  -- Registration alone is for testing. Only reviewed farms may appear in the Journal.
  -- The existing beta guide remains available during its release audit.
  ZFV.listings={
@@ -454,7 +525,7 @@ do
    for i=1,options and #options or 1 do
     local method=ZFV.method(row,i)
     local state=method and ZFV.listings[method.id]
-    if method and method.profile and (state=="approved" or
+    if method and method.objectives and method.profile and (state=="approved" or
         (state=="beta" and method.id=="Zul'Farrak/Boss loop")) then
      local details=options and options[i]
      local entry={row[1],row[2],"Guide",row[4],row[5],row[6],farm=method}
