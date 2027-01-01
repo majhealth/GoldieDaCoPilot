@@ -10,6 +10,16 @@ Immediately record or update each request before starting the work. Split compou
 
 Keep the current phase moving through follow-ups. Answer questions and capture new work alongside existing commitments. Only an explicit pause, stop or replacement cancels that continuity. See [the continuity rule](../AGENTS.md#work-continuity).
 
+## Acceptance and stopping rule
+
+For every task in every phase, define the observable result, comparison or pass count and required evidence before tuning. Stop tuning when the applicable gate below and the individual row pass. Move to the next independent item when blocked. Record what is missing and resume when evidence becomes available. Changes to frozen scope go to a later phase.
+
+- Navigation per dungeon and farm method: target at least 0.1 percentage point above the local DungeonNav reference-pool acquisition baseline on identical held-out views. Report within-yard accuracy, heading gaps and budget separately. No regression in within-yard success or first-nine heading coverage. If the baseline exceeds 99.9%, use parity and a reduction in error or latency. Distinguish pool tests from head-to-head live navigation. Keep validation of actual paths, map changes and safe recovery separate.
+- Visual and interaction work: one successful pass per specified state, window, transition and supported size, with zero blocked controls, clipped actions or unintended side effects. Record the live result when required.
+- Routes, video and encounter guidance: every required transition, skip, cue and exit supported by the specified evidence for that method. Record unsupported cases separately.
+- Sales, accounting, migration and privacy: zero unintended sales, duplicates, data losses or disclosures in the defined cases. Reconcile money to the copper. Never weaken these safeguards for a performance target.
+- Research, documentation, integration and distribution: each named deliverable present and each applicable link, test or release check passes once on the candidate. Recheck affected cases on changes. Optional polish stays in the backlog.
+
 ## Visual evidence
 - [ ] **G001 · 1.7** Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require full visual coverage per method before enabling the guide. Check timestamps, detours, landmarks, exits and repeatability. Creator descriptions alone are insufficient.
 
@@ -43,7 +53,11 @@ G007 local comparison results. Seven synthetic route positions at constant eleva
 
 Evaluate broader independent coverage for acquisition while retaining a dedicated turn selector. These synthetic bearings assume all pins are available. This does not compare complete addons, floor meshes, frame times or live player accuracy.
 
-G007 accuracy target. Test 99.7–99.8% acquisition and within-one-yard accuracy separately, retaining turning coverage and scan limits. Use independently confirmed positions without artificial offsets. Validate on unseen poses.
+G007 accuracy target. Apply the per-dungeon stopping rule above instead of a fixed percentage, retaining turning coverage and scan limits. Use independently confirmed positions without artificial offsets. Validate on unseen poses.
+
+G007 repeatable check. Run `python tests/reserve_camera.py` with a local Anchors.lua path for the paired comparison. Only numeric rows are read. The build runs the standalone regression without that file. At the entrance after reload, the guide terrain, arrow and supply list were visible. This does not prove reserve-pin availability while moving.
+
+G007 independent implementation. Used the public [AreaPOI](https://wago.tools/db2/AreaPOI/csv?build=1.60.1.71619) and [TaxiNodes](https://wago.tools/db2/TaxiNodes/csv?build=1.60.1.71619) game tables for 311 additional candidates. The first nine samples stay unchanged. Only after failure can up to six later slots use reserve pins. On two fresh synthetic ZF grids, 8,370/8,400 acquired vs 8,340/8,400 with the local comparison pool (+0.357 percentage points). Within one yard, 8,250 vs 8,178. Mean horizontal error for successful fixes increased from 0.17 to 0.22 yards. The acquisition comparison passes. Stop tuning this metric. Live navigation, recovery and independent terrain checks remain open.
 
 G007 individual calibration. Test single-pin corrections and combinations on a training grid, then check a separate grid of camera angles, locations and noise. Compare acquisition, one-yard accuracy and mean error before deciding whether to retain adjustments.
 

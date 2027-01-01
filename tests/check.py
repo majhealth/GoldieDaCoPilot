@@ -354,17 +354,18 @@ do
  do
  local oldTime=GetTime
  local pin,quest,t= nil,123,20
+ local kind,areaReads=2,0
  local function scale() return 1 end
  local f={GetCenter=function() return unpack(readings[pin]) end,GetWidth=function()return 30 end,GetEffectiveScale=scale,IsAnchoringRestricted=function()return false end}
  WorldFrame={GetCenter=function()return 1706.6666,720 end,GetEffectiveScale=scale,GetWidth=function()return 3413.3332 end,GetHeight=function()return 1440 end}
  GetCameraZoom=function()return 26.4237 end
  GetCVar=function()return "90" end
- Enum={SuperTrackingType={Quest=0}}
+ Enum={SuperTrackingType={Quest=0},SuperTrackingMapPinType={AreaPOI=1}}
  C_Navigation={HasValidScreenPosition=function()return true end,GetFrame=function()return f end}
- C_SuperTrack={GetSuperTrackedMapPin=function()if pin then return 2,pin end end,
+ C_SuperTrack={GetSuperTrackedMapPin=function()if pin then return kind,pin end end,
  GetHighestPrioritySuperTrackingType=function()return pin and 6 or quest and 0 end,
  GetSuperTrackedQuestID=function()return quest end,SetSuperTrackedQuestID=function(q)quest=q end,
- SetSuperTrackedMapPin=function(k,id)pin=id quest=nil end,ClearSuperTrackedMapPin=function()pin=nil end}
+ SetSuperTrackedMapPin=function(k,id)kind=k pin=id quest=nil if k==1 then areaReads=areaReads+1 end end,ClearSuperTrackedMapPin=function()pin=nil end}
  GetTime=function()return t end
  GetUnitSpeed=function()return 0 end
  """+p[p.index('local locator={}'):p.index('local function nativePosition()')]+"""
@@ -412,6 +413,7 @@ do
  C_Navigation.HasValidScreenPosition=function()return false end
  for i=1,1+2*#locator.nodes do t=t+.01 locator.poll(209) end
  assert(locator.fix==raw and locator.lastReason and not pin)
+ assert(areaReads>0)
  assert(locator.read(209) and not locator.read(1))
  assert(quest==123 and not pin)
  t=t+1

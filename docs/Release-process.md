@@ -10,6 +10,10 @@ At every request check scope, dependencies, capacity and the schedule. Assign ne
 
 Follow the [continuity rule](../AGENTS.md#work-continuity) during intake. A new request does not interrupt the current phase. Resume at the first unfinished gate and continue independent checks while dependencies are pending.
 
+## Acceptance for every release
+
+Apply the [stopping rule](Delivery.md#acceptance-and-stopping-rule) to every checklist row. State the minimum observable outcome before iteration. Once satisfied, record the result and move on. A blocked live check remains open while other tasks proceed. Use the same benchmark protocol for each new dungeon with its own test locations and local reference baseline.
+
 ## Cadence and scope
 
 The first sprint starts January 1, 2027. Target a candidate every two weeks. Freeze the beta sequence through 1.0 now. Later versions are forecasts. The active candidate is the first priority. Work on independent research while a live check is blocked, but leave changes for other versions out of the candidate. Keep experiments isolated. Treat cross-dungeon audit tasks as applying to the playable methods at the scope freeze. New methods repeat those tests in their own releases.
