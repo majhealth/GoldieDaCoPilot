@@ -1288,7 +1288,6 @@ end
 -- Goldie bearing intersection. Only use straight portions of the viewport
 -- boundary. Side transitions are nonlinear and are deliberately discarded.
 local locator={}
-if SoloGoldAtlasLog then SoloGoldAtlasLog.cameraProbe=nil end
 do
  -- Blizzard TaxiNodes, Forever 1.60.1.71091. North, west, elevation in yards.
  local landmarks={
@@ -3067,6 +3066,7 @@ resetWatcher:RegisterEvent("CHAT_MSG_SYSTEM")
 resetWatcher:RegisterEvent("PLAYER_LOGIN")
 resetWatcher:SetScript("OnEvent",function(_,e,msg)
  if e=="PLAYER_LOGIN" then
+  if SoloGoldAtlasLog then SoloGoldAtlasLog.cameraProbe=nil end
   Theme.apply(data().theme)
   return
  end
