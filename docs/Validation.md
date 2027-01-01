@@ -26,7 +26,8 @@ Record time to identify each destination, wrong turns, extra clicks and obscured
 
 ## Beta 46 candidate
 
-- Live outside ZF. The game used the route sketch. Landmark labels appeared and the bug report control stopped overlapping the price note. The paths need a separate drawing layer.
+- Live outside ZF. The game used the route sketch. Landmark labels appeared and the bug report control stopped overlapping the price note. The shared projection now shows the gold route and blue exit separately. Repeated Zerillis selection and the Sandfury Executioner skip pin showed the correct tooltip and loot. Return reopened the Journal and Preview displayed the first leg alongside it. Terrain, elevations, patrol bounds and alignment still need in-instance verification.
+- Migration. After reload, the original exclusion remained and nine affected historical stacks retained manual review. No live items were sold.
 - The old bag flag only recorded addon presence. Comparing the prior Keep list with the migrated one isolated nine false additions. The repair reported nine corrections. Vice Grips showed Vendor at 98s 70c, matching the in-game tooltip. No merchant transaction.
 - Simulated a review-only old copy and a fresh eligible copy together. Verified that a renewed explicit exclusion survives reconciliation. Old ambiguous Keep entries require independent evidence before manual reconciliation.
 

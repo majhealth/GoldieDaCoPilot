@@ -39,6 +39,8 @@ The first planning review found four missing playable deliverables. The research
 
 ## Current blockers
 
-- **0.2.0-beta.46 · G006** · Open. Installation resolved. Both installed files matched after backup and WoW reloaded. Live fallback lacked landmarks and the bug report button overlapped pricing. Live footer and landmark labels verified. The sketch failed visual review. Check visible gold and blue paths, continuous corners, pyramid marker spacing, terrain detail and effective use of the map area. Check terrain and pin accuracy separately.
+- **0.2.0-beta.46 · G006** · Open. Installation resolved. Both installed files matched after backup and WoW reloaded. Live fallback lacked landmarks and the bug report button overlapped pricing. Live footer and landmark labels verified. The sketch failed visual review. Gold and blue paths, separated pyramid pins and the first preview leg are visible after reload. Check continuous corners, terrain detail and effective use of the map area. Check terrain and pin accuracy separately.
 - **0.2.0-beta.46 · G010** · Open. Confirm the client exposes position and facing in the instance without navigation addons. Test fallback and recovery if unavailable.
-- **0.2.0-beta.46 · G011** · Fixed the false Keep classification for old bag flags. Tested old stack review, fresh copies and explicit exclusions. Live reconciliation verified. Check persistence after reload.
+## Resolved migration regression
+
+- **0.2.0-beta.46 · G011** · Fixed the false Keep classification for old bag flags. Tested old stack review, fresh copies and explicit exclusions. After reload, the original exclusion remained and nine affected historical stacks retained manual review. No live items were sold.

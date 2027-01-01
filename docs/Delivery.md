@@ -26,7 +26,7 @@ Keep the current phase moving through follow-ups. Answer questions and capture n
 - [ ] **G098 · 1.1** Build a standalone interactive 3D map of the actual dungeon for each supported method, starting with Zul'Farrak. Use verified geometry and elevation with pan, zoom, orbit and reset. Trace entrance, traversable turns, height changes, wall jump, each farm boss, optional rares and the exit from the same route data as G007. Integrate G097 hover and loot selection. Validate against footage and live movement including stacked floors, occlusion and the return trip. A schematic or flat image cannot pass. Use DungeonNav only as a visual reference. Compare the two views in WoW at matching scales using the [map review](Validation.md#interactive-map-review). Pass the [independent accuracy check](Validation.md#map-accuracy) for each route revision before marking it verified.
 - [ ] **G009 · 0.2.0-beta.47** Verify ZF route instructions for patrol timing, stealth bypass or clearing blockers, graveyard, pyramid skip, final loot, exit, resets, Gadgetzan vendor and return.
 - [ ] **G010 · 0.2.0-beta.46** Test without any other addon installed. Use only native game data and Goldie for navigation, sightings, alerts, history, bag protections and tracking. Only auction quotes may use external addons.
-- [ ] **G011 · 0.2.0-beta.46** Verify that older records and exclusions survive migration without re-enabling sale of uncertain items.
+- [x] **G011 · 0.2.0-beta.46** Verify that older records and exclusions survive migration without re-enabling sale of uncertain items.
 
 ## Optional encounters and farm economics
 
