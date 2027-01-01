@@ -22,7 +22,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.59 | 2027-07-15 | Lower Blackrock Spire and sale options | Planned | 0/4 |
 | 0.2.0-beta.60 | 2027-07-29 | LBRS · Targeted farming | Planned | 0/1 |
 | 0.2.0-beta.61 | 2027-08-12 | Community submission pilot | Planned | 3/8 |
-| 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 0/5 |
+| 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 1/5 |
 | 0.2.0-beta.63 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
 | 0.2.0-beta.64 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/2 |
 | 1.0 | After dungeon review | Curated dungeon farms and public release | Planned | 0/1 |
@@ -204,7 +204,7 @@ Check baselines, estimates, empty states and opt-out. Check external support lin
 
 - **G059** · Open · Add Buy me a coffee to the external Tips section using a verified public PayPal link. Keep account details private and all features free.
 - **G060** · Open · Configure and preview the [CurseForge donation option](https://support.curseforge.com/support/solutions/articles/9000199552) before launch.
-- **G118** · Open · Replace estimates per route and version only after enough reviewed community loops. Aggregate total net over total time, refresh dated data every release and test small samples, corrections, privacy and stale snapshots. Keep the one-clear spec rule separate.
+- **G118** · Checked · Replace estimates per route and version only after enough reviewed community loops. Aggregate total net over total time, refresh dated data every release and test small samples, corrections, privacy and stale snapshots. Keep the one-clear spec rule separate.
 - **G082** · Open · Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
 - **G108** · Open · Promote ? or red X to a green check on one accepted community solo completion for that exact method, version, class and spec. Show the community source separately from video. Verify rejection, correction, repeated imports and isolation across variants. Distribute reviewed results in addon releases.
 

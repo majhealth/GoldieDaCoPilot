@@ -350,7 +350,7 @@ zone=1448
 w.scripts.OnUpdate(w,1)
 assert(w.destination.text:find("Southeast") and w.direction.text:find("Head N"),w.destination.text)
 do
- C_Map.GetPlayerMapPosition=function()return {GetXY=function()return .508,.270 end}end
+ C_Map.GetPlayerMapPosition=function()return {GetXY=function()return .473,.253 end}end
  w.scripts.OnUpdate(w,1)
  local clock,get,info,money=time,C_Item.GetItemCount,C_Item.GetItemInfo,GetMoney
  local now=time()
@@ -379,6 +379,27 @@ do
  assert(r.elapsed==1515 and r.seconds==615)
  assert(r.items[4791]==4 and r.vendor==528 and r.cash==5000 and r.units==2)
  assert(log.waterSample.otherCopper==5528 and log.waterSample.units==2)
+ -- Start paused with existing stock, resume briefly, then save while away.
+ local afk=UnitIsAFK
+ away=true
+ UnitIsAFK=function()return away end
+ w.scripts.OnUpdate(w,1)
+ assert(w.help.text:find("AFK") and w.total.text:find("0:00"))
+ local t=now+1515
+ time=function()return t+10 end
+ away=false
+ w.scripts.OnEvent(w,"PLAYER_FLAGS_CHANGED","player")
+ time=function()return t+25 end
+ away=true
+ w.scripts.OnEvent(w,"PLAYER_FLAGS_CHANGED","player")
+ time=function()return t+33 end
+ w.scripts.OnUpdate(w,1)
+ assert(w.total.text:find("0:15") and w.help.text:find("AFK"))
+ w.scripts.OnEvent(w,"PLAYER_LOGOUT")
+ local short=log.waterHistory[1]
+ assert(short.seconds==15 and short.elapsed==33 and short.cash==0 and short.units==0 and short.vendor==0)
+ assert(#log.waterHistory==2 and log.waterSample.seconds==615 and log.waterSample.units==2)
+ UnitIsAFK=afk
  log.waterHistory,log.waterSample=prev,sample
  time,C_Item.GetItemCount,C_Item.GetItemInfo,GetMoney=clock,get,info,money
 end

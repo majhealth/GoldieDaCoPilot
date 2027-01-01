@@ -2974,7 +2974,9 @@ do
     local d=(x-p[1])^2+((y-p[2])*2/3)^2
     if d<best then index,best=i,d end
    end
-   if best<.64 then
+   -- The western bend extends past both of the nearest waypoint circles.
+   local westernBend=x>=47 and x<=48.6 and y>=24 and y<=26.5
+   if best<.64 or westernBend then
     arrived=true at=time() base=count()
     session={wallet=GetMoney(),items={}}
    end

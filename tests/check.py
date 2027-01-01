@@ -1531,6 +1531,66 @@ do
  start() flat(14,false)
  assert(step==5 and db.jump.auto and db.jumpLanding.z==14 and db.jumpApproach)
  print("Wall learning rejected death before confirmation and recovered on a fresh jump")
+ -- G066: simulate the native position path rather than injecting trackWall
+ -- fixes. A different instance can return identical player coordinates.
+ do
+  local oldPos,oldFace,oldMounted,oldFall=UnitPosition,GetPlayerFacing,IsMounted,IsFalling
+  local function observe(y,z,mounted,falling,map)
+   clock=clock+.1
+   UnitPosition=function()return (16000/3-y)/2,1144,z,map or 209 end
+   GetPlayerFacing=function()return .21 end
+   IsMounted=function()return mounted end
+   IsFalling=function()return falling end
+   locator.observeRoute(pos())
+  end
+  local function settle()
+   for i=1,6 do observe(1650,14,false,false) end
+  end
+  for _,mode in ipairs({"other instance","reset","clean"}) do
+   stage(4) db={} resetWall() run.trace={}
+   for y=1698,1662,-4 do observe(y,10,true,false) end
+   observe(1658,11,true,true)
+   observe(1654,12,false,true)
+   assert(wall.crossing and #run.trace>=3)
+   for i=1,4 do observe(1650,14,false,false) end
+   assert(step==4 and wall.attempt.samples==4)
+   if mode=="other instance" then
+    local n=#run.trace
+    observe(1650,14,false,false,1)
+    observe(1600,14,false,false,1)
+    assert(#run.trace==n and not wall.attempt and not candidate)
+   elseif mode=="reset" then
+    resetWall()
+    assert(not wall.attempt and not wall.crossing and not candidate and not wall.ride)
+   end
+   settle()
+   if mode~="clean" then
+    assert(step==4 and not db.jump and not db.jumpLanding and not db.jumpBackup,mode)
+   end
+  end
+  UnitPosition,GetPlayerFacing,IsMounted,IsFalling=oldPos,oldFace,oldMounted,oldFall
+  assert(step==5 and db.jump.auto and db.jump.f==.21 and db.jumpLanding.z==14)
+  -- Rebuild the saved fields as detached tables, dropping all runtime state.
+  local function copy(t)
+   if type(t)~="table" then return t end
+   local c={}
+   for k,v in pairs(t) do c[k]=copy(v) end
+   return c
+  end
+  db=copy(db) stage(4) resetWall()
+  guide(point(912,1694))
+  assert(nav.txt:find("Saved path") and math.abs(db.jumpApproach[#db.jumpApproach]-1662)<1e-6,nav.txt)
+  local blockFix=point(912,1662,0)
+  blockFix.at,blockFix.z=clock,10
+  guide(blockFix)
+  assert(wall.phase=="climb" and nav.txt:find("12 deg"),nav.txt)
+  blockFix.f=.21
+  guide(blockFix)
+  assert(wall.phase=="launch" and db.jump.f==.21,wall.phase)
+  SlashCmdList.SGAUNDOJUMP()
+  assert(step==4 and not db.jump and not db.jumpApproach and not db.jumpLanding and not db.jumpBackup)
+  print("Native wall replay rejected wrong instance and reset, restored facing and path, then undid first save")
+ end
  GetTime=oldtime
  print("Hands-free wall learning, failed jumps, replay, stale fixes and manual calibration passed")
 end

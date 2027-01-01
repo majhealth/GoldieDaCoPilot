@@ -1,8 +1,8 @@
 """Create a game-only ZIP after verifying the exact contents and guide behavior."""
 from pathlib import Path
-import subprocess, sys, tempfile, zipfile, hashlib
+import os, time, subprocess, sys, tempfile, zipfile, hashlib
 root=Path(__file__).resolve().parents[1]
-for suite in ('dmn','economy','route_audit','terrace_audit','encounter_audit','install_audit','reset_audit','detour_audit','ledger_audit','benchmark_expiry','window_audit','circuits'):
+for suite in ('dmn','economy','route_audit','terrace_audit','encounter_audit','install_audit','reset_audit','detour_audit','ledger_audit','window_audit','circuits'):
     subprocess.run([sys.executable,f'tests/{suite}.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/encounters.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/community.py'],cwd=root,check=True)
@@ -26,6 +26,8 @@ with tempfile.TemporaryDirectory(dir=out) as d:
             archive.writestr(entry,path.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
     subprocess.run([sys.executable,'tests/validate.py','--zip',str(package),'--report',str(report)],cwd=root,check=True)
     subprocess.run([sys.executable,'tests/hygiene.py','--zip',str(package)],cwd=root,check=True)
+    subprocess.run([sys.executable,'tests/benchmark_expiry.py',str(package),
+                    os.environ.get('GOLDIE_REVIEWED_ROWS','-'),str(int(time.time()))],cwd=root,check=True)
     print(package.name,hashlib.sha256(package.read_bytes()).hexdigest())
     report.replace(out/report.name)
     package.replace(out/package.name)

@@ -1,7 +1,45 @@
 """G118/G082: age one of five batches out of a zero-net route snapshot."""
+from io import BytesIO
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
 from lupa.lua51 import LuaRuntime
 
-from earnings import compile_rows, root, start, end
+from earnings import compile_rows, root, start, end, snapshot
+
+
+def verify_release(package, reviewed, asof):
+    """Compare packaged evidence with a fresh compilation without writing any rows."""
+    with ZipFile(package) as archive:
+        if sorted(archive.namelist()) != ["SoloGoldAtlas/Main.lua", "SoloGoldAtlas/SoloGoldAtlas.toc"]:
+            raise ValueError("Unexpected release contents")
+        source = archive.read("SoloGoldAtlas/Main.lua").decode("utf8")
+    if snapshot(source, reviewed, asof) != source:
+        raise ValueError("Packaged evidence differs from reviewed data")
+
+
+def check_archive(source, records, now):
+    # Use distinct receipt times so recompiling tomorrow cannot silently redate the rate.
+    rows = [r[:4] + [now - 20 - i] + r[5:] for i, r in enumerate(records)]
+    published = snapshot(source, rows, now)
+    assert f"loops=32,batches=5,seconds=9915,net=0,asof={now-20}" in published
+    assert all(str(r[3]) not in published for r in rows)
+    package = BytesIO()
+    with ZipFile(package, "w") as archive:
+        archive.writestr("SoloGoldAtlas/Main.lua", published)
+        archive.writestr("SoloGoldAtlas/SoloGoldAtlas.toc", "Main.lua")
+    verify_release(package, rows[::-1], now + 86400)
+    corrected = [rows[0][:6] + [999] + rows[0][7:]] + rows[1:]
+    for updated, at in ((corrected, now), (rows[2:], now), (rows, now + 90*86400), ([], now)):
+        try:
+            verify_release(package, updated, at)
+        except ValueError as exc:
+            assert "differs from reviewed data" in str(exc)
+        else:
+            raise AssertionError("Outdated release evidence accepted")
+    print("Archive date, aggregate, correction, withdrawal and expiry checks passed")
 
 
 def audit():
@@ -18,6 +56,7 @@ def audit():
     # An extra batch for another route version cannot unlock the first one.
     next_version = [[route, 2, 6, 30000000000000, now, 600, 500000, [], 1, 2]]
     source = (root / "SoloGoldAtlas/Main.lua").read_text(encoding="utf8")
+    check_archive(source, rows + fifth, now)
     begin = source.index(end, source.index(start))
     stop = source.index("\nend\n-- Optional numeric reporting", begin)
     for age in (0, 1):
@@ -57,3 +96,10 @@ end
 
 if __name__ == "__main__":
     audit()
+    if len(sys.argv) > 1:
+        # python tests/benchmark_expiry.py package.zip reviewed.json RELEASE_UNIX_SECONDS
+        # Use - for a release with no reviewed contributions.
+        package, reviewed, timestamp = sys.argv[1:]
+        rows = [] if reviewed == "-" else json.loads(Path(reviewed).read_text(encoding="utf8"))
+        verify_release(package, rows, int(timestamp))
+        print("Packaged evidence matches the reviewed release dataset")

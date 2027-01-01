@@ -12,11 +12,17 @@ G034 / G115 travel defect. In Nighthaven the title sent players to the tunnel wh
 
 G034 / G115 live acceptance. Check all four menus, multi-selection, search, bounds and reset after reload. Select Felwood and check the handoff from Gadgetzan to the shoreline. Continue the active phase after travel.
 
-G066 regression. Simulated death on the last confirmation sample discarded the jump. Resurrection on the ledge did not teach a crossing. A fresh retry saved all three points.
+G066 regression. Native position replay rejected a different instance and an interrupted attempt, restored a detached copy of the approach and facing, then passed undo. Live landing persistence remains open. Simulated death on the last confirmation sample discarded the jump. Resurrection on the ledge did not teach a crossing. A fresh retry saved all three points.
 
 G118 / G082. Offline release tests passed for five-batch eligibility, a zero-net average and expiry at 90 days. Reject competing qualifying versions of the same method before publishing a snapshot with duplicate keys. Preserve previous class evidence on rejection.
 
-G034 / G115 evidence. Live shoreline progression and the West bank earnings display passed. A saved sample and later chat receipts distinguished new drops from pre-existing stock. Automated checks passed a 15-minute AFK interval, a repeated logout, wallet and vendor totals, partial price exclusion, receipt retention and the Journal average. The new build is installed. Verify the new itemized record in the next live saved session. Realized sales remain unverified.
+G115 west shore. The gap between the West bank and Southwest shallows leaves part of the shore outside the timer start radius after a reload. Cover the western bend without counting travel, flight or a ghost.
+
+G115 live verification passed for the west bend. The guide opened paused, resumed, paused again and saved 15 active seconds out of 33 elapsed. A second reload restored the plan paused with zero new items. The short check left the prior sample unchanged. Live nonzero itemized receipts and realized sales remain open.
+
+G118 package verification passed. The release build recompiles reviewed records and rejects stale, corrected or withdrawn totals in the ZIP. This build contains no community data. Hosted submission remains under G084.
+
+G034 / G115 evidence. Live shoreline progression and the West bank earnings display passed. A saved sample and later chat receipts distinguished new drops from pre-existing stock. Automated checks passed a 15-minute AFK interval, a repeated logout, wallet and vendor totals, partial price exclusion, receipt retention and the Journal average. The live empty receipt persisted. Check the next nonempty receipt against loot chat. Realized sales remain unverified.
 
 G054 / G115. Honor provider scan timestamps before using an AH price. A first observation can already be old. Check stale, future and undated quotes in vendor review and Felwood pricing.
 
@@ -376,7 +382,7 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 G116-G119 [model and release checks](Earnings.md). ZF gear and eight draft variants have baseline checks. East pack size and potion yields still need receipts. Require a scoped forecast for each new listing. Validate real door outcomes, timed receipts, all methods and opt-in collection before closing.
 - [ ] **G116 · 0.2.0-beta.56** Compare Mol'dar's location, key receipt, courtyard key, access costs, chest penalty and time against the G092 bypass. Publish a break-even test per access method.
 - [ ] **G117 · 0.2.0-beta.55** Model every listed method from planned kill counts, loot probabilities, quantities, coin, sale prices, costs and full cycle times. Check creator recaps and loot frames including the five-run ZF video. Show an estimate on first install with personal history separate.
-- [ ] **G118 · 0.2.0-beta.62** Replace estimates per route and version only after enough reviewed community loops. Aggregate total net over total time, refresh dated data every release and test small samples, corrections, privacy and stale snapshots. Keep the one-clear spec rule separate.
+- [x] **G118 · 0.2.0-beta.62** Replace estimates per route and version only after enough reviewed community loops. Aggregate total net over total time, refresh dated data every release and test small samples, corrections, privacy and stale snapshots. Keep the one-clear spec rule separate.
 - [x] **G119 · 0.2.0-beta.61** Extend G084 with opt-in numeric per-loop loot counts and actual receipts. Validate and deduplicate before using them in route averages. Never export bag contents or player names.
 - [ ] **G078 · 0.2.0-beta.51** Verify shopping outside the instance, hide and reopen, quiet per-item shortages, distinct consumable ranks, item goals and mallet ownership versus quest status. No automatic consumption. Verify zero mutes a reminder, distinguish stored and unfinished mallets, and show quest hints. Repeat with another player.
 - [x] **G079 · 0.2.0-beta.49** Reproduce historical drop recovery with a synthetic five-drop case. Explain eligibility per stack before and after reload. Verify missing, merged, protected or previously sold items cannot sell again.
