@@ -2,6 +2,8 @@
 from pathlib import Path
 import subprocess, sys, tempfile, zipfile, hashlib
 root=Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable,'tests/encounters.py'],cwd=root,check=True)
+subprocess.run([sys.executable,'tests/community.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/earnings.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/releases.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/coverage_camera.py'],cwd=root,check=True)
@@ -21,6 +23,7 @@ with tempfile.TemporaryDirectory(dir=out) as d:
             entry.external_attr=0o100644 << 16
             archive.writestr(entry,path.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
     subprocess.run([sys.executable,'tests/validate.py','--zip',str(package),'--report',str(report)],cwd=root,check=True)
+    subprocess.run([sys.executable,'tests/hygiene.py','--zip',str(package)],cwd=root,check=True)
     print(package.name,hashlib.sha256(package.read_bytes()).hexdigest())
     report.replace(out/report.name)
     package.replace(out/package.name)

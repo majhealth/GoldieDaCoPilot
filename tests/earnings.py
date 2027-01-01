@@ -14,11 +14,50 @@ def number(n, lo=1, hi=2**53-1):
     return n
 
 
-def compile_rows(rows, allowed, asof):
+def parse_batch(text, batch, received):
+    """Parse an untrusted single form answer before manual review, without evaluating it."""
+    import re
+    if len(text)>50000 or text.count(';')>=50:
+        raise ValueError('Oversized answer')
+    result=[]
+    for line in text.split(';'):
+        fields=line.split(',')
+        if len(fields)<9 or any(not re.fullmatch(r'-?[0-9]{1,14}',v) for v in fields):
+            raise ValueError('Malformed numeric answer')
+        schema,route,version,cls,spec,seconds,net,receipt,count,*pairs=map(int,fields)
+        if (schema,route,version)!=(1,209,1) or cls not in (1,2,3,4,5,7,8,9,11):
+            raise ValueError('Unsupported method or class')
+        number(spec,1,3)
+        number(seconds,1,86400)
+        number(net,-10**10,10**10)
+        number(receipt,10**13,10**14-1)
+        if len(pairs)!=2*count or len(set(pairs[::2]))!=count:
+            raise ValueError('Invalid item count')
+        items=[[number(i),number(q)] for i,q in zip(pairs[::2],pairs[1::2])]
+        result.append(["Zul'Farrak/Boss loop",version,number(batch),receipt,number(received),seconds,net,items,cls,spec])
+    return result
+
+
+trees = {
+    1: ("Warrior","Arms","Fury","Protection"),
+    2: ("Paladin","Holy","Protection","Retribution"),
+    3: ("Hunter","Beast Mastery","Marksmanship","Survival"),
+    4: ("Rogue","Assassination","Combat","Subtlety"),
+    5: ("Priest","Discipline","Holy","Shadow"),
+    7: ("Shaman","Elemental","Enhancement","Restoration"),
+    8: ("Mage","Arcane","Fire","Frost"),
+    9: ("Warlock","Affliction","Demonology","Destruction"),
+    11: ("Druid","Balance","Feral","Restoration"),
+}
+
+
+def compile_rows(rows, allowed, asof, clears=None):
     number(asof)
     seen, totals = {}, {}
     for row in rows:
-        method, version, batch, receipt, finished, seconds, net, items = row
+        method, version, batch, receipt, finished, seconds, net, items, *identity = row
+        if identity and (len(identity)!=2 or number(identity[0]) not in (1,2,3,4,5,7,8,9,11) or not number(identity[1],1,3)):
+            raise ValueError('Invalid run identity')
         if (method, version) not in allowed:
             raise ValueError('Unknown method or version')
         for n in (version, batch, receipt, finished):
@@ -32,7 +71,7 @@ def compile_rows(rows, allowed, asof):
         for item, quantity in items:
             number(item)
             number(quantity)
-        signature = row[:2] + row[4:]
+        signature = row[:2] + row[5:]
         if receipt in seen:
             if seen[receipt] != signature:
                 raise ValueError('Conflicting duplicate receipt')
@@ -40,6 +79,11 @@ def compile_rows(rows, allowed, asof):
         seen[receipt] = signature
         if asof-finished > 90*86400:
             continue
+        if identity and clears is not None:
+            cls, spec = identity
+            name = trees[cls][0] + "/" + trees[cls][spec]
+            counts = clears.setdefault((method, version), {})
+            counts[name] = counts.get(name, 0) + 1
         g = totals.setdefault((method, version), [set(), 0, 0, 0, 0])
         g[0].add(batch)
         g[1] += 1
@@ -54,11 +98,32 @@ def compile_rows(rows, allowed, asof):
     return ''.join(result)
 
 
+def snapshot(source, rows, asof):
+    before, rest = source.split(start)
+    old, after = rest.split(end)
+    clears = {}
+    text = compile_rows(rows, {("Zul'Farrak/Boss loop",1)}, asof, clears)
+    prefix, tail = after.split("   local approved={")
+    _, suffix = tail.split("}\n   local evidence,labels,community=", 1)
+    approved = []
+    for (method, version), counts in sorted(clears.items()):
+        values = ",".join(f"[{json.dumps(name)}]={n}" for name,n in sorted(counts.items()))
+        approved.append(f"[{json.dumps(method)}]={{[{version}]={{{values}}}}}")
+    return (before+start+text+end+prefix+"   local approved={"+",".join(approved)
+            +"}\n   local evidence,labels,community="+suffix)
+
+
 def check():
     k = "Zul'Farrak/Boss loop"
     rows = [[k,1,i%5+1,i+1,100,300+10*i,10000,[[9467,1]]] for i in range(30)]
     def run(r):
         return compile_rows(r, {(k,1)}, 110)
+    src = (root/"SoloGoldAtlas/Main.lua").read_text(encoding="utf8")
+    clear = rows[0]+[11,2]
+    one = snapshot(src, [clear]*30, 110)
+    assert '["Druid/Feral"]=1' in one and start+end in one
+    assert one == snapshot(one,[clear],110)
+    assert '["Druid/Feral"]=1' not in snapshot(one,[],110)
     assert not run(rows[:-1]+[rows[0]])
     assert not run([r[:2]+[1]+r[3:] for r in rows])
     assert not compile_rows(rows, {(k,1)}, 100+91*86400)
@@ -77,9 +142,6 @@ if __name__ == '__main__':
     if len(sys.argv)>1:
         path, timestamp = sys.argv[1:]
         source = root/'SoloGoldAtlas/Main.lua'
-        before, rest = source.read_text(encoding='utf8').split(start)
-        old, after = rest.split(end)
-        # Allow only reviewed release IDs, never an arbitrary submitted Lua key.
-        text = compile_rows(json.loads(Path(path).read_text(encoding='utf8')),
-                            {("Zul'Farrak/Boss loop",1)}, int(timestamp))
-        source.write_bytes((before+start+text+end+after).encode('utf8'))
+        rows = json.loads(Path(path).read_text(encoding='utf8'))
+        updated = snapshot(source.read_text(encoding='utf8'), rows, int(timestamp))
+        source.write_bytes(updated.encode('utf8'))

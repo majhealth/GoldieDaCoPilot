@@ -704,6 +704,69 @@ do
   return ZFV.forecast(id),"Estimate",0
  end
 end
+-- Optional numeric reporting. Only an entry made after opt-in can carry a receipt.
+do
+ local classes={WARRIOR=1,PALADIN=2,HUNTER=3,ROGUE=4,PRIEST=5,SHAMAN=7,MAGE=8,WARLOCK=9,DRUID=11}
+ local function identity()
+  local _,token=UnitClass("player")
+  local spec=GetPrimaryTalentTree and GetPrimaryTalentTree()
+  if not spec or spec==0 then
+   local best=0
+   for i=1,3 do
+    local a,b,c,d,e=GetTalentTabInfo(i)
+    local points=type(a)=="number" and e or c
+    if type(points)~="number" then return end
+    if points>best then spec,best=i,points elseif points==best then spec=nil end
+   end
+  end
+  if spec==1 or spec==2 or spec==3 then return classes[token],spec end
+ end
+ function ZFV.trackShare(db,r,fresh)
+  if fresh then
+   r.method,r.routeVersion="Zul'Farrak/Boss loop",ZFV.methods["Zul'Farrak/Boss loop"].version
+  end
+  if not db.shareRuns then r.share=nil return end
+  if not fresh and not r.share then return end
+  local ok,c,s=pcall(identity)
+  if not ok or not c or not s or IsInGroup() then r.share=nil return end
+  if fresh then
+   r.share={class=c,spec=s,key=math.random(1000000,9999999)*10000000+math.random(1000000,9999999)}
+  elseif r.share.class~=c or r.share.spec~=s then r.share=nil end
+ end
+ function ZFV.clearShare(db)
+  for _,r in ipairs(db.history) do r.share=nil end
+ end
+ local function encode(r)
+  local a=r.share
+  if not a or r.method~="Zul'Farrak/Boss loop" or not ZFV.finished(r) then return end
+  for _,npc in ipairs({8127,7272,7271,7797,7267,7795,7273}) do
+   if not r.killed or not r.killed[npc] then return end
+  end
+  local quantities,ids={},{}
+  for _,drop in pairs(r.finds or {}) do
+   local id=drop.id
+   if type(id)~="number" or type(drop.n)~="number" or drop.n<1 then return end
+   if not quantities[id] then ids[#ids+1]=id end
+   quantities[id]=(quantities[id] or 0)+drop.n
+  end
+  table.sort(ids)
+  local fields={1,209,r.routeVersion,a.class,a.spec,elapsedTime(r),earned(r),string.format("%.0f",a.key),#ids}
+  for _,id in ipairs(ids) do
+   fields[#fields+1]=id fields[#fields+1]=quantities[id]
+  end
+  return table.concat(fields,",")
+ end
+ function ZFV.shareText(db)
+  local rows={}
+  if db.shareRuns then
+   for _,r in ipairs(db.history) do
+    local line=encode(r)
+    if line then rows[#rows+1]=line end
+   end
+  end
+  return table.concat(rows,";"),#rows
+ end
+end
 -- Only the positioning preview accepts mouse input. Live warnings are click-through.
 do
  local f=CreateFrame("Frame","SoloGoldAtlasWarning",UIParent)
@@ -883,6 +946,8 @@ do
   local x=run.finds[key] or {id=id,link=link,n=0}
   run.finds[key]=x
   x.n=x.n+n x.at=time() x.first=x.first or x.at
+  -- The receipt above is authoritative. Source tagging never changes its quantity.
+  if ZFV.rareReceipt then pcall(ZFV.rareReceipt,run,id,n) end
  end
  local function receipt(msg)
   if not ready or not tracking or (IsInGroup and IsInGroup()) or select(8,GetInstanceInfo())~=209 or (issecretvalue and issecretvalue(msg)) then return end
@@ -899,14 +964,16 @@ do
    end
   end
  end
- -- Prefer actionable buyouts. Only use reference prices when asks are unavailable.
+ -- Keep both bounds. Reducing the reference feeds to one minimum can
+ -- authorize a sale even though a different market beats the vendor.
  local function market(id,link)
-  local quote,reference
-  local function add(fn,key,...)
+  local low,high
+  local function add(fn,...)
    if not fn then return end
    local ok,v=pcall(fn,...)
    if not ok or (issecretvalue and issecretvalue(v)) or type(v)~="number" or v<=0 or v~=v or v==math.huge then return end
-   if key=="ask" then quote=math.min(quote or v,v) else reference=math.min(reference or v,v) end
+   low=math.min(low or v,v)
+   high=math.max(high or v,v)
   end
   local api=_G.TSM_API
   if api and api.GetCustomPriceValue then
@@ -915,25 +982,30 @@ do
     local ok,key=pcall(api.ToItemString,link)
     if ok and type(key)=="string" then item=key end
    end
-   add(api.GetCustomPriceValue,"ask","dbminbuyout",item)
-   add(api.GetCustomPriceValue,"ref","dbmarket",item)
+   add(api.GetCustomPriceValue,"dbminbuyout",item)
+   add(api.GetCustomPriceValue,"dbmarket",item)
   end
   local auc=_G.AucAdvanced and _G.AucAdvanced.API
-  if auc then add(auc.GetMarketValue,"ref",link) end
+  if auc then add(auc.GetMarketValue,link) end
   local ns=_G.NaowhForever
-  if ns and not quote then
-   add(ns.AuctionPrice,"ask",id)
+  if ns then
+   add(ns.AuctionPrice,id)
    local d=ns.Market and ns.Market.Decisions
-   if d then add(d.Baseline,"ref",id) end
+   if d then add(d.Baseline,id) end
   end
-  return quote,reference
+  return low,high
  end
- local function compare(id,link,price)
-  local ask,ref=market(id,link)
-  if not ask and not ref then return "check",0 end
-  local net=math.floor(math.min(ask or ref,ref or ask)*95/100)
-  if net>price then return "AH",net end
-  if ask and ref and math.floor(math.max(ask,ref)*95/100)>price then return "hold",0 end
+ local function compare(id,link,price,quickCount)
+  local low,high=market(id,link)
+  if not low then return "check",0 end
+  local net,upper=math.floor(low*95/100),math.floor(high*95/100)
+  if net<=price and upper>price then return "hold",0 end
+  if net>price then
+   if quickCount and (net-price)*quickCount<10000 and (upper-price)*quickCount>=10000 then
+    return "hold",0
+   end
+   return "AH",net
+  end
   return "vendor",0
  end
  function ZFV.catalogValue(id)
@@ -944,7 +1016,7 @@ do
   if c==12 or c==13 or bind==4 or id==8444 or id==8548 or id==9523 then return name,"Keep","—" end
   if q>=4 or price<=0 then return name,"Review","—" end
   if bind==1 then return name,"Vendor",zfMoney(price) end
-  local result,net=compare(id,link,price)
+  local result,net=compare(id,link,price,not d.allMargins and q<3 and 1)
   if result=="AH" and (d.allMargins or q>=3 or net-price>=10000) then return name,"AH net",zfMoney(net) end
   if result=="hold" or result=="check" then return name,"Check AH","Vend. "..zfMoney(price) end
   return name,"Vendor",zfMoney(price)
@@ -996,7 +1068,7 @@ do
   if not r or not i or r.id~=i.itemID or r.n~=i.stackCount then return end
   local id,link=i.itemID,i.hyperlink
   if r.recovered and (i.isBound~=true or signature(link)~=r.recovered) then return "hold" end
-  if id==9240 or id==9241 or reserve(id) then return "hold" end
+  if id==9240 or id==9241 or id==8444 or id==8548 or id==9523 or reserve(id) then return "hold" end
   if not link or i.isLocked or not C_Container.GetContainerItemQuestInfo then return "hold" end
   if r.protectedByBags then return "hold" end
   if b==0 then
@@ -1041,10 +1113,11 @@ do
    return "hold"
   end
   if bound or bind==nil then return "hold" end
-  local decision,net=compare(id,link,price)
   -- ZF quick sales use a per-stack margin, after the auction cut.
   local farm=ZFV.profile(r.map)
-  if farm and farm.sales=="vendor" and not db.allMargins and not r.mixed and price>0 and not i.hasNoValue and quality<3 and not r.ah then
+  local quick=farm and farm.sales=="vendor" and not db.allMargins and not r.mixed and price>0 and not i.hasNoValue and quality<3 and not r.ah
+  local decision,net=compare(id,link,price,quick and count)
+  if quick then
    if (decision=="AH" and (net-price)*count<10000) or (decision=="check" and cloth[id]) then
     return "vendor",vendor,not r.manualReview
    end
@@ -1056,7 +1129,7 @@ do
   elseif decision=="check" and (r.ah or onList(rules,id,c,bind,quality)) then
    return "check",0,false,count,"No usable quote"
   end
-  if r.mixed or i.hasNoValue or price<=0 then return "hold" end
+  if quality>=4 or r.mixed or i.hasNoValue or price<=0 then return "hold" end
   return "vendor",vendor,not r.manualReview
  end
  local function dropKey(id,link)
@@ -1201,7 +1274,13 @@ do
     local tries=0
     local function settle()
      tries=tries+1
-     if guid(b,s)~=g and GetMoney()-before>=price then
+     -- Bag sorting can move the same GUID while another seller changes
+     -- the wallet. Never attribute that payment to our pending receipt.
+     if token~=seq or db.items[g]~=receipt then finish() return end
+     if guid(b,s)~=g and GetMoney()-before==price then
+      local moved=false
+      scan(function(other) if other==g then moved=true return true end end)
+      if moved then finish() return end
       db.items[g]=nil
       if receipt.parts then
        for origin,n in pairs(receipt.parts) do recordSale(origin,price/receipt.n*n) end
@@ -1256,7 +1335,7 @@ do
     local ok,k,v=pcall(assess,g,i,b,s)
     if ok and k=="vendor" then
      value=value+math.floor(v*portion(m,run)+.5)
-     if i.quality==0 and select(3,C_Item.GetItemInfo(i.hyperlink))==0 then
+     if not m.manualReview and i.quality==0 and select(3,C_Item.GetItemInfo(i.hyperlink))==0 then
       rows[#rows+1]={b=b,s=s,link=i.hyperlink,n=i.stackCount,v=v,icon=i.iconFileID}
      end
     end
@@ -2692,6 +2771,45 @@ local function nearBlocks(p)
 end
 -- Optional sightings never advance a boss or take control of targeting.
 local rare={names={[10080]="Sandarr Dunereaver",[10081]="Dustwraith",[10082]="Zerillis"}}
+-- Use native loot sources only. Never infer loot from a nearby target or old sighting.
+function rare.capture()
+ if rare.window or not GetLootSourceInfo or not GetLootSlotLink or not GetNumLootItems then return end
+ local slots=GetNumLootItems()
+ if not slots or slots<1 then return end
+ local items={}
+ for slot=1,slots do
+  local link=GetLootSlotLink(slot)
+  if issecretvalue and issecretvalue(link) then return end
+  local id=type(link)=="string" and tonumber((link:match("|Hitem:(%d+)")))
+  if id then
+   local guid,n,other=GetLootSourceInfo(slot)
+   if issecretvalue and (issecretvalue(guid) or issecretvalue(n) or issecretvalue(other)) then return end
+   local npc=type(guid)=="string" and tonumber((guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")))
+   -- The same item in multiple slots or from multiple corpses is ambiguous.
+   if items[id]~=nil or other or not rare.names[npc] or type(n)~="number" or n<=0 then
+    items[id]=false
+   else
+    items[id]={npc=npc,n=n}
+   end
+  end
+ end
+ rare.window={run=run,items=items}
+end
+function ZFV.rareReceipt(origin,id,n)
+ local w=rare.window
+ if not w or w.run~=origin or not live or origin~=run then return end
+ local item=w.items[id]
+ w.items[id]=nil
+ if not item or item.n~=n then return end
+ local at=time()
+ origin.rares=origin.rares or {}
+ local r=origin.rares[item.npc] or {stage=step,at=at}
+ origin.rares[item.npc]=r
+ r.dead=true r.deadAt=r.deadAt or at r.lootedAt=at
+ r.finds=r.finds or {}
+ r.finds[id]=(r.finds[id] or 0)+n
+ return item.npc
+end
 rare.tips={
  [10080]="Let nearby patrols pass before pulling.",
  [10081]="Check the guards before approaching.",
@@ -2730,7 +2848,17 @@ function rare.observe(u)
  run.rares=run.rares or {}
  local r=run.rares[id] or {stage=step,at=time()}
  run.rares[id]=r
- if dead then r.dead=true r.deadAt=r.deadAt or time() end
+ if dead then
+  r.dead=true r.deadAt=r.deadAt or time()
+  if r.engagedAt then r.observedSeconds=math.max(0,r.deadAt-r.engagedAt) end
+ elseif not r.dead and UnitAffectingCombat then
+  if InCombatLockdown() and UnitAffectingCombat(u) then
+   r.engagedAt=r.engagedAt or time()
+  else
+   -- Never bill travel time after a reset as fighting the rare.
+   r.engagedAt=nil
+  end
+ end
  if r.dead then return end
  return id,r
 end
@@ -2755,6 +2883,222 @@ function rare.check(unit)
   ZFV.warn("Optional rare  •  "..rare.names[id])
   r.alerted=true
  end
+end
+-- A read-only layer. Stage changes and live recording continue underneath it.
+function ZFV.buildLookAhead()
+ local launch=CreateFrame("Button",nil,plot)
+ launch:SetPoint("TOPLEFT",35,-6) launch:SetSize(70,23)
+ brass(launch,70)
+ launch:SetNormalFontObject("GameFontHighlightSmall")
+ launch:SetText("Preview")
+ launch:Hide()
+ panel.inspect=launch
+ local f
+ local function buildPreview()
+  f=CreateFrame("Frame",nil,panel)
+  panel.lookAhead=f
+  f:SetPoint("TOPLEFT",6,-48) f:SetSize(338,300)
+  f:SetFrameLevel((panel:GetFrameLevel() or 0)+10)
+  f:EnableMouse(true)
+  paint(f)
+  local map=CreateFrame("Frame",nil,f)
+  map:SetSize(W,H) map:SetPoint("TOPLEFT",8,-6)
+  map:SetClipsChildren(true)
+  local routes,nodes=ZFV.overview(.082,151,12)
+  local lines={}
+  for i,path in ipairs(routes) do
+   lines[i]={}
+   for j=1,#path-2,2 do
+    if path[j]~=path[j+2] or path[j+1]~=path[j+3] then
+     local l=map:CreateLine(nil,"ARTWORK")
+     l:SetStartPoint("TOPLEFT",map,path[j],-path[j+1])
+     l:SetEndPoint("TOPLEFT",map,path[j+2],-path[j+3])
+     table.insert(lines[i],l)
+    end
+   end
+  end
+  local goal=map:CreateTexture(nil,"ARTWORK",nil,6)
+  goal:SetSize(10,10) goal:SetRotation(math.pi/4) Theme.tint(goal,5)
+  local player=map:CreateTexture(nil,"OVERLAY")
+  player:SetTexture("Interface\\Minimap\\MinimapArrow") player:SetSize(25,25)
+  f.player=player
+  local function text(y,font)
+   local t=f:CreateFontString(nil,"OVERLAY",font)
+   t:SetPoint("TOPLEFT",10,-y) t:SetWidth(318) t:SetJustifyH("LEFT")
+   Theme.tint(t,6,nil,"text")
+   return t
+  end
+  local head=text(151,"GameFontNormalLarge")
+  local detail=text(175,"GameFontHighlight")
+  local current=text(245,"GameFontHighlightSmall")
+  local function control(x,w,name,action)
+   local b=CreateFrame("Button",nil,f)
+   b:SetPoint("TOPLEFT",x,-265) b:SetSize(w,26)
+   brass(b,w,name=="Return to live")
+   b:SetNormalFontObject("GameFontHighlightSmall")
+   b:SetText(name) b:SetScript("OnClick",action)
+   return b
+  end
+  f.aid=ZFV.buildWallAid(map)
+  function f.select(n)
+   n=math.max(1,math.min(n,#steps))
+   f.index=n
+   f.aid.layer:SetShown(n==4)
+   f.aid.show(n==4)
+   head:SetText("Preview   /   "..steps[n][1])
+   detail:SetText(steps[n][3])
+   goal:ClearAllPoints()
+   goal:SetPoint("CENTER",map,"TOPLEFT",nodes[n][1],-nodes[n][2])
+   for i,row in ipairs(lines) do
+    for _,l in ipairs(row) do
+     l:SetColorTexture(unpack(Theme.colors[i==n and 7 or 3]))
+     l:SetThickness(i==n and 3 or 1.5)
+    end
+   end
+   f.back:SetShown(n>1) f.forward:SetShown(n<#steps)
+  end
+  f.back=control(9,67,"Back",function() f.select(f.index-1) end)
+  f.forward=control(80,67,"Next",function() f.select(f.index+1) end)
+  f.resume=control(174,154,"Return to live",function() f:Hide() end)
+  local elapsed=0
+  local function refresh(_,dt)
+   if not live or InCombatLockdown() then f:Hide() return end
+   elapsed=elapsed+dt
+   if elapsed<.1 then return end
+   elapsed=0
+   player:Hide()
+   local p=pos()
+   local fix=not p and locator.read(209,true)
+   if fix then p={x=3200-2*fix.w,y=16000/3-2*fix.n,f=fix.yaw} end
+   local x,y
+   if p then x=151+(p.x-1300)*.082 y=12+(p.y-1500)*.082 end
+   if x and x>=0 and x<=W and y>=0 and y<=H then
+    player:ClearAllPoints() player:SetPoint("CENTER",map,"TOPLEFT",x,-y)
+    player:SetRotation(p.f or 0) player:Show()
+   end
+   current:SetText("Live   /   "..steps[step][1]..(player:IsShown() and "" or "   /   Locating"))
+  end
+  f:SetScript("OnUpdate",refresh)
+  function f.open()
+   for _,t in ipairs(ZFV.ground(map,W,H,.082,151,12)) do t:Show() end
+   f.select(step) f:Show() refresh(nil,1)
+  end
+  panel:HookScript("OnHide",function() f:Hide() end)
+ end
+ launch:SetScript("OnClick",function()
+  if not live or InCombatLockdown() then return end
+  if not f then buildPreview() end
+  f.open()
+ end)
+end
+-- Teaching diagram only. Nothing drawn here can become a position fix.
+function ZFV.buildWallAid(previewMap)
+ local layer=CreateFrame("Frame",nil,previewMap or plot)
+ layer:SetAllPoints()
+ layer:SetFrameLevel(((previewMap or plot):GetFrameLevel() or 0)+4)
+ local image=CreateFrame("Frame",nil,layer)
+ image:SetAllPoints()
+ image:EnableMouse(true) -- Do not click the camera button through the diagram.
+ local toggle=CreateFrame("Button",nil,layer)
+ toggle:SetPoint("TOPRIGHT",-23,-5)
+ toggle:SetSize(74,23)
+ brass(toggle,74)
+ toggle:SetNormalFontObject("GameFontHighlightSmall")
+ local aid={layer=layer,image=image,toggle=toggle}
+ if not previewMap then panel.wallAid=aid end
+ local function draw()
+  -- High block at right, masonry to the left, narrow channel between.
+  inset(image,"BACKGROUND",1,1,1)
+  local function edge(x,y,u,v,w,role,level)
+   local l=image:CreateLine(nil,level or "ARTWORK")
+   l:SetStartPoint("TOPLEFT",image,x,-y)
+   l:SetEndPoint("TOPLEFT",image,u,-v)
+   l:SetThickness(w)
+   Theme.tint(l,role)
+  end
+  local function face(x,y,w,h,role)
+   local t=image:CreateTexture(nil,"BORDER")
+   t:SetPoint("TOPLEFT",x,-y) t:SetSize(w,h)
+   Theme.tint(t,role)
+  end
+  local function stone(x,y,w)
+   face(x,y,w,108-y,2)
+   for i=1,8 do
+    edge(x+2*i,y-2*i,x+w+2*i,y-2*i,2.25,3,"BORDER")
+    edge(x+w+2*i-1,y-2*i,x+w+2*i-1,108-2*i,2.25,4,"BORDER")
+   end
+   edge(x,y,x+w,y,1.6,5)
+   edge(x+w,y,x+w+16,y-16,1.6,5)
+   edge(x+w,y,x+w,108,1,3)
+   for v=y+12,107,12 do edge(x,v,x+w,v,1,3) end
+   for i=0,math.floor((107-y)/12) do
+    local v=y+12*i
+    edge(x+24+i%2*22,v,x+24+i%2*22,math.min(v+12,108),1,3)
+   end
+  end
+  local function caption(x,y,w,text)
+   local t=image:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+   t:SetPoint("TOPLEFT",x,-y) t:SetWidth(w)
+   t:SetJustifyH("CENTER") t:SetWordWrap(false)
+   Theme.tint(t,6,nil,"text") t:SetText(text)
+   return t
+  end
+  stone(10,56,87)
+  stone(196,91,95)
+  face(119,86,70,4,3)
+  local function arc(x,y,u,v,lift,role)
+   local a,b=x,y
+   for i=1,14 do
+    local f=i/14
+    local c,d=x+(u-x)*f,y+(v-y)*f-4*lift*f*(1-f)
+    edge(a,b,c,d,2.7,role,"OVERLAY")
+    if i==14 then
+     local len=math.sqrt((a-c)^2+(b-d)^2)
+     local dx,dy=(a-c)/len,(b-d)/len
+     for _,k in ipairs({-1,1}) do
+      edge(c,d,c+9*dx+5*k*dy,d+9*dy-5*k*dx,3,role,"OVERLAY")
+     end
+    end
+    a,b=c,d
+   end
+  end
+  face(222,79,8,8,5)
+  arc(226,79,157,77,37,5)
+  arc(145,77,84,44,27,6)
+  edge(143,85,149,79,2,5) edge(149,79,155,85,2,5)
+  edge(155,85,149,91,2,5) edge(149,91,143,85,2,5)
+  caption(9,11,84,"3  Hop up")
+  caption(139,13,92,"Ride + jump")
+  caption(218,58,54,"Start")
+  caption(5,114,96,"Flat wall")
+  caption(100,114,99,"2  Dismount")
+  caption(200,114,111,"1  High block")
+  caption(120,95,58,"Seam")
+  aid.drawn=true
+ end
+ function aid.show(open)
+  if open and not aid.drawn then draw() end
+  image:SetShown(open)
+  toggle:SetText(open and "Map" or "Jump aid")
+ end
+ function aid.stage()
+  aid.choice=nil
+  layer:SetShown(step==4)
+  aid.show(step==4 and preview or false)
+ end
+ function aid.near(yards)
+  if aid.choice==nil and step==4 and panel.overview~=true then
+   if yards<=4 and not image:IsShown() then aid.show(true)
+   elseif yards>12 and image:IsShown() then aid.show(false) end
+  end
+ end
+ toggle:SetScript("OnClick",function()
+  if not previewMap and step~=4 then return end
+  aid.choice=not image:IsShown()
+  aid.show(aid.choice)
+ end)
+ layer:Hide()
+ return aid
 end
 -- The gate, launch block and landing are distinct. Store only player-confirmed fixes.
 local wall={}
@@ -2845,6 +3189,8 @@ local function stage(s,skip)
  end
 
  panel.waitStage=nil
+ if panel.routeStage~=step then panel.wallAid.stage() end
+ panel.inspect:SetShown(live and not preview or false)
  panel.routeStage=step
  routeNote()
 
@@ -2909,6 +3255,8 @@ local function build()
  moveable(panel,"zfCard",-math.min(550,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
  paint(panel)
  buildMap()
+ ZFV.buildWallAid()
+ ZFV.buildLookAhead()
  for i=1,9 do
   local t=panel:CreateTexture(nil,"ARTWORK")
   t:SetPoint("TOPLEFT",15+(i-1)*36,-12)
@@ -2983,6 +3331,21 @@ local function wrap(a) return (a+math.pi)%(2*math.pi)-math.pi end
 local encounterStage={[595]=1,[596]=2,[597]=3,[600]=6,[593]=7,[594]=8}
 local completed
 local watcher=CreateFrame("Frame")
+local aftermath={
+ [1]="Antu'sul down • Clear surviving servants and broodlings",
+ [2]="Theka down • Check for loose scarabs",
+ [3]="Zum'rah down • Clear surviving undead before looting",
+ [7]="Velratha down • Clear the pool before using the gong",
+ [8]="Gahz'rilla down • Finish nearby enemies before looting"
+}
+local function finishEncounter()
+ if completed==step then return end
+ completed=step
+ if aftermath[step] and ZFV.warn and InCombatLockdown() and db and not db.fullUI and panel:IsShown()
+   and not IsInGroup() and not UnitIsDeadOrGhost("player") then
+  ZFV.warn(aftermath[step])
+ end
+end
 local function recordBoss(unit)
  if not UnitExists(unit) or not UnitIsDeadOrGhost(unit) then return end
  local g=UnitGUID(unit)
@@ -2991,7 +3354,7 @@ local function recordBoss(unit)
  if npc and step and steps[step][2]==npc then
   run.killed=run.killed or {}
   run.killed[npc]=true
-  completed=step
+  finishEncounter()
  end
 end
 watcher:RegisterEvent("NAME_PLATE_UNIT_ADDED")
@@ -2999,8 +3362,19 @@ watcher:RegisterEvent("PLAYER_TARGET_CHANGED")
 watcher:RegisterEvent("UNIT_HEALTH")
 watcher:RegisterEvent("ENCOUNTER_START")
 watcher:RegisterEvent("ENCOUNTER_END")
+for _,event in ipairs({"LOOT_READY","LOOT_OPENED","LOOT_CLOSED","PLAYER_LEAVING_WORLD","GROUP_ROSTER_UPDATE"}) do
+ watcher:RegisterEvent(event)
+end
 watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
+ if event=="LOOT_CLOSED" or event=="PLAYER_LEAVING_WORLD" or event=="GROUP_ROSTER_UPDATE" then
+  rare.window=nil
+  return
+ end
  if not live or not run or select(8,GetInstanceInfo())~=209 then return end
+ if event=="LOOT_READY" or event=="LOOT_OPENED" then
+  if not IsInGroup() then pcall(rare.capture) end
+  return
+ end
  if issecretvalue and (issecretvalue(id) or issecretvalue(success) or issecretvalue(name)) then return end
  if event=="NAME_PLATE_UNIT_ADDED" or event=="PLAYER_TARGET_CHANGED" then
   if not InCombatLockdown() then pcall(rare.check,event=="PLAYER_TARGET_CHANGED" and "target" or id) end
@@ -3009,7 +3383,8 @@ watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
  if event=="UNIT_HEALTH" then
   if type(id)=="string" and (id=="target" or id:match("^nameplate%d+$") or id:match("^boss%d+$")) then
    pcall(recordBoss,id)
-   if rare.id then pcall(rare.check,id) end
+   if rare.id then pcall(rare.check,id)
+   elseif UnitAffectingCombat and InCombatLockdown() and not IsInGroup() then pcall(rare.observe,id) end
   end
   return
  end
@@ -3026,17 +3401,15 @@ watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
  if event=="ENCOUNTER_START" then return end
  if success==1 and id==600 and step==5 then stage(6) end
  if success==1 and step and step<9 and step~=4 and (encounterStage[id]==step or name==steps[step][1]) then
-  completed=step
-  if step==3 and InCombatLockdown() and db and not db.fullUI and panel:IsShown() and not IsInGroup()
-     then
-   ZFV.warn("Zum'rah down • Clear surviving undead before looting")
-  end
+  finishEncounter()
  end
 end)
 local encounterHints={
  [1]="Destroy healing wards. Interrupt Flash Heal.\nWatch for two late servants.",
  [2]="Watch for scarabs when Theka transforms.",
- [3]="Destroy wards and clear the undead.\nInterrupt Healing Wave."
+ [3]="Destroy wards and clear the undead.\nInterrupt Healing Wave.",
+ [7]="Keep the fight away from patrols.\nLeave the gong until the pool is clear.",
+ [8]="Fight in the pool to soften the knockback.\nWatch for the heal."
 }
 -- Rejoin the scarab passage from the portal after a death. The wall
 -- itself is behind terrain and a straight bearing cuts through it.
@@ -3096,6 +3469,7 @@ local function waiting()
    local path=returning or paths[step]
    local tx,ty,gap,k,ax,ay=nearest(path,x,y)
    local gate=step==4 and not returning and x<925 and y>=1600
+   if step==4 then panel.wallAid.near(returning and math.huge or distance(p,db.jump or block)) end
 
    panel.zoom:Show()
    ribbon(p,tx,ty,gap,k,ax,ay,not k,returning and path or nil)
@@ -3141,7 +3515,7 @@ local function guide(p)
    end
    if panel.late then note:SetText("Chief low. Watch for Sandfury adds.") end
   elseif encounterHints[step] then
-   note:SetText(completed==3 and step==3 and "Zum'rah down • Clear surviving undead before looting." or encounterHints[step])
+   note:SetText(completed==step and aftermath[step] or encounterHints[step])
    panel.hintActive=true
   end
   nav:SetText(type(panel.mechanicUntil)=="number" and GetTime()<panel.mechanicUntil and panel.mechanic or "Route paused  /  Last known position")
@@ -3159,6 +3533,7 @@ local function guide(p)
  do
   local path=locator.recovery(step,p.x,p.y)
   if path then
+   if step==4 then panel.wallAid.near(math.huge) end
    local x,y,gap,k,ax,ay=nearest(path,p.x,p.y)
    ribbon(p,x,y,gap,k,ax,ay,false,path)
    local turn=wrap(math.atan2(p.x-x,p.y-y)-p.f)
@@ -3179,6 +3554,7 @@ local function guide(p)
   end
   -- Preview the active pin instead of steering to a superseded takeoff.
   if candidate and candidate.manual then j=candidate gate=nil end
+  panel.wallAid.near(distance(p,j or block))
   if wall.attempt and wall.attempt.waiting and p.mount then
    wallHint("seam")
    ribbon(p,p.x,p.y,0,nil,nil,nil,true)
@@ -3464,6 +3840,7 @@ local function update(_,dt)
     while step<9 and step~=4 and run.killed and run.killed[steps[step][2]] do stage(step+1) end
   end
   run.last=time()
+  if run.share then ZFV.trackShare(db,run,false) end
   run.seconds=(run.baseTime or 0)+math.max(1,time()-run.time)
   capacity()
   local now=time()
@@ -3542,7 +3919,9 @@ local function start()
  preview=not inside()
  if not preview then
   live=true
+  local serial=db.serial
   run=newEntry(db,time(),GetMoney(),resumingUI)
+  ZFV.trackShare(db,run,db.serial~=serial)
   resumingUI=false
   baseline=db.packRun==run.id and db.packStart or inventory()
   db.packRun,db.packStart=run.id,baseline
@@ -3566,6 +3945,7 @@ frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LEAVING_WORLD")
 frame:RegisterEvent("GROUP_ROSTER_UPDATE")
 frame:SetScript("OnEvent",function(_,ev,initialLogin,isReload)
+ if ev=="GROUP_ROSTER_UPDATE" and run and IsInGroup() then run.share=nil end
  if ev=="PLAYER_MONEY" then
   if live and run and inside() then
    local cash=GetMoney()
@@ -4179,6 +4559,7 @@ do
    end
    rail:SetShown(index~=9)
    h.active=index
+   if tabs[10] then tabs[10].selected:SetShown(index==10) end
    if tabs[8] then tabs[8].selected:SetShown(index==8 or index==7 and h.reportFrom==8) end
    for i,v in ipairs(pages) do
     v:SetShown(i==index)
@@ -4239,7 +4620,7 @@ do
      if r then
       b.place:SetText(r[1]) b.method:SetText(r[2])
       local shade=({Guide="76efae",Reported="8ad6fe",Changed="ffa878"})[r[3]] or "ebcc95"
-      local g,source=ZFV.benchmark(r.farm.id,time(),data().shareRuns==false)
+      local g,source=ZFV.benchmark(r.farm.id,time(),not data().shareRuns)
       b.status:SetText("|cff"..shade..(g and string.format("%s %.1f g/h",source=="Estimate" and "Est." or "Avg.",g) or r[3]).."|r")
      end
     end
@@ -4358,7 +4739,7 @@ do
     methodLabel:SetText(method.."   •   Choose a class for details.")
     local key=dungeon.."/"..method
     evidence=confirmed[key] or {}
-    community=ZFV.methodClears(approved,key,ZFV.methods[key].version)
+    community=data().shareRuns and ZFV.methodClears(approved,key,ZFV.methods[key].version) or {}
     for _,v in ipairs(labels) do
      v[1]:SetText(v[3].."  "..ZFV.specMark(evidence[v[2].."/"..v[3]],community[v[2].."/"..v[3]]))
     end
@@ -4728,7 +5109,7 @@ do
    rate:SetText(n>0 and string.format("%.1f",gold*.36/seconds) or "—")
    avg:SetText(n>0 and string.format("%d:%02d",math.floor(seconds/n/60),math.floor(seconds/n)%60) or "—")
    runs:SetText(tostring(n))
-   local value,source,samples=ZFV.benchmark("Zul'Farrak/Boss loop",time(),d.shareRuns==false)
+   local value,source,samples=ZFV.benchmark("Zul'Farrak/Boss loop",time(),not d.shareRuns)
    refLabel:SetText(samples>0 and "Community g/h" or "Est. vendor g/h")
    reference:SetText(string.format("%.1f",value))
    basis:SetText(samples>0 and string.format("%d community runs. Your net includes recorded costs.",samples)
@@ -4754,6 +5135,53 @@ do
   end
   h:SetScript("OnShow",function() h.refresh() end)
   pick(1) attachOpen()
+  do
+   local page=block(h,180,54,504,375,.174,.121,.071)
+   pages[10]=page
+   page:Hide()
+   title(page,16,16,440,"Community Upload")
+   local status=caption(page,16,92,470,true)
+   local note=caption(page,16,115,470,false)
+   local function field(y)
+    local b=CreateFrame("EditBox",nil,page)
+    b:SetSize(464,30) b:SetPoint("TOPLEFT",16,-y)
+    b:SetAutoFocus(false) b:SetFontObject("GameFontHighlightSmall") paint(b)
+    b:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
+    b:SetScript("OnEnterPressed",function(self) self:ClearFocus() end)
+    b:SetScript("OnMouseUp",function(self) self:HighlightText() end)
+    return b
+   end
+   local link,batch=field(165),field(240)
+   local refresh
+   local toggle=control(page,16,46,224,32,"Sharing off",function()
+    local db=data()
+    db.shareRuns=not db.shareRuns
+    if not db.shareRuns then ZFV.clearShare(db) end
+    refresh() h.refresh()
+   end)
+   local clear=control(page,252,46,228,32,"Clear pending data",function()
+    ZFV.clearShare(data()) refresh()
+   end)
+   caption(page,16,143,460,true):SetText("1   Copy the form link with Ctrl+C and open it in a browser.")
+   caption(page,16,218,460,true):SetText("2   Select the run data and press Ctrl+C.")
+   caption(page,16,293,460,true):SetText("3   Paste once in Google Forms. Review and submit there.")
+   caption(page,16,320,465,false):SetText("Pasting shares the data with Google. Goldie sends nothing.")
+   caption(page,16,342,465,false):SetText("No character name, chat, account or bag contents are included.")
+   refresh=function()
+    local d=data()
+    local text,n=ZFV.shareText(d)
+    toggle:SetText(d.shareRuns and "Sharing on" or "Sharing off")
+    clear:SetShown(n>0)
+    status:SetText(d.shareRuns and (n.." eligible runs   /   Only new solo clears qualify") or "Off   /   Personal history stays private")
+    note:SetText("Includes route, version, class, spec, time, net, receipt and drops.")
+    link:SetText(ZFV.formURL or "Form unavailable during testing")
+    batch:SetText(n>0 and text or "No eligible completed runs")
+    batch:ClearFocus() link:ClearFocus()
+    if n>0 then batch:HighlightText() end
+   end
+   page:SetScript("OnHide",function() link:ClearFocus() batch:ClearFocus() end)
+   tabs[10]=control(rail,8,267,140,34,"Community Upload",function() pick(10) refresh() end)
+  end
   local report=CreateFrame("Frame",nil,h)
   report:SetSize(506,132) report:SetPoint("CENTER") report:SetFrameLevel(h:GetFrameLevel()+10)
   report:EnableMouse(true) paint(report)
@@ -4872,7 +5300,7 @@ do
  end)
  local function notify(unit,text,priority)
   local panel=SoloGoldAtlasGuide
-  if not text or not compact() or not UnitCanAttack("player",unit) or UnitIsDeadOrGhost(unit) then return end
+  if not text or not compact() or not UnitCanAttack("player",unit) or UnitIsDeadOrGhost(unit) or UnitIsDeadOrGhost("player") then return end
   local now=GetTime()
   if activeCast and now<interruptUntil then return end
   if priority or text:find("^Interrupt") then interruptUntil=now+2.5
@@ -4897,7 +5325,8 @@ do
    if n=="Sandfury Slave" and SoloGoldAtlasGuide.chief and UnitAffectingCombat and UnitAffectingCombat(unit) then notify(unit,"Sandfury adds active")
    elseif ward then notify(unit,ward)
    elseif n=="Earthgrab Totem" then notify(unit,"Earthgrab totem active")
-   elseif n=="Servant of Antu'sul" then notify(unit,"Switch to the summoned adds") end
+   elseif n=="Servant of Antu'sul" then notify(unit,"Switch to the summoned adds")
+   elseif n=="Sul'lithuz Broodling" and UnitAffectingCombat and UnitAffectingCombat(unit) then notify(unit,"Clear the broodlings") end
   elseif spell then
    local msg=(event=="UNIT_SPELLCAST_START" and casts or instant)[spell]
    if msg and event=="UNIT_SPELLCAST_START" and (unit=="target" or (UnitIsUnit and UnitIsUnit(unit,"target"))) then
@@ -4919,6 +5348,35 @@ do
   pcall(watch,self,event,unit,...)
  end)
  -- A ward can outlive its cast notice. Recheck only the visible live plates.
+ local function visibleThreats()
+  if UnitIsDeadOrGhost("player") then return end
+  local servants,brood,slave,ward=0,0,nil,nil
+  local example
+  for i=1,40 do
+   local unit="nameplate"..i
+   if UnitExists(unit) and UnitCanAttack("player",unit) and not UnitIsDeadOrGhost(unit) then
+    local n=UnitName(unit)
+    if not (issecretvalue and issecretvalue(n)) then
+     local text=wardText(n)
+     if text then
+      ward=ward or {unit,text}
+     elseif UnitAffectingCombat and UnitAffectingCombat(unit) then
+      if n=="Sandfury Slave" and (SoloGoldAtlasGuide.chief or SoloGoldAtlasGuide.cleanup) then slave=unit
+      elseif n=="Servant of Antu'sul" then servants=servants+1 example=unit
+      elseif n=="Sul'lithuz Broodling" then brood=brood+1 example=unit end
+     end
+    end
+   end
+  end
+  local unit,key
+  if ward then unit,key=ward[1],ward[2]
+  elseif servants>=2 then unit,key=example,"Multiple servants • Clear the adds"
+  elseif servants>0 and brood>0 then unit,key=example,"Servant and broodlings • Clear the adds"
+  elseif servants>0 then unit,key=example,"Switch to the summoned adds"
+  elseif brood>0 then unit,key=example,"Clear the broodlings"
+  elseif slave then unit,key=slave,"Sandfury adds active" end
+  if key and (not shownAt[key] or GetTime()-shownAt[key]>=5) then notify(unit,key) end
+ end
  local nextCheck=0
  alerts:SetScript("OnUpdate",function(_,dt)
   nextCheck=nextCheck-dt
@@ -4926,18 +5384,7 @@ do
   nextCheck=.6
   if not InCombatLockdown() or not compact() then return end
   if GetTime()<interruptUntil then return end
-  for i=1,40 do
-   local unit="nameplate"..i
-   if UnitExists(unit) then
-    local n=UnitName(unit)
-    local key=wardText(n)
-    if n=="Sandfury Slave" and SoloGoldAtlasGuide.chief and UnitAffectingCombat and UnitAffectingCombat(unit) then key="Sandfury adds active" end
-    if key and (not shownAt[key] or GetTime()-shownAt[key]>=5) then
-     pcall(notify,unit,key)
-     if shownAt[key] and GetTime()-shownAt[key]<5 then break end
-    end
-   end
-  end
+  pcall(visibleThreats)
  end)
  local hooked
  SoloGoldAtlasLayout=function()

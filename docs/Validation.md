@@ -1,5 +1,15 @@
 # Beta checks
 
+## Combined regression
+
+In WoW at the entrance, the first Journal open after reload showed the farm card alone. Community Upload opened separately with sharing off, no eligible records and no configured destination. Shopping remained visible. The gear estimate was 54.1 gold per hour before costs. Personal fields remained empty.
+
+G101 passed. Preview retained the entrance arrow while inspecting the wall approach. Map switched from the jump illustration to terrain. Return to live restored the original first objective and follow view. The replay checked all nine stages, preserved splits and learned jump state, rejected stale positions and closed on combat. G100 still needs an on-site trigger check. The illustration shows the mounted arc to the seam, dismount and hop onto the wall.
+
+Automated tests cover 1,460 route samples, nine classes with and without simulated addons, late adds and wards, single-source rare loot, price conflicts, moved stacks and wallet races. The reporting tests cover numeric batches, opt-out, duplicate receipts and the separate thresholds for spec evidence and income. No live fight, completed loop, sale, form submission or public release occurred in this pass. G006 and G007 still require rare patrol and full moving-route evidence.
+
+## Running the tests
+
 Install the Python dependencies with `python -m pip install -r tests/requirements.txt`, then run `python tests/build.py`. The build checks the two archived files against source, scans for forbidden API and secret patterns, and runs simulated game and UI tests.
 
 ## Solo evidence and navigation

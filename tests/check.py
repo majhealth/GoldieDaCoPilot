@@ -295,6 +295,7 @@ do
  items,gold,SoloGoldAtlasLog.zfVendor,C_Item.GetItemInfo=oldItems,oldGold,oldDB,info
  print("Five historical receipts, vendor modes and repeat sale protection passed")
 end
+"""+Path(__file__).with_name("merchant.lua").read_text(encoding="utf8")+"""
 -- New character with one live receipt and unrelated external records.
 items={}
 local state=SoloGoldAtlasLog
@@ -662,17 +663,72 @@ stage(1)
 for i=2,9 do
  nextBtn.handlers.OnClick()
  assert(panel.routeStage==i and not mark.visible and not save.visible and not panel.space.visible and options.visible)
- if i==4 then assert(nextBtn.txt=="Next") end
+ local aid=panel.wallAid
+ assert(aid.layer:IsShown()==(i==4))
+ if i==4 then
+  assert(nextBtn.txt=="Next" and aid.image:IsShown() and aid.toggle.txt=="Map")
+  local bindings=#Theme.bindings
+  for _,name in ipairs(Theme.names) do
+   Theme.apply(name)
+   aid.toggle.handlers.OnClick()
+   assert(not aid.image:IsShown() and aid.toggle.txt=="Jump aid" and step==4)
+   aid.toggle.handlers.OnClick()
+   assert(aid.image:IsShown() and #Theme.bindings==bindings and not mark.visible)
+  end
+ end
 end
 assert(not nextBtn.visible)
 for i=8,1,-1 do
  panel.back.handlers.OnClick()
  assert(panel.routeStage==i and not mark.visible and not save.visible and not panel.space.visible)
+ assert(panel.wallAid.image:IsShown()==(i==4))
  assert(nextBtn.visible and nextBtn.txt=="Next" and options.visible)
 end
 for _,theme in ipairs(Theme.names) do Theme.apply(theme) assert(panel.routeStage==1) end
 live=true preview=false
 stage(4) assert(mark.visible and save.visible and options.visible and panel.space.visible and nextBtn.txt=="Landed")
+do
+ local aid=panel.wallAid
+ assert(aid.layer:IsShown() and not aid.image:IsShown())
+ aid.near(5) assert(not aid.image:IsShown())
+ aid.near(4) assert(aid.image:IsShown())
+ aid.near(6) assert(aid.image:IsShown())
+ aid.near(13) assert(not aid.image:IsShown())
+ aid.near(1) aid.toggle.handlers.OnClick()
+ aid.near(0) assert(not aid.image:IsShown() and step==4 and run.stage==4)
+ stage(5) assert(not aid.layer:IsShown() and not aid.image:IsShown())
+ stage(4) assert(aid.choice==nil and not aid.image:IsShown())
+end
+do
+ local before,fix=pos,locator.fix
+ local oldRun,oldSplit,oldPath,oldJump,oldCandidate=run,run.splits,db.jumpApproach,db.jump,candidate
+ pos=function() return {x=912,y=1662,f=1} end
+ assert(panel.inspect:IsShown())
+ panel.inspect.handlers.OnClick()
+ local f=panel.lookAhead
+ assert(f:IsShown() and f.index==4 and f.player:IsShown())
+ assert(f.aid.image:IsShown() and f.aid~=panel.wallAid)
+ f.aid.toggle.handlers.OnClick() assert(not f.aid.image:IsShown())
+ for i=5,9 do f.forward.handlers.OnClick() assert(f.index==i and step==4) end
+ assert(not f.forward:IsShown())
+ for i=8,1,-1 do f.back.handlers.OnClick() assert(f.index==i and step==4) end
+ assert(not f.back:IsShown())
+ pos=function()end
+ locator.fix={map=209,n=1830,w=1144,yaw=0,at=GetTime(),apron=true}
+ f.handlers.OnUpdate(f,.2) assert(f.player:IsShown())
+ locator.fix.at=GetTime()-2
+ f.handlers.OnUpdate(f,.2) assert(not f.player:IsShown())
+ f.resume.handlers.OnClick()
+ assert(not f:IsShown() and run.stage==4 and step==4 and run==oldRun and run.splits==oldSplit)
+ assert(db.jumpApproach==oldPath and db.jump==oldJump and candidate==oldCandidate)
+ panel.inspect.handlers.OnClick() assert(f.index==4)
+ stage(5) assert(f.index==4 and run.stage==5)
+ local combat=InCombatLockdown
+ InCombatLockdown=function() return true end
+ f.handlers.OnUpdate(f,.01) assert(not f:IsShown())
+ InCombatLockdown=combat
+ pos,locator.fix=before,fix
+end
 for i=1,9 do stage(i) guide({x=1200,y=1800,err=1,age=.1,f=0}) end
 panel.handlers.OnDragStart(panel) panel.handlers.OnDragStop(panel)
 assert(db.zfCard)
@@ -1136,9 +1192,13 @@ guide(here) assert(nav.txt:find("opening"))
 guide(point(950,1640)) assert(not wall.landing)
 stage(4)
 guide(point(974,1662)) assert(nav.txt:find("Gate"))
+assert(not panel.wallAid.image:IsShown())
 guide(point(950,1662)) assert(nav.txt:find("Saved path"))
 guide(point(912,1662)) assert(wall.phase=="launch")
+assert(panel.wallAid.image:IsShown() and panel.wallAid.toggle.txt=="Map")
+panel.wallAid.toggle.handlers.OnClick()
 guide(point(914,1662,math.pi/2)) assert(nav.txt:find("Fwd 1.0") and nav.txt:find("Turn R 90"))
+assert(not panel.wallAid.image:IsShown() and panel.wallAid.toggle.txt=="Jump aid")
 here=point(912,1684)
 capture() guide(here)
 assert(nav.txt:find("Marked") and db.jump.y==1662)
@@ -1303,6 +1363,8 @@ print("Run continuity, unrelated tracker entries, reset-only slots and rolling e
 # Reload while carrying loot, followed by another wallet gain in combat.
 L.execute(p[:p.index('local function confirmReset')] + """
 local db={entries={},history={}}
+local ZFV={methods={["Zul'Farrak/Boss loop"]={version=1}}}
+""" +p[p.index('-- Optional numeric reporting'):p.index('-- Only the positioning preview')] + """
 local cash,count=3000,3
 local live,run,baseline,delta=true
 function time() return 102 end
@@ -1314,10 +1376,10 @@ C_Item={GetItemInfo=function() return nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,12
 """ +p[p.index('local function inventory()'):p.index('local function summary(')] + """
 local frame={SetScript=function()end}
 local function enter()
-""" +p[p.index('  run=newEntry(db,time()'):p.index('  frame:SetScript("OnUpdate",update)')] + """
+""" +p[p.index('  local serial=db.serial'):p.index('  frame:SetScript("OnUpdate",update)')] + """
 end
 enter() cash=3100 count=5 tally()
-assert(run.raw==100 and run.vendor==250)
+assert(run.raw==100 and run.vendor==250 and not run.share and run.routeVersion==1)
 enter() tally()
 assert(run.raw==100 and run.vendor==250 and #db.history==1)
 cash=3250

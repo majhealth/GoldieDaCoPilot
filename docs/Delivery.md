@@ -2,7 +2,14 @@
 
 [Request review](Request-review.md) · [Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
 
+[Combined regression results](Validation.md#combined-regression) cover the entrance preview, encounter simulations, sale safeguards and local reporting pilot.
+
 Development checks may cover a local build before release. A check covers only the specific observation described. Open rows include partially implemented features. The first release still requires a successful recorded solo loop.
+
+G054 / G055. Retest conflicting prices, an unrelated cash increase during a moved stack and sale reconciliation.
+G062 / G063 / G083 / G086 / G107 / G119. Exercise local opt-in, run identity, duplicate-safe numeric preview, clearing, unavailable form and no backfill. Reject mixed specs and grouped attempts. No production submission during testing.
+
+Regression pass across all open phases. Develop independent work in parallel, integrate into a single candidate and run the full suite. Reopen the client and verify the installed build in place. Keep release gates separate from draft implementation and record outstanding live evidence.
 
 ## Standing rule for every request
 
@@ -295,7 +302,7 @@ G116-G119 [model and release checks](Earnings.md). ZF gear and eight draft varia
 
 ## Guide and window follow-through
 
-- [ ] **G101 · 0.2.0-beta.53** Inspect later stages while a run is active. Show the current reliable position relative to the selected section, return to live follow and verify no changes to splits, navigation, learned route or objective.
+- [x] **G101 · 0.2.0-beta.53** Inspect later stages while a run is active. Show the current reliable position relative to the selected section, return to live follow and verify no changes to splits, navigation, learned route or objective.
 - [ ] **G102 · 0.2.0-beta.53** Verify Supplies & Loot stays where placed across entry, exit, reload and combat. Repeat expanded, minimized and deliberately hidden, including a manually opened fully stocked list. Live shortage reload passed. Actual zoning remains open.
 - [ ] **G103 · 0.2.0-beta.53** Recheck installed guide controls across themes and scales. Verify the header gear, reversible minus, upper-left camera, navigation-only footer, stage-specific jump controls and Bag space confined to Supplies & Loot in menus. Check close or minimize icons and tooltips on every secondary window. Entrance spot checks passed.
 

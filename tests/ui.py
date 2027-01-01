@@ -1,7 +1,8 @@
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 src=(Path(__file__).resolve().parents[1]/'SoloGoldAtlas/Main.lua').read_text(encoding='utf8')
-assert all(x not in src for x in ("rare.layout", "UnitClass(", "GetMacroSpell(", "EABButton", "DBM:Disable"))
+assert all(x not in src for x in ("rare.layout", "GetMacroSpell(", "EABButton", "DBM:Disable"))
+assert 'UnitClass(' not in src.split('-- Optional numeric reporting')[0]+src.split('-- Only the positioning preview')[1]
 from itertools import product
 for standalone,cls in product((True, False), "DRUID MAGE HUNTER WARLOCK ROGUE PRIEST WARRIOR SHAMAN PALADIN".split()):
     L=LuaRuntime()
@@ -91,6 +92,7 @@ UIParent=CreateFrame() Minimap=CreateFrame()
 UISpecialFrames={} SlashCmdList={}
 function strtrim(s)return s end
 function UnitClass()return cls,cls end
+function GetPrimaryTalentTree()return 2 end
 function GetInstanceInfo()return nil,nil,nil,nil,nil,nil,nil,1 end
 function IsInInstance()return false end
 function IsInGroup()return false end
@@ -138,6 +140,13 @@ local function pageOf(label)
  for _,v in ipairs(frames) do if v.text==label and v.scripts.OnClick then return v.parent end end
  error(label)
 end
+local communityPage=pageOf("Sharing off")
+assert(not communityPage:IsShown(), "Community fields visible on startup")
+click(rail,"Community Upload") assert(journal.active==10 and communityPage:IsShown())
+click(communityPage,"Sharing off") assert(SoloGoldAtlasLog.shareRuns)
+click(rail,"Community Upload") assert(journal.active==10)
+click(communityPage,"Sharing on") assert(not SoloGoldAtlasLog.shareRuns)
+click(rail,"Settings")
 local farm,supply,stats,prefs=pageOf("Check supplies"),pageOf("Shopping list"),pageOf("Run ledger"),pageOf("Automatic")
 for _,v in ipairs(frames) do
  if v.parent==prefs then assert(v.text~="Wall jump" and v.text~="Pack targets") end
