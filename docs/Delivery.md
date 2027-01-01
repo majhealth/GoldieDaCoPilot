@@ -28,6 +28,8 @@ G010 regression. Run the UI suite twice, with and without companion mocks during
 
 G007 live guidance. Verify the pool exit against full-run footage and terrain before enabling precise steering. Keep confidence notes in development records. Show actionable landmarks in the player UI without estimate or assumption labels.
 
+G007 turning regression. At five pitches, simulate both turn directions with a moving player and a fresh position every nine readings. Require at most three consecutive missing bearings and under 0.1 degree error for usable headings. This isolates heading selection. Live free-look, sustained motion and position reacquisition remain open.
+
 G007 geometry and density. Validate walkable surfaces, reject impossible floors and wall crossings, and compare dropout rate, heading stability and latency with larger independent reference pools. Evaluate doubling the reference count only where the client supplies enough distinct usable pins. Do not duplicate measurements or increase scan latency to hit a count.
 
 G007 reference coverage. Implement independent directional sampling, mouse-look handling, motion continuity and bounded terrain checks. Compare the 28 flight points against a wider independently sourced set of flight points and area POIs. Select useful directions per camera angle, measure time to fix, test mouse-look motion and shared pin contention, and check height against walkable terrain. Use scenery for visual route instructions. Require measurable bearings before treating any object as a positioning reference.

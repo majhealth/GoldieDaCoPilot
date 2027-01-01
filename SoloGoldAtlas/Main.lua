@@ -1483,7 +1483,9 @@ do
    end
   end
   for _,bin in ipairs(bins) do table.sort(bin,function(a,b)return a[1]<b[1] end) end
-  local order=steering and {1,2,3,4} or {1,3,2,4}
+  -- Interleave quadrants and revisit rear sectors before shallow
+  -- camera angles can starve the heading update of usable rays.
+  local order=steering and {1,3,2,4,2,1} or {1,3,2,4}
   while #out<#landmarks do
    local before=#out
    for _,b in ipairs(order) do
