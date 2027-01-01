@@ -1172,12 +1172,14 @@ local exit={}
 for i=27,1,-2 do exit[#exit+1]=entrance[i] exit[#exit+1]=entrance[i+1] end
 local paths={entrance,{1850,1706,1711,1708,1586,1723,1530,1734,1493,1794,1462,1767},
  {1462,1767,1412,1755,1385,1700,1332,1661,1275,1634,1215,1589,1165,1576,1166,1507},
- {1166,1507,1166,1575},{1162,1871},{1158,1871},{850,1947},{850,1947,853,1934,814,1943,774,1943},exit}
+ {1166,1507,1169,1540,1150,1574,1136,1590,1125,1607,1110,1621,1101,1625,
+  1091,1626,1081,1625,1062,1617,1034,1603,1007,1589,997,1584,957,1577,947,1580,
+  930,1592,914,1605,894,1611,886,1618,888,1628,894,1637,898,1646,901,1656,908,1664,912,1662},{1162,1871},{1158,1871},{850,1947},{850,1947,853,1934,814,1943,774,1943},exit}
 local steps={
  {"Antu'sul",8127,"Follow the ravine north, then turn east.\nWatch patrols. Stealth past if possible.\nOtherwise wait for a gap or clear blockers.\nStop outside the cave before pulling."},
  {"Theka",7272,"Loot the cave and return to the fork.\nHead northwest toward the scarabs.\nIsolate Theka from the nearby patrol.\nCheck for surviving scarabs before moving."},
  {"Zum'rah",7271,"Follow the path into the graveyard.\nLeave graves closed on this boss route.\nClear space around the witch doctor.\nFinish surviving zombies before looting."},
- {"Wall jump",0,"Return to the gate and mount on the block.\nAim for the seam and jump toward it.\nDismount in the air. Steady on the wall.\nPress Landed only after you are across."},
+ {"Wall jump",0,"Ride past scarabs to the barred gate.\nPass the right pot. Climb the carved slab.\nJump from the high block into the seam.\nDismount, then hop onto the wall."},
  {"Ruuzlu",7797,"Stay on the ledge past the pyramid.\nApproach the terrace without starting it.\nMake room for the paired bosses.\nFocus Ruuzlu, then switch to the chief."},
  {"Chief Ukorz",7267,"Stay on the terrace with Chief Ukorz.\nWatch for more adds as he gets low.\nClear survivors before stopping to loot.\nCheck both bosses for drops."},
  {"Velratha",7795,"Drop toward the pool and find Velratha.\nWait for her patrol to separate.\nClear a safe path to the gong.\nCheck for the mallet before continuing."},
@@ -1324,7 +1326,7 @@ end
 do
  local S,N=C_SuperTrack,C_Navigation
  local priorQuest
- local own,rows,index,started,delay,hold,zone,zoom,previous
+ local own,rows,index,started,delay,hold,zone,zoom,previous,moved
  local function plain(v) return not issecretvalue or not issecretvalue(v) end
  local function release()
   if own then
@@ -1376,10 +1378,11 @@ do
    priorQuest=S.GetSuperTrackedQuestID()
    if not plain(priorQuest) then priorQuest=nil return end
    locator.reason=locator.lastReason or "Locating"
-   started,zoom,rows,index=now,GetCameraZoom(),{},0
+   started,zoom,rows,index,moved=now,GetCameraZoom(),{},0,false
   elseif now-started>1.65 or math.abs(GetCameraZoom()-zoom)>.05 then
    locator.stop() return
   end
+  moved=moved or GetUnitSpeed("player")>0
   if own then
    hold=hold+1
    if hold<3 then return end
@@ -1389,10 +1392,10 @@ do
     if fix or index==#locator.nodes then
      release()
      if fix then
-      fix.at,fix.map=(started+now)/2,map
+      fix.at,fix.map=moved and (started+now)/2 or now,map
       previous,locator.fix,locator.lastReason=fix,fix,nil
      else previous,locator.fix=nil,nil locator.lastReason="Waiting for bearings ("..#rows..")" end
-     delay=now+(GetUnitSpeed("player")>0 and 0 or .15)
+     delay=now+(moved and 0 or .025)
      rows=nil
      return
     end
@@ -1515,6 +1518,7 @@ local function buildMap()
  local north=plot:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
  north:SetPoint("TOPRIGHT",-9,-8)
  Theme.tint(north,5,nil,"text")
+ plot.compass=north
  north:SetText("N")
  hud:Hide()
 end
@@ -1598,7 +1602,10 @@ end
 -- Native client references only. Each 533 1/3 yard square spans twice that
 -- in route units. Tile 29,27 begins at the origin of this projection.
 function ZFV.ground(frame,w,h,scale,ox,oy)
- if type(frame.ground)=="table" then return frame.ground end
+ local prior=type(frame.ground)=="table" and frame.ground
+ if prior and frame.groundScale==scale and frame.groundX==ox and frame.groundY==oy then return prior end
+ frame.groundScale,frame.groundX,frame.groundY=scale,ox,oy
+ for _,tile in ipairs(prior or {}) do tile:Hide() end
  local tiles={}
  local size=3200/3*scale
  local function bind()
@@ -1607,7 +1614,10 @@ function ZFV.ground(frame,w,h,scale,ox,oy)
     local x,y=ox-1300*scale+col*size,oy-1500*scale+row*size
     local a,b,c,d=math.max(x,0),math.max(y,0),math.min(x+size,w),math.min(y+size,h)
     if c>a and d>b then
-     local t=frame:CreateTexture(nil,"BACKGROUND",nil,6)
+     if type(frame.tilePool)~="table" then frame.tilePool={} end
+     local t=frame.tilePool[#tiles+1] or frame:CreateTexture(nil,"BACKGROUND",nil,6)
+     frame.tilePool[#tiles+1]=t
+     t:ClearAllPoints()
      tiles[#tiles+1]=t
      t:Hide()
      local id=209802+col*7+row
@@ -1625,8 +1635,50 @@ function ZFV.ground(frame,w,h,scale,ox,oy)
  frame.ground=tiles
  return tiles
 end
+-- Shared orthographic projection for route, map tiles and the camera marker.
+function locator.project(p,z)
+ local s,c=math.sin(p.f),math.cos(p.f)
+ return function(x,y)
+  local dx,dy=(x-p.x)*z,(y-p.y)*z
+  return W*.5+c*dx-s*dy,H*.72+.62*(s*dx+c*dy)
+ end
+end
+function locator.terrain(p,z,px)
+ local pool=locator.tiles or {}
+ locator.tiles=pool
+ local span=3200/3
+ local radius=math.sqrt((W*.5)^2+(H*.72/.62)^2)/z+2
+ local count=0
+ for i=math.max(0,math.floor((p.x-radius)/span)),math.min(2,math.floor((p.x+radius)/span)) do
+  for j=math.max(0,math.floor((p.y-radius)/span)),math.min(6,math.floor((p.y+radius)/span)) do
+   local x,y=i*span,j*span
+   local a,b=math.max(x,p.x-radius),math.max(y,p.y-radius)
+   local d,e=math.min(x+span,p.x+radius),math.min(y+span,p.y+radius)
+   count=count+1
+   local t=pool[count] or plot:CreateTexture(nil,"BACKGROUND",nil,6)
+   pool[count]=t
+   local id=209802+7*i+j
+   if t.SetVertexOffset and t.GetTextureFileID and (t:GetTextureFileID()==id or t:SetTexture(id)~=false and t:GetTextureFileID()==id) then
+    t:ClearAllPoints()
+    t:SetPoint("TOPLEFT",0,0)
+    t:SetSize(W,H)
+    t:SetTexCoord((a-x)/span,(d-x)/span,(b-y)/span,(e-y)/span)
+    local function corner(n,u,v)
+     local sx,sy=px(u,v)
+     t:SetVertexOffset(n,sx-(u==d and W or 0),(v==e and H or 0)-sy)
+    end
+    corner(1,a,b) corner(2,a,e) corner(3,d,b) corner(4,d,e)
+    t:SetVertexColor(.72,.72,.72)
+    t:Show()
+   else t:Hide() end
+  end
+ end
+ for i=count+1,#pool do pool[i]:Hide() end
+end
 local function clearMap()
- if locator.camera then locator.camera:Hide() end
+ for _,tile in ipairs(locator.tiles or {}) do tile:Hide() end
+ plot.compass:Show()
+
  for i=1,jcount do joins[i]:Hide() end
  jcount=0
 
@@ -1641,11 +1693,11 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
  local previous=jcount
  jcount=0
  local z=db.zfWide and .38 or 1.05
- local left,top=p.x-W/(2*z),p.y-H/(2*z)
-
+ local px=locator.project(p,z)
+ locator.terrain(p,z,px)
+ plot.compass:Hide()
  local old=used
  used=0
- local function px(x,y) return (x-left)*z,(y-top)*z end
  local width=db.zfWide and 7 or 10
  local total,nextChevron=0,0
  local function road(x,y,u,v,before)
@@ -1676,7 +1728,7 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
   at=at+(interval-(at-12)%interval)%interval
   while at<total do
    local mx,my=a+dx*(at-entered),b+dy*(at-entered)
-   if mx>7 and mx<W-7 and my>7 and my<H-7 and (mx-W/2)^2+(my-H/2)^2>260 then
+   if mx>7 and mx<W-7 and my>7 and my<H-7 and (mx-W/2)^2+(my-H*.72)^2>260 then
     local half=width*.95
     for sign=-1,1,2 do
      stroke(mx-(dx+sign*dy)*half*.46,my-(dy-sign*dx)*half*.46,mx+dx*half*.36,my+dy*half*.36,2,"OVERLAY",1,1,1,1)
@@ -1696,24 +1748,16 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
   end
  end
  local gx,gy=px(path[#path-1],path[#path])
- if (free or gap>12) and not InCombatLockdown() then
-  gx,gy=px(tx,ty)
-  local dx,dy=gx-W/2,gy-H/2
-  local length=math.sqrt(dx*dx+dy*dy)
-  if length>1 then
-   dx,dy=dx/length,dy/length
-   for s=16,math.min(length-2,190),13 do
-    local e=math.min(length,s+7)
-    stroke(W/2+s*dx,H/2+s*dy,W/2+e*dx,H/2+e*dy,4,"OVERLAY",1,.75,.29,1)
-   end
-  end
- end
+ -- A destination across unknown terrain is not a walkable segment.
+ if free then gx,gy=px(tx,ty) end
  for i=jcount+1,previous do joins[i]:Hide() end
  for i=used+1,old do ink[i].active:Hide() end
  plot.goal:ClearAllPoints()
  plot.goal:SetPoint("CENTER",plot,"TOPLEFT",gx,-gy)
  plot.goal:SetShown(gx>=4 and gy>=4 and gx<=W-4 and gy<=H-4)
- dot:SetRotation(p.f)
+ dot:ClearAllPoints()
+ dot:SetPoint("CENTER",hud,"TOPLEFT",W*.5,-H*.72)
+ dot:SetRotation(0)
  dot:Show()
  hud:Show()
 end
@@ -1738,7 +1782,7 @@ local function demo()
   end
  end
  for i,p in ipairs(routes) do
-  if links[i] then draw(links[i],i==step,true) end
+  -- Missing sections are not direct paths.
   draw(p,i==step,false)
  end
  for i,v in ipairs(nodes) do
@@ -1761,7 +1805,7 @@ Theme.route=function()
  for i,t in ipairs(bars) do
   t:SetColorTexture(unpack(Theme.colors[i<step and 3 or i==step and 5 or 2]))
  end
- if (preview or panel.waitStage) and step then demo() end
+ if (preview or panel.waitStage and not panel.zoom:IsShown()) and step then demo() end
 end
 local function inventory()
  local t={}
@@ -1942,6 +1986,7 @@ local function stage(s,skip)
  nav:SetText(preview and "Preview    Drag window to move" or "Finding position...")
  clearMap()
  if panel.zoom then panel.zoom:SetShown(not preview) end
+ if panel.overview and not preview then demo() end
  if preview then demo() end
 end
 local function precise(p)
@@ -2047,10 +2092,15 @@ local function build()
  save=button("Save",186,316,61,confirm)
  options=button("Menu",133,316,114,function() SlashCmdList.SGAMENU() end)
  local zoom
- zoom=button(db.zfWide and "Near" or "Far",251,316,41,function()
-  db.zfWide=not db.zfWide
-  zoom:SetText(db.zfWide and "Near" or "Far")
-  if preview or panel.waitStage then demo() end
+ zoom=button(db.zfWide and "Map" or "Far",251,316,41,function()
+  if panel.overview then
+   panel.overview=nil db.zfWide=false
+  elseif db.zfWide then
+   panel.overview=true
+   demo()
+  else db.zfWide=true end
+  zoom:SetText(panel.overview and "GPS" or db.zfWide and "Map" or "Far")
+  if preview then demo() end
  end)
  panel.zoom=zoom
  button("Hide",296,316,41,function() panel:Hide() end)
@@ -2107,6 +2157,13 @@ local encounterHints={
  [2]="Watch for scarabs when Theka transforms.",
  [3]="Destroy wards and clear the undead.\nInterrupt Healing Wave."
 }
+-- Rejoin the scarab passage from the portal after a death. The wall
+-- itself is behind terrain and a straight bearing cuts through it.
+local returnPath={}
+for i=1,40 do returnPath[i]=entrance[i] end
+for _,v in ipairs({1446,1747,1415,1721,1374,1684,1334,1649,1268,1619,1239,1601,1219,1572,1166,1575}) do
+ returnPath[#returnPath+1]=v
+end
 local function waiting()
  if panel.waitStage~=step then
   demo()
@@ -2122,33 +2179,35 @@ local function waiting()
  local estimate=locator.read(209)
  if estimate then
   local x,y=3200-2*estimate.w,16000/3-2*estimate.n
-  local u,v=151+(x-1300)*.082,12+(y-1500)*.082
-  if u>0 and u<W and v>0 and v<H then
-   if not locator.camera then
-    locator.camera=hud:CreateTexture(nil,"OVERLAY",nil,6)
-    locator.camera:SetTexture("Interface\\Minimap\\MinimapArrow")
-    locator.camera:SetSize(24,24)
-   end
-   locator.camera:ClearAllPoints()
-   locator.camera:SetPoint("CENTER",hud,"TOPLEFT",u,-v)
-   locator.camera:SetRotation(estimate.yaw)
-   locator.camera:Show()
-   local tx,ty=nearest(paths[step],x,y)
+  if x>=400 and x<=2200 and y>=1100 and y<=3100 then
+   local p={x=x,y=y,f=estimate.yaw}
+   local path=paths[step]
+   local returning=(step==3 and y>1800 or step==4 and x>1245) and select(3,nearest(returnPath,x,y))<=25
+   if returning then path=returnPath end
+   local tx,ty,gap,k,ax,ay=nearest(path,x,y)
+   local gate=step==4 and not returning and x<925 and y>=1600
+
+   panel.zoom:Show()
+   ribbon(p,tx,ty,gap,k,ax,ay,not k,returning and path or nil)
    local turn=wrap(math.atan2(x-tx,y-ty)-estimate.yaw)
-   local cue=math.abs(turn)<.22 and "Ahead" or (turn>0 and "Left " or "Right ")..math.floor(math.abs(math.deg(turn))+.5).." deg"
-   nav:SetText("Camera estimate  /  "..cue)
+   local cue=math.abs(turn)<.22 and "Ahead" or (turn>0 and "Left" or "Right")
+   local yards=math.sqrt((x-tx)^2+(y-ty)^2)/2
+   if returning then cue=cue.." via scarabs"
+   elseif step==4 then
+    if gate then plot.goal:Hide() end
+    if gate and distance(p,db.jump or block)<12 then cue="Higher block  /  Aim at the seam" plot.goal:Hide()
+    elseif gate then cue="Right of the gate  /  Pass the pot"
+    elseif x>1130 then cue="Pass the scarabs  /  Follow the bend"
+    else cue="Reach the barred gate before turning" end
+   elseif gap>12 then cue="Rejoin the marked path"
+   elseif yards<4 then cue=step==9 and "Exit area" or "Boss area" end
+   nav:SetText(step==4 and cue or cue.."  /  "..steps[step][1])
    return
   end
  end
- if locator.camera then locator.camera:Hide() end
- nav:SetText("Route preview  /  "..(locator.reason or "No live position"))
-end
--- Rejoin the scarab passage from the portal after a death. The wall
--- itself is behind terrain and a straight bearing cuts through it.
-local returnPath={}
-for i=1,40 do returnPath[i]=entrance[i] end
-for _,v in ipairs({1446,1747,1415,1721,1374,1684,1334,1649,1268,1619,1239,1601,1219,1572,1166,1575}) do
- returnPath[#returnPath+1]=v
+ dot:Hide()
+ plot.goal:Hide()
+ nav:SetText(panel.zoom:IsShown() and "Checking position" or "Route preview  /  "..steps[step][1])
 end
 local function guide(p)
  if InCombatLockdown() then
@@ -2195,8 +2254,9 @@ local function guide(p)
  end
  local x,y,gap,k,ax,ay=nearest(paths[step],p.x,p.y)
  local j=step==4 and db.jump
- local approach=step==4 and (p.y>=1550 or p.x<1120 or wall.passed)
+ local approach=step==4 and (p.y>=1600 and p.x<925 or wall.passed and distance(p,db.jump or block)<18)
  local gate=step==4 and db.jumpGate
+ if gate and distance(p,gate)<=18 then approach=true end
  local toGate=false
  if step==4 then
   if candidate and GetTime()-candidate.at>=120 then
@@ -2500,7 +2560,7 @@ local function update(_,dt)
 
  end
  if InCombatLockdown() then
-  if locator.camera then locator.camera:Hide() end
+  dot:Hide()
   if step==4 then abandon() wall.ride=nil last=nil air=false end
   if elapsed>=.1 then elapsed=0 guide(nil) end
   return
@@ -2508,6 +2568,21 @@ local function update(_,dt)
  if elapsed<(step==4 and .025 or .065) then return end
  elapsed=0
  local p=pos()
+ if panel.overview then
+  if p then trackWall(p) end
+  local est=locator.read(209)
+  local x,y,f
+  if p then x,y,f=p.x,p.y,p.f
+  elseif est then x,y,f=3200-2*est.w,16000/3-2*est.n,est.yaw end
+  dot:Hide()
+  if x then
+   dot:ClearAllPoints()
+   dot:SetPoint("CENTER",hud,"TOPLEFT",151+(x-1300)*.082,-12-(y-1500)*.082)
+   dot:SetRotation(f) dot:Show()
+  end
+  nav:SetText("Overview  /  "..steps[step][1])
+  return
+ end
  if not p then
   last=nil
   if step==4 then abandon() wall.ride=nil end
@@ -3434,7 +3509,7 @@ do
      end
     end
     for i,p in ipairs(routes) do
-     if links[i] then trace(links[i],i==9,true) end
+     -- Omit unverified connectors between stages.
      trace(p,i==9,false)
     end
    end

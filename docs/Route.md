@@ -1,6 +1,6 @@
 # Zul'Farrak wall route
 
-Follow the nine stages below. For live bearing and jump recording, enable Dungeon Maps Navigation.
+Follow the nine stages below. The guide estimates camera direction from game markers outside combat. Estimates cannot certify a jump or record a landing. Use the visible gate and masonry for alignment.
 
 | Stage | Route |
 | --- | --- |

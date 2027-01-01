@@ -90,3 +90,11 @@ Forever 1.60.1, ZF entrance, instance 209. UnitPosition supplied the instance bu
 The standalone development build uses its own bearing solver and a rounded selection of game TaxiNodes facts (1.60.1.71091, cross-checked against the ForeverDungeonRoutes export). DungeonNav served as a behavior reference. No original maps, source files or runtime provider are required from it. Try `/gdcfarm locate` while stationary outside combat in a party instance. Existing map pins take priority. The preview is the fallback when observations are insufficient.
 
 Automated checks include synthetic positions, recorded observations, stale and wrong-instance rejection, existing pins and quest restoration. Still open: measured translation, character facing, vertical and floor accuracy, jump calibration, other instances, and testing with only Goldie loaded. Estimates are excluded from saved jump and route calibration.
+
+### Follow mode and gate correction
+
+The former guide used an external position feed. The standalone sampler now feeds the existing route renderer, projecting terrain and route together with camera heading up and the marker low on screen. This is a tilted 2D projection, without height geometry. The zoom control cycles from close to far, overview and back. Do not draw direct connectors across unverified gaps.
+
+[Approach footage](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=177s) reviewed near 2:57, 2:59–3:00, 3:02 and 3:22. Follow the scarabs around the hillside to the barred entrance, pass the pot on its right, then climb the slab to the high block between wall and rock. Route geometry uses a simplified recorded approach. The sparse stretch on the bend and final takeoff need independent comparison. The reference establishes landmark order only. Do not infer crossing or elevation from a 2D trace. Check camera rotations, loss of position, existing gate overrides and preview versus follow without requiring a manual survey.
+
+Live stationary check at ZF entrance: close, Far, Map, GPS returned to close on the same stage. The entrance matched the south ravine on the reference display. No preview oscillation seen in these samples. Movement, gate accuracy, elevation and a successful landing remain unverified. Idle time during development is not representative of run performance.

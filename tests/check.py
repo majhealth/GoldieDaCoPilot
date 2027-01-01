@@ -378,6 +378,7 @@ db={} live=true run={}
 build()
 live=false preview=true
 stage(1)
+function m:IsShown() return self.visible==true end
 function m:SetShown(show) self.visible=show end
 stage(1) assert(not panel.back.visible)
 for i=2,9 do
@@ -476,6 +477,32 @@ guide({err=5,age=.8})
 assert(nav.txt:find("Route preview") and panel.waitStage==2)
 guide({x=914,y=1663,err=1,age=.1,f=0,at=100})
 assert(not nav.txt:find("Route preview"))
+stage(4)
+local function fixAt(x,y)
+ locator.fix={map=209,at=GetTime(),w=(3200-x)/2,n=(16000/3-y)/2,yaw=0}
+ waiting()
+end
+fixAt(1166,1551)
+assert(nav.txt:find("scarabs") and panel.zoom:IsShown())
+locator.fix=nil
+waiting()
+assert(nav.txt=="Checking position" and not dot:IsShown() and panel.zoom:IsShown())
+fixAt(1150,1574)
+assert(nav.txt:find("scarabs") and dot:IsShown())
+fixAt(1091,1626)
+assert(nav.txt:find("barred gate"))
+fixAt(886,1618)
+assert(nav.txt:find("pot"))
+for _,a in ipairs({0,math.pi/2,math.pi,-math.pi/2}) do
+ local proj=locator.project({x=10,y=20,f=a},1)
+ local x,y=proj(10,20)
+ local u,v=proj(10-20*math.sin(a),20-20*math.cos(a))
+ assert(math.abs(x-u)<.001 and v<y)
+end
+fixAt(912,1662)
+assert(nav.txt:find("Higher block") and not candidate)
+locator.stop()
+stage(2)
 print("Checkpoints, reload continuity and leg splits passed")
 for i=3,4 do
  stage(i)
