@@ -2,6 +2,8 @@
 
 [Request review](Request-review.md) · [Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
 
+G006 / G066 / G108 / G115 follow-up. Check rare patrol footage, saved route isolation, promotion of spec evidence and mixed Felwood receipts in parallel. Keep live verification separate from simulation.
+
 G034 / G105 / G115 / G117. Put dungeon and world farms in one searchable Journal with level bands, personal then community rates and sourced fallback ranges, min/max GPH, continent, zone and type filters. Open an overview before Select farm. Persist the plan, guide from the current position via fastest available travel and check patch viability, competition and layer effects against other farms.
 
 G034 and G115 beta verification. The first page now combines six cards. Check selection, rates, travel and filtering in [the Felwood guide](Felwood.md). Live visual inspection, wider travel coverage and measured earnings remain open.
@@ -12,9 +14,17 @@ G034 / G115 travel defect. In Nighthaven the title sent players to the tunnel wh
 
 G034 / G115 live acceptance. Check all four menus, multi-selection, search, bounds and reset after reload. Select Felwood and check the handoff from Gadgetzan to the shoreline. Continue the active phase after travel.
 
+G066 route isolation passed. Shared saves could leak a calibration across revisions. A fresh Lua runtime now restores the original v1 data and keeps newer saves and undo independent. Wrong runs and other methods cannot confirm. Live jump observation stays under G048.
+
 G066 regression. Native position replay rejected a different instance and an interrupted attempt, restored a detached copy of the approach and facing, then passed undo. Live landing persistence remains open. Simulated death on the last confirmation sample discarded the jump. Resurrection on the ledge did not teach a crossing. A fresh retry saved all three points.
 
 G118 / G082. Offline release tests passed for five-batch eligibility, a zero-net average and expiry at 90 days. Reject competing qualifying versions of the same method before publishing a snapshot with duplicate keys. Preserve previous class evidence on rejection.
+
+G108 passed in the release pipeline. Synthetic reviewed records changed unknown and blocked specs in the packaged class UI. Duplicate, corrected, withdrawn, private and wrong-version cases passed. No player submissions are published.
+
+G104 / G108 version change. A new route revision must clear previous video and blocker marks as well as community results. Test all three sources.
+
+G115 mixed stacks passed simulation. Three sales from four new items left one unsold even with nine already owned. Old stock must not replace sold farm drops in the unsold valuation. Replay a preexisting stack, new receipts, a sale and a reload.
 
 G115 west shore. The gap between the West bank and Southwest shallows leaves part of the shore outside the timer start radius after a reload. Cover the western bend without counting travel, flight or a ghost.
 
@@ -361,7 +371,7 @@ Retired the requirement to display every researched dungeon. G112 and G114 super
 The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance criteria. A simulation, an in-game observation and a successful player run are separate results. Record defects and retest each one before closing its row.
 
 ### Guide and encounter behavior
-- [ ] **G066 · 0.2.0-beta.47** Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
+- [x] **G066 · 0.2.0-beta.47** Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
 - [ ] **G067 · 0.2.0-beta.47** Verify a movable, resizable, collapsible guide with a continuous racing line, readable turns, arrow, distance, next landmark, pause, resume, back and next. Show uncertainty if precise position is unavailable. Walk all nine ZF stages in order, skipping the pyramid. Verify turns, recovery, rare detours and missing navigation data.
 - [ ] **G100 · 0.2.0-beta.53** Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
 
@@ -391,7 +401,7 @@ G116-G119 [model and release checks](Earnings.md). ZF gear and eight draft varia
 - [ ] **G082 · 0.2.0-beta.62** Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
 - [ ] **G083 · 0.2.0-beta.61** Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
 - [x] **G107 · 0.2.0-beta.61** Export the actual class and specialization for every opted-in completed solo method, including ? and red X. Capture at run time. Exclude missing or changed specs, group attempts, skipped objectives and duplicate receipts from evidence. Keep the G084 numeric format.
-- [ ] **G108 · 0.2.0-beta.62** Promote ? or red X to a green check on one accepted community solo completion for that exact method, version, class and spec. Show the community source separately from video. Verify rejection, correction, repeated imports and isolation across variants. Distribute reviewed results in addon releases.
+- [x] **G108 · 0.2.0-beta.62** Promote ? or red X to a green check on one accepted community solo completion for that exact method, version, class and spec. Show the community source separately from video. Verify rejection, correction, repeated imports and isolation across variants. Distribute reviewed results in addon releases.
 - [ ] **G084 · 0.2.0-beta.61** Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
 
 ## Guide and window follow-through

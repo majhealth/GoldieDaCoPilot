@@ -7,7 +7,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | Version | Target | Deliverable | Scope | Checked |
 | --- | --- | --- | --- | --- |
 | 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 6/7 |
-| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 2/5 |
+| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 3/5 |
 | 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 3/8 |
 | 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 4/8 |
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 1/5 |
@@ -22,7 +22,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.59 | 2027-07-15 | Lower Blackrock Spire and sale options | Planned | 0/4 |
 | 0.2.0-beta.60 | 2027-07-29 | LBRS · Targeted farming | Planned | 0/1 |
 | 0.2.0-beta.61 | 2027-08-12 | Community submission pilot | Planned | 3/8 |
-| 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 1/5 |
+| 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 2/5 |
 | 0.2.0-beta.63 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
 | 0.2.0-beta.64 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/2 |
 | 1.0 | After dungeon review | Curated dungeon farms and public release | Planned | 0/1 |
@@ -50,7 +50,7 @@ Follow the nine stages. Compare a missed jump with a successful replay after rel
 
 - **G009** · Checked · Verify ZF route instructions for patrol timing, stealth bypass or clearing blockers, graveyard, pyramid skip, final loot, exit, resets, Gadgetzan vendor and return.
 - **G048** · Open · Observe a failed jump and successful automatic takeoff, facing, approach and landing capture. Reload and replay the improved path. Verify manual fallback and undo.
-- **G066** · Open · Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
+- **G066** · Checked · Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
 - **G067** · Open · Verify a movable, resizable, collapsible guide with a continuous racing line, readable turns, arrow, distance, next landmark, pause, resume, back and next. Show uncertainty if precise position is unavailable. Walk all nine ZF stages in order, skipping the pyramid. Verify turns, recovery, rare detours and missing navigation data.
 - **G068** · Checked · Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
 
@@ -206,7 +206,7 @@ Check baselines, estimates, empty states and opt-out. Check external support lin
 - **G060** · Open · Configure and preview the [CurseForge donation option](https://support.curseforge.com/support/solutions/articles/9000199552) before launch.
 - **G118** · Checked · Replace estimates per route and version only after enough reviewed community loops. Aggregate total net over total time, refresh dated data every release and test small samples, corrections, privacy and stale snapshots. Keep the one-clear spec rule separate.
 - **G082** · Open · Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
-- **G108** · Open · Promote ? or red X to a green check on one accepted community solo completion for that exact method, version, class and spec. Show the community source separately from video. Verify rejection, correction, repeated imports and isolation across variants. Distribute reviewed results in addon releases.
+- **G108** · Checked · Promote ? or red X to a green check on one accepted community solo completion for that exact method, version, class and spec. Show the community source separately from video. Verify rejection, correction, repeated imports and isolation across variants. Distribute reviewed results in addon releases.
 
 ## 0.2.0-beta.63 · Remaining farm evidence and comparison
 

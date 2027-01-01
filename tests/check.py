@@ -544,7 +544,7 @@ CreateFrame=stub
 function InCombatLockdown() return false end
 function GetTime() return 100 end
 function IsFalling() return false end
-""" +p[p.index('local Theme='):p.index('local ZFV={}')] +p[p.index('-- The Journal can browse'):p.index('-- Only the positioning preview')] +p[p.index('local entrance={'):p.index('local function update(_,dt)')]+"""
+""" +p[p.index('local Theme='):p.index('local ZFV={}')] +p[p.index('-- The Journal can browse'):p.index('-- Only the positioning preview')] +p[p.index('function ZFV.sameRoute'):p.index('local function averages(')]+p[p.index('local entrance={'):p.index('local function update(_,dt)')]+"""
 UnitPosition=function() return 1212,842,9,209 end
 GetPlayerFacing=function()return 0 end
 IsMounted=function()return false end
@@ -1590,11 +1590,83 @@ do
   SlashCmdList.SGAUNDOJUMP()
   assert(step==4 and not db.jump and not db.jumpApproach and not db.jumpLanding and not db.jumpBackup)
   print("Native wall replay rejected wrong instance and reset, restored facing and path, then undid first save")
+  -- Replay changing the method, run, or revision before the final sample.
+  local profile=ZFV.activeGuide
+  local method=profile.method
+  local savedRun=run
+  run={trace={}}
+  stage(4) resetWall()
+  start()
+  run={trace={}}
+  flat(14,false)
+  assert(step==4 and not db.jump and not wall.attempt)
+  start() flat(14,false)
+  local legacy=db.jump
+  assert(legacy and db.jumpBackup)
+  stage(4)
+  start()
+  run.method,run.routeVersion="Dire Maul North/Tribute with inner-door bypass",1
+  flat(14,false)
+  guide(point(912,1694))
+  assert(not nav.txt:find("Saved path"))
+  SlashCmdList.SGAUNDOJUMP()
+  assert(step==4 and db.jump==legacy and db.jumpBackup and not wall.attempt)
+  run.method,run.routeVersion=method.id,1
+  start()
+  method.version=2
+  flat(14,false)
+  assert(not locator.wallData() and step==4 and db.jump==legacy)
+  run.routeVersion=2
+  assert(not locator.wallData().jump)
+  start() flat(16,false)
+  assert(step==5 and locator.wallData().jumpLanding.z==16 and db.jumpLanding.z==14)
+  -- Carry only values saved by the addon into a separate Lua runtime below.
+  _jumpFixture=copy(db)
+  db=copy(db) stage(4) resetWall()
+  SlashCmdList.SGAUNDOJUMP()
+  assert(not locator.wallData().jump and db.jumpLanding.z==14 and db.jumpBackup)
+  method.version=1 run=savedRun
+  assert(locator.wallData()==db and db.jumpLanding.z==14)
+  SlashCmdList.SGAUNDOJUMP()
+  assert(not db.jump and not db.jumpBackup)
+  print("Wall calibration and undo isolated across run, method and version changes")
  end
  GetTime=oldtime
  print("Hands-free wall learning, failed jumps, replay, stale fixes and manual calibration passed")
 end
 print("Passed all 9 stages, gate replay, dismount, retry, turn and gap rejection")
+""")
+# Restore saved values in a clean Lua VM with no prior closures or wall state.
+from lupa.lua51 import lua_type
+def detached(value):
+    if lua_type(value) == "table":
+        return {k: detached(v) for k,v in value.items()}
+    assert isinstance(value, (str, int, float, bool))
+    return value
+
+reload_vm=LuaRuntime()
+reload_vm.globals().SoloGoldAtlasLog=reload_vm.table_from(detached(L.globals()._jumpFixture),recursive=True)
+reload_vm.execute("""
+local db,locator,wall,live,step,run=SoloGoldAtlasLog,{},{},true,5,{}
+local id="Zul'Farrak/Boss loop"
+local method={id=id,version=1}
+local ZFV={methods={[id]=method},activeGuide={map=209,method=method}}
+SlashCmdList={}
+function InCombatLockdown() return false end
+"""+p[p.index("function ZFV.sameRoute"):p.index("local function averages(")]
+   +p[p.index("function locator.wallData()"):p.index("local function gateOrRetry()")]
+   +p[p.index("SlashCmdList.SGAUNDOJUMP=function()"):p.index("local function landing(p,")]+"""
+assert(locator.wallData().jumpLanding.z==14)
+method.version=2
+assert(not locator.wallData())
+run.method,run.routeVersion=id,2
+assert(locator.wallData().jumpLanding.z==16)
+SlashCmdList.SGAUNDOJUMP()
+assert(not locator.wallData().jump and db.jumpLanding.z==14)
+method.version,run.routeVersion=1,1
+SlashCmdList.SGAUNDOJUMP()
+assert(not db.jump)
+print("Wall calibration survived a fresh VM with independent rollback")
 """)
 L.execute("""local now=0
 function time() return now end

@@ -101,7 +101,7 @@ function IsInInstance()return false end
 function IsInGroup()return false end
 function InCombatLockdown()return false end
 function IsShiftKeyDown()return false end
-function CStub()return 0 end\nC_Container={GetContainerNumSlots=CStub,GetContainerNumFreeSlots=CStub}\nfunction GetTime()return 100 end time=GetTime
+function GetInventoryItemID()return nil end function CStub()return 0 end\nC_Container={GetContainerNumSlots=CStub,GetContainerNumFreeSlots=CStub}\nfunction GetTime()return 100 end time=GetTime
 function GetMoney()return 123 end
 C_Timer={After=function(_,f)f()end}
 C_Item={GetItemCount=function()return 0 end,GetItemInfo=function(id)return tostring(id)end,GetItemIconByID=function()return 1 end}
@@ -400,6 +400,25 @@ do
  assert(short.seconds==15 and short.elapsed==33 and short.cash==0 and short.units==0 and short.vendor==0)
  assert(#log.waterHistory==2 and log.waterSample.seconds==615 and log.waterSample.units==2)
  UnitIsAFK=afk
+ -- Mixed inventory: nine old waters, four acquired, three sold, one retained.
+ local slots,slotInfo=C_Container.GetContainerNumSlots,C_Container.GetContainerItemInfo
+ C_Container.GetContainerNumSlots=function(bag)return bag==0 and 1 or 0 end
+ C_Container.GetContainerItemInfo=function()return {itemID=4791,stackCount=9}end
+ local qty,wallet=9,5123
+ GetMoney=function()return wallet end
+ C_Item.GetItemCount=function(id)return id==7080 and 2 or qty end
+ w.scripts.OnUpdate(w,1)
+ qty=13
+ w.scripts.OnEvent(w,"CHAT_MSG_LOOT","You receive loot: |Hitem:4791|h[Water]|hx4.")
+ w.scripts.OnUpdate(w,1)
+ assert(w.earn.text:find("Loot 0.05g",1,true),w.earn.text)
+ qty,wallet=10,5519
+ time=function()return t+633 end
+ w.scripts.OnEvent(w,"PLAYER_LOGOUT")
+ local mixed=log.waterHistory[1]
+ assert(mixed.cash==396 and mixed.vendor==132 and mixed.items[4791]==4 and mixed.units==0)
+ assert(log.waterSample.otherCopper==5528+528)
+ C_Container.GetContainerNumSlots,C_Container.GetContainerItemInfo=slots,slotInfo
  log.waterHistory,log.waterSample=prev,sample
  time,C_Item.GetItemCount,C_Item.GetItemInfo,GetMoney=clock,get,info,money
 end

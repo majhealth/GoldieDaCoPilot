@@ -59,7 +59,8 @@ For a full review, check the video row and append ` · Verified method = Dungeon
 - [ ] [Lower Blackrock Spire](https://www.youtube.com/watch?v=ul_S0bcVxa8) · 1:05 tooltip referencing Overlord and sale value. No buyer transaction.
 - [ ] [Dire Maul East](https://www.youtube.com/watch?v=pyj0ZPGe7M4) · 1:05 talent display. Verify boss order and cost of route.
 - [ ] [Dire Maul North](https://www.youtube.com/watch?v=l3d79st0HS8) · 1:05 raised stone edge. Do not pool ledge pulls with Tribute.
-- [ ] [Zul'Farrak](https://www.youtube.com/watch?v=SqDX-u0sax0) · 3:00 multiple broodlings at once. No rare sighting.
+- [ ] [Zul'Farrak / Paladin](https://www.youtube.com/watch?v=dc-8rzxN5eQ&t=41s) - Zerillis fight at 0:55. Confirm remaining objectives and loot separately.
+- [ ] [Zul'Farrak](https://www.youtube.com/watch?v=SqDX-u0sax0) - Rare check at 1:52, no named sighting through 2:02. · 3:00 multiple broodlings at once. No rare sighting.
 - [ ] [Scarlet Monastery / Armory and Scarlet Monastery / Cathedral](https://www.youtube.com/watch?v=az9EPB0A42k) · 0:16 Twilight Grunt in compilation. Does not verify either wing.
 - [ ] [Blackrock Depths / Rogue comparison](https://www.youtube.com/watch?v=knx1GQXtpIQ) · 0:30 stealth movement. Need evidence of coffer costs and yields.
 - [ ] [Shaper's Terrace / Mage farming only](https://www.youtube.com/watch?v=Mn9B4wX4RII) · 0:30 outdoor movement. Separate paid boosts from solo returns.

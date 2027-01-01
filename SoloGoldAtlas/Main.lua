@@ -2928,10 +2928,12 @@ do
   local vendor=0
   local missing=false
   for id,n in pairs(session.items) do
-   local price=select(11,C_Item.GetItemInfo(id))
-   if price then
-    vendor=vendor+math.min(n,C_Item.GetItemCount(id,false) or 0)*price
-   else missing=true end
+   local gain=(C_Item.GetItemCount(id,false) or 0)-(session.opening[id] or 0)
+   if gain>0 then
+    local price=select(11,C_Item.GetItemInfo(id))
+    if price then vendor=vendor+math.min(n,gain)*price
+    else missing=true end
+   end
   end
   local loot=math.max(0,units)*quote.price+vendor/10000
   local rate=seconds>=60 and string.format("%.1f GPH",(cash/10000+loot)*3600/seconds) or "GPH after 1 min"
@@ -2978,7 +2980,7 @@ do
    local westernBend=x>=47 and x<=48.6 and y>=24 and y<=26.5
    if best<.64 or westernBend then
     arrived=true at=time() base=count()
-    session={wallet=GetMoney(),items={}}
+    session={wallet=GetMoney(),items={},opening=ZFV.inventory()}
    end
   end
   local t=via or stops[index]
@@ -3479,6 +3481,7 @@ local function inventory()
  end
  return t
 end
+ZFV.inventory=inventory
 local function tally()
  local v=0
  for id,n in pairs(inventory()) do
@@ -3883,7 +3886,27 @@ local function resetWall()
  save:SetText("Save")
  if panel.space then panel.space:Hide() end
 end
+-- Only the ZF boss loop owns this wall. Version one keeps the original
+-- character fields so an upgrade never reassigns a player's prior jump.
+function locator.wallData()
+ local profile=ZFV.activeGuide
+ local method=profile and profile.method
+ local version=method and method.version
+ local valid=db and profile and profile.map==209 and method and method.id=="Zul'Farrak/Boss loop"
+  and version and (not live or (run and ZFV.sameRoute(run,method.id)))
+ if live and step==4 then
+  if not valid or (wall.version and (wall.version~=version or wall.owner~=run)) then resetWall() end
+  if valid then wall.version=version wall.owner=run end
+ end
+ if not valid then return end
+ if version==1 then return db end
+ db.zfBossJumpVersions=db.zfBossJumpVersions or {}
+ local versions=db.zfBossJumpVersions
+ versions[version]=versions[version] or {}
+ return versions[version]
+end
 local function gateOrRetry()
+ if not locator.wallData() then return end
  if not live or step~=4 or panel.waitStage==4 or wall.phase=="exit" then return end
  if InCombatLockdown() or IsFalling() then return end
  if wall.phase=="seam" or wall.phase=="launch" then
@@ -3965,6 +3988,7 @@ local function precise(p)
  return p and p.age<.25 and p.err<=1.5 and GetTime()-p.at<.16
 end
 local function capture()
+ if not locator.wallData() then return end
  local p=pos()
  if live and step==4 and precise(p) and not IsFalling() then
   wall.markedPath=nil
@@ -3977,11 +4001,13 @@ local function capture()
  else print("ZF: stand at takeoff in step 4 and wait for a stable fix.") end
 end
 local function confirm()
+ local cal=locator.wallData()
+ if not cal then return end
  if live and step==4 and candidate and not IsFalling() and GetTime()-candidate.at<120 then
-  db.jump=candidate
-  db.jumpApproach=wall.markedPath
-  if wall.markedPath then db.jumpGate=wall.gate end
-  db.jumpLanding=nil db.jumpBackup=nil
+  cal.jump=candidate
+  cal.jumpApproach=wall.markedPath
+  if wall.markedPath then cal.jumpGate=wall.gate end
+  cal.jumpLanding=nil cal.jumpBackup=nil
   wall.confirmed=true
   save:SetText("Save")
   candidate=nil
@@ -4052,13 +4078,15 @@ local function build()
  stats:SetScript("OnClick",function() dashboard() end)
  panel.back=button("Back",14,316,49,function() if step>1 then stage(step-1) end end)
  nextBtn=button("Next",67,316,62,function()
+  local cal=step==4 and live and locator.wallData()
+  if step==4 and live and not cal then return end
   if step==4 and live then
    if IsFalling() or InCombatLockdown() then return end
    local p=pos()
    if precise(p) then wall.landing=p end
-   if wall.gate and distance(wall.gate,db.jump or candidate or block)>5 and not db.jumpApproach then db.jumpGate=wall.gate end
+   if wall.gate and distance(wall.gate,cal.jump or candidate or block)>5 and not cal.jumpApproach then cal.jumpGate=wall.gate end
   end
-  if step==4 and live and (not db.jump or (wall.markedPath and candidate and candidate.manual)) and candidate and (candidate.manual or nearBlocks(candidate)) and GetTime()-candidate.at<120 and not IsFalling() then
+  if step==4 and live and (not cal.jump or (wall.markedPath and candidate and candidate.manual)) and candidate and (candidate.manual or nearBlocks(candidate)) and GetTime()-candidate.at<120 and not IsFalling() then
    confirm()
   end
   if step<#steps then stage(step+1) end
@@ -4279,8 +4307,9 @@ local function waiting()
    local returning=locator.recovery(step,x,y)
    local path=returning or paths[step]
    local tx,ty,gap,k,ax,ay=nearest(path,x,y)
+   local cal=step==4 and locator.wallData() or {}
    local gate=step==4 and not returning and x<925 and y>=1600
-   if step==4 then panel.wallAid.near(returning and math.huge or distance(p,db.jump or block)) end
+   if step==4 then panel.wallAid.near(returning and math.huge or distance(p,cal.jump or block)) end
 
    panel.zoom:Show()
    if not returning and locator.landingCue(p) then return end
@@ -4293,7 +4322,7 @@ local function waiting()
    if returning then cue=cue..((path==locator.ravine or path==locator.toTheka) and " via ravine" or " via scarabs")
    elseif step==4 then
     if gate then plot.goal:Hide() end
-    if gate and distance(p,db.jump or block)<12 then cue="Higher block  /  Aim at the seam" plot.goal:Hide()
+    if gate and distance(p,cal.jump or block)<12 then cue="Higher block  /  Aim at the seam" plot.goal:Hide()
     elseif gate then cue="Right of the gate  /  Pass the pot"
     elseif x>1130 then cue="Pass the scarabs  /  Follow the bend"
     else cue="Reach the barred gate before turning" end
@@ -4355,9 +4384,10 @@ local function guide(p)
   end
  end
  local x,y,gap,k,ax,ay=nearest(paths[step],p.x,p.y)
- local j=step==4 and db.jump
- local approach=step==4 and (p.y>=1600 and p.x<925 or wall.passed and distance(p,db.jump or block)<18)
- local gate=step==4 and db.jumpGate
+ local cal=step==4 and locator.wallData() or {}
+ local j=step==4 and cal.jump
+ local approach=step==4 and (p.y>=1600 and p.x<925 or wall.passed and distance(p,cal.jump or block)<18)
+ local gate=step==4 and cal.jumpGate
  if gate and distance(p,gate)<=18 then approach=true end
  local toGate=false
  if step==4 then
@@ -4378,7 +4408,7 @@ local function guide(p)
    wallHint("seam")
    if wall.confirmed or not wall.attempt then note:SetText("Already on top? Click Landed.\nIf below the wall, remount and retry.") end
    -- Never point back at takeoff during the crossing.
-   local dest=db.jumpLanding
+   local dest=cal.jumpLanding
    if dest and wall.attempt and not wall.confirmed and distance(dest,p)<22 then
     ribbon(p,dest.x,dest.y,0,nil,nil,nil,true)
     nav:SetText(string.format("Saved landing   /   %.1f yd   /   Checking",distance(p,dest)))
@@ -4392,7 +4422,7 @@ local function guide(p)
   if gate and distance(p,gate)<5 then wall.passed=true end
   if wall.passed then approach=true end
   local dest=j or block
-  local path=db.jumpApproach
+  local path=cal.jumpApproach
   -- Keep drawing the recorded bend around the hill. The gate is still
   -- nearly thirty yards from the high block. A straight line cuts the bend.
   if not j and not gate and p.x<925 and p.y>=1600 and distance(p,block)>=12 then
@@ -4441,7 +4471,7 @@ local function guide(p)
  if step==4 then
   local direction=math.abs(turn)<.24 and "Ahead" or (turn>0 and "Left " or "Right ")..math.floor(math.abs(math.deg(turn))+.5).." deg"
   if not approach then text=direction.."  /  Graveyard exit"
-  elseif toGate then text=string.format("%s  /  %s %.1f yd",direction,db.jumpGate and "Gate" or "Join trail",d)
+  elseif toGate then text=string.format("%s  /  %s %.1f yd",direction,cal.jumpGate and "Gate" or "Join trail",d)
   elseif not j then
    if d<12 or (candidate and candidate.manual) then
     nav:SetText(candidate and candidate.manual and "Marked   /   Jump along the seam" or "Higher block   /   Auto-recording")
@@ -4518,11 +4548,11 @@ local function abandon()
  wall.crossing=nil wall.attempt=nil wall.departed=nil
  if candidate and not candidate.manual then candidate=nil save:SetText("Save") end
 end
-local function learnLanding(p,a)
+local function learnLanding(p,a,cal)
  local start=a.start
  local path=a.path
  -- Preserve manual calibration and the previous good approach for recovery.
- local old=db.jump
+ local old=cal.jump
  if old and not old.auto then
   if distance(start,old)>4 or math.abs(wrap(start.f-old.f))>.55 then
    wall.landing=p
@@ -4532,42 +4562,43 @@ local function learnLanding(p,a)
   end
   start=old
  end
- if old and db.jumpApproach and distance(start,old)<3 and (not path or #path<#db.jumpApproach*.65 or start.err>old.err+.25) then
-  path=db.jumpApproach
+ if old and cal.jumpApproach and distance(start,old)<3 and (not path or #path<#cal.jumpApproach*.65 or start.err>old.err+.25) then
+  path=cal.jumpApproach
   start=old
  end
  if old and not path and distance(start,old)<3 then
-  path=db.jumpApproach
+  path=cal.jumpApproach
   start=old
  end
- if old and old~=start and old.auto and db.jumpApproach and not path then
+ if old and old~=start and old.auto and cal.jumpApproach and not path then
   wall.landing=p stage(5) return
  end
- db.jumpBackup={jump=old,path=db.jumpApproach,gate=db.jumpGate,landing=db.jumpLanding}
+ cal.jumpBackup={jump=old,path=cal.jumpApproach,gate=cal.jumpGate,landing=cal.jumpLanding}
  if path then
-  if path~=db.jumpApproach then path[#path-1],path[#path]=start.x,start.y end
-  db.jumpApproach=path
-  if path==a.path then db.jumpGate=nil end
- elseif start~=old then db.jumpApproach=nil db.jumpGate=nil end
- if start~=old then start.auto=true db.jump=start end
- db.jumpLanding={x=p.x,y=p.y,z=p.z,err=p.err}
+  if path~=cal.jumpApproach then path[#path-1],path[#path]=start.x,start.y end
+  cal.jumpApproach=path
+  if path==a.path then cal.jumpGate=nil end
+ elseif start~=old then cal.jumpApproach=nil cal.jumpGate=nil end
+ if start~=old then start.auto=true cal.jump=start end
+ cal.jumpLanding={x=p.x,y=p.y,z=p.z,err=p.err}
  wall.landing=p
  stage(5)
  print(path and "ZF: landing detected. Approach and takeoff saved." or "ZF: landing detected. Takeoff saved.")
 end
 
 SlashCmdList.SGAUNDOJUMP=function()
- if InCombatLockdown() or not db or not db.jumpBackup then
+ local cal=locator.wallData()
+ if InCombatLockdown() or not cal or not cal.jumpBackup then
   print("ZF: no automatic crossing to undo or in combat.") return
  end
- local b=db.jumpBackup
- db.jump,db.jumpApproach,db.jumpGate,db.jumpLanding=b.jump,b.path,b.gate,b.landing
- db.jumpBackup=nil
+ local b=cal.jumpBackup
+ cal.jump,cal.jumpApproach,cal.jumpGate,cal.jumpLanding=b.jump,b.path,b.gate,b.landing
+ cal.jumpBackup=nil
  if live and step==5 and wall.landing then run.splits=run.splits or {} run.splits[4]=nil stage(4,true)
  elseif live and step==4 then resetWall() end
  print("ZF: previous wall guidance restored.")
 end
-local function landing(p,falling)
+local function landing(p,falling,cal)
  local a=wall.attempt
  if not a then return end
  local now=GetTime()
@@ -4587,7 +4618,7 @@ local function landing(p,falling)
  local rise=p.z-s.z
  if rise < -2 or (d<1.5 and now-a.time>2) then abandon() return end
  local progress=(-(p.x-s.x)*math.sin(s.f)-(p.y-s.y)*math.cos(s.f))/2
- local known=db.jumpLanding
+ local known=cal.jumpLanding
  local repeatHit=known and distance(p,known)<2.5 and math.abs(p.z-known.z)<1.25
  -- Require movement away from the launch block and a clean, elevated plateau.
  local minRise=math.max(1.25,1.5*(s.err+p.err))
@@ -4597,10 +4628,12 @@ local function landing(p,falling)
   return
  end
  if p.at-p.age>a.fix+.015 then a.samples=a.samples+1 a.fix=p.at-p.age end
- if now-a.flat.at>=.38 and a.samples>=3 then learnLanding(a.flat,a) end
+ if now-a.flat.at>=.38 and a.samples>=3 then learnLanding(a.flat,a,cal) end
 end
 local function trackWall(p)
  if step==4 then
+  local cal=locator.wallData()
+  if not cal then return end
   local falling=IsFalling()
   if not live or InCombatLockdown() or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then
    abandon() last=nil air=false wall.ride=nil return
@@ -4627,7 +4660,7 @@ local function trackWall(p)
   end
   air=falling
   if not falling then last=p end
-  if not wall.confirmed then landing(p,falling) end
+  if not wall.confirmed then landing(p,falling,cal) end
  end
 end
 -- Tracking is independent of the selected camera. A display-only fix is
@@ -5812,7 +5845,7 @@ do
     Theme.text(heading,dungeon.."   /   Specs")
     methodText=method.."   •   Choose a class for details."
     local key=dungeon.."/"..method
-    evidence=confirmed[key] or {}
+    evidence=ZFV.methods[key].version==1 and confirmed[key] or {}
     community=data().shareRuns and ZFV.methodClears(approved,key,ZFV.methods[key].version) or {}
     for _,v in ipairs(labels) do
      v[1]:SetText(v[3].."  "..ZFV.specMark(evidence[v[2].."/"..v[3]],community[v[2].."/"..v[3]]))
