@@ -327,6 +327,13 @@ assert(nav.txt:find("Route preview") and panel.waitStage==2)
 guide({x=914,y=1663,err=1,age=.1,f=0,at=100})
 assert(not nav.txt:find("Route preview"))
 print("Checkpoints, reload continuity and leg splits passed")
+for i=3,4 do
+ stage(i)
+ for _,spot in ipairs({{1516,2908},{1532,2266},{1536,1973}}) do
+  guide({x=spot[1],y=spot[2],err=.2,age=.1,f=0,at=100})
+  assert(nav.txt:find("Return via scarabs"))
+ end
+end
 for pass=1,2 do db.zfWide=pass==2 for s,path in ipairs(paths) do stage(s) demo() for i=1,#path,2 do guide({x=path[i],y=path[i+1],err=.2,age=.1,f=0,at=100}) end end end
 stage(4)
 candidate={x=912,y=1662,f=0,err=1,at=98}

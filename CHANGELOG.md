@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.26
+# GoldieDaCoPilot 0.2.0-beta.27
+
+- Draw the return through the scarab passage after a wipe on the graveyard or wall stages.
+
+## 0.2.0-beta.26
 
 - Correct stale run timers with /gdcfarm trim RUN SECONDS. The original time, splits and amounts stay intact. Use zero to undo.
 

@@ -1621,6 +1621,13 @@ local function waiting()
  end
  nav:SetText("Route preview  /  Waiting for position")
 end
+-- Rejoin the scarab passage from the portal after a death. The wall
+-- itself is behind terrain and a straight bearing cuts through it.
+local returnPath={}
+for i=1,40 do returnPath[i]=entrance[i] end
+for _,v in ipairs({1446,1747,1415,1721,1374,1684,1334,1649,1268,1619,1239,1601,1219,1572,1166,1575}) do
+ returnPath[#returnPath+1]=v
+end
 local function guide(p)
  if InCombatLockdown() then
   if encounterHints[step] then
@@ -1634,6 +1641,16 @@ local function guide(p)
  if panel.hintActive then panel.hintActive=nil routeNote() end
  if p.err>3 or p.age>.55 then waiting() return end
  panel.waitStage=nil
+ if (step==3 and p.y>1800 or step==4 and p.x>1245 and not wall.passed and not wall.crossing) then
+  local x,y,gap,k,ax,ay=nearest(returnPath,p.x,p.y)
+  if gap<=25 then
+   ribbon(p,x,y,gap,k,ax,ay,false,returnPath)
+   local turn=wrap(math.atan2(p.x-x,p.y-y)-p.f)
+   local steer=math.abs(turn)<.24 and "Ahead" or (turn>0 and "Left " or "Right ")..math.floor(math.abs(math.deg(turn))+.5).." deg"
+   nav:SetText(steer.."  /  Return via scarabs")
+   return
+  end
+ end
  local x,y,gap,k,ax,ay=nearest(paths[step],p.x,p.y)
  local j=step==4 and db.jump
  local approach=step==4 and (p.y>=1550 or p.x<1120 or wall.passed)
