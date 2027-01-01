@@ -36,6 +36,12 @@ assert(not r.share)
 ZFV.trackShare(d,r,true)
 local text,n=ZFV.shareText(d)
 assert(n==1 and text==ZFV.shareText(d))
+r.bags={{id=888888,n=999}} r.playerName="Private" r.vendor=555555
+assert(text==ZFV.shareText(d))
+r.finds.one.n=1.5 assert(ZFV.shareText(d)=="") r.finds.one.n=1
+r.expenses=12000 r.settled=12
+local loss=ZFV.shareText(d)
+r.expenses=300 r.settled=nil
 r.routeVersion=2 assert(ZFV.shareText(d)=="")
 r.routeVersion=1 r.share.class=nil assert(ZFV.shareText(d)=="")
 r.share.class=11 r.share.spec=4 assert(ZFV.shareText(d)=="")
@@ -125,16 +131,25 @@ open.share.objectives[7797]=nil
 assert(select(2,ZFV.shareText(db))==27)
 ZFV.clearShare(d)
 assert(not r.share and r.sold==10000 and r.finds.one.n==1)
-return {text,batch}
+return {text,batch,loss}
 """)
 batch=parse_batch(payload[2],1,1800000000)
 assert len(batch)==len({row[3] for row in batch})==27
 assert {tuple(row[-2:]) for row in batch}=={(cls,i) for cls in trees for i in (1,2,3)}
+assert parse_batch(payload[3],2,1800000000)[0][6]==-1488
 payload=payload[1]
+assert payload.startswith("2,209,1,11,2,750,10200,")
+assert payload.endswith(",500,10000,0,300,2,9467,3,9640,4")
+for tampered in (payload.replace(",500,",",501,"),payload.replace(",300,",",-300,"),payload.replace(",9467,",",9640,"),payload.replace(",3,9640,",",1000000,9640,")):
+    try: parse_batch(tampered,1,1800000000)
+    except ValueError: continue
+    raise AssertionError("Inconsistent receipt accepted")
+legacy="1"+payload[1:].replace(",500,10000,0,300,",",")
+
 rows=parse_batch(payload,1,1800000000)
 assert rows[0][5:]==[750,10200,[[9467,3],[9640,4]],11,2]
 assert not compile_rows(rows*50,{("Zul'Farrak/Boss loop",1)},1800000000)
-for bad in (payload+';',payload+',0',payload+';=cmd',payload.replace(',11,2,',',11,0,'),'9'*50001):
+for bad in (legacy,payload+';',payload+',0',payload+';=cmd',payload.replace(',11,2,',',11,0,'),'9'*50001):
     try: parse_batch(bad,1,1800000000)
     except ValueError: continue
     raise AssertionError('invalid batch accepted')

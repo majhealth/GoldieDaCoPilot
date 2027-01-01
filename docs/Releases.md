@@ -21,7 +21,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.58 | 2027-07-01 | Maraudon · Princess loop | Planned | 0/1 |
 | 0.2.0-beta.59 | 2027-07-15 | Lower Blackrock Spire and sale options | Planned | 0/4 |
 | 0.2.0-beta.60 | 2027-07-29 | LBRS · Targeted farming | Planned | 0/1 |
-| 0.2.0-beta.61 | 2027-08-12 | Community submission pilot | Planned | 1/8 |
+| 0.2.0-beta.61 | 2027-08-12 | Community submission pilot | Planned | 3/8 |
 | 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 0/5 |
 | 0.2.0-beta.63 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
 | 0.2.0-beta.64 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/2 |
@@ -192,11 +192,11 @@ Use synthetic batches first. Check opt-out, selection, duplicates and privacy be
 - **G062** · Open · Add [Community Upload](Farm-Journal-Plan.md#community-upload-menu) to the menu. Verify the three numbered steps with two independent select-and-copy controls, browser switching, bookmarking, preserved focus and batch, disabled sharing, missing form and empty history. Never imply a click copied or submitted data.
 - **G063** · Open · Export runs with one automatically calculated, preselected batch. Verify Ctrl+C in WoW, Ctrl+V into one Google Forms paragraph and Submit. No per-run entry, data in URLs, file upload, companion or self-hosting. Keep a bookmarkable link separate from the batch.
 - **G064** · Open · Test the form with synthetic records. Disable email collection and public results. Restrict the linked Sheet to maintainers. Validate duplicates, invalid fields, excessive submissions and outliers before publishing any aggregates.
-- **G119** · Open · Extend G084 with opt-in numeric per-loop loot counts and actual receipts. Validate and deduplicate before using them in route averages. Never export bag contents or player names.
+- **G119** · Checked · Extend G084 with opt-in numeric per-loop loot counts and actual receipts. Validate and deduplicate before using them in route averages. Never export bag contents or player names.
 - **G083** · Open · Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
 - **G107** · Checked · Export the actual class and specialization for every opted-in completed solo method, including ? and red X. Capture at run time. Exclude missing or changed specs, group attempts, skipped objectives and duplicate receipts from evidence. Keep the G084 numeric format.
 - **G084** · Open · Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
-- **G089** · Open · Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
+- **G089** · Checked · Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
 
 ## 0.2.0-beta.62 · Community comparisons and optional support
 

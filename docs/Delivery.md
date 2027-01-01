@@ -22,6 +22,8 @@ G110. GitHub resolved the original and current names to repository 1518513261. T
 
 G006 / G007 continuation. Check rare evidence and route coverage alongside G054 provider cases, G081 bag ranking, G086 version isolation and G107 complete-loop identity. Close each independently on recorded results.
 
+G119 / G089. [Format 2](Earnings.md#numeric-receipt-checks) passed signed net and loot reconciliation, tampered and duplicate input, privacy and old-format rejection. [Hosted form evaluation](Farm-Journal-Plan.md#hosted-form-proposal) covers independent access controls. The public Tips link is external. The bug dialog opened with sharing off and on. G064 retains production configuration and submission checks.
+
 G006 / G007 / G117. After reload the entrance arrow, terrain, timer and shopping panel returned. The [Snupy meter](Forecast-audit.md#snupy-meter) shows item value and coin at two times. Neither reading establishes net sales or a full route.
 
 G006 / G007. [Two rare sightings by name](Rare-evidence.md#visual-checks) and [123 replay positions](Route-audit.md#recorded-motion-replay) support the new hints and wall handoff. Dustwraith, full patrols, physical movement and the pool-to-fork return remain open.
@@ -323,7 +325,7 @@ G116-G119 [model and release checks](Earnings.md). ZF gear and eight draft varia
 - [ ] **G116 · 0.2.0-beta.56** Compare Mol'dar's location, key receipt, courtyard key, access costs, chest penalty and time against the G092 bypass. Publish a break-even test per access method.
 - [ ] **G117 · 0.2.0-beta.55** Model every listed method from planned kill counts, loot probabilities, quantities, coin, sale prices, costs and full cycle times. Check creator recaps and loot frames including the five-run ZF video. Show an estimate on first install with personal history separate.
 - [ ] **G118 · 0.2.0-beta.62** Replace estimates per route and version only after enough reviewed community loops. Aggregate total net over total time, refresh dated data every release and test small samples, corrections, privacy and stale snapshots. Keep the one-clear spec rule separate.
-- [ ] **G119 · 0.2.0-beta.61** Extend G084 with opt-in numeric per-loop loot counts and actual receipts. Validate and deduplicate before using them in route averages. Never export bag contents or player names.
+- [x] **G119 · 0.2.0-beta.61** Extend G084 with opt-in numeric per-loop loot counts and actual receipts. Validate and deduplicate before using them in route averages. Never export bag contents or player names.
 - [ ] **G078 · 0.2.0-beta.51** Verify shopping outside the instance, hide and reopen, quiet per-item shortages, distinct consumable ranks, item goals and mallet ownership versus quest status. No automatic consumption. Verify zero mutes a reminder, distinguish stored and unfinished mallets, and show quest hints. Repeat with another player.
 - [x] **G079 · 0.2.0-beta.49** Reproduce historical drop recovery with a synthetic five-drop case. Explain eligibility per stack before and after reload. Verify missing, merged, protected or previously sold items cannot sell again.
 - [x] **G080 · 0.2.0-beta.49** Verify the default for new users is automatic eligible sales on merchant open. Preserve existing Off and Review choices. Check exclusions before first drop, manual overrides, stack totals, per-item receipts and interrupted transactions.
@@ -346,7 +348,7 @@ G116-G119 [model and release checks](Earnings.md). ZF gear and eight draft varia
 - [x] **G086 · 0.2.0-beta.53** Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
 - [x] **G087 · 0.2.0-beta.46** Verify that the same numbered route appears on the dungeon card detail, preview and live guide. Confirm the planned objective list excludes skipped bosses even though their pins remain inspectable. Test optional detours without changing the baseline path.
 - [ ] **G088 · 0.2.0-beta.51** Check the outside shopping reminder, minimap access, commands and vendor policy on a character without healing or mana abilities. Respect manual item goals. Confirm the first-use experience with an independent Rogue tester.
-- [ ] **G089 · 0.2.0-beta.61** Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
+- [x] **G089 · 0.2.0-beta.61** Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
 
 ## Release planning
 

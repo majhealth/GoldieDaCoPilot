@@ -22,18 +22,22 @@ def parse_batch(text, batch, received):
     result=[]
     for line in text.split(';'):
         fields=line.split(',')
-        if len(fields)<9 or any(not re.fullmatch(r'-?[0-9]{1,14}',v) for v in fields):
+        if len(fields)<13 or any(not re.fullmatch(r'-?[0-9]{1,14}',v) for v in fields):
             raise ValueError('Malformed numeric answer')
-        schema,route,version,cls,spec,seconds,net,receipt,count,*pairs=map(int,fields)
-        if (schema,route,version)!=(1,209,1) or cls not in (1,2,3,4,5,7,8,9,11):
+        schema,route,version,cls,spec,seconds,net,receipt,raw,sold,settled,costs,count,*pairs=map(int,fields)
+        if (schema,route,version)!=(2,209,1) or cls not in (1,2,3,4,5,7,8,9,11):
             raise ValueError('Unsupported method or class')
+        for money in (raw,sold,settled,costs):
+            number(money,0,10**10)
+        if net!=raw+sold+settled-costs:
+            raise ValueError('Receipt does not reconcile')
         number(spec,1,3)
         number(seconds,1,86400)
         number(net,-10**10,10**10)
         number(receipt,10**13,10**14-1)
         if len(pairs)!=2*count or len(set(pairs[::2]))!=count:
             raise ValueError('Invalid item count')
-        items=[[number(i),number(q)] for i,q in zip(pairs[::2],pairs[1::2])]
+        items=[[number(i,1,99999999),number(q,1,999999)] for i,q in zip(pairs[::2],pairs[1::2])]
         result.append(["Zul'Farrak/Boss loop",version,number(batch),receipt,number(received),seconds,net,items,cls,spec])
     return result
 

@@ -948,15 +948,27 @@ do
   for _,npc in ipairs({8127,7272,7271,7797,7267,7795,7273}) do
    if not ((r.killed and r.killed[npc]==true) or (type(a.objectives)=="table" and a.objectives[npc]==true)) then return end
   end
+  local function integer(v,max)
+   return type(v)=="number" and v>=0 and v<=max and v%1==0
+  end
+  for _,name in ipairs({"raw","sold","settled","expenses"}) do
+   if not integer(r[name] or 0,1e10) then return end
+  end
+  local seconds=elapsedTime(r)
+  if not integer(seconds,86400) or seconds<1 or math.abs(earned(r))>1e10 then return end
   local quantities,ids={},{}
+  if r.finds and type(r.finds)~="table" then return end
   for _,drop in pairs(r.finds or {}) do
+   if type(drop)~="table" then return end
    local id=drop.id
-   if type(id)~="number" or type(drop.n)~="number" or drop.n<1 then return end
+   if not integer(id,99999999) or id==0 or not integer(drop.n,999999) or drop.n==0 then return end
    if not quantities[id] then ids[#ids+1]=id end
    quantities[id]=(quantities[id] or 0)+drop.n
+   if quantities[id]>999999 then return end
   end
   table.sort(ids)
-  local fields={1,209,r.routeVersion,a.class,a.spec,elapsedTime(r),earned(r),string.format("%.0f",a.key),#ids}
+  local fields={2,209,r.routeVersion,a.class,a.spec,seconds,earned(r),string.format("%.0f",a.key),
+   r.raw or 0,r.sold or 0,r.settled or 0,r.expenses or 0,#ids}
   for _,id in ipairs(ids) do
    fields[#fields+1]=id fields[#fields+1]=quantities[id]
   end
@@ -5545,7 +5557,7 @@ do
     toggle:SetText(d.shareRuns and "Sharing on" or "Sharing off")
     clear:SetShown(n>0)
     status:SetText(d.shareRuns and (n.." eligible runs   /   Only new solo clears qualify") or "Off   /   Personal history stays private")
-    note:SetText("Includes route, version, class, spec, time, net, receipt and drops.")
+    note:SetText("Route, class, spec, time, coins, sales, costs, net, run key and drops.")
     link:SetText(ZFV.formURL or "Form unavailable during testing")
     batch:SetText(n>0 and text or "No eligible completed runs")
     batch:ClearFocus() link:ClearFocus()
