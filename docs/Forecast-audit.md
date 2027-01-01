@@ -2,6 +2,15 @@
 
 Run `python tests/economy.py` with the project's Lua test environment. The test checks one beta guide and eight unpublished variants. It compares Goldie's calculations with independently summed copper values, expected NPC groups and item counts, checks repeated rows, and repeats each rate at three cycle lengths. All 27 cycle comparisons passed. The inputs come from the [earnings register](Earnings.md). This offline audit checks arithmetic only.
 
+## Snupy meter
+
+| Footage | Meter elapsed | Coin | Items | Displayed gold/h | Recalculated gold/h |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [15:07](https://www.youtube.com/watch?v=8E0jsHWbR-M&t=907s) | 11:35 | 0.8866 | 15.4565 | 85.7815 | 84.65 |
+| [15:27](https://www.youtube.com/watch?v=8E0jsHWbR-M&t=927s) | 23:41 | 1.6131 | 28.2552 | 76.0869 | 75.67 |
+
+Each row uses (coin + item value) times 3600 divided by elapsed seconds. These are cumulative readings. Never add the two totals or count them as separate clears. The displayed rates differ slightly from the arithmetic. The footage jumps over twelve minutes of meter time in twenty seconds. Neither frame proves a sale, completed loop count, pricing basis, costs or travel time. Keep both out of the community aggregate and the gear forecast.
+
 ## Time sensitivity
 
 Rates below assume successful loops. Each row uses its own all-in cycle time, capped at five starts per hour. The last column adds three minutes to every loop for travel, bag management or other delays. Include failed attempts in measured elapsed time. Do not add that overhead twice.

@@ -8,6 +8,8 @@ Development checks may cover a local build before release. A check covers only t
 
 G094. The [first LBRS attempt](Video-review.md#lbrs-attempt-one) shows all three bosses. A reset precedes the second spider. The draft compares independent kill and pickup events, with grouped attempts separate and no buyer payment assumed. Verify full travel and net value before listing.
 
+G006 / G007 / G117. After reload the entrance arrow, terrain, timer and shopping panel returned. The [Snupy meter](Forecast-audit.md#snupy-meter) shows item value and coin at two times. Neither reading establishes net sales or a full route.
+
 G006 / G007. [Two rare sightings by name](Rare-evidence.md#visual-checks) and [123 replay positions](Route-audit.md#recorded-motion-replay) support the new hints and wall handoff. Dustwraith, full patrols, physical movement and the pool-to-fork return remain open.
 
 G054 / G055. Retest conflicting prices, an unrelated cash increase during a moved stack and sale reconciliation.
