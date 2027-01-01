@@ -121,6 +121,8 @@ function UnitIsDeadOrGhost()return false end
 function UnitName()return "Greater Healing Ward" end
 ChatTypeInfo={RAID_WARNING={}} RaidWarningFrame={}
 function RaidNotice_AddMessage(_,msg)signals[#signals+1]=msg end
+event("UNIT_SPELLCAST_SUCCEEDED","target","cast",11899)
+assert(#signals==1)
 event("UNIT_SPELLCAST_START","target","cast",4971)
 event("PLAYER_TARGET_CHANGED")
 event("UNIT_SPELLCAST_SUCCEEDED","target","cast",11894)
@@ -141,9 +143,11 @@ function UnitIsDeadOrGhost()return false end
 tick() tick() assert(#signals==3 and signals[3]==signals[1])
 GetTime=savedClock
 function UnitCanAttack(_,u)return u=="target" end
+event("UNIT_SPELLCAST_START","target","cast",17843)
+assert(#signals==4 and signals[4]=="Interrupt Flash Heal")
 combat=true group=true SoloGoldAtlasLayout()
 event("UNIT_SPELLCAST_START","target","cast",12491)
-assert(#signals==3)
+assert(#signals==4)
 SoloGoldAtlasLayout() assert(not DBM.on)
 combat=false event("PLAYER_REGEN_ENABLED") assert(DBM.on and journalOpen)
 group=false DBM.on=false SoloGoldAtlasLayout() cmd("full") assert(not DBM.on)

@@ -2507,11 +2507,12 @@ do
  local casts={
   [11895]="Interrupt Healing Wave", [15982]="Interrupt Healing Wave",
   [12491]="Interrupt Healing Wave", [4971]="Destroy the healing ward",
+  [11899]="Destroy the healing ward", [17843]="Interrupt Flash Heal",
   [8376]="Earthgrab totem incoming", [15245]="Interrupt Shadow Bolt Volley",
   [11836]="Freeze Solid incoming", [12039]="Interrupt the heal", [8362]="Interrupt Renew"
  }
  local instant={
-  [11894]="Switch to the summoned adds", [11086]="Destroy the ward",
+  [11899]="Destroy the healing ward", [11894]="Switch to the summoned adds", [11086]="Destroy the ward",
   [11902]="Slam • Watch your landing", [11089]="Theka transformed",
   [8269]="Enrage active"
  }

@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.18
+# GoldieDaCoPilot 0.2.0-beta.19
+
+- Recognize Antu'sul's Healing Ward (11899) and Flash Heal (17843) from live Forever encounters.
+
+## 0.2.0-beta.18
 
 - Guide alerts flag selected ZF mechanics and repeat for a visible living healing ward. Full UI returns alerts to DBM.
 - Quiet mode uses the Naowh Journal toggle to close its duplicate run panel. Recording continues.
