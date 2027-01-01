@@ -6,6 +6,10 @@
 
 Development checks may cover a local build before release. A check covers only the specific observation described. Open rows include partially implemented features. The first release still requires a successful recorded solo loop.
 
+G071 / G076. The [encounter replay](Encounter-audit.md) covers duplicate completions, death and inactive adds. The [installation audit](Install-audit.md) covers 109 simulated sessions including a partial vendor save. Both run on every build.
+
+G007. [14 filmed return samples](Route-audit.md#filmed-pool-return) pass direction and rejoin checks after correcting the turn around the rock. The ravine retains its recorded alignment. This supplements the previous 189 replay cases.
+
 G014. Checked prior history for native source data. None was present. [Rare drop handling](Safety.md#rare-drops) passed replay for all three rare IDs, combat resets, repeated notifications, mixed stacks, a wrong instance, a delayed receipt after reset and an unknown source. A simulated 180 copper sale credited the earlier run once, including 60 copper from the confirmed rare. No merchant action in WoW.
 
 G094. The [first LBRS attempt](Video-review.md#lbrs-attempt-one) shows all three bosses. A reset precedes the second spider. The draft compares independent kill and pickup events, with grouped attempts separate and no buyer payment assumed. Verify full travel and net value before listing.
@@ -312,14 +316,14 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [x] **G068 · 0.2.0-beta.47** Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
 - [ ] **G069 · 0.2.0-beta.50** Distinguish encounter evade/reset from manual instance reset. Confirm actual rolling limits, existing lockouts, re-entry and unknown history. Track each expiration and never infer a fresh instance from death.
 - [ ] **G070 · 0.2.0-beta.48** Test Healing Wave, healing and slowing wards, late double spawns, surviving adds after boss death, loot timing and safe departure. Never let a stage change erase a continuing hazard.
-- [ ] **G071 · 0.2.0-beta.48** For each supported encounter store triggers, negative cases, priorities and recovery tests. Check death, missed casts, duplicates and overlapping warnings. Keep warnings class-neutral and player actions manual.
+- [x] **G071 · 0.2.0-beta.48** For each supported encounter store triggers, negative cases, priorities and recovery tests. Check death, missed casts, duplicates and overlapping warnings. Keep warnings class-neutral and player actions manual.
 - [ ] **G072 · 0.2.0-beta.48** Validate large actionable text, size, independent sound and gentle flash toggles, movable preview, reset and no idle panel. Check disabled combinations, click-through during combat and saved placement.
 - [ ] **G073 · 0.2.0-beta.50** Watch a full run in game and compare the event log to actual path, encounters, loot, time and costs. Repeat after fixes, one boss at a time.
 
 ### User experience and distribution
 - [ ] **G074 · 0.2.0-beta.51** Check every open action twice, including the minimap, menus, shopping, pack targets, sale list, ledger, guide, bag space and review. Preserve selection, unchecked items and parent view. Close only on explicit dismissal. Escape closes the top layer first.
 - [ ] **G075 · 0.2.0-beta.51** Test all four illustrated style cards under Settings, Apply to All, each individual module, mixed selection and separate color controls. Compare previews with real frame art, borders, buttons and textures across reloads.
-- [ ] **G076 · 0.2.0-beta.51** Review a clean installation and an upgrade with no personal setup. Remove obsolete shortcuts, bindings, migration helpers and commands without losing history. Retest public defaults across classes, specs and characters. Check for residual targeting, attack buttons, protected combat bindings and external addon changes. Preserve manual combat and mechanic warnings.
+- [x] **G076 · 0.2.0-beta.51** Review a clean installation and an upgrade with no personal setup. Remove obsolete shortcuts, bindings, migration helpers and commands without losing history. Retest public defaults across classes, specs and characters. Check for residual targeting, attack buttons, protected combat bindings and external addon changes. Preserve manual combat and mechanic warnings.
 - [ ] **G077 · 0.2.0-beta.52** Review repository, issue and release permissions and scan public files and package for secrets and personal information. Separate untrusted reports from builds, publishing privileges and private infrastructure.
 
 ### Money, supplies and community

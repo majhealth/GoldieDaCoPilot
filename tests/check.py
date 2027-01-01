@@ -1244,7 +1244,7 @@ do
      waiting()
      assert(step==s and dot:IsShown() and not nav.txt:find("Rejoin"),s.." camera "..nav.txt)
      if s==9 then
-      if i<17 then assert(nav.txt:find("huts"),nav.txt)
+      if i<13 then assert(nav.txt:find("huts"),nav.txt)
       elseif i<=#path-28 then assert(nav.txt:find("rocks right"),nav.txt)
       else assert(not nav.txt:find("huts") and not nav.txt:find("rocks right"),nav.txt) end
      end

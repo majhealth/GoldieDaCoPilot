@@ -28,3 +28,15 @@ Twelve actual positions after the stage changed to the graveyard show a westward
 The test passed all 576 projections and rejected all three shortcuts. The largest sampled curve displacement was 0.97 yards against a 1.5-yard limit. The entrance offsets were 0.79, 9.52 and 14.82 yards against a 20-yard corridor check. Shifting each sample east by 40 yards placed it beyond the 25-yard recovery window.
 
 The live movement, jump landing, rare patrols, collision geometry and floor elevation checks remain open. These tests can catch regressions shared by every view, including an early turn or mirrored camera. They cannot certify that the route is traversable in game.
+
+## Filmed pool return
+
+The [Feral run](https://www.youtube.com/watch?v=tymwgCdd77E&t=610s) shows Gahz'rilla at 10:10, departure at 10:15, riding southeast by 10:25 and flattening east at 10:35. The rider rounds the outcrop at 10:40-10:45, turns south by 10:50 and follows the ravine past the bridge to the sandy mouth by 11:20.
+
+The replay registers 14 samples on the 200-pixel north-up minimap every five seconds from 615.5 to 680.5. Landmarks include the tilted pool corners, the wall above the rocks, the bridge and ravine shoulders. A common scale fitted to the pool and entrance gives 4.10 map units per pixel. At 10:45 the old line missed the fitted position by 31.2 yards. The revised bend misses by 2.0. The worst offset along the bend is 5.5 yards. The ravine retains the recorded path and differs by up to 25.1 yards from the minimap reconstruction.
+
+The test runs the live steering function at every sample. Legs must advance or stay level. A rider within 12 yards gets a cue along the direction of travel, otherwise the arrow targets the nearest point on the line. These frames informed the bend, so the offsets measure fit to footage. They cannot establish in-game accuracy or frame timing.
+
+## Terrace handoff
+
+The terrace_audit.py suite checks 31 recorded stage-five positions with four position-source strategies plus four landing expiry cases and two departure cases. Switching to camera bearings used to leave the remount prompt over the arch cue. Both paths now clear the landing at 14 yards. All 130 checks pass. The 45.59-yard gap between recorded fragments is still unmeasured.

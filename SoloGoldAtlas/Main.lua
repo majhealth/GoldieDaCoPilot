@@ -1865,6 +1865,8 @@ do
    data()
    SoloGoldAtlasLog.zfVendor=SoloGoldAtlasLog.zfVendor or {items={},sales={}}
    db=SoloGoldAtlasLog.zfVendor
+   db.items=db.items or {}
+   db.sales=db.sales or {}
    -- The old flag recorded bag addon presence, never a deliberate Keep.
    -- Restrict uncertain copies to review without changing future drops.
    for _,x in pairs(db.items) do
@@ -1982,10 +1984,10 @@ local live,run
 do
 -- Map-space landmarks and a simplified entrance run. Single points are bearings.
 local entrance={1516,2908,1532,2842,1540,2768,1547,2695,1554,2621,1580,2555,1585,2479,1561,2407,1536,2338,1532,2266,1494,2215,1458,2150,1436,2081,1427,2013,1465,1967,1536,1973,1608,1968,1581,1906,1539,1849,1493,1794,1530,1734,1586,1723,1657,1729,1711,1708,1786,1708,1850,1706}
--- Approximate terrain trace from the pool around the southern ruins.
+-- Feral return minimap aligned to pool and ravine. See docs/Route-audit.md.
 -- Only the final fourteen points are the recorded approach in reverse.
-local exit={774,1943,807,1973,836,2026,883,2074,954,2103,1023,2130,
- 1096,2157,1168,2194,1220,2202,1254,2155,1310,2111,1366,2063}
+local exit={774,1943,807,1979,853,2023,905,2059,973,2104,1035,2131,
+ 1096,2157,1150,2150,1215,2136,1250,2118,1283,2066,1322,2024,1372,2014}
 for i=27,1,-2 do exit[#exit+1]=entrance[i] exit[#exit+1]=entrance[i+1] end
 local paths={entrance,{1850,1706,1711,1708,1586,1723,1530,1734,1493,1794,1462,1767},
  {1462,1767,1412,1755,1385,1700,1332,1661,1275,1634,1215,1589,1165,1576,1166,1507},
@@ -3681,10 +3683,12 @@ watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
  end
  if id==600 then
   panel.chief=event=="ENCOUNTER_START"
+  if panel.chief then run.chiefAnnounced=nil end
   panel.late=false panel.cleanup=false
   if success==1 and (step==5 or step==6) then
    panel.cleanup=true
-   if db and not db.fullUI and panel:IsShown() and not IsInGroup() and InCombatLockdown() then
+   if not run.chiefAnnounced and not UnitIsDeadOrGhost("player") and db and not db.fullUI and panel:IsShown() and not IsInGroup() and InCombatLockdown() then
+    run.chiefAnnounced=true
     ZFV.warn("Chief down • Check for surviving adds")
    end
   end
@@ -3755,10 +3759,23 @@ local function landmarkCue(gap,k)
   return "Find Velratha by the pool"
  end
  if step==9 and k and k<=#exit-28 then
-  return k<17 and "Exit  /  Ride southeast past the huts" or "Exit  /  Keep rocks right to the fork"
+  return k<13 and "Exit  /  Ride southeast past the huts" or "Exit  /  Keep rocks right to the fork"
  end
  if step==9 and gap>12 then return "Find the south ravine  /  Exit route" end
 end
+function locator.landingCue(p)
+ if step~=5 or not wall.landing then return false end
+ if distance(p,wall.landing)>=14 then
+  wall.landing=nil panel.wallText=nil routeNote()
+  return false
+ end
+ wallHint("exit")
+ ribbon(p,p.x,p.y,0,nil,nil,nil,true)
+ plot.goal:Hide()
+ nav:SetText("Through the opening   /   Follow the jars")
+ return true
+end
+
 local function waiting()
  if panel.waitStage~=step then
   demo()
@@ -3795,6 +3812,7 @@ local function waiting()
    if step==4 then panel.wallAid.near(returning and math.huge or distance(p,db.jump or block)) end
 
    panel.zoom:Show()
+   if not returning and locator.landingCue(p) then return end
    ribbon(p,tx,ty,gap,k,ax,ay,not k,returning and path or nil)
    local landmark=not returning and landmarkCue(gap,k)
    if landmark then nav:SetText(landmark) return end
@@ -3827,7 +3845,7 @@ local function guide(p)
    local tip=panel.cleanup and "Chief down. Clear remaining adds." or step==5 and "Both bosses cleave. Focus Ruuzlu first." or "Watch for late adds and enrage."
    note:SetText(tip)
    panel.hintActive=true
-   if panel.chief and not panel.late and UnitHealthMax and UnitCanAttack("player","target") and UnitName("target")=="Chief Ukorz Sandscalp" then
+   if panel.chief and not panel.late and not UnitIsDeadOrGhost("player") and UnitHealthMax and UnitCanAttack("player","target") and UnitName("target")=="Chief Ukorz Sandscalp" then
     local hp,maxhp=UnitHealth("target"),UnitHealthMax("target")
     if not (issecretvalue and (issecretvalue(hp) or issecretvalue(maxhp))) and maxhp and maxhp>0 and hp and hp>0 and hp<=maxhp*.35 then
      panel.late=true
@@ -3940,15 +3958,7 @@ local function guide(p)
    local aligned=j and precise(p) and distance(p,j)<=2.5 and math.abs(wrap(j.f-p.f))<.16 and math.abs((p.z or 0)-(j.z or 0))<=5
    wallHint((aligned or candidate and candidate.manual) and "launch" or (wall.passed or distance(p,dest)<18) and "climb" or "gate")
   end
- elseif step==5 and wall.landing then
-  if distance(p,wall.landing)<14 then
-   wallHint("exit")
-   ribbon(p,p.x,p.y,0,nil,nil,nil,true)
-   plot.goal:Hide()
-   nav:SetText("Through the opening   /   Follow the jars")
-   return
-  end
-  wall.landing=nil panel.wallText=nil routeNote()
+ elseif locator.landingCue(p) then return
  end
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
  local landmark=landmarkCue(gap,k)
@@ -5732,7 +5742,7 @@ do
    if n=="Sandfury Slave" and SoloGoldAtlasGuide.chief and UnitAffectingCombat and UnitAffectingCombat(unit) then notify(unit,"Sandfury adds active")
    elseif ward then notify(unit,ward)
    elseif n=="Earthgrab Totem" then notify(unit,"Earthgrab totem active")
-   elseif n=="Servant of Antu'sul" then notify(unit,"Switch to the summoned adds")
+   elseif n=="Servant of Antu'sul" and UnitAffectingCombat and UnitAffectingCombat(unit) then notify(unit,"Switch to the summoned adds")
    elseif n=="Sul'lithuz Broodling" and UnitAffectingCombat and UnitAffectingCombat(unit) then notify(unit,"Clear the broodlings") end
   elseif spell then
    local msg=(event=="UNIT_SPELLCAST_START" and casts or instant)[spell]

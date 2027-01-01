@@ -66,7 +66,23 @@ def landmarks(p):
             "Missing northeast turn toward fork")
 
 
-def motion(lua):
+def filmed_exit(path):
+    # North-up minimap, manual registration using pool corners, pillar,
+    # sandstone walls and bridge. Relative pixels only, never native fixes.
+    pixels=[(0,0),(8,10),(31,28),(55,45),(89,50),(115,44),(133,19),
+            (157,33),(175,64),(179,96),(185,131),(182,167),(179,204),(176,239)]
+    # Fit the two-axis scale to the existing pool and south entrance.
+    dx,dy=1516-774,2908-1943
+    scale=(dx*176+dy*239)/(176**2+239**2)
+    trace=[(774+scale*x,1943+scale*y) for x,y in pixels]
+    offsets=[distance(pos,path) for pos in trace]
+    print("Feral return: pixels to map",round(scale,3),"offsets in yards", [round(o,1) for o in offsets])
+    require(max(offsets[1:7])<16,"Turn beside the outcrop diverges from filmed return")
+    require(max(offsets[7:])<30,"Filmed return misses recorded ravine")
+    return trace
+
+
+def motion(lua,trace):
     # Rounded XY only. A saved wall-stage re-entry, downsampled on straights.
     # Keep all observations around the two former handoff failures.
     wall=[
@@ -104,6 +120,16 @@ def motion(lua):
             local r=locator.recovery(s,x,y)
             return r~=nil,nearest(r or paths[s],x,y)
         end""")
+    prev=0
+    for i,(x,y) in enumerate(trace):
+        recovery,u,v,gap,leg,sx,sy=steer(9,x,y)
+        require(not recovery and leg>=prev, f"Reverse direction on filmed exit at {i}")
+        if gap>12:
+            require((u,v)==(sx,sy), "Exit rejoin misses nearest point")
+        elif i+1<len(trace):
+            nx,ny=trace[i+1]
+            require((nx-x)*(u-sx)+(ny-y)*(v-sy)>0, f"Exit steers against rider at {i}")
+        prev=leg
     for i,(x,y) in enumerate(wall):
         recovery,u,v,gap,leg,sx,sy=steer(4,x,y)
         require(recovery==(i<wall.index((1185,1559))), f"Wrong recovery at {x},{y}")
@@ -160,7 +186,6 @@ def motion(lua):
 
 def main():
     lua = LuaRuntime(unpack_returned_tuples=True)
-    motion(lua)
     raw, curves, steps, convert, project = lua.execute(
         "local W,H=322,139 local locator={}\n"
         "local function GetTime() return 0 end local function IsMounted() return true end\n"
@@ -178,6 +203,7 @@ def main():
     require(all(t[a]<t[b] for a,b in zip(order,order[1:])), "Footage chronology")
     paths=[points(raw[i]) for i in range(1,10)]
     landmarks(paths)
+    motion(lua,filmed_exit(paths[8]))
     # A direct jump to the block, a cut to the fork and a phantom wall
     # crossing must fail even when every map renderer shares the bad data.
     for i,bad in [(3,paths[3][:16]+paths[3][-1:]), (8,paths[8][:1]+paths[8][-14:]),

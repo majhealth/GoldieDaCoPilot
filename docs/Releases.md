@@ -8,10 +8,10 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | --- | --- | --- | --- | --- |
 | 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 5/7 |
 | 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 1/5 |
-| 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 1/8 |
+| 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 2/8 |
 | 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 3/8 |
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
-| 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
+| 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 1/10 |
 | 0.2.0-beta.52 | 2027-04-08 | Package and support readiness | Frozen | 0/3 |
 | 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 5/18 |
 | 0.2.0-beta.54 | 2027-05-06 | Travel and bag planning | Planned | 1/3 |
@@ -64,7 +64,7 @@ Test warnings, interrupted casts and surviving adds. Confirm rare loot is attrib
 - **G041** · Open · Verify live dismissal, priority, duplicate prevention and normal third-party behavior during a run.
 - **G042** · Open · Audit each boss, trash group, patrol, optional rare and aftermath. Include Antu’sul wards, heals, servants and overlapping late adds, Theka scarabs, Zum’rah undead, the paired chiefs and their adds, Velratha and Gahz’rilla. Verify locked casts, dead targets, failed pulls and recoveries. Repeat for every new route.
 - **G070** · Open · Test Healing Wave, healing and slowing wards, late double spawns, surviving adds after boss death, loot timing and safe departure. Never let a stage change erase a continuing hazard.
-- **G071** · Open · For each supported encounter store triggers, negative cases, priorities and recovery tests. Check death, missed casts, duplicates and overlapping warnings. Keep warnings class-neutral and player actions manual.
+- **G071** · Checked · For each supported encounter store triggers, negative cases, priorities and recovery tests. Check death, missed casts, duplicates and overlapping warnings. Keep warnings class-neutral and player actions manual.
 - **G072** · Open · Validate large actionable text, size, independent sound and gentle flash toggles, movable preview, reset and no idle panel. Check disabled combinations, click-through during combat and saved placement.
 
 ## 0.2.0-beta.49 · Loot and merchant safety
@@ -100,7 +100,7 @@ Exercise every control in WoW at multiple scales. Recheck after a clean install 
 - **G037** · Open · Test every button, focus, Escape, saved positions, display scales, overlaps and a first-time user without coaching. Check clean install, missing dependencies, migrations, grouped state, errors and performance. Record live before and after results per control and style. Include ultrawide and small screens, light and dark locations, keyboard focus, empty data, long text and tooltip collisions. Ask a fresh tester to identify the next action.
 - **G074** · Open · Check every open action twice, including the minimap, menus, shopping, pack targets, sale list, ledger, guide, bag space and review. Preserve selection, unchecked items and parent view. Close only on explicit dismissal. Escape closes the top layer first.
 - **G075** · Open · Test all four illustrated style cards under Settings, Apply to All, each individual module, mixed selection and separate color controls. Compare previews with real frame art, borders, buttons and textures across reloads.
-- **G076** · Open · Review a clean installation and an upgrade with no personal setup. Remove obsolete shortcuts, bindings, migration helpers and commands without losing history. Retest public defaults across classes, specs and characters. Check for residual targeting, attack buttons, protected combat bindings and external addon changes. Preserve manual combat and mechanic warnings.
+- **G076** · Checked · Review a clean installation and an upgrade with no personal setup. Remove obsolete shortcuts, bindings, migration helpers and commands without losing history. Retest public defaults across classes, specs and characters. Check for residual targeting, attack buttons, protected combat bindings and external addon changes. Preserve manual combat and mechanic warnings.
 - **G078** · Open · Verify shopping outside the instance, hide and reopen, quiet per-item shortages, distinct consumable ranks, item goals and mallet ownership versus quest status. No automatic consumption. Verify zero mutes a reminder, distinguish stored and unfinished mallets, and show quest hints. Repeat with another player.
 - **G085** · Open · Audit each release for character, account, profession, realm, UI scale and class assumptions. Detect capabilities on login and reload, refresh on bag, profession, spec and zone changes, and expose meaningful overrides. Class reports must not change player settings or gate access.
 - **G088** · Open · Check the outside shopping reminder, minimap access, commands and vendor policy on a character without healing or mana abilities. Respect manual item goals. Confirm the first-use experience with an independent Rogue tester.

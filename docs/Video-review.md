@@ -7,6 +7,7 @@ Watch from entry through the final farm objective and loot. Exit footage is opti
 For a full review, check the video row and append ` · Verified method = Dungeon / Method · timed notes` using the exact register name. Link the same YouTube video in the Qualified row. A sample, title, or different objective cannot pass. Record distinct reviews for distinct methods.
 
 ## Video queue
+- [ ] [Zul'Farrak / Feral seven bosses](https://www.youtube.com/watch?v=tymwgCdd77E) - [Exit review](Route-audit.md#filmed-pool-return). Entrance arch at 0:06, Shadowhunter at 5:42, Velratha at 9:07, pool fight at 10:10, return 10:15 to 11:20. Review intervening kills and receipts. The title alone cannot establish 100 g/h.
 - [ ] [Zul'Farrak / Sandarr](https://www.youtube.com/watch?v=tQZ4oXSXZyM) - [Sandarr by the campfire](Rare-evidence.md#visual-checks) at 18:08.51 through 18:09.68. Full patrol not established.
 - [ ] [Zul'Farrak / Zerillis](https://www.youtube.com/watch?v=zrVn9hdC_zU) - [Zerillis on the slope](Rare-evidence.md#visual-checks) at 1:55 and 10:03. No separate kill count inferred.
 - [ ] [Zul'Farrak / Druid rare](https://www.youtube.com/watch?v=rTOAyCnJHbk) - Gahz'rilla in the narrow pool at 3:30. At 3:40 a Korean Sandarr target with 7,206 maximum health is already in combat at the rocky bend. Bear in the stone passage at 3:50. Edited transitions cannot establish walking times or an unpulled spawn.
