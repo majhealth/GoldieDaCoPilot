@@ -6,7 +6,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 
 | Version | Target | Deliverable | Scope | Checked |
 | --- | --- | --- | --- | --- |
-| 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 3/7 |
+| 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 4/7 |
 | 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 0/5 |
 | 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 0/8 |
 | 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 0/8 |
@@ -40,7 +40,7 @@ Verify terrain, pins and fallback against the ZF reference. Check saved exclusio
 - **G010** · Open · Test without any other addon installed. Use only native game data and Goldie for navigation, sightings, alerts, history, bag protections and tracking. Only auction quotes may use external addons.
 - **G011** · Checked · Verify that older records and exclusions survive migration without re-enabling sale of uncertain items.
 - **G028** · Checked · Verify route progress, exclusions and third-party behavior across a reload inside a solo run.
-- **G087** · Open · Verify that the same numbered route appears on the dungeon card detail, preview and live guide. Confirm the planned objective list excludes skipped bosses even though their pins remain inspectable. Test optional detours without changing the baseline path.
+- **G087** · Checked · Verify that the same numbered route appears on the dungeon card detail, preview and live guide. Confirm the planned objective list excludes skipped bosses even though their pins remain inspectable. Test optional detours without changing the baseline path.
 
 ## 0.2.0-beta.47 · Navigation and wall jump
 

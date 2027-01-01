@@ -22,7 +22,7 @@ Keep the current phase moving through follow-ups. Answer questions and capture n
 - [ ] **G006 · 0.2.0-beta.46** Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
 - [ ] **G007 · 0.2.0-beta.46** Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
 
-G006 regression. Verify that alternate world-map art cannot replace the shared projection or suppress the route. Reject incomplete terrain as a unit. G078 also covers restoring a manually opened, fully stocked panel after a reload or combat.
+G006 regression. Reject a partially constructed Journal with stacked pages. Use the client-compatible line API and verify after a fresh reload. Where the exit retraces the ravine, retain gold edges, an outlined cyan center and directional cues on the same coordinates. Check readability against terrain and the fallback. Verify that alternate world-map art cannot replace the shared projection or suppress the route. Reject incomplete terrain as a unit. G078 also covers restoring a manually opened, fully stocked panel after a reload or combat.
 
 Guide controls (G007, with all-window checks under G075). Put view selection on the map at top left. Use a header gear for the Journal and a reversible minimize symbol for the guide. Prefer consistent top-right symbols with hover help across windows. Keep Bag space under Supplies & Loot only, separate from jump actions. Preserve Supplies & Loot position and expanded or minimized state across instance transitions. Retain explicit confirmation controls for sales.
 
@@ -141,7 +141,7 @@ G068 design proposal for the wall step only. At the high block, show a compact o
 
 - [ ] **G085 · 0.2.0-beta.51** Audit each release for character, account, profession, realm, UI scale and class assumptions. Detect capabilities on login and reload, refresh on bag, profession, spec and zone changes, and expose meaningful overrides. Class reports must not change player settings or gate access.
 - [ ] **G086 · 1.1** Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
-- [ ] **G087 · 0.2.0-beta.46** Verify that the same numbered route appears on the dungeon card detail, preview and live guide. Confirm the planned objective list excludes skipped bosses even though their pins remain inspectable. Test optional detours without changing the baseline path.
+- [x] **G087 · 0.2.0-beta.46** Verify that the same numbered route appears on the dungeon card detail, preview and live guide. Confirm the planned objective list excludes skipped bosses even though their pins remain inspectable. Test optional detours without changing the baseline path.
 - [ ] **G088 · 0.2.0-beta.51** Check the outside shopping reminder, minimap access, commands and vendor policy on a character without healing or mana abilities. Respect manual item goals. Confirm the first-use experience with an independent Rogue tester.
 - [ ] **G089 · 1.5** Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
 

@@ -19,7 +19,11 @@ function CreateFrame(kind,name,parent,template)
  return o
 end
 function m:CreateTexture() return CreateFrame(nil,nil,self) end
-function m:CreateLine(layer) local line=CreateFrame(nil,nil,self) line.layer=layer return line end
+function m:CreateLine(name,layer,...)
+ assert(name==nil and select("#",...)==0,"expected unnamed line and draw layer")
+ local line=CreateFrame(nil,nil,self) line.layer=layer line.order=0 return line
+end
+function m:SetDrawLayer(layer,order) self.layer=layer self.order=order end
 function m:SetStartPoint(_,_,x,y) self.x1=x self.y1=-y end
 function m:SetEndPoint(_,_,x,y) self.x2=x self.y2=-y end
 function m:SetThickness(w) self.lineWeight=w end
@@ -185,7 +189,7 @@ assert(labels==1,"entrance label")
 local routes,stops=_testAtlas.overview(.136,168,24)
 local lines={}
 for _,line in ipairs(frames) do
- if line.parent and line.parent.parent==atlas and line.layer=="OVERLAY" and (line.lineWeight==3 or line.lineWeight==1.5) then
+ if line.parent and line.parent.parent==atlas and line.layer=="OVERLAY" and (line.order==0 or line.order==2) then
   lines[#lines+1]=line
  end
 end
@@ -194,7 +198,13 @@ for i,p in ipairs(routes) do
  for j=1,#p-2,2 do
   index=index+1
   local l=lines[index]
-  assert(l and l.lineWeight==(i==9 and 1.5 or 3))
+  local shared=i==1 and j<#routes[9]
+  assert(l and l.lineWeight==(i==9 and 2 or shared and 8 or 3))
+  if i==9 then
+   local forward=lines[(#p-j-1)/2]
+   assert(forward.x1==l.x2 and forward.y1==l.y2 and forward.x2==l.x1 and forward.y2==l.y1)
+   assert(forward.lineWeight-l.lineWeight>=6 and forward.order<l.order)
+  end
   assert(l.x1==p[j] and l.y1==p[j+1] and l.x2==p[j+2] and l.y2==p[j+3],"Journal path deviates from guide")
  end
 end

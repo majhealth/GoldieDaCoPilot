@@ -3526,8 +3526,9 @@ do
    control(atlas,570,8,88,28,"Return",function()pick(backTo)end)
    local map=block(atlas,14,45,348,232)
    -- Only minimap tiles share the verified scale of the route projection.
-   local function stroke(o,x,y,u,v,w,r,g,b,layer)
-    local l=o:CreateLine(layer or "OVERLAY")
+   local function stroke(o,x,y,u,v,w,r,g,b,layer,order)
+    local l=o:CreateLine(nil,layer or "OVERLAY")
+    if order and l.SetDrawLayer then l:SetDrawLayer(layer or "OVERLAY",order) end
     l:SetStartPoint("TOPLEFT",o,x,-y) l:SetEndPoint("TOPLEFT",o,u,-v)
     l:SetThickness(w) l:SetColorTexture(r,g,b,1)
    end
@@ -3550,10 +3551,30 @@ do
      local out=i==9
      for j=1,#p-2,2 do
       local x,y,u,v=unpack(p,j,j+3)
-      -- Keep the exit trace on the actual path and let the gold route
-      -- remain visible beside it where the return retraces the entrance.
-      stroke(map,x,y,u,v,out and 3 or 5,.08,.05,.03,"ARTWORK")
-      stroke(map,x,y,u,v,out and 1.5 or 3,out and .35 or 1,out and .88 or .83,out and 1 or .25)
+      -- The exit retraces the first leg. Keep both journeys centered
+      -- on the corridor with a separate edge for each direction.
+      local shared=i==1 and j<#routes[9]
+      if out then
+       stroke(map,x,y,u,v,4,.04,.09,.13,"OVERLAY",1)
+       stroke(map,x,y,u,v,2,.22,.94,1,"OVERLAY",2)
+      else
+       stroke(map,x,y,u,v,shared and 10 or 5,.08,.05,.03,"ARTWORK")
+       stroke(map,x,y,u,v,shared and 8 or 3,1,.77,.16)
+      end
+     end
+    end
+    local p=routes[9]
+    for j=5,#p-2,8 do
+     local x,y,u,v=unpack(p,j,j+3)
+     local dx,dy=u-x,v-y
+     local length=math.sqrt(dx*dx+dy*dy)
+     if length>5 then
+      dx,dy=dx/length,dy/length
+      for side=-1,1,2 do
+       local a,b=u-4*dx+side*3*dy,v-4*dy-side*3*dx
+       stroke(map,a,b,u,v,4,.04,.09,.13,"OVERLAY",3)
+       stroke(map,a,b,u,v,2,.22,.94,1,"OVERLAY",4)
+      end
      end
     end
    end

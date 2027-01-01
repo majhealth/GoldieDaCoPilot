@@ -381,6 +381,13 @@ stage(1)
 function m:IsShown() return self.visible==true end
 function m:SetShown(show) self.visible=show end
 stage(1) assert(not panel.back.visible)
+local previewTitles={}
+for i=1,9 do
+ stage(i)
+ previewTitles[i]=Theme.labels[title]
+ assert(title.txt:find(steps[i][1],1,true))
+end
+stage(1)
 for i=2,9 do
  nextBtn.handlers.OnClick()
  assert(panel.routeStage==i and not mark.visible and not save.visible and not panel.space.visible and options.visible)
@@ -434,6 +441,22 @@ do
   assert(rare.id==id and step==1 and run.rares[id].stage==1)
   assert(note.txt:find(name))
  end
+ -- A detour may change the note but must preserve the baseline path and stage.
+ for i=1,9 do
+  enemy=nil rare.check() stage(i)
+  local original,heading,split=note.txt,title.txt,run.splitAt
+  local before=ZFV.overview(.136,168,24)
+  for id,name in pairs(rare.names) do
+   enemy=name rare.check()
+   assert(rare.id==id and step==i and run.stage==i and run.splitAt==split)
+   if i==4 or i==5 then assert(note.txt==original) else assert(note.txt:find(name,1,true)) end
+   enemy=nil rare.check()
+   assert(not rare.id and note.txt==original and title.txt==heading)
+   local after=ZFV.overview(.136,168,24)
+   for k,path in ipairs(before) do assert(table.concat(path,",")==table.concat(after[k],",")) end
+  end
+ end
+ stage(1)
  enemy="Zerillis" rare.check()
  stage(4) assert(note.txt:find("seam"))
  stage(1)
@@ -515,7 +538,10 @@ assert(#ZFV.stopStages==7)
 for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do
  stage(i)
  assert((ZFV.stopNumbers[i] or 0)==number)
- if number>0 then assert(ZFV.stopStages[number]==i) end
+ assert(Theme.labels[title]==previewTitles[i],"preview and live headings differ")
+ if number>0 then
+  assert(ZFV.stopStages[number]==i and title.txt:find(string.format("%02d",number),1,true))
+ end
 end
 for _,spec in ipairs({{.082,151,12,322,139},{.136,168,24,348,232}}) do
  local routes,stops,links=ZFV.overview(unpack(spec))
