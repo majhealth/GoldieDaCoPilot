@@ -1010,9 +1010,8 @@ do
  replay("Maraudon/Three bosses and herbs",{"entry","bridge","princess","loot","lake","rotgrip","gizlock","final"})
  replay("Dire Maul North/Tribute with inner-door bypass",{"entry","skip","courtyard","trap","ramp","unlock","captain","king","tribute","outside"})
  replay("Dire Maul North/Mol'dar key and reduced tribute",{"entry","key","courtyard","trap","ramp","open","captain","king","tribute","outside"})
- for _,suffix in ipairs({""," with Herbalism"}) do
-  replay("Dire Maul East/Lasher packs"..suffix,{"entry","garden","pack","circuit","loot"})
- end
+ replay("Dire Maul East/Lasher packs",{"entry","garden","pack","circuit","loot"})
+ replay("Dire Maul East/Lasher packs with Herbalism",{"entry","garden","pack","circuit","loot"})
 end
 assert(#ZFV.stopStages==7)
 for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do

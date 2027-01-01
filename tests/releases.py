@@ -251,17 +251,20 @@ def render(source, plan):
     for key,_,desc in versions['Baseline']:
         nxt='G'+follow[key[1:]]
         details.append(f'| {key} · {desc} | {nxt} | {owners[nxt]} |')
+    replays = re.findall(r'^ replay\("([^"]+)",\{', (docs.parent/'tests/check.py').read_text(encoding='utf8'), re.M)
+    drafts={name.replace('/',' / ',1) for name in replays}
+    require(len(drafts)==len(replays) and drafts <= set(methods),'Repeated or unknown draft replay')
     details += ['## Dungeon review by wing', '',
-        'Each count represents methods. A video lead earns no confirmation. A beta guide may precede final evidence. Release requires a verified method with delivery links.', '',
-        '| Dungeon or wing | Candidates | Excluded | Video confirmed | Beta guides | Released |',
-        '| --- | ---: | ---: | ---: | ---: | ---: |']
-    totals=[0]*5
+        'Each count represents methods. Draft replays test landmark order only. They can overlap video reviews and do not enable navigation. A video lead earns no confirmation. A beta guide may precede final evidence. Release requires a verified method with delivery links.', '',
+        '| Dungeon or wing | Candidates | Excluded | Draft replays | Video confirmed | Beta guides | Released |',
+        '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
+    totals=[0]*6
     for dungeon in sorted(roster):
         rows=[(n,r) for n,r in methods.items() if
               (n.replace(' / ',' ') if n.startswith('Scarlet Monastery / ') else n.split(' / ')[0])==dungeon]
         require(rows,'No method review for '+dungeon)
         excluded_count=sum(excluded(r) for _,r in rows)
-        counts=[len(rows)-excluded_count,excluded_count,sum(n in reviewed for n,_ in rows),
+        counts=[len(rows)-excluded_count,excluded_count,sum(n in drafts for n,_ in rows),sum(n in reviewed for n,_ in rows),
                 sum(listed.get(n)=='beta' for n,_ in rows),sum(verified(r) for _,r in rows)]
         totals=[a+b for a,b in zip(totals,counts)]
         details.append('| '+dungeon+' | '+' | '.join(map(str,counts))+' |')

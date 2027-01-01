@@ -105,6 +105,8 @@ G080 simulation. A clean profile auto-sold the eligible drop on first opening an
 
 G079 simulation. Of five historical records, only the intact matching receipt was eligible. A missing stack stayed absent, a merged stack was held then lost its invalid receipt on world entry, an explicit exclusion stayed protected and a previously sold item had no active receipt. The merchant received one stack worth 30 copper exactly once across two openings. G080 covers default and override tests. G055 retains the live merchant check.
 
+G092 through G095. Track ordered draft replays independently of video passes and released guides in the per-wing schedule.
+
 G092 / G093. Replay both North door strategies through the chest and return, and both East garden variants through last loot. Keep drafts hidden until visual, access, map and value checks pass. Verify the [North guard mechanics](https://www.icy-veins.com/wow-forever/dire-maul-north-guide/) and [East drop](https://conquestcapped.com/guides/wow-forever/dire-maul-east-farm/) in complete footage. The East overview cuts between pulls. Verify the garden exit separately.
 
 G094 / G095. Replay [Lower Spire](https://conquestcapped.com/guides/wow-forever/druid-gold-farm/) from the right descent past Smolderweb with and without Zigris. Separate buyer eligibility from solo returns. Replay the [Maraudon](https://conquestcapped.com/guides/wow-forever/maraudon-solo-farm/) portal and bridges, splitting Princess loot from the Rotgrip and Gizlock extension. Written landmarks only. Verify intervening terrain, skips, herbs, exits and net value on the matching method.
