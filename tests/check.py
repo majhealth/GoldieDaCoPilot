@@ -295,6 +295,13 @@ IsMounted=function()return false end
 assert(pos().x==1516 and math.abs(pos().y-2909)<1)
 UnitPosition=function()error("no location") end assert(not pos())
 UnitPosition=function()return 1212,842,9,1 end assert(not pos())
+UnitPosition=function() return nil,nil,nil,209 end
+GetPlayerFacing=function()return nil end
+assert(not pos())
+UnitPosition=function() return 1212,842,9,209 end
+assert(not pos())
+GetPlayerFacing=function()return 0 end
+assert(pos().x==1516)
 UnitPosition=nil assert(not pos())
 db={} live=true run={}
 build()
@@ -405,6 +412,12 @@ for i=3,4 do
   guide({x=spot[1],y=spot[2],err=.2,age=.1,f=0,at=100})
   assert(nav.txt:find("Return via scarabs"))
  end
+end
+assert(#ZFV.stopStages==7)
+for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do
+ stage(i)
+ assert((ZFV.stopNumbers[i] or 0)==number)
+ if number>0 then assert(ZFV.stopStages[number]==i) end
 end
 for _,spec in ipairs({{.082,151,12,322,139},{.136,168,24,348,232}}) do
  local routes,stops,links=ZFV.overview(unpack(spec))
@@ -592,6 +605,15 @@ now=9000 assert(newEntry(d,now,1000)==first and capacity()==0)
 confirmReset(d,now)
 assert(first.resetAt==now and capacity()==1)
 assert(newEntry(d,now+5,1000)~=first and capacity()==1)
+do
+ local fixture={history={},entries={},resets={}}
+ local r=newEntry(fixture,100,900)
+ r.seconds=37 r.last=137 r.stage=3
+ assert(newEntry(fixture,150,900,true)==r and r.seconds==50 and r.stage==3)
+ assert(newEntry(fixture,150,900,true)==r and r.seconds==50)
+ assert(newEntry(fixture,190,900,false)==r and r.seconds==50)
+ assert(#fixture.history==1 and #fixture.resets==0)
+end
 local prior=d.history[1]
 local fresh=newEntry(d,now+7205,3000)
 assert(prior.closedForInactivity and fresh~=prior and fresh.seconds==0 and fresh.baseTime==0)

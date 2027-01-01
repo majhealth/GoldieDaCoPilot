@@ -28,7 +28,7 @@ local function slotTime(i,now)
  if left<=300 then return text,1,.79,.18 end
  return text,1,.32,.32
 end
-local function newEntry(db,at,gold)
+local function newEntry(db,at,gold,reloading)
  local r=db.history[1]
  -- Separate accounting after a long absence without inventing a reset.
  if r and r.id==db.openRun and r.last and at-r.last>=7200 then
@@ -60,6 +60,11 @@ local function newEntry(db,at,gold)
    r.priorSeconds,r.priorStart=r.baseTime,r.started
    r.started,r.seconds,r.splitAt,r.partial=r.time,r.seconds-r.baseTime,r.splitAt-r.baseTime,nil
   end
+ end
+ -- A UI reload interrupts updates while the player remains in the instance.
+ -- A normal entry never inherits the gap outside the dungeon.
+ if reloading and r.sessionVersion==1 and r.last and r.time and r.baseTime and at>=r.last then
+  r.seconds=math.max(r.seconds,r.baseTime+at-r.time)
  end
  r.sessionVersion=1
 
@@ -1179,6 +1184,15 @@ local steps={
  {"Gahz'rilla",7273,"Clear the shoreline beside the gong.\nUse the Mallet of Zul'Farrak to summon.\nKeep a wall behind you for knockbacks.\nLoot, then head back toward the ravine."},
  {"Exit",0,"Ride south. Exit before a manual reset.\nRepeat while slots and bags allow.\nHearth or ride to Gadgetzan, sell, return.\nWait for a green slot before the next run."}
 }
+-- Navigation stages include the wall jump and exit. Only encounters own a pin number.
+ZFV.stopStages={}
+ZFV.stopNumbers={}
+for i,s in ipairs(steps) do
+ if s[2]~=0 then
+  table.insert(ZFV.stopStages,i)
+  ZFV.stopNumbers[i]=#ZFV.stopStages
+ end
+end
 local clockText,options,rateText
 
 local dashboard
@@ -1379,6 +1393,36 @@ function ZFV.overview(scale,ox,oy)
  end
  return routes,stops,links
 end
+-- Native client references only. Each 533 1/3 yard square spans twice that
+-- in route units. Tile 29,27 begins at the origin of this projection.
+function ZFV.ground(frame,w,h,scale,ox,oy)
+ if type(frame.ground)=="table" then return frame.ground end
+ local tiles={}
+ local size=3200/3*scale
+ local function bind()
+  for col=0,2 do
+   for row=0,6 do
+    local x,y=ox-1300*scale+col*size,oy-1500*scale+row*size
+    local a,b,c,d=math.max(x,0),math.max(y,0),math.min(x+size,w),math.min(y+size,h)
+    if c>a and d>b then
+     local t=frame:CreateTexture(nil,"BACKGROUND",nil,6)
+     tiles[#tiles+1]=t
+     t:Hide()
+     local id=209802+col*7+row
+     if not t.GetTextureFileID or t:SetTexture(id)==false or t:GetTextureFileID()~=id then return false end
+     t:SetPoint("TOPLEFT",a,-b) t:SetSize(c-a,d-b)
+     t:SetTexCoord((a-x)/size,(c-x)/size,(b-y)/size,(d-y)/size)
+     t:SetVertexColor(.68,.68,.68)
+    end
+   end
+  end
+  return #tiles>0
+ end
+ local ok,complete=pcall(bind)
+ if not ok or not complete then frame.ground={} return frame.ground end
+ frame.ground=tiles
+ return tiles
+end
 local function clearMap()
  for i=1,jcount do joins[i]:Hide() end
  jcount=0
@@ -1388,6 +1432,7 @@ local function clearMap()
  hud:Hide()
 end
 local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
+ for _,t in ipairs(type(plot.ground)=="table" and plot.ground or {}) do t:Hide() end
  for _,t in ipairs(panel.mapLabels or {}) do t:Hide() end
  local path=recorded or bends[step]
  local previous=jcount
@@ -1472,6 +1517,7 @@ end
 -- North-up stage diagram. Markers are landmarks, never a player estimate.
 local function demo()
  clearMap()
+ for _,t in ipairs(ZFV.ground(plot,W,H,.082,151,12)) do t:Show() end
  local routes,nodes,links=ZFV.overview(.082,151,12)
  local labels=panel.mapLabels or {} panel.mapLabels=labels
  local function draw(p,focus,dotted)
@@ -1673,7 +1719,8 @@ local function stage(s,skip)
   local landed=step==5 and wall.landing
   resetWall() wall.landing=landed
  elseif step~=4 and step~=5 then wall.landing=nil panel.wallText=nil end
- Theme.text(title,"|cffffce74"..string.format("%02d",step).."|r   "..steps[step][1])
+ local number=ZFV.stopNumbers[step]
+ Theme.text(title,(number and string.format("|cffffce74%02d|r   ",number) or "")..steps[step][1])
  if options then options:SetShown(step~=4 or not live) end
  for i,t in ipairs(bars) do
   t:SetColorTexture(unpack(Theme.colors[i<step and 3 or i==step and 5 or 2]))
@@ -2267,13 +2314,15 @@ end
 local function inside()
  return select(8,GetInstanceInfo())==209 and not IsInGroup()
 end
+local resumingUI=false
 local function start()
  if not panel then build() end
  if live then panel:Show() return end
  preview=not inside()
  if not preview then
   live=true
-  run=newEntry(db,time(),GetMoney())
+  run=newEntry(db,time(),GetMoney(),resumingUI)
+  resumingUI=false
   baseline=db.packRun==run.id and db.packStart or inventory()
   db.packRun,db.packStart=run.id,baseline
   frame:SetScript("OnUpdate",update)
@@ -2295,7 +2344,7 @@ frame:RegisterEvent("PLAYER_MONEY")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LEAVING_WORLD")
 frame:RegisterEvent("GROUP_ROSTER_UPDATE")
-frame:SetScript("OnEvent",function(_,ev)
+frame:SetScript("OnEvent",function(_,ev,initialLogin,isReload)
  if ev=="PLAYER_MONEY" then
   if live and run and inside() then
    local cash=GetMoney()
@@ -2311,6 +2360,7 @@ frame:SetScript("OnEvent",function(_,ev)
   paused=nil
  elseif ev=="PLAYER_ENTERING_WORLD" then
   db=data()
+  resumingUI=isReload==true and not initialLogin and inside() and not live
   C_Timer.After(1,sync)
  else sync() end
 end)
@@ -3107,8 +3157,9 @@ do
     l:SetThickness(w) l:SetColorTexture(r,g,b,1)
    end
    if not artwork then
+    for _,t in ipairs(ZFV.ground(map,348,232,.136,168,24)) do t:Show() end
     local routes,stops,links=ZFV.overview(.136,168,24)
-    for i,stage in ipairs({1,2,3,5,6,7,8}) do
+    for i,stage in ipairs(ZFV.stopStages) do
      local p=stops[stage]
      local dx=({0,0,0,-10,10,10,-10})[i]
      bosses[i][2],bosses[i][3]=p[1]+dx,p[2]
@@ -3188,7 +3239,7 @@ do
     pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
    end
    caption(atlas,16,288,348,true):SetText("|cffffd45e1–7  Route|r     |cff6beaffExit|r     |cffff8272Slash  Skip|r     R  Rare")
-   caption(atlas,16,312,348,false):SetText(artwork and "Approximate locations. Route alignment pending." or "Route sketch • Dashes show bearings only.")
+   caption(atlas,16,312,348,false):SetText(artwork and "Approximate locations. Route alignment pending." or (#(map.ground or {})>0 and "Approximate locations • Dashes show bearings." or "Route sketch • Dashes show bearings only."))
    caption(atlas,16,338,348,false):SetText("Vendor by default. AH estimates include a 5% cut.")
    control(atlas,374,332,134,30,"Previous boss",function()choose(chosen-1)end)
    control(atlas,524,332,134,30,"Next boss",function()choose(chosen+1)end)

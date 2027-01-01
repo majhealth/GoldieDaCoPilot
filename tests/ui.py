@@ -52,7 +52,9 @@ function click(parent,s)
 end
 -- Exercise complete and unusable native maps without depending on an addon.
 tileCount=0
+function m:GetTextureFileID() return self.file end
 function m:SetTexture(file)
+ if cls=="PRIEST" or (cls=="ROGUE" and file~=209811) then self.file=file end
  if type(file)=="number" and file>=91000001 and file<=91000012 then
   tileCount=tileCount+1
  end
@@ -160,9 +162,17 @@ local terrain=(cls=="DRUID" or cls=="WARRIOR")
 assert(tileCount==(terrain and 12 or 0),cls.." tile count "..tileCount)
 local legend=false
 for _,o in ipairs(frames) do
- if o.parent==atlas and type(o.text)=="string" and o.text:find(terrain and "Approximate locations" or "Route sketch") then legend=true end
+ if o.parent==atlas and type(o.text)=="string" and o.text:find((terrain or cls=="PRIEST") and "Approximate locations" or "Route sketch") then legend=true end
 end
 assert(legend,"missing terrain fallback indicator")
+local painted=0
+for _,obj in ipairs(frames) do
+ if obj.parent and obj.parent.parent==atlas and obj.visible and type(obj.file)=="number" and obj.file>=209802 and obj.file<=209822 then
+  painted=painted+1
+  assert(obj.width>0 and obj.height>0 and obj.width<146 and obj.height<146)
+ end
+end
+assert(painted==(cls=="PRIEST" and 6 or 0),"unexpected minimap tiles "..painted)
 local labels=0
 for _,o in ipairs(frames) do
  if o.parent and o.parent.parent==atlas and o.text=="Entrance" then labels=labels+1 end
