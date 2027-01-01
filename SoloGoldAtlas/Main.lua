@@ -423,8 +423,8 @@ do
      {"Lasher packs","Clear garden packs and avoid elites. No gathering required.","Check damage types against Nature immunity.","Count coin and vendor drops separately from herbs."},
      {"Lashers + herbs","Add herb nodes between garden pulls.","Requires Herbalism for gathering. Check node skill first.","Compare extra gathering time and herb proceeds separately."}},
     ["Dire Maul North/Tribute"]={
-     {"Spare the guard","Skip Mol'dar. Loot the courtyard chest near Fengus.","Inner door: Pick Lock 300, Large Seaforium Charge","or Truesilver Skeleton Key. Spare guards for tribute."},
-     {"Take the key","Kill Guard Mol'dar for the Gordok Inner Door Key.","Still collect the separate courtyard key near Fengus.","Spare other guards. Expect less tribute. Check the chest."}},
+     {"Spare the guard","Skip Mol'dar. Loot the courtyard chest near Fengus.","Inner door: Pick Lock, Large Seaforium Charge","or Truesilver Skeleton Key. Spare guards for tribute."},
+     {"Take the key","Kill Guard Mol'dar for the Gordok Inner Door Key.","Still collect the separate courtyard key near Fengus.","Avoid further pulls. Expect two chest rares instead of three."}},
    }
 
  -- Map display aliases to stable evidence keys, independent of row order.
@@ -524,7 +524,7 @@ do
    draft("Dire Maul North",bypass and "Tribute with inner-door bypass" or "Mol'dar key and reduced tribute",{
     {"entry","North entrance","Bring a Crescent Key for access and a Gordok Ogre Suit for the captain. Avoid unnecessary guard pulls."},
     bypass and {"skip","Outer court","Leave Mol'dar alone. Check your lockpicking, Truesilver Skeleton Key or Large Seaforium Charge before passing him."}
-           or {"key","Outer court","Defeat Mol'dar and collect the Gordok Inner Door Key. This costs tribute. Keep clear of Kreeg."},
+           or {"key","Outer court","In the first courtyard, defeat Mol'dar. Loot the Gordok Inner Door Key. Pulling him costs one chest rare. Avoid Kreeg."},
     {"courtyard","Fengus patrol","Wait for Fengus to turn away from the center. Take the Courtyard Key from the chest and unlock the courtyard gate."},
     {"trap","Knot's trap","Watch Slip'kik. While he is away, use Frost Oil and a Thorium Widget to repair the trap or wait for a clear crossing."},
     {"ramp","Warlock camp","Pass the camp and climb the gold-edged ramp to the wooden door."},
@@ -628,6 +628,61 @@ do
   method.profile=profile
   ZFV.profiles[map]=ZFV.profiles[map] or {}
   ZFV.profiles[map][id]=profile
+ end
+end
+-- Copper, basis points and seconds. See docs/Earnings.md for evidence and exclusions.
+do
+ local zf="Zul'Farrak/Boss loop"
+ local north="Dire Maul North/"
+ ZFV.forecasts={
+  [zf]={seconds=720,loot={
+   -- boss NPC, then item, chance per kill, vendor copper
+   {8127,{9641,2675,11217},{9640,2477,9870},{9639,2874,28042},{9379,1013,28042}},
+   {7272,{274639,2949,13193},{274638,2936,9901},{274641,3158,8862}},
+   {7271,{18082,3050,30616},{18083,2841,4898},{274642,2706,9607}},
+   {7797,{274654,3249,26962},{274655,2815,17537},{9479,3179,9854}},
+   {7267,{9477,2713,35053},{9478,2889,28042},{9476,2496,14694},{11086,1083,28042}},
+   {7795,{274651,2956,17834},{274652,2889,16362},{274653,3001,7697}},
+   {7273,{9467,3114,24493},{9469,2929,14696},{274657,3002,11782}}
+  }},
+  [north.."Tribute with inner-door bypass"]={seconds=900,gross=190000,cost=25000},
+  [north.."Mol'dar key and reduced tribute"]={seconds=1020,gross=160000,cost=22500,
+   loot={{14326,{18451,278*10000/3163,10400},
+    {18458,273*10000/3163,12400},
+    {18459,247*10000/3163,14500},
+    {18464,267*10000/3163,16500},
+    {18462,258*10000/3163,41400},
+    {18463,262*10000/3163,41400},
+    {18450,264*10000/3163,16500},
+    {18460,228*10000/3163,31000},
+    {18496,207*10000/3163,14900},
+    {18493,176*10000/3163,26000}}}},
+  ["Maraudon/Princess loop"]={seconds=720,gross=35000},
+  ["Maraudon/Three bosses and herbs"]={seconds=720,gross=35000+21000+25500},
+ }
+ function ZFV.forecast(id)
+  local f=ZFV.forecasts[id]
+  if not f then return end
+  local copper=f.gross or 0
+  for _,boss in ipairs(f.loot or {}) do
+   for j=2,#boss do
+    local drop=boss[j]
+    copper=copper+drop[2]*drop[3]/10000
+   end
+  end
+  return (copper-(f.cost or 0))*.36/math.max(720,f.seconds)
+ end
+ -- Reviewed release snapshots only. No live uploads or local history here.
+ ZFV.reports={
+ }
+ function ZFV.benchmark(id,now,private)
+  local method=ZFV.methods[id]
+  local r=not private and ZFV.reports[id]
+  if method and r and r.version==method.version and r.loops>=30 and r.batches>=5
+   and r.seconds>0 and now and now>=r.asof and now-r.asof<=90*86400 then
+   return r.net*.36/r.seconds,"Community",r.loops
+  end
+  return ZFV.forecast(id),"Estimate",0
  end
 end
 -- Only the positioning preview accepts mouse input. Live warnings are click-through.
@@ -4165,7 +4220,8 @@ do
      if r then
       b.place:SetText(r[1]) b.method:SetText(r[2])
       local shade=({Guide="76efae",Reported="8ad6fe",Changed="ffa878"})[r[3]] or "ebcc95"
-      b.status:SetText("|cff"..shade..r[3].."|r")
+      local g,source=ZFV.benchmark(r.farm.id,time(),data().shareRuns==false)
+      b.status:SetText("|cff"..shade..(g and string.format("%s %.1f g/h",source=="Estimate" and "Est." or "Avg.",g) or r[3]).."|r")
      end
     end
     selectEntry(1)
@@ -4201,13 +4257,13 @@ do
   caption(card,12,89,448,true):SetText("Wall jump   •   9 stages   •   Skip the pyramid")
   local function metric(parent,x,y,label)
    local tile=block(parent,x,y,150,62,.111,.075,.046)
-   caption(tile,10,10,132,false):SetText(label)
-   return title(tile,10,30,132,"—")
+   local heading=caption(tile,10,10,132,false) heading:SetText(label)
+   return title(tile,10,30,132,"—"),heading
   end
   local rate=metric(farm,16,128,"Your net gold / hr")
   local avg=metric(farm,177,128,"Avg. run time")
-  local count=metric(farm,338,128,"Finished runs")
-  caption(farm,16,202,472,false):SetText("Exit + reset required. Includes logged costs and extra time.")
+  local reference,refLabel=metric(farm,338,128,"Est. vendor g/h")
+  local basis=caption(farm,16,202,472,false)
   local fit=caption(farm,16,220,346,false)
   caption(farm,16,238,346,false):SetText("Check solo clears for this boss loop.")
   control(farm,365,220,123,30,"Class reports",function() h.showSpecs(1,"Zul'Farrak","Boss loop") end)
@@ -4297,8 +4353,8 @@ do
     {"Antu'sul",233,66,"Cave",9641,9640,9639,9379},
     {"Theka the Martyr",191,62,"Scarab field",274638,274639,274641,10660},
     {"Witch Doctor Zum'rah",159,39,"Graveyard",18083,18082,274642},
-    {"Ruuzlu",101,40,"Terrace after jump",274654,274655},
-    {"Chief Ukorz Sandscalp",119,41,"Terrace",9479,9476,9478,9477,11086},
+    {"Ruuzlu",101,40,"Terrace after jump",274654,274655,9479},
+    {"Chief Ukorz Sandscalp",119,41,"Terrace",9476,9478,9477,11086},
     {"Hydromancer Velratha",125,85,"Pool patrol",274651,274652,274653,9234,10661},
     {"Gahz'rilla",108,102,"Summon at gong",9469,9467,274657,8707},
     {"Sandfury Executioner",84,37,"Pyramid",8444},
@@ -4652,7 +4708,12 @@ do
    end
    rate:SetText(n>0 and string.format("%.1f",gold*.36/seconds) or "—")
    avg:SetText(n>0 and string.format("%d:%02d",math.floor(seconds/n/60),math.floor(seconds/n)%60) or "—")
-   count:SetText(tostring(n)) runs:SetText(tostring(n))
+   runs:SetText(tostring(n))
+   local value,source,samples=ZFV.benchmark("Zul'Farrak/Boss loop",time(),d.shareRuns==false)
+   refLabel:SetText(samples>0 and "Community g/h" or "Est. vendor g/h")
+   reference:SetText(string.format("%.1f",value))
+   basis:SetText(samples>0 and string.format("%d community runs. Your net includes recorded costs.",samples)
+    or "Estimate: 7 bosses, 5 runs/hr. Gear only, before costs.")
    total:SetText(n>0 and string.format("%.2f",gold/10000) or "—")
    spent:SetText(n>0 and string.format("%.2f",seconds/3600) or "—")
    local v=d.zfVendor or {}

@@ -156,4 +156,6 @@ No rare was identified. The reviewed video passes the visual method check only. 
 
 ### Zul'Farrak / Balance reference · partial inspection
 
+The closing sequence shows inventory changing and wallet 1,161g 19s 86c at 9:43 and 9:46. No matching pre-farm balance or complete transaction breakdown established in these frames. The creator describes over 80 g/h. Keep the accelerated five-run sequence separate from calculated equipment and community receipts.
+
 Chrome player inspection. At 3:02 the mount faces a barred arch between jars. At 3:22 consecutive frames show the rider among fallen carved slabs. By 3:24 the rider turns on the taller plain block toward the gap. Through 3:26 the mount rises between carved masonry on the left and rock on the right. Exact dismount, landing and full loop remain open. Do not derive coordinates from camera perspective alone.

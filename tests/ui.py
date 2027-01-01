@@ -421,6 +421,18 @@ click(alertPage,"Sound   •   Off")
 click(rail,"Earnings") assert(journal.active==3)
 click(rail,"Farm Journal") assert(journal.active==1)
 local history=SoloGoldAtlasLog.history
+local savedPrivacy=SoloGoldAtlasLog.shareRuns
+SoloGoldAtlasLog.shareRuns=false
+SoloGoldAtlasLog.history={} journal.refresh()
+do
+ local seed,tag=false,false
+ for _,f in ipairs(frames) do
+  if f.text=="54.1" then seed=true end
+  if f.text=="Est. vendor g/h" then tag=true end
+ end
+ assert(seed and tag)
+ SoloGoldAtlasLog.shareRuns=savedPrivacy
+end
 SoloGoldAtlasLog.history={{resetAt=10,stage=9,seconds=1800,raw=10000},{resetAt=12,stage=9,seconds=1800,sold=30000},{stage=9,seconds=5,raw=1000000}}
 journal.refresh()
 local found=false

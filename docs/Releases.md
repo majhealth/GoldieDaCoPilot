@@ -15,14 +15,14 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.52 | 2027-04-08 | Package and support readiness | Frozen | 0/3 |
 | 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 2/18 |
 | 0.2.0-beta.54 | 2027-05-06 | Travel and bag planning | Planned | 0/3 |
-| 0.2.0-beta.55 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
-| 0.2.0-beta.56 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
+| 0.2.0-beta.55 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/2 |
+| 0.2.0-beta.56 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/2 |
 | 0.2.0-beta.57 | 2027-06-17 | Dire Maul East · Lashers | Planned | 0/1 |
 | 0.2.0-beta.58 | 2027-07-01 | Maraudon · Princess loop | Planned | 0/1 |
 | 0.2.0-beta.59 | 2027-07-15 | Lower Blackrock Spire and sale options | Planned | 0/4 |
 | 0.2.0-beta.60 | 2027-07-29 | LBRS · Targeted farming | Planned | 0/1 |
-| 0.2.0-beta.61 | 2027-08-12 | Community submission pilot | Planned | 0/7 |
-| 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 0/4 |
+| 0.2.0-beta.61 | 2027-08-12 | Community submission pilot | Planned | 0/8 |
+| 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 0/5 |
 | 0.2.0-beta.63 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
 | 0.2.0-beta.64 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/2 |
 | 1.0 | After dungeon review | Curated dungeon farms and public release | Planned | 0/1 |
@@ -149,11 +149,13 @@ Test travel from different locations, unavailable transport, vendor return and b
 Review full Lasher, Tribute and Princess footage. Deliver evidence and eligibility decisions. No unsupported guide launches.
 
 - **G022** · Open · Validate Dire Maul East Lashers against Nature immunity, North Tribute against guard skips and the 100 g/h claim, and Maraudon against distinct boss routes. Keep all claims separate from community averages.
+- **G117** · Open · Model every listed method from planned kill counts, loot probabilities, quantities, coin, sale prices, costs and full cycle times. Check creator recaps and loot frames including the five-run ZF video. Show an estimate on first install with personal history separate.
 
 ## 0.2.0-beta.56 · Dire Maul North · Tribute
 
 Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require entry through final loot on video, an independently tested exit and a successful repeat loop. Document exclusion if no worthwhile route qualifies.
 
+- **G116** · Open · Compare Mol'dar's location, key receipt, courtyard key, access costs, chest penalty and time against the G092 bypass. Publish a break-even test per access method.
 - **G092** · Open · Deliver a validated Dire Maul North Tribute guide with guard-preserving door bypass and guard-kill key fallback. Verify rogue, blacksmith and engineer access, skipped and required kills, chest differences, collection, exit and reset for each.
 
 ## 0.2.0-beta.57 · Dire Maul East · Lashers
@@ -190,6 +192,7 @@ Use synthetic batches first. Check opt-out, selection, duplicates and privacy be
 - **G062** · Open · Add [Community Upload](Farm-Journal-Plan.md#community-upload-menu) to the menu. Verify the three numbered steps with two independent select-and-copy controls, browser switching, bookmarking, preserved focus and batch, disabled sharing, missing form and empty history. Never imply a click copied or submitted data.
 - **G063** · Open · Export runs with one automatically calculated, preselected batch. Verify Ctrl+C in WoW, Ctrl+V into one Google Forms paragraph and Submit. No per-run entry, data in URLs, file upload, companion or self-hosting. Keep a bookmarkable link separate from the batch.
 - **G064** · Open · Test the form with synthetic records. Disable email collection and public results. Restrict the linked Sheet to maintainers. Validate duplicates, invalid fields, excessive submissions and outliers before publishing any aggregates.
+- **G119** · Open · Extend G084 with opt-in numeric per-loop loot counts and actual receipts. Validate and deduplicate before using them in route averages. Never export bag contents or player names.
 - **G083** · Open · Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
 - **G107** · Open · Export the actual class and specialization for every opted-in completed solo method, including ? and red X. Capture at run time. Exclude missing or changed specs, group attempts, skipped objectives and duplicate receipts from evidence. Keep the G084 numeric format.
 - **G084** · Open · Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
@@ -201,6 +204,7 @@ Check baselines, estimates, empty states and opt-out. Check external support lin
 
 - **G059** · Open · Add Buy me a coffee to the external Tips section using a verified public PayPal link. Keep account details private and all features free.
 - **G060** · Open · Configure and preview the [CurseForge donation option](https://support.curseforge.com/support/solutions/articles/9000199552) before launch.
+- **G118** · Open · Replace estimates per route and version only after enough reviewed community loops. Aggregate total net over total time, refresh dated data every release and test small samples, corrections, privacy and stale snapshots. Keep the one-clear spec rule separate.
 - **G082** · Open · Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
 - **G108** · Open · Promote ? or red X to a green check on one accepted community solo completion for that exact method, version, class and spec. Show the community source separately from video. Verify rejection, correction, repeated imports and isolation across variants. Distribute reviewed results in addon releases.
 

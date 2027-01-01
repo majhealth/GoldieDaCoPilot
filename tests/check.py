@@ -1013,6 +1013,33 @@ do
  replay("Dire Maul East/Lasher packs",{"entry","garden","pack","circuit","loot"})
  replay("Dire Maul East/Lasher packs with Herbalism",{"entry","garden","pack","circuit","loot"})
 end
+do
+ local id="Zul'Farrak/Boss loop"
+ local now=1800000000
+ local function check(value,source,n,private)
+  local v,s,count=ZFV.benchmark(id,now,private)
+  assert(math.abs(v-value)<0.00001 and s==source and count==n)
+ end
+ local published=ZFV.reports[id]
+ ZFV.reports[id]=nil
+ for _,entry in ipairs(ZFV.guides()) do assert(ZFV.forecast(entry.farm.id),"Missing rate: "..entry.farm.id) end
+ local seed=54.09630165
+ check(seed,"Estimate",0)
+ local r={version=1,net=18000000,seconds=108000,loops=29,batches=5,asof=now}
+ ZFV.reports[id]=r
+ check(seed,"Estimate",0)
+ r.loops=30 r.batches=4 check(seed,"Estimate",0)
+ r.batches=5 check(60,"Community",30)
+ check(seed,"Estimate",0,true)
+ r.version=2 check(seed,"Estimate",0)
+ r.version=1 r.asof=now-91*86400 check(seed,"Estimate",0)
+ r.asof=now r.net=0 check(0,"Community",30)
+ r.net=-300000 check(-1,"Community",30)
+ ZFV.reports[id]=published
+ assert(ZFV.forecast("Dire Maul North/Tribute with inner-door bypass")==66)
+ assert(math.abs(ZFV.forecast("Dire Maul North/Mol'dar key and reduced tribute")-54.65268)<.001)
+ assert(not ZFV.forecast("unknown"))
+end
 assert(#ZFV.stopStages==7)
 for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do
  stage(i)

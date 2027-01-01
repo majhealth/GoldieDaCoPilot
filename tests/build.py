@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess, sys, tempfile, zipfile, hashlib
 root=Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable,'tests/earnings.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/releases.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/coverage_camera.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/reserve_camera.py'],cwd=root,check=True)
