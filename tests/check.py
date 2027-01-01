@@ -270,6 +270,11 @@ watcher.handlers.OnEvent(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,0)
 assert(not completed)
 watcher.handlers.OnEvent(nil,"ENCOUNTER_END",595,"Antu'sul",1,5,1)
 assert(completed==1) completed=nil
+stage(3)
+watcher.handlers.OnEvent(nil,"ENCOUNTER_END",597,"Witch Doctor Zum'rah",1,5,1)
+guide({x=1200,y=1800,err=1,age=.1,f=0})
+assert(completed==3 and note.txt:find("surviving undead"))
+completed=nil stage(1)
 do
  local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time
  live=true run={} time=function() return 10 end

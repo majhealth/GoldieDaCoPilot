@@ -1599,7 +1599,13 @@ watcher:RegisterEvent("ENCOUNTER_END")
 watcher:SetScript("OnEvent",function(_,_,id,name,_,_,success)
  if not live or not run or select(8,GetInstanceInfo())~=209 then return end
  if issecretvalue and (issecretvalue(id) or issecretvalue(success) or issecretvalue(name)) then return end
- if success==1 and step and step<9 and step~=4 and (encounterStage[id]==step or name==steps[step][1]) then completed=step end
+ if success==1 and step and step<9 and step~=4 and (encounterStage[id]==step or name==steps[step][1]) then
+  completed=step
+  if step==3 and InCombatLockdown() and db and db.fullUI==false and panel:IsShown() and not IsInGroup()
+     and RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo then
+   pcall(RaidNotice_AddMessage,RaidWarningFrame,"Zum'rah down • Clear surviving undead before looting",ChatTypeInfo.RAID_WARNING)
+  end
+ end
 end)
 local encounterHints={
  [1]="Destroy healing wards. Interrupt Flash Heal.\nWatch for two late servants.",
@@ -1618,7 +1624,7 @@ end
 local function guide(p)
  if InCombatLockdown() then
   if encounterHints[step] then
-   note:SetText(encounterHints[step])
+   note:SetText(completed==3 and step==3 and "Zum'rah down • Clear surviving undead before looting." or encounterHints[step])
    panel.hintActive=true
   end
   nav:SetText(type(panel.mechanicUntil)=="number" and GetTime()<panel.mechanicUntil and panel.mechanic or "Route paused  /  Last known position")
@@ -2643,7 +2649,10 @@ do
   if not compact() or not InCombatLockdown() or not UnitCastingInfo or not UnitCanAttack("player","target") or UnitIsDeadOrGhost("target") or UnitIsDeadOrGhost("player") then return end
   local cast,_,_,_,finish,_,guid,locked,id=UnitCastingInfo("target")
   if not cast or locked~=false or not finish or finish<=GetTime()*1000 then return end
+  -- Save long cooldowns for the healing cast, even if a bolt can be stopped.
+  if id==12739 or id==15659 then return end
   local name,mode=chooseStop()
+  if mode==2 and id==15245 then return end
   if not name then return end
   local key=finish
   if key~=activeCast or activeAbility~=name then
@@ -2712,7 +2721,10 @@ do
    if msg and event=="UNIT_SPELLCAST_START" and (unit=="target" or (UnitIsUnit and UnitIsUnit(unit,"target"))) then
     local ok,on=pcall(cue)
     if ok and on then return end
-    if UnitCastingInfo and msg:find("^Interrupt") then msg=msg:sub(11).." incoming" end
+    end
+   if UnitCastingInfo and msg and msg:find("^Interrupt") then
+    msg=msg:sub(11).." incoming"
+    interruptUntil=GetTime()+2.5
    end
    notify(unit,msg)
   end

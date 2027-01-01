@@ -179,7 +179,11 @@ do
  known=true range=false pulse() assert(#signals==6)
  range=true cd=150 pulse() assert(#signals==6)
  cd=0 immune=true pulse() assert(#signals==6)
- immune=false pulse() pulse()
+ immune=false
+ local heal=UnitCastingInfo
+ function UnitCastingInfo()return "Shadow Bolt",nil,nil,124000,127000,nil,"guid",false,12739 end
+ pulse() assert(#signals==6 and not outline:IsShown())
+ UnitCastingInfo=heal pulse() pulse()
  assert(#signals==7 and signals[7]:find("Test"..id) and outline:IsShown(),cls)
  if cls=="DRUID" then assert(signals[7]:find("Try control")) end
  UnitCastingInfo=nil pulse() assert(not outline:IsShown())
