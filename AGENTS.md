@@ -1,0 +1,10 @@
+# GoldieDaCoPilot project instructions
+
+## Mandatory checklist rule
+
+Apply this on every turn, including voice follow-ups, corrections, tests and defects discovered during work.
+
+1. Before research, editing or testing, read the relevant section of docs/Delivery.md and immediately add or update every requested outcome. Split independent outcomes. For repeat questions or status checks, match the existing entry and update evidence if anything changed. Honor stop and pause instructions immediately.
+2. Keep personal setup, private identifiers, raw prompts, account information and session logistics out of Git and release packages. Track personal requests in the private checklist. Record an idea as proposed until authorized.
+3. On each update, reconcile related entries across the checklist, plan and specialist registers. Merge duplicate work into one authoritative item. Preserve every distinct acceptance condition, source, failure, blocker and prior result. Link related items instead of copying them. Add issues discovered during review immediately. Move superseded requirements to Retired with the replacement decision. Flag unresolved conflicts.
+4. Before reporting completion, reconcile each part of the prompt with the saved checklist. Mark only the scope actually verified. Separate simulation, visual inspection and live player testing. Keep unverified outcomes open and reopen regressions. Report any failure to save or sync.
