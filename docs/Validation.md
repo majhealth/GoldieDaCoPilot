@@ -2,6 +2,8 @@
 
 ## Combined regression
 
+G006 / G007, build 573c3be. The tested ZIP matched the installed addon files. A stationary reload inside the entrance restored Shopping, five green indicators, the running timer and the Antu'sul preview. The close terrain view, direction and player arrow then returned without a camera adjustment. No character movement, fight or vendor interaction. The [filmed return and terrace replay](Route-audit.md#filmed-pool-return) cover different evidence from this stationary check. Outstanding checks include Dustwraith and patrol coverage, the missing terrace span, rare detours and moving guidance beyond the entrance.
+
 The parallel pass tested [recorded wall re-entry](Route-audit.md#recorded-motion-replay), rare hints, three LBRS objective sets, group handling and corrected community snapshots for 27 specs. All passed offline. [Sandarr and Zerillis](Rare-evidence.md#visual-checks) have video evidence. The method register remains gated on full evidence. No public data was imported.
 
 G006 / G097 follow-up. Reload in WoW restored the entrance guide, terrain and Shopping. Clicking Sandarr showed Pool exit route, Bloodsand Belt, Sandarr's shoulder item and Troll Temper in the loot pane. The active guide remained on Antu'sul. Gold numbers and cyan R badges now sit alongside silhouettes. Check the tight grouping at the pool on small screens separately. No patrol observed.
