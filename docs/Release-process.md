@@ -37,5 +37,6 @@ The first planning review found four missing playable deliverables. The research
 
 ## Current blockers
 
-- **0.2.0-beta.46 · G006** · Open. Automatic approval review blocked the local map build installation. The maintainer must verify the approved candidate in WoW before signing off terrain and pin placement. No live map result yet.
+- **0.2.0-beta.46 · G006** · Open. Installation resolved. Both installed files matched after backup and WoW reloaded. Live fallback lacked landmarks and the bug report button overlapped pricing. Live footer and landmark labels verified. Fix the sketch hiding the route lines. Check terrain and pin accuracy separately.
 - **0.2.0-beta.46 · G010** · Open. Confirm the client exposes position and facing in the instance without navigation addons. Test fallback and recovery if unavailable.
+- **0.2.0-beta.46 · G011** · Fixed the false Keep classification for old bag flags. Tested old stack review, fresh copies and explicit exclusions. Live reconciliation verified. Check persistence after reload.

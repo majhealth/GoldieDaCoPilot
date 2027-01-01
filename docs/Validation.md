@@ -2,6 +2,12 @@
 
 Install the Python dependencies with `python -m pip install -r tests/requirements.txt`, then run `python tests/build.py`. The build checks the two archived files against source, scans for forbidden API and secret patterns, and runs simulated game and UI tests.
 
+## Beta 46 candidate
+
+- Live outside ZF. The game used the route sketch. Landmark labels appeared and the bug report control stopped overlapping the price note. The paths need a separate drawing layer.
+- The old bag flag only recorded addon presence. Comparing the prior Keep list with the migrated one isolated nine false additions. The repair reported nine corrections. Vice Grips showed Vendor at 98s 70c, matching the in-game tooltip. No merchant transaction.
+- Simulated a review-only old copy and a fresh eligible copy together. Verified that a renewed explicit exclusion survives reconciliation. Old ambiguous Keep entries require independent evidence before manual reconciliation.
+
 ## Live interaction audit · beta 43
 
 | Surface | Observed in WoW |

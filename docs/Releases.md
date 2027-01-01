@@ -13,7 +13,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
 | 1.0 | 2027-04-08 | Zul’Farrak public release | Frozen | 0/3 |
-| 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/5 |
+| 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/6 |
 | 1.2 | 2027-05-06 | Travel and bag planning | Planned | 0/2 |
 | 1.3 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
 | 1.3.1 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
@@ -117,6 +117,7 @@ Test search, return state, version changes, shared class evidence and map availa
 
 - **G003** · Open · Check all dungeons and wings against the current Forever roster. Track multiple methods per dungeon, viable specs, prerequisites, immunities and evidence gaps. Recheck after changes.
 - **G004** · Open · Make every dungeon card open an illustrated map with the chosen method, encounter pins and a right-hand loot pane. No equipment ratings, BiS or spec filtering.
+- **G097** · Open · Replace G008 number and letter pins on every farm map with recognizable boss and rare portraits or icons. Show the full encounter name on hover, retain a distinct rare frame and red slash for skips, and show route order in details. Verify hover, click-to-loot, missing artwork, tight clusters and small UI scales in WoW without other addons.
 - **G034** · Open · Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Separate playable farms from research. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
 - **G045** · Open · Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
 - **G086** · Open · Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
