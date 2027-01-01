@@ -15,7 +15,7 @@ Coordinates above are Journal pixels before the leader offset, calculated with t
 [Karaburan](https://www.youtube.com/watch?v=TaZurFV-_nE) shows the [German name for NPC 10081](https://www.wowhead.com/forever-ptr/de/npc%3D10081/karaburan) at full health beside a skull-roofed tent at 0-2.61 seconds. At 13.48 seconds combat has started. The chase cannot establish a patrol. A [second historical clip](https://www.youtube.com/watch?v=RQsinzov5iI&t=12s) shows the pyramid end on the minimap. These older clients support a search hint only. A named Forever sighting and visual retest of the revised leader remain open.
 
 - [Sandarr](https://www.youtube.com/watch?v=tQZ4oXSXZyM&t=1083s). At 18:03 the rider crosses the lane between tents. At 18:08.51, 18:09.09 and 18:09.68, the full-health rare moves from the tent edge into the lane beside a campfire, with Blood Drinkers nearby. Keep the detour conditional on detection. The frames do not give a complete patrol or a precise spawn.
-- [Zerillis](https://www.youtube.com/watch?v=zrVn9hdC_zU&t=115s). At 1:55.92 the level 45 nameplate is visible beside the slope opposite two jars. The slope and scarab are visible again at 10:03.78 with the same nameplate. The 19:13 sample alone does not identify him. Do not count chapters as independent kills.
+- [Zerillis](https://www.youtube.com/watch?v=zrVn9hdC_zU&t=115s). At 1:55.92 the level 45 nameplate is visible beside the slope opposite two jars. The slope and scarab are visible again at 10:03.78 with the same nameplate. At [19:14](https://www.youtube.com/watch?v=zrVn9hdC_zU&t=1154s) the level 45 Zerillis nameplate and target frame appear together on the dark edge of the slope. Adjacent frames already show a combat indicator before the target changes to a level 46 Sandfury Shadowhunter. The earlier moving Shadowhunter is unsafe to use as a patrol trace. Do not count chapters as independent kills.
 
 ## Further evidence for G006
 
@@ -28,7 +28,7 @@ The [Forever farm walkthrough](https://conquestcapped.com/guides/wow-forever/zul
 | [Druid run](https://www.youtube.com/watch?v=rTOAyCnJHbk) | The Korean target frame at 3:40 shows Sandarr at 4,830/7,206 HP on the rocky bend after the pool. | Already in combat. This supports a second sighting, not an additional spawn point. |
 | [Snupy, full run from 4:55](https://www.youtube.com/watch?v=8E0jsHWbR-M&t=295s) | The description names all three rares in a targeting macro. | Check for an actual target and terrain. Macro text alone cannot establish presence. |
 
-These new leads come from text and chapter listings. Their frames still need review.
+The visual checks above supersede chapter leads. Keep unobserved segments open.
 
 ## Existing marker checks
 

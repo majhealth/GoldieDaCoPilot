@@ -54,7 +54,7 @@ G034 / G105 / G113 / G114. Check why only ZF appears. Surface evidence-backed ca
 
 G056 / G074 / G013. Cover death counts across resurrection and reload, signed copper, child-first dismissal and urgent casts during a rare sighting.
 
-G006 live retest. Repeated Dustwraith clicks kept Desertwalker Cane and Mutilator visible. Escape dismissed the Journal without ending Felwood. The tooltip covered the map header. Live b3d2fcc retest displayed the entire tooltip above the Journal, leaving the title, controls and map clear. Current patrol evidence remains open.
+G006 live retest. Repeated Dustwraith clicks kept Desertwalker Cane and Mutilator visible. Escape dismissed the Journal without ending Felwood. The tooltip covered the map header. Live b3d2fcc retest displayed the entire tooltip above the Journal, leaving the title, controls and map clear. The third Zerillis chapter confirms the slope at 19:14. Combat obscures further movement. Current patrol evidence remains open.
 
 G006 / G007. Recheck the remaining rare areas and terrace handoff with footage. Parallel checks cover reset accounting, receipts and loot decisions under their existing gates.
 
