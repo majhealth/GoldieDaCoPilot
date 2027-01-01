@@ -1,0 +1,53 @@
+# GoldieDaCoPilot · Farm Journal plan
+
+Design agreed • Implementation pending • First release gate: one complete Zul’Farrak loop
+
+A first-time solo player should be able to choose a suitable farm, reach it, run it without a video, exit, sell and understand the return on their time. A repeat player should be able to resume in one click. Keep combat manual. No personal client settings, character names, class-specific bindings or combat automation in Goldie.
+
+## 1 · Establish the reference and the route evidence
+
+- [ ] Compare the installed Dungeon Journal home, selection, search, tabs and hover states in game. Use illustrated cards with a legible shaded title area, persistent selection and independent hover feedback. Use original or permitted game artwork and a fallback when missing. No Journal dependency for browsing.
+- [ ] Borrow the next-instruction focus of navigation apps, the searchable categories of desktop settings and the aligned figures of a financial statement. Use one Goldie window, type scale, spacing, surfaces, scroll behavior, tab order, tooltips and button states throughout.
+- [ ] Research WoW Forever videos, walkthroughs and measured runs. Record source link, date, patch, timestamps, route variant, entry and exit, skips, mandatory items, gear assumptions, tested classes/specs, failures, timing scope and price assumptions. Separate demonstrated, plausible and unknown viability. Never promote a best run to a community average.
+- [ ] Start with ZF wall jump, skipping the pyramid. Investigate Dire Maul East Lashers, Dire Maul North Tribute, Maraudon variants, Lower Blackrock Spire and other documented farms. Give each route its own version, checkpoints, recovery paths, loot policy and validation record. Only playable guides enter the selector.
+
+## 2 · Build the screens around player decisions
+
+| View | First thing to understand | Primary action and recovery |
+| --- | --- | --- |
+| Farm Journal | Which route suits me? Searchable left list and illustrated cards with aligned Your g/h, Community g/h and signed difference. Sort by rate or fit. | Select a card to preview. Keep search, selection and scroll on return. Clear empty searches in one click. |
+| Route preview | Entrance, map, time, prerequisites, optional class/spec fit, evidence and risks. Detect spec changes without forcing a build. | Start guide or resume. Offer directions to missing supplies. |
+| Supplies | What am I short of? Show item icon, name and quantity needed first. | Edit supply goals by rank. Keep Sales adjacent, collapse and reopen easily. |
+| Guide | Where next? One prominent instruction with distance, continuous path, route stage and compact elapsed time. | Movable and collapsible. Recover a missed turn or landing, pause or resume. Keep the center clear. |
+| Earnings | What did I earn and where did time go? | Expand a loop for runs, splits, deaths, drops, cash, attributed sales, expenses and unrealized estimates. |
+| Sales | What will sell, what stays, and why? | Auto, review and off visibly distinct. Protect a drop, review eligible stacks and inspect actual receipts. |
+| Settings | What changes when I click? Same sidebar, header, margins and controls as the Journal. | Group Guide, Alerts, Supplies, Selling, Display and Privacy. Plain labels, short consequence text, current value, scoped restore and undo. Keep advanced controls collapsed. |
+| Share runs | What leaves my machine? | Preview fields, select link for copying, show file location and last save instructions. Explain manual upload and how to stop. |
+
+Use one emphasized action per view. Secondary actions stay quiet. Use words and icons alongside color. Distinguish selected, hovered, pressed, disabled, active and unavailable. Keep critical information visible without hover. Avoid modals during movement. Back returns to the last selection. Escape closes the top layer first.
+
+## 3 · Validate a complete farming cycle
+
+- [ ] Route from the actual current position to the right entrance. Compare feasible walking, riding, known flight paths, boats, portals and available cooldowns by travel time. Account for faction, cost and unavailable connections. Recalculate after zoning or diversion. When position is unknown show a named landmark and manual recovery. Never spend or move automatically.
+- [ ] Confirm the selected instance before advancing. Validate DungeonNav and missing-dependency behavior. Check skips, rare detours, wards, encounter warnings, optional interrupt cues and automatic recording of successful jumps. Never replace a good path with a failed attempt. Suppress duplicate boss notifications only during the selected solo guide and restore prior behavior on exit.
+- [ ] Guide from the last profitable objective to loot, exit, manual reset and re-entry. Track distinct instances separately from reset confirmations. Test deaths, reloads, failed resets and same-instance returns. Verify actual Forever limits before promising availability. Pair five status dots with a count, next expiry and uncertainty text.
+- [ ] After a batch, full bags or lockout, guide to an accessible vendor and back. Track only acquired quantities still present. Protect existing inventory, equipped or excluded items and uncertain matches. Recheck before sale, skip already sold items, compare net AH proceeds against vendor value, and explain missing prices. Cover materials, cloth needs, BoEs and bound drops. No automatic auction posting or deletion.
+- [ ] Preserve existing routes, local history, protections and slash commands on upgrade. Simulate sales before any authorized live merchant test.
+
+## 4 · Measure and share fairly
+
+- [ ] Define a complete session from starting travel through the final vendor return, including resets, deaths, idle time and travel once. Distinguish individual dungeon splits from full-session results. Keep partial sessions visible locally and label exclusions. Attribute later sales once. Show cash and confirmed proceeds less tracked costs separately from unsold potential.
+- [ ] Compare the same route, version and timing basis. Divide total realized net gold by total elapsed hours. Label this a time-weighted rate across submitted loops. Show sample count, freshness and optional class/spec filters. Difference = (personal / community − 1) × 100. Hide percentages for missing or nonpositive baselines. Show insufficient data instead of invented rates. Explain voluntary sampling.
+- [ ] Sharing is optional. When off, stop creating export records and remove community controls, columns and gaps. Retain local tracking. Explain existing disk copies and prior submissions. Offer a separate clear-export control. Do not backfill private history.
+- [ ] Bundle a separate export-only SavedVariables module. Include only route/version, class, spec, duration, net copper and a random per-loop duplicate key. Derive g/h. No account, player, guild, chat, precise location or persistent player identifiers. Verify the saved file after logout or UI reload.
+- [ ] Minimal upload page, no companion app. Parse as bounded data, never execute uploaded Lua. Reject unknown fields, invalid values and oversized files. Preview before explicit submission, deduplicate and show accepted/rejected counts. Retain only required aggregates and deduplication data. Publish dated community snapshots with addon updates. No live service required to farm.
+
+## 5 · Computer-use sign-off for every iteration
+
+Baseline observation: the current shopping panel showed one shortage with four similar controls. Test whether a player sees the shortage before the controls. This is the only live visual observation for this plan so far.
+
+- [ ] For each row in section 2 capture the live in-game view before and after changes. Record build, resolution, UI scale, state, expected result, observed result, defect and retest. Keep private screenshots out of releases.
+- [ ] Functional pass: exercise every control, hover, scroll, back, close, reopen, resize, saved setting and reload. Test empty, populated, long translated names, large numbers, missing data, sharing off, no prices and missing integrations.
+- [ ] Visual pass: test standard and ultrawide layouts at multiple scales, light sand and dark interiors. Check legibility, contrast, hit areas, clipping, tooltip placement, alignment, path gaps and overlap with minimap, chat, bars, meters, quests and nameplates. Keep essential cues visible without color.
+- [ ] Usability pass: after five seconds identify the selected route, likely earnings and next step. Find vendor exclusions, disable sharing, resume the route and explain actual versus potential income without instructions. Record hesitation, wrong clicks and recovery. Repeat with a fresh tester before claiming human validation.
+- [ ] Run automated regressions and the live checks in [Validation](Validation.md). Fix and repeat failures. Mark simulated, visually inspected and player-tested separately. Require a successful observed ZF loop and reconciled ledger before marking ZF verified. Repeat per new route. Review release privacy and packaging before CurseForge publication.
