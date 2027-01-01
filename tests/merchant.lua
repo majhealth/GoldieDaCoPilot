@@ -39,6 +39,70 @@ do
  assert(ZFV.category(4338,0,1)=="AH")
  TSM_API.GetCustomPriceValue=function() return 0/0 end
  assert(ZFV.category(4338,0,1)=="check","Expired AH evidence must not allow quick sale")
+ -- Price per unit in copper. The fixture vendor pays 30c. A 10-unit
+ -- stack clears the 1g quick margin exactly at 1,030c net per item.
+ do
+  local clock=time
+  local now=1000000
+  time=function() return now end
+  local function quote(n)
+   TSM_API={GetCustomPriceValue=function() return n end}
+  end
+  local function expect(kind,rows,value)
+   assert(ZFV.category(4338,0,1)==kind,kind)
+   local list=ZFV.auctions()
+   assert(#list==rows)
+   if value then assert(list[1].value==value) end
+  end
+  reset(4338,1,7,0,10)
+  quote(1084) expect("vendor",0)
+  quote(1085) expect("AH",1,10300)
+  quote(1084) expect("hold",0) -- Previous AH decision cannot defeat the margin.
+  visit()
+  assert(items[1] and gold==savedGold)
+  reset(4338,1,7,0,10)
+  state.zfVendor.allMargins=true
+  quote(32) expect("vendor",0) -- 30.4 rounds down to a tie.
+  quote(33) expect("AH",1,310)
+  TSM_API.GetCustomPriceValue=function(kind) return kind=="dbmarket" and 32 or 33 end
+  expect("hold",0)
+  for _,bad in ipairs({false,0,-1,0/0,math.huge,"500",{},function() end}) do
+   quote(bad) expect("check",1,0)
+  end
+  TSM_API.GetCustomPriceValue=function() error("no market data") end
+  expect("check",1,0)
+  for _,source in ipairs({"TSM","Auctioneer","Naowh","Baseline"}) do
+   reset(4338,1,7,0,10)
+   TSM_API,AucAdvanced,NaowhForever=nil,nil,nil
+   local price=50
+   local function read() return price end
+   if source=="TSM" then TSM_API={GetCustomPriceValue=read}
+   elseif source=="Auctioneer" then AucAdvanced={API={GetMarketValue=read}}
+   elseif source=="Naowh" then NaowhForever={AuctionPrice=read}
+   else NaowhForever={Market={Decisions={Baseline=read}}} end
+   expect("vendor",0)
+   now=now+7*86400-1
+   expect("vendor",0)
+   state.zfVendor.items.guid1.at=now -- Fresh drop, old market snapshot.
+   handler(nil,"PLAYER_ENTERING_WORLD")
+   now=now+1
+   expect("check",1,0)
+   assert(ZFV.auctions()[1].sale:find("Refresh market prices"))
+   visit()
+   assert(items[1] and gold==savedGold)
+   price=1100
+   expect("AH",1,10450)
+   now=now-1
+   expect("check",1,0)
+   now=now+7*86400+1
+   expect("check",1,0)
+   if source=="Auctioneer" then quote(1) expect("check",1,0) end
+  end
+  time=clock
+  NaowhForever,AucAdvanced=nil,nil
+  quote(1)
+  print("All AH feeds, fee ties, stack margins, quote aging and sale list passed")
+ end
  TSM_API.GetCustomPriceValue=function() return 1 end
  reset(412,4,4,2,1)
  assert(ZFV.category(412,0,1)=="hold","Epic under vendor")

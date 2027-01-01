@@ -119,6 +119,43 @@ def motion(lua):
         prev=leg
     require((u,v)==(1516,2908),"Exit does not finish at portal")
     print(f"Motion replay passed: {len(wall)} wall re-entry and {len(reverse)} reversed ravine samples")
+    # The observed stage-3 return follows the same approach to Theka.
+    # Replay as both stages, using their different handoff points.
+    fork=[
+        (1436,2015),(1448,1999),(1462,1982),(1481,1969),(1502,1975),(1523,1976),
+        (1545,1975),(1565,1976),(1593,1976),(1597,1955),(1595,1934),(1585,1909),
+        (1569,1896),(1555,1878),(1542,1861),(1528,1846),(1513,1830),(1497,1814),
+        (1489,1806),(1482,1799),(1483,1780),(1446,1747),
+    ]
+    for stage,stop in [(2,(1483,1780)),(3,(1482,1799))]:
+        for i,(x,y) in enumerate(fork):
+            recovery,u,v,gap,*_=steer(stage,x,y)
+            require(recovery==(i<fork.index(stop)), f"Bad stage {stage} fork handoff at {x},{y}")
+            require(gap<20 and math.dist((x,y),(u,v))<40, f"Shortcut at {x},{y}")
+            if x<1565 and y>1968:
+                require(u>x,"Must travel east around the bend")
+    detour=[
+        (1500,1673),(1490,1677),(1478,1683),(1464,1687),(1453,1690),(1443,1693),
+        (1432,1696),(1421,1699),(1410,1702),(1400,1699),(1389,1695),(1380,1690),
+    ]
+    for i,(x,y) in enumerate(detour):
+        recovery,u,v,gap,*_=steer(3,x,y)
+        require(recovery==(i<8) and u<x and gap<=12, f"Scarab detour at {x},{y}")
+    for stage in (2,4,5,6,7,8,9):
+        require(not steer(stage,*detour[0])[0],"Scarab detour leaked to another stage")
+    require(not steer(3,1500,1630)[0],"Detour applied beyond recorded corridor")
+    # Real stage-7 re-entry, terminating before the fork. No inference
+    # of a walkable link to the pool or of a successful encounter.
+    reentry=[
+        (1518,2899),(1526,2869),(1537,2839),(1543,2807),(1545,2773),
+        (1543,2741),(1543,2709),(1546,2677),(1551,2645),(1558,2615),
+    ]
+    for x,y in reentry:
+        recovery,u,v,gap,*_=steer(7,x,y)
+        require(recovery and gap<4 and v<y, f"Pool re-entry at {x},{y}")
+    for stage in (5,6,7,8):
+        require(not steer(stage,1427,2013)[0],"Unrecorded crossing after ravine")
+    print(f"Detour replay passed: {2*len(fork)} fork, {len(detour)} scarab and {len(reentry)} pool re-entry cases")
 
 
 def main():

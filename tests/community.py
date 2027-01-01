@@ -9,11 +9,17 @@ def section(a,b):
 
 vm=LuaRuntime()
 payload=vm.execute("""local ZFV={methods={["Zul'Farrak/Boss loop"]={version=1}}}
-local group,tree=false,2
-function UnitClass() return "Druid","DRUID" end
+local group,tree,token=false,2,"DRUID"
+local eventHandler
+function CreateFrame() return { RegisterEvent=function() end,
+ SetScript=function(_,_,f) eventHandler=f end } end
+local zone=209
+function GetInstanceInfo() return nil,nil,nil,nil,nil,nil,nil,zone end
+function UnitClass() return "Localized name",token end
 function IsInGroup() return group end
 function GetPrimaryTalentTree() return tree end
-""" + section('local function earned(r)','local function zfMoney')+
+""" + section('local function window(t,now)','local function recordSale')+
+section('local function earned(r)','local function zfMoney')+
 section('function ZFV.finished(r)','local function averages')+
 section('-- Optional numeric reporting','-- Only the positioning preview')+
 """
@@ -42,10 +48,89 @@ r.partial=nil tree=3 ZFV.trackShare(d,r,false) assert(not r.share)
 ZFV.trackShare(d,r,true) group=true ZFV.trackShare(d,r,false) assert(not r.share)
 group=false tree=nil ZFV.trackShare(d,r,true) assert(not r.share)
 tree=2 ZFV.trackShare(d,r,true)
+d.history[2]=r
+local t,count=ZFV.shareText(d)
+assert(count==1 and t~="")
+d.history[2]=setmetatable({seconds=751},{__index=r})
+assert(ZFV.shareText(d)=="")
+d.history[2]=nil
+-- Run the real entry/reload and reset code. Never look up identity from the
+-- current player when exporting an older clear.
+local db={history={},entries={},resets={},shareRuns=true}
+SoloGoldAtlasLog=db
+for _,name in ipairs({"WARRIOR","PALADIN","HUNTER","ROGUE","PRIEST","SHAMAN","MAGE","WARLOCK","DRUID"}) do
+ token=name
+ for i=1,3 do
+  tree=i
+  local at=#db.history*1000+1000
+  local session=newEntry(db,at,100,false)
+  ZFV.trackShare(db,session,true)
+  local saved=session.share.key
+  local resumed=newEntry(db,at+10,100,true)
+  ZFV.trackShare(db,resumed,false)
+  assert(resumed.share.key==saved)
+  session.stage=9 session.killed=r.killed session.seconds=500
+  assert(select(2,ZFV.shareText(db))==#db.history-1)
+  confirmReset(db,at+500)
+  tree=4 eventHandler(nil,"PLAYER_TALENT_UPDATE")
+  assert(session.share and session.share.spec==i)
+ end
+end
+local batch,total=ZFV.shareText(db)
+assert(total==27)
+tree=2
+local open=newEntry(db,31000,0,false)
+local function restart() ZFV.trackShare(db,open,true) assert(open.share) end
+restart()
+group=true eventHandler(nil,"GROUP_ROSTER_UPDATE") group=false
+ZFV.trackShare(db,open,false) assert(not open.share)
+restart()
+tree=3 eventHandler(nil,"PLAYER_TALENT_UPDATE") tree=2
+ZFV.trackShare(db,open,false) assert(not open.share)
+restart()
+eventHandler(nil,"ACTIVE_TALENT_GROUP_CHANGED",1,2) assert(not open.share)
+restart()
+zone=1 tree=1 eventHandler(nil,"PLAYER_TALENT_UPDATE") assert(open.share.spec==2)
+zone=209
+GetPrimaryTalentTree=nil
+local pts={2,40,1}
+function GetTalentTabInfo(i) return "tree","icon",pts[i] end
+restart() assert(open.share.spec==2)
+function GetTalentTabInfo(i) return i,"tree","desc","icon",pts[i] end
+pts={1,5,45} restart() assert(open.share.spec==3)
+pts={20,20,0} ZFV.trackShare(db,open,true) assert(not open.share)
+pts={0,0,0} ZFV.trackShare(db,open,true) assert(not open.share)
+pts={0,30,0} restart()
+open.stage=9 open.seconds=500
+for _,id in ipairs({595,596,597,600,593,594}) do
+ eventHandler(nil,"ENCOUNTER_END",id,"",1,1,0)
+ assert(not open.share.objectives)
+end
+for _,id in ipairs({595,596,597,600,593,594}) do
+ eventHandler(nil,"ENCOUNTER_END",id,"",1,1,1)
+end
+assert(open.share.objectives[7267] and not open.share.objectives[7797])
+local dead=false
+function UnitExists() return true end
+function UnitIsDeadOrGhost() return dead end
+function UnitGUID() return "Creature-0-1-209-5-7797-111" end
+eventHandler(nil,"UNIT_HEALTH","nameplate3")
+assert(not open.share.objectives[7797])
+dead=true
+eventHandler(nil,"UNIT_HEALTH","nameplate3")
+assert(open.share.objectives[7797] and not open.killed)
+confirmReset(db,31500)
+assert(select(2,ZFV.shareText(db))==28)
+open.share.objectives[7797]=nil
+assert(select(2,ZFV.shareText(db))==27)
 ZFV.clearShare(d)
 assert(not r.share and r.sold==10000 and r.finds.one.n==1)
-return text
+return {text,batch}
 """)
+batch=parse_batch(payload[2],1,1800000000)
+assert len(batch)==len({row[3] for row in batch})==27
+assert {tuple(row[-2:]) for row in batch}=={(cls,i) for cls in trees for i in (1,2,3)}
+payload=payload[1]
 rows=parse_batch(payload,1,1800000000)
 assert rows[0][5:]==[750,10200,[[9467,3],[9640,4]],11,2]
 assert not compile_rows(rows*50,{("Zul'Farrak/Boss loop",1)},1800000000)

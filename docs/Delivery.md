@@ -8,6 +8,20 @@ Development checks may cover a local build before release. A check covers only t
 
 G094. The [first LBRS attempt](Video-review.md#lbrs-attempt-one) shows all three bosses. A reset precedes the second spider. The draft compares independent kill and pickup events, with grouped attempts separate and no buyer payment assumed. Verify full travel and net value before listing.
 
+G006 / G007. [189 replay checks](Route-audit.md) cover the fork after death and the return toward the graveyard. A rare-specific diversion, the missing terrace span and a continuous pool-to-fork trace remain unverified. Earlier samples of actual movement and reversed or projected inputs are identified separately.
+
+G054. [Auction decisions](Auction.md) covers the three optional providers and their limits. Merchant fixtures passed missing prices, conflicts, stale observations, clock rollback, ties and quick-sale margins. No live sales. A provider without a scan date can supply an old first reading. G055 remains the live merchant check.
+
+G081. The bag comparison test recovered one slot for 30 copper or two for 120 and retained 120 or 30 respectively. No deletion or sale. Split receipts, changed counts, protected loot, locked stacks, equipment and quest items cannot be suggested.
+
+G086. Ledger and Journal separate route versions and methods. Tests mixed two classes, two methods, two revisions, partial and legacy records and rolled the active version back without rewriting history. Unversioned original records count only for the original ZF v1 loop locally. No retrospective sharing.
+
+G107. The current ZF v1 method passed the entry, reload, reset and numeric export simulation for 27 specs. Both terrace kills are required regardless of order. Brief group membership, changed or missing specs, skipped objectives, wrong versions and conflicting receipts cannot supply evidence. Repeat on each method as it qualifies. Hosted submission and live clear checks remain separate.
+
+G110. GitHub resolved the original and current names to repository 1518513261. The prior project is archived. Verified origin, main and development/standalone-map independently. The issue list, bug template, report link and player home returned HTTP 200. The distribution description and project setup reference the active repository. No release was published.
+
+G006 / G007 continuation. Check rare evidence and route coverage alongside G054 provider cases, G081 bag ranking, G086 version isolation and G107 complete-loop identity. Close each independently on recorded results.
+
 G006 / G007 / G117. After reload the entrance arrow, terrain, timer and shopping panel returned. The [Snupy meter](Forecast-audit.md#snupy-meter) shows item value and coin at two times. Neither reading establishes net sales or a full route.
 
 G006 / G007. [Two rare sightings by name](Rare-evidence.md#visual-checks) and [123 replay positions](Route-audit.md#recorded-motion-replay) support the new hints and wall handoff. Dustwraith, full patrols, physical movement and the pool-to-fork return remain open.
@@ -251,7 +265,7 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 - [x] **G051 · Baseline** Test actual bag preview, repeated opens, deselection, Cancel and history protection without making sales.
 - [x] **G052 · Baseline** Use the same completion and elapsed-time rules for both averages. Test partial records and adjusted times.
 - [ ] **G053 · 0.2.0-beta.49** Complete the drop catalog and exclusion UI. Check history against current bags, distinguish existing, mixed, equipped, set, locked, quest and missing items. Validate cloth profession thresholds, materials, BoEs, bound gear and greys.
-- [ ] **G054 · 0.2.0-beta.49** Verify auction candidates against vendor net, stale, conflicting and missing quotes from supported providers. Keep a separate sale list. Review provider setup and future AH options. Document optional TSM, Auctioneer and other supported price sources. Only recommend AH when proceeds exceed vendor after fees and farm-specific margins. No automated posting.
+- [x] **G054 · 0.2.0-beta.49** Verify auction candidates against vendor net, stale, conflicting and missing quotes from supported providers. Keep a separate sale list. Review provider setup and future AH options. Document optional TSM, Auctioneer and other supported price sources. Only recommend AH when proceeds exceed vendor after fees and farm-specific margins. No automated posting.
 - [ ] **G055 · 0.2.0-beta.49** Exercise auto, review, deselect, cancel, skip and off at a merchant. Match actual itemized receipts and wallet changes, including another seller removing stacks first.
 - [ ] **G056 · 0.2.0-beta.50** Reconcile run history, deaths, objective splits, averages, cash, costs, delayed receipts, unsold potential and complete trip net per hour. Distinguish partial runs, dungeon time and full travel, selling and downtime.
 
@@ -270,7 +284,7 @@ G114 screening, 2027-01-01. Hall of Thanes, Excavation Site: Wetlands and Upper 
 
 Retired the requirement to display every researched dungeon. G112 and G114 supersede it. G001 covers entry through the final farm objective. Test the exit independently.
 - [x] **G111 · 0.2.0-beta.53** Present GoldieDaCoPilot as a solo gold farming companion across GitHub, player docs, in-game metadata and distribution materials. Distinguish playable farms from the roadmap.
-- [ ] **G110 · 0.2.0-beta.53** Retire the obsolete Goldie repository and rename the active repository to GoldieDaCoPilot. Verify repository identity, branches, remote, issue links and distribution links after migration.
+- [x] **G110 · 0.2.0-beta.53** Retire the obsolete Goldie repository and rename the active repository to GoldieDaCoPilot. Verify repository identity, branches, remote, issue links and distribution links after migration.
 - [ ] **G058 · 0.2.0-beta.52** Initialize the native GitHub wiki and verify its home, Tips, bug form and guide links before making it the primary destination. No separate project website.
 - [ ] **G059 · 0.2.0-beta.62** Add Buy me a coffee to the external Tips section using a verified public PayPal link. Keep account details private and all features free.
 - [ ] **G060 · 0.2.0-beta.62** Configure and preview the [CurseForge donation option](https://support.curseforge.com/support/solutions/articles/9000199552) before launch.
@@ -313,10 +327,10 @@ G116-G119 [model and release checks](Earnings.md). ZF gear and eight draft varia
 - [ ] **G078 · 0.2.0-beta.51** Verify shopping outside the instance, hide and reopen, quiet per-item shortages, distinct consumable ranks, item goals and mallet ownership versus quest status. No automatic consumption. Verify zero mutes a reminder, distinguish stored and unfinished mallets, and show quest hints. Repeat with another player.
 - [x] **G079 · 0.2.0-beta.49** Reproduce historical drop recovery with a synthetic five-drop case. Explain eligibility per stack before and after reload. Verify missing, merged, protected or previously sold items cannot sell again.
 - [x] **G080 · 0.2.0-beta.49** Verify the default for new users is automatic eligible sales on merchant open. Preserve existing Off and Review choices. Check exclusions before first drop, manual overrides, stack totals, per-item receipts and interrupted transactions.
-- [ ] **G081 · 0.2.0-beta.54** Offer bag-space comparisons without deleting items. Rank low-value items by actual space freed and retained earnings. Avoid suggesting equipped, protected or uncertain gear.
+- [x] **G081 · 0.2.0-beta.54** Offer bag-space comparisons without deleting items. Rank low-value items by actual space freed and retained earnings. Avoid suggesting equipped, protected or uncertain gear.
 - [ ] **G082 · 0.2.0-beta.62** Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
 - [ ] **G083 · 0.2.0-beta.61** Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
-- [ ] **G107 · 0.2.0-beta.61** Export the actual class and specialization for every opted-in completed solo method, including ? and red X. Capture at run time. Exclude missing or changed specs, group attempts, skipped objectives and duplicate receipts from evidence. Keep the G084 numeric format.
+- [x] **G107 · 0.2.0-beta.61** Export the actual class and specialization for every opted-in completed solo method, including ? and red X. Capture at run time. Exclude missing or changed specs, group attempts, skipped objectives and duplicate receipts from evidence. Keep the G084 numeric format.
 - [ ] **G108 · 0.2.0-beta.62** Promote ? or red X to a green check on one accepted community solo completion for that exact method, version, class and spec. Show the community source separately from video. Verify rejection, correction, repeated imports and isolation across variants. Distribute reviewed results in addon releases.
 - [ ] **G084 · 0.2.0-beta.61** Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
 
@@ -329,7 +343,7 @@ G116-G119 [model and release checks](Earnings.md). ZF gear and eight draft varia
 ## Product boundaries and repeatability
 
 - [ ] **G085 · 0.2.0-beta.51** Audit each release for character, account, profession, realm, UI scale and class assumptions. Detect capabilities on login and reload, refresh on bag, profession, spec and zone changes, and expose meaningful overrides. Class reports must not change player settings or gate access.
-- [ ] **G086 · 0.2.0-beta.53** Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
+- [x] **G086 · 0.2.0-beta.53** Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
 - [x] **G087 · 0.2.0-beta.46** Verify that the same numbered route appears on the dungeon card detail, preview and live guide. Confirm the planned objective list excludes skipped bosses even though their pins remain inspectable. Test optional detours without changing the baseline path.
 - [ ] **G088 · 0.2.0-beta.51** Check the outside shopping reminder, minimap access, commands and vendor policy on a character without healing or mana abilities. Respect manual item goals. Confirm the first-use experience with an independent Rogue tester.
 - [ ] **G089 · 0.2.0-beta.61** Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.

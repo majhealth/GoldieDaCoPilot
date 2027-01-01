@@ -99,6 +99,23 @@ C_Container.GetContainerNumFreeSlots=function(b) return b==0 and 3 or 5,b==0 and
 put(9,121,0,15,0) receipt(121)
 local free,rows,value=ZFV.space()
 assert(free==3 and #rows==2 and rows[1].s==9 and rows[2].v==90 and value==150)
+assert(rows[1].slots==1 and rows[1].loss==30 and rows[1].retained==120)
+assert(rows[2].slots==2 and rows[2].loss==120 and rows[2].retained==30)
+do
+ local m=SoloGoldAtlasLog.zfVendor.items.guid5
+ for _,field in ipairs({"manualReview","protectedByBags"}) do
+  m[field]=true assert(#select(2,ZFV.space())==1) m[field]=nil
+ end
+ m.parts={[7]=1,[6]=2}
+ local _,split,eligible=ZFV.space()
+ assert(#split==1 and split[1].s==9 and eligible==90 and split[1].retained==60)
+ m.parts=nil
+ for _,class in ipairs({2,4}) do
+  items[5].class=class assert(#select(2,ZFV.space())==1)
+ end
+ items[5].class=15
+ assert(items[5].stackCount==3 and items[9].stackCount==1 and gold==100)
+end
 items[9].isLocked=true assert(#select(2,ZFV.space())==1)
 items[9].isLocked=false items[9].q={isQuestItem=true} assert(#select(2,ZFV.space())==1)
 items[9].q=nil items[9].stackCount=2 assert(#select(2,ZFV.space())==1)
@@ -995,7 +1012,11 @@ for _,s in ipairs({2,5,6,7,8}) do
   guide({x=x,y=y,err=.2,age=.1,f=0,at=100})
   assert(nav.txt:find("ravine") and step==s,nav.txt)
  end
- assert(not locator.recovery(s,1427,2013) and not locator.recovery(s,850,2650))
+ -- Theka has a recorded re-entry path around the fork. No surveyed
+ -- crossing extends to the terrace or the pool from this point.
+ if s==2 then assert(locator.recovery(s,1427,2013)==locator.toTheka)
+ else assert(not locator.recovery(s,1427,2013)) end
+ assert(not locator.recovery(s,850,2650))
 end
 assert(not locator.recovery(9,1516,2908))
 for i=3,4 do
@@ -1456,8 +1477,31 @@ assert(run.raw==0 and run.vendor==0)
 """)
 
 L.execute("local ZFV={}\n"+p[p.index("local function elapsedTime"):p.index("local function zfMoney")]+p[p.index("local function duration(s)"):p.index("local function redraw()")]+"""
+local loop="Zul'Farrak/Boss loop"
+local alt="Dire Maul North/Tribute with inner-door bypass"
+ZFV.methods={[loop]={version=1},[alt]={version=1}}
 local avg,n,s=averages({{resetAt=1,stage=9,seconds=100,splits={10,50}},{stage=1,seconds=12},{resetAt=2,stage=9,seconds=200,splits={30}}})
 local mixed,count=averages({{resetAt=1,stage=9,seconds=900,partial=true},{resetAt=2,stage=9,seconds=300,excludedSeconds=300},{resetAt=3,stage=9,seconds=200,excludedSeconds=40,overhead=20}})
 assert(mixed==180 and count==1)
+local attempts={
+ {resetAt=1,stage=9,seconds=400,splits={41}},
+ {resetAt=2,stage=9,seconds=200,method=loop,routeVersion=1,class=11,splits={21}},
+ {resetAt=3,stage=9,seconds=300,method=loop,routeVersion=1,class=1,splits={31}},
+ {resetAt=4,stage=9,seconds=500,method=alt,routeVersion=1,class=11,splits={51}},
+ {resetAt=5,stage=9,seconds=600,method=loop,routeVersion=2,class=11,splits={61}},
+ {stage=5,seconds=800,splits={999}},
+ {resetAt=6,stage=9,seconds=900,method=loop,splits={999}}
+}
+local function match(id,seconds,num,split)
+ local mean,runs,splits=averages(attempts,id)
+ assert(mean==seconds and runs==num and splits[1]==split)
+end
+match(loop,300,3,31) match(alt,500,1,51) match("unknown",nil,0,nil)
+ZFV.methods[loop].version=2
+match(loop,600,1,61) match(alt,500,1,51)
+assert(attempts[1].method==nil and attempts[2].routeVersion==1 and attempts[2].seconds==200)
+ZFV.methods[loop].version=1
+match(loop,300,3,31)
+print("Method, class, partial, legacy and version rollback isolation passed")
 assert(avg==150 and n==2 and s[1]==20 and s[2]==50 and duration(avg)=="2:30")
 """)

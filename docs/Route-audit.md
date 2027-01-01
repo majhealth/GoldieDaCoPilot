@@ -17,6 +17,12 @@ Before the fix, five successive positions on the east shoulder dropped the scara
 
 The replay passed all 123 positions. A separate check on the full local wall recording found a largest route offset of 32.34 yards across 210 samples. The shoulder data informs this fix, so this is a regression test, not an independent accuracy estimate. The recording has no exit-stage samples. The reverse check tests the shared ravine only and says nothing about riding from the pool to the fork. It also does not measure frame timing or steering under camera movement.
 
+## Scarab detour and return to the fork
+
+The next replay adds 66 cases, bringing the total to 189. The route selector and steering run against 22 positions recorded on the graveyard return, then against the same positions with Theka as the pending objective. This second pass is a counterfactual test. The tracker previously dropped Theka's recovery at the fork, pointing over 100 yards across the ruins. It now follows the known eastern bend up to the scarab turn. The stage-two assertion in [check.py](../tests/check.py) now requires that recovery at the fork. Stages five through eight still have no surveyed link across the ruins.
+
+Twelve actual positions after the stage changed to the graveyard show a westward detour north of Theka. Guidance previously pointed back to the old stop 50.7 yards away. The detour applies only on stage three, within six yards of the recorded passage and more than twelve yards from the main route. The replay requires one handoff with westward guidance throughout. Ten more samples recorded with Velratha active check the return from the portal into the ravine. That trace ends before the fork. The terrace recording contains a gap of over 45 yards, and the data establishes neither a continuous wall crossing nor a rare-specific diversion. These gaps remain open.
+
 ## Last offline result
 
 The test passed all 576 projections and rejected all three shortcuts. The largest sampled curve displacement was 0.97 yards against a 1.5-yard limit. The entrance offsets were 0.79, 9.52 and 14.82 yards against a 20-yard corridor check. Shifting each sample east by 40 yards placed it beyond the 25-yard recovery window.

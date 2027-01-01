@@ -58,7 +58,7 @@ Open **Supplies & loot → Preview vendor list** away from a merchant. Uncheck r
 
 ## Optional pricing and local history
 
-Use **TradeSkillMaster** with realm data or **Auctioneer (Auc-Advanced)** with a scan for AH comparisons. Naowh Forever can supply fallback prices. Only one price source is needed. The route and bound vendor checks work independently. Goldie tracks its own drops. Uncertain historical stacks require manual review. Check **/gdcfarm loot** before visiting a merchant.
+See [auction decisions and price freshness](docs/Auction.md). Use **TradeSkillMaster** with realm data or **Auctioneer (Auc-Advanced)** with a scan for AH comparisons. Naowh Forever can supply fallback prices. Only one price source is needed. The route and bound vendor checks work independently. Goldie tracks its own drops. Uncertain historical stacks require manual review. Check **/gdcfarm loot** before visiting a merchant.
 
 If a legacy timer included time from another session, use `/gdcfarm trim RUN SECONDS` with the run number and verified extra seconds. This replaces the adjustment and preserves measured splits, money and raw time. Set seconds to zero to undo.
 

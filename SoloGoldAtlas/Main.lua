@@ -895,6 +895,46 @@ do
  function ZFV.clearShare(db)
   for _,r in ipairs(db.history) do r.share=nil end
  end
+ -- Polling misses brief group joins and talent swaps between ticks or while
+ -- the guide is closed. Only invalidate the open receipt inside its dungeon.
+ if CreateFrame then
+  local watch=CreateFrame("Frame")
+  local singles={[595]=8127,[596]=7272,[597]=7271,[600]=7267,[593]=7795,[594]=7273}
+  local function witness(r,event,id,success)
+   local npc
+   if event=="ENCOUNTER_END" then
+    if success==1 then npc=singles[id] end
+   else
+    -- The two terrace deaths can occur in either order before a guide tick.
+    -- Witness both independently. Chief success alone never credits Ruuzlu.
+    if type(id)~="string" or not (id=="target" or id:match("^nameplate%d+$") or id:match("^boss%d+$")) then return end
+    if not UnitExists(id) or not UnitIsDeadOrGhost(id) then return end
+    local guid=UnitGUID(id)
+    npc=tonumber(guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
+    if npc~=7797 and npc~=7267 then return end
+   end
+   if npc then
+    r.share.objectives=r.share.objectives or {}
+    r.share.objectives[npc]=true
+   end
+  end
+  for _,ev in ipairs({"ACTIVE_TALENT_GROUP_CHANGED","PLAYER_TALENT_UPDATE","GROUP_ROSTER_UPDATE","PLAYER_ENTERING_WORLD","ENCOUNTER_END","UNIT_HEALTH"}) do
+   pcall(watch.RegisterEvent,watch,ev)
+  end
+  watch:SetScript("OnEvent",function(_,event,oldGroup,newGroup,_,_,success)
+   local db=SoloGoldAtlasLog
+   local r=db and db.history and db.history[1]
+   if not r or not r.share or r.id~=db.openRun or r.resetAt or select(8,GetInstanceInfo())~=209 then return end
+   if event=="ENCOUNTER_END" or event=="UNIT_HEALTH" then
+    if IsInGroup() then r.share=nil else pcall(witness,r,event,oldGroup,success) end
+   elseif event=="ACTIVE_TALENT_GROUP_CHANGED" and oldGroup and newGroup and oldGroup~=newGroup then
+    r.share=nil
+   elseif event~="PLAYER_ENTERING_WORLD" or IsInGroup() then
+    -- At world entry solo talent data may still be loading. start() checks it again.
+    ZFV.trackShare(db,r,false)
+   end
+  end)
+ end
  local function encode(r)
   local a=r.share
   if type(a)~="table" or r.method~="Zul'Farrak/Boss loop" or not ZFV.finished(r) then return end
@@ -906,7 +946,7 @@ do
   for _,classID in pairs(classes) do if classID==a.class then valid=true break end end
   if not valid then return end
   for _,npc in ipairs({8127,7272,7271,7797,7267,7795,7273}) do
-   if not r.killed or not r.killed[npc] then return end
+   if not ((r.killed and r.killed[npc]==true) or (type(a.objectives)=="table" and a.objectives[npc]==true)) then return end
   end
   local quantities,ids={},{}
   for _,drop in pairs(r.finds or {}) do
@@ -923,12 +963,19 @@ do
   return table.concat(fields,",")
  end
  function ZFV.shareText(db)
-  local rows={}
+  local rows,seen,conflict={},{},{}
   if db.shareRuns then
    for _,r in ipairs(db.history) do
     local line=encode(r)
-    if line then rows[#rows+1]=line end
+    if line then
+     local key=r.share.key
+     if not seen[key] then
+      seen[key]=line rows[#rows+1]=line
+     elseif seen[key]~=line then conflict[seen[key]]=true end
+    end
    end
+   -- Never pick a winner between conflicting copies of a receipt.
+   for i=#rows,1,-1 do if conflict[rows[i]] then table.remove(rows,i) end end
   end
   return table.concat(rows,";"),#rows
  end
@@ -1133,11 +1180,27 @@ do
  -- Keep both bounds. Reducing the reference feeds to one minimum can
  -- authorize a sale even though a different market beats the vendor.
  local function market(id,link)
-  local low,high
-  local function add(fn,...)
+  local low,high,stale
+  -- A numeric feed may omit scan age. Observing the same value again
+  -- cannot refresh its age. Keep only the last observation per feed and variant.
+  local now=time()
+  local d=data().zfVendor or {}
+  d.quotes=d.quotes or {}
+  local variant=id.."|"..(type(link)=="string" and link:match("|h%[(.-)%]|h") or "")
+  local quotes=d.quotes[variant]
+  local function add(source,fn,...)
    if not fn then return end
    local ok,v=pcall(fn,...)
    if not ok or (issecretvalue and issecretvalue(v)) or type(v)~="number" or v<=0 or v~=v or v==math.huge then return end
+   if v>100000000000 then stale=true return end
+   if not quotes then quotes={} d.quotes[variant]=quotes end
+   local last=quotes[source]
+   if not last or last.value~=v then
+    quotes[source]={value=v,since=now}
+   elseif not last.since or now<last.since or now-last.since>=7*86400 then
+    stale=true
+    return
+   end
    low=math.min(low or v,v)
    high=math.max(high or v,v)
   end
@@ -1148,21 +1211,22 @@ do
     local ok,key=pcall(api.ToItemString,link)
     if ok and type(key)=="string" then item=key end
    end
-   add(api.GetCustomPriceValue,"dbminbuyout",item)
-   add(api.GetCustomPriceValue,"dbmarket",item)
+   add("buyout",api.GetCustomPriceValue,"dbminbuyout",item)
+   add("market",api.GetCustomPriceValue,"dbmarket",item)
   end
   local auc=_G.AucAdvanced and _G.AucAdvanced.API
-  if auc then add(auc.GetMarketValue,link) end
+  if auc then add("auctioneer",auc.GetMarketValue,link) end
   local ns=_G.NaowhForever
   if ns then
-   add(ns.AuctionPrice,id)
+   add("naowh",ns.AuctionPrice,id)
    local d=ns.Market and ns.Market.Decisions
-   if d then add(d.Baseline,id) end
+   if d then add("baseline",d.Baseline,id) end
   end
-  return low,high
+  return low,high,stale
  end
  local function compare(id,link,price,quickCount)
-  local low,high=market(id,link)
+  local low,high,stale=market(id,link)
+  if stale then return "check",0,"Refresh market prices" end
   if not low then return "check",0 end
   local net,upper=math.floor(low*95/100),math.floor(high*95/100)
   if net<=price and upper>price then return "hold",0 end
@@ -1281,10 +1345,12 @@ do
   if bound or bind==nil then return "hold" end
   -- ZF quick sales use a per-stack margin, after the auction cut.
   local farm=ZFV.profile(r.map)
-  local quick=farm and farm.sales=="vendor" and not db.allMargins and not r.mixed and price>0 and not i.hasNoValue and quality<3 and not r.ah
-  local decision,net=compare(id,link,price,quick and count)
+  local quick=farm and farm.sales=="vendor" and not db.allMargins and price>0 and not i.hasNoValue and quality<3
+  local decision,net,reason=compare(id,link,price,quick and count)
+  if reason then return "check",0,false,count,reason end
   if quick then
-   if (decision=="AH" and (net-price)*count<10000) or (decision=="check" and cloth[id]) then
+   if (decision=="AH" and (net-price)*count<10000) or (decision=="check" and cloth[id] and not r.ah) then
+    if r.mixed or r.ah then return "hold" end
     return "vendor",vendor,not r.manualReview
    end
   end
@@ -1367,13 +1433,15 @@ do
   for _,x in pairs(db.archive or {}) do past[dropKey(x.id,x.link)]=true end
   if next(past) then
    scan(function(g,i,b,s)
-    if db.items[g] or not i.hyperlink or not past[dropKey(i.itemID,i.hyperlink)] then return end
+    if db.items[g] or not i.hyperlink or not past[dropKey(i.itemID,i.hyperlink)] or db.keep and db.keep[i.itemID] then return end
     local bound=i.isBound
     if bound==nil and C_Item.IsBound then bound=C_Item.IsBound(ItemLocation:CreateFromBagAndSlot(b,s)) end
     if bound~=false then return end
     local name,_,q,_,_,_,_,_,_,_,price,c,_,bind=C_Item.GetItemInfo(i.hyperlink)
     if name and q and c and bind and bind~=1 and bind~=4 and c~=12 and onList(auctionRules[209],i.itemID,c,bind,q) then
-     local ok,k,net=pcall(compare,i.itemID,i.hyperlink,price)
+     local quick=not db.allMargins and q<3
+     local ok,k,net=pcall(compare,i.itemID,i.hyperlink,price,quick and 1)
+     if ok and quick and k=="AH" and net-price<10000 then return end
      if ok and (k=="AH" or k=="check") then
       rows[#rows+1]={id=i.itemID,name=name,link=i.hyperlink,value=net,slot=b*1000+s,where="x1",task=k=="AH" and "Verify" or "Check",
        sale=(k=="AH" and "Estimated net "..zfMoney(net) or "Price unavailable").."  •  Historical match only. Verify before posting."}
@@ -1501,7 +1569,11 @@ do
     local ok,k,v=pcall(assess,g,i,b,s)
     if ok and k=="vendor" then
      value=value+math.floor(v*portion(m,run)+.5)
-     if not m.manualReview and i.quality==0 and select(3,C_Item.GetItemInfo(i.hyperlink))==0 then
+     -- A partial receipt cannot free a slot by itself. Exclude mixed
+     -- stacks, equipment and uncertain records from space comparisons.
+     local _,_,quality,_,_,_,_,_,equip,_,_,class=C_Item.GetItemInfo(i.hyperlink)
+     if not m.manualReview and not m.mixed and portion(m,run)==1 and i.stackCount>0
+        and i.quality==0 and quality==0 and class~=2 and class~=4 and (not equip or equip=="") then
       rows[#rows+1]={b=b,s=s,link=i.hyperlink,n=i.stackCount,v=v,icon=i.iconFileID}
      end
     end
@@ -1511,6 +1583,11 @@ do
    if a.v~=b.v then return a.v<b.v end
    return a.b*1000+a.s<b.b*1000+b.s
   end)
+  local cost=0
+  for n,row in ipairs(rows) do
+   cost=cost+row.v
+   row.slots,row.loss,row.retained=n,cost,value-cost
+  end
   return free,rows,value
  end
  local desk
@@ -1540,6 +1617,7 @@ do
     row.count:SetText("×"..v.n)
     row.loc:SetText(v.b.."  /  "..v.s)
     row.price:SetText(zfMoney(v.v))
+    row.keep:SetText(zfMoney(v.retained))
     row:Show()
    else row:Hide() end
   end
@@ -1575,23 +1653,26 @@ do
    desk[key]=txt(desk,x,80,159,nil,"GameFontNormalLarge")
   end
   desk.pending=txt(desk,20,115,494)
-  txt(desk,20,153,252,"|cffffce74LOWEST VALUE   /   GREYS|r")
-  txt(desk,302,153,205,"BAG / SLOT               STACK VALUE",nil,true)
+  txt(desk,20,153,209,"|cffffce74CHEAPEST STACKS FIRST|r")
+  txt(desk,232,153,64,"BAG / SLOT",nil,true)
+  txt(desk,300,153,96,"COST",nil,true)
+  txt(desk,399,153,107,"LEFT IN BAGS",nil,true)
   desk.rows={}
   for i=1,5 do
    local row=CreateFrame("Frame",nil,desk)
    row:SetSize(496,35) row:SetPoint("TOPLEFT",18,-174-(i-1)*37)
    paint(row,2)
    row.icon=row:CreateTexture(nil,"ARTWORK") row.icon:SetSize(25,25) row.icon:SetPoint("LEFT",6,0)
-   row.item=txt(row,40,10,213,nil,"GameFontHighlight")
-   row.count=txt(row,255,11,38)
-   row.loc=txt(row,301,11,62)
-   row.price=txt(row,367,11,119,nil,nil,true)
+   row.item=txt(row,40,10,136,nil,"GameFontHighlight")
+   row.count=txt(row,178,11,33)
+   row.loc=txt(row,213,11,64,nil,nil,true)
+   row.price=txt(row,281,11,96,nil,nil,true)
+   row.keep=txt(row,380,11,107,nil,nil,true)
    desk.rows[i]=row
   end
   desk.empty=txt(desk,20,240,485,"No eligible grey stacks tracked this run.","GameFontHighlight")
   desk.loss=txt(desk,20,371,495,nil,"GameFontHighlight")
-  txt(desk,20,396,495,"|cffe6c792Review only    •    Bag 0 is your backpack    •    Prices exclude auction value|r")
+  txt(desk,20,396,495,"Review only. Each row frees one more slot. Bag 0 is your backpack.")
   desk:RegisterEvent("PLAYER_REGEN_DISABLED")
   desk:RegisterEvent("BAG_UPDATE_DELAYED")
   desk:SetScript("OnEvent",ZFV.refreshDesk)
@@ -3597,18 +3678,31 @@ end
 -- ravine up to the fork, without implying a surveyed path to the pool.
 locator.ravine={}
 for i=1,28 do locator.ravine[i]=entrance[i] end
+-- Follow the recorded bend east of the fork up to the scarab turn.
+-- The next portion of returnPath goes past Theka toward the graveyard.
+locator.toTheka={}
+for i=1,40 do locator.toTheka[i]=entrance[i] end
 -- A recorded detour skirts the east shoulder beyond the usual 25-yard
 -- corridor. Keep this exception local rather than widening every leg.
 locator.eastShoulder={1598,2364,1603,2334,1600,2324,1583,2311}
+-- Theka can finish north of the normal stop. The recorded westbound
+-- detour rejoins the graveyard trail without backtracking to the boss.
+locator.scarabDetour={1500,1673,1478,1683,1443,1693,1410,1702,1385,1700}
 function locator.recovery(s,x,y)
  if s<=1 or s>=9 then return end
  local path
+ if s==3 and select(3,nearest(paths[3],x,y))>12
+    and select(3,nearest(locator.scarabDetour,x,y))<=6 then
+  return locator.scarabDetour
+ end
  -- Hand off to the wall route within its rejoin radius, not at a fixed
  -- longitude that still leaves almost 50 yards of the scarab trail.
  if (s==3 and y>1800) or (s==4 and x>1166 and not wall.passed and not wall.crossing
      and select(3,nearest(paths[4],x,y))>12) then
   path=returnPath
- elseif (s==2 or s>=5) and y>entrance[28]+10 then
+ elseif s==2 and y>entrance[40] and select(3,nearest(paths[2],x,y))>5 then
+  path=locator.toTheka
+ elseif s>=5 and y>entrance[28]+10 then
   path=locator.ravine
  end
  if path and (select(3,nearest(path,x,y))<=25 or select(3,nearest(locator.eastShoulder,x,y))<=5) then return path end
@@ -3672,7 +3766,7 @@ local function waiting()
    local turn=wrap(math.atan2(x-tx,y-ty)-estimate.yaw)
    local cue=math.abs(turn)<.22 and "Ahead" or (turn>0 and "Left" or "Right")
    local yards=math.sqrt((x-tx)^2+(y-ty)^2)/2
-   if returning then cue=cue..(path==returnPath and " via scarabs" or " via ravine")
+   if returning then cue=cue..((path==locator.ravine or path==locator.toTheka) and " via ravine" or " via scarabs")
    elseif step==4 then
     if gate then plot.goal:Hide() end
     if gate and distance(p,db.jump or block)<12 then cue="Higher block  /  Aim at the seam" plot.goal:Hide()
@@ -3732,7 +3826,7 @@ local function guide(p)
    ribbon(p,x,y,gap,k,ax,ay,false,path)
    local turn=wrap(math.atan2(p.x-x,p.y-y)-p.f)
    local steer=math.abs(turn)<.24 and "Ahead" or (turn>0 and "Left " or "Right ")..math.floor(math.abs(math.deg(turn))+.5).." deg"
-   nav:SetText(steer..(path==returnPath and "  /  Return via scarabs" or "  /  Follow ravine"))
+   nav:SetText(steer..((path==locator.ravine or path==locator.toTheka) and "  /  Follow ravine" or "  /  Return via scarabs"))
    return
   end
  end
@@ -4175,14 +4269,25 @@ end
 function ZFV.finished(r)
  return r.resetAt and r.stage==9 and not r.skipped and not r.partial and (r.seconds or 0)>(r.excludedSeconds or 0)
 end
-local function averages(history)
+-- Before route versioning the only recordable method was the ZF boss loop.
+-- Resolve those rows locally without rewriting them or granting export credit.
+function ZFV.sameRoute(r,id)
+ id=id or "Zul'Farrak/Boss loop"
+ local method=ZFV.methods[id]
+ if not method then return false end
+ if r.method==nil and r.routeVersion==nil then
+  return id=="Zul'Farrak/Boss loop" and method.version==1
+ end
+ return r.method==id and r.routeVersion==method.version
+end
+local function averages(history,id)
  local sum,count,totals,counts=0,0,{},{}
  for _,r in ipairs(history) do
-  if ZFV.finished(r) then
+  if ZFV.sameRoute(r,id) and ZFV.finished(r) then
    sum=sum+elapsedTime(r) count=count+1
-  end
-  for i,v in pairs(r.splits or {}) do
-   totals[i]=(totals[i] or 0)+v counts[i]=(counts[i] or 0)+1
+   for i,v in pairs(r.splits or {}) do
+    totals[i]=(totals[i] or 0)+v counts[i]=(counts[i] or 0)+1
+   end
   end
  end
  for i,v in pairs(totals) do totals[i]=v/counts[i] end
@@ -4196,7 +4301,7 @@ local function redraw()
  for i,r in ipairs(d.history) do
   if i<=5 then
    total=total+earned(r) t=t+elapsedTime(r) since=since+1
-   text[#text+1]=string.format("|cffffce74#%d|r   %s   %s",r.id,ZFV.finished(r) and "Finished" or d.openRun==r.id and "Open" or "Partial",summary(r))
+   text[#text+1]=string.format("|cffffce74#%d|r   %s   %s",r.id,not ZFV.sameRoute(r) and "Archive" or ZFV.finished(r) and "Finished" or d.openRun==r.id and "Open" or "Partial",summary(r))
   end
  end
  sheet.cap:SetText(string.format("ZF resets   %d/5 available    •    Local estimate",left))
@@ -4216,9 +4321,9 @@ local function redraw()
  Theme.text(sheet.estimate,string.format("Latest   •   Vendor %.2fg    AH est. %.2fg    Unpriced %d\nPotential including cash   |cffffce74%.2fg   %s|r",vendor/10000,auction/10000,unknown,potential/10000,rate))
  if InCombatLockdown() then sheet.estimate:SetText("Inventory estimates resume after combat.") end
  sheet.adjust:SetText(latest and string.format("Run #%d   •   Costs %.2fg   •   Other sales %.2fg   •   Extra time %ds",latest.id or 0,(latest.expenses or 0)/10000,(latest.settled or 0)/10000,latest.overhead or 0) or "")
- sheet.avg:SetText("Average incl. extra time   "..duration(avg).."    •    "..count.." finished runs")
+ sheet.avg:SetText("Boss loop v"..ZFV.methods["Zul'Farrak/Boss loop"].version.."   /   Average incl. extra time   "..duration(avg).."    •    "..count.." finished runs")
  for i=1,8 do
-  local v=latest and latest.splits and latest.splits[i]
+  local v=latest and ZFV.sameRoute(latest) and latest.splits and latest.splits[i]
   sheet.split[i]:SetText(steps[i][1].."    |cffffffff"..duration(v).."|r   /   "..duration(means[i]))
  end
 end
@@ -5369,7 +5474,7 @@ do
    for _,update in ipairs(options) do update(d) end
    local gold,seconds,n=0,0,0
    for _,v in ipairs(d.history) do
-    if ZFV.finished(v) then
+    if ZFV.sameRoute(v) and ZFV.finished(v) then
      gold=gold+earned(v) seconds=seconds+elapsedTime(v) n=n+1
     end
    end
