@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.23
+# GoldieDaCoPilot 0.2.0-beta.24
+
+- Check the current enemy cast against learned, ready, in-range stops. Highlight visible Ellesmere or Blizzard buttons. Teal marks interrupts and amber marks conditional control.
+
+## 0.2.0-beta.23
 
 - Repeat visible Ward of Zum'rah warnings and give interrupt notices priority over reminders.
 

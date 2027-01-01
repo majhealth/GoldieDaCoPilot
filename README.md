@@ -12,6 +12,10 @@ Follow the route through the graveyard and over the wall to skip the pyramid. In
 
 The menu offers one optional solo spec for your class. All routes work with any build. GoldieDaCoPilot records checkpoints, wall crossings and rare sightings. Full mode keeps boss alerts. Guide alerts show local warnings for selected ZF casts, adds and visible healing wards. They depend on readable enemy events and nameplates. Quiet mode pauses DBM only while the solo ZF guide is visible. Use /gdcfarm full to restore alerts.
 
+### Interrupt cues
+
+With the solo guide open in quiet mode, target a casting enemy. A teal outline marks a ready interrupt. Amber indicates conditional control such as a stun, which can fail on immune enemies. The cue uses your current spellbook, form, resource availability, range and cooldown. It clears when the target or cast changes. The game must expose the cast and spell checks. Macros must resolve to a spell for button highlighting on Blizzard or Ellesmere bars. Your bindings and actions stay under your control.
+
 ## After a run
 
 - **/gdcfarm stats** compares recent cash, tracked sales, stage splits and potential gold per hour. The five dots estimate reset availability.

@@ -153,6 +153,38 @@ function GetTime()return 125 end
 function UnitCanAttack(_,u)return u=="nameplate1" end
 tick() tick() assert(#signals==6 and signals[6]=="Destroy Ward of Zum'rah")
 function UnitCanAttack(_,u)return u=="target" end
+do
+ local button=CreateFrame()
+ EABButton6=button
+ function button:GetEffectiveAlpha()return 1 end
+ function button:GetAttribute()return 81 end
+ function button:GetEffectiveScale()return 1 end
+ UIParent.GetEffectiveScale=button.GetEffectiveScale
+ local kit={DRUID=8983,MAGE=2139,ROGUE=1766,WARRIOR=6552,PRIEST=15487,WARLOCK=19647,HUNTER=34490,SHAMAN=8042,PALADIN=853}
+ local id=kit[cls]
+ local known,range,cd,immune=true,true,0,false
+ function GetActionInfo(s)assert(s==81) return "macro",3 end
+ function GetMacroSpell()return id end
+ function IsSpellKnown(n)return known and n==id end
+ function UnitExists()return true end
+ C_Spell={GetSpellName=function(n)return "Test"..n end,GetSpellInfo=function()return nil end,IsSpellUsable=function()return true end,
+ GetSpellCooldown=function()return {startTime=0,duration=cd} end,IsSpellInRange=function()return range end}
+ function UnitCastingInfo()return "Healing Wave",nil,nil,124000,127000,nil,"guid",immune,12491 end
+ local timer,outline
+ for k,o in ipairs(frames) do
+  if o.events.PLAYER_TARGET_CHANGED and not o.events.NAME_PLATE_UNIT_ADDED and o.scripts.OnUpdate then timer=o outline=frames[k-5] end
+ end
+ local function pulse()timer.scripts.OnUpdate(timer,.2) end
+ known=false pulse() assert(#signals==6)
+ known=true range=false pulse() assert(#signals==6)
+ range=true cd=150 pulse() assert(#signals==6)
+ cd=0 immune=true pulse() assert(#signals==6)
+ immune=false pulse() pulse()
+ assert(#signals==7 and signals[7]:find("Test"..id) and outline:IsShown(),cls)
+ if cls=="DRUID" then assert(signals[7]:find("Try control")) end
+ UnitCastingInfo=nil pulse() assert(not outline:IsShown())
+ EABButton6=nil signals[7]=nil C_Spell=nil
+end
 combat=true group=true SoloGoldAtlasLayout()
 event("UNIT_SPELLCAST_START","target","cast",12491)
 assert(#signals==6)
