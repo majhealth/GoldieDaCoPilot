@@ -1,4 +1,14 @@
-# GoldieDaCoPilot 0.2.0-beta.15
+# GoldieDaCoPilot 0.2.0-beta.17
+
+- The run ledger opens higher on taller screens. Drag it out of combat to save its position per character. Use /gdcfarm resetui to recenter the ledger and reset the guide layout.
+
+## 0.2.0-beta.16
+
+- Identify equipped historical matches, reserve profession cloth and support manual item exclusions.
+- Account for extra time, expenses and outside sales by run. Rebaseline inventory after group changes.
+- Quiet solo mode pauses DBM and restores it on exit. Full mode keeps alerts.
+
+## 0.2.0-beta.15
 
 - New display name and /gdcfarm command. Existing /goldatlas shortcuts, routes, vendor preferences and ledger stay in place.
 
@@ -71,9 +81,3 @@
 - Kept the wall skip, optional rare sightings and per-character supply reminders.
 
 The beta covers Zul'Farrak. Live warning timing and repeat jump detection still need field testing.
-
-## 0.2.0-beta.16
-
-- Identify equipped historical matches, reserve profession cloth and support manual item exclusions.
-- Account for extra time, expenses and outside sales by run. Rebaseline inventory after group changes.
-- Quiet solo mode pauses DBM and restores it on exit. Full mode keeps alerts.

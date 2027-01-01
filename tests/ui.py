@@ -28,7 +28,11 @@ function m:Hide()self.visible=false end
 function m:SetShown(v)self.visible=v end
 function m:IsShown()return self.visible end
 m.IsVisible=m.IsShown
-function m:GetHeight()return 1080 end
+function m:GetHeight()return self.screenHeight or 1080 end
+function m:SetPoint(...) self.point={...} end
+function m:StartMoving() self.drag=true end
+function m:StopMovingOrSizing() self.drag=false end
+function m:GetCenter() return 1440,540 end
 function m:GetWidth()return 1920 end
 function m:GetFrameLevel()return 1 end
 function event(e)
@@ -116,7 +120,18 @@ map=1 event("PLAYER_ENTERING_WORLD")
 for i=1,1000 do SoloGoldAtlasLayout() end
 assert(DBM.on)
 
+local ledger=SoloGoldAtlasLedger
+assert(ledger.point[5]==128)
+ledger.scripts.OnDragStart(ledger)
+assert(ledger.drag)
+ledger.scripts.OnDragStop(ledger)
+assert(not ledger.drag and state.ledgerPoint[1]==0.25)
 cmd("stats") assert(not SoloGoldAtlasLedger.visible)
+cmd("stats") assert(ledger.point[4]==480)
+UIParent.screenHeight=720
+cmd("resetui") assert(not state.ledgerPoint and ledger.point[5]==40)
+UIParent.screenHeight=1080
+cmd("stats")
 cmd("supplies")
 for _,s in ipairs({"Mana","Health","Stones","Next","Back","Bandages","Close"}) do click(SoloGoldAtlasTargets,s) end
 cmd("shop") assert(not SoloGoldAtlasShopping.visible)

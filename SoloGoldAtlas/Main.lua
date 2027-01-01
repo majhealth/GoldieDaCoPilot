@@ -1036,8 +1036,13 @@ local function moveable(f,key,x,y)
  f:SetScript("OnDragStop",finish)
  f:SetScript("OnHide",finish)
 end
+local sheet
+local function ledgerOffset()
+ return math.max(0,math.min(128,UIParent:GetHeight()/2-320))
+end
 local function resetLayout()
- db.zfCard=nil db.zfArrow=nil
+ db.zfCard=nil db.zfArrow=nil db.ledgerPoint=nil
+ if sheet then anchor(sheet,"ledgerPoint",0,ledgerOffset()) end
  if panel then
   anchor(panel,"zfCard",-math.min(490,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
  end
@@ -1960,7 +1965,6 @@ frame:SetScript("OnEvent",function(_,ev)
   C_Timer.After(1,sync)
  else sync() end
 end)
-local sheet
 local function duration(s)
  if not s then return "--" end
  s=math.floor(s+.5)
@@ -2016,8 +2020,9 @@ end
 dashboard=function()
  if not sheet then
   sheet=CreateFrame("Frame","SoloGoldAtlasLedger",UIParent)
-  sheet:SetSize(536,608) sheet:SetPoint("CENTER") sheet:SetFrameStrata("DIALOG")
-  sheet:EnableMouse(true) sheet:Hide()
+  sheet:SetSize(536,608) sheet:SetFrameStrata("DIALOG")
+  moveable(sheet,"ledgerPoint",0,ledgerOffset())
+  sheet:Hide()
   fill(sheet,.014,.034,.058,.99)
   table.insert(UISpecialFrames,"SoloGoldAtlasLedger")
   local function row(y,font)
@@ -2050,7 +2055,10 @@ dashboard=function()
   local elapsed=0
   sheet:SetScript("OnUpdate",function(_,dt) elapsed=elapsed+dt if elapsed>1 then elapsed=0 redraw() end end)
  end
- if sheet:IsShown() then sheet:Hide() else redraw() sheet:Show() end
+ if sheet:IsShown() then sheet:Hide() else
+  anchor(sheet,"ledgerPoint",0,ledgerOffset())
+  redraw() sheet:Show()
+ end
 end
 local resetWatcher=CreateFrame("Frame")
 resetWatcher:RegisterEvent("CHAT_MSG_SYSTEM")
