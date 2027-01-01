@@ -178,6 +178,22 @@ do
    assert(x>=8 and y>=8 and x<=340 and y<=224)
    for _,p in pairs(pos) do assert(math.abs(x-p[1])>=16 or math.abs(y-p[2])>=16,"overlapping encounters") end
    pos[b.bossIndex]={x,y}
+   assert(b.width==16 and b.height==16)
+   if b.bossIndex<=7 or b.bossIndex>11 then
+    assert(b.badge and b.badge.text==(b.bossIndex<=7 and tostring(b.bossIndex) or "R"))
+    assert(b.badge.point[1]=="BOTTOMRIGHT")
+    local pieces=0
+    for _,part in ipairs(frames) do
+     if part.parent==b and part.point and part.point[1]=="TOPLEFT" and part.height==1.65 then
+      assert(part.point[2]>=0 and part.point[2]+part.width<=16)
+      assert(part.point[3]<=0 and part.height-part.point[3]<=16)
+      pieces=pieces+1
+     end
+    end
+    assert(pieces>=5)
+   else
+    assert(not b.badge)
+   end
    if b.bossIndex>11 then
     GameTooltip=CreateFrame("Frame")
     local hints={}

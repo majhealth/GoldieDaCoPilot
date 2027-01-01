@@ -908,6 +908,33 @@ fixAt(1091,1626)
 assert(nav.txt:find("barred gate"))
 fixAt(886,1618)
 assert(nav.txt:find("pot"))
+do
+ local wide=db.zfWide
+ for _,zoom in ipairs({false,true}) do
+  db.zfWide=zoom
+  -- A rejoin target must be on the perpendicular, not farther around the bend.
+  local tx,ty,off,k,sx,sy=nearest({0,0,100,0,100,50},80,-30)
+  assert(tx==80 and ty==0 and off==15 and tx==sx and ty==sy)
+  for _,angle in ipairs({0,math.pi*.5,math.pi,-math.pi*.5}) do
+   stage(4)
+   for _,spot in ipairs({{914,1605},{894,1611},{886,1618},{888,1628}}) do
+    local x,y=unpack(spot)
+    guide({x=x,y=y,at=100,f=angle,err=.2,age=0})
+    assert(nav.txt:find("pot") and used>0 and dot:IsShown() and step==4,nav.txt)
+    locator.visual=nil
+    fixAt(x,y)
+    assert(nav.txt:find("pot") and used>0 and dot:IsShown() and step==4,nav.txt)
+   end
+   stage(8)
+   guide({x=1070,y=1950,f=angle,err=.2,age=0,at=100})
+   assert(nav.txt:find("gong") and plot.rejoinDots==0)
+   locator.visual=nil
+   fixAt(1070,1950)
+   assert(nav.txt:find("gong") and plot.rejoinDots==0)
+  end
+ end
+ locator.visual=nil db.zfWide=wide stage(4)
+end
 for _,a in ipairs({0,math.pi/2,math.pi,-math.pi/2}) do
  local proj=locator.project({x=10,y=20,f=a},1)
  local x,y=proj(10,20)
@@ -1155,6 +1182,25 @@ do
  end
  locator.stop()
  print("Mapped route replay passed",checked)
+end
+do
+ local prior,view=run.trace,panel.overview
+ stage(1) run.trace={}
+ for _,overview in ipairs({false,true}) do
+  panel.overview=overview
+  local x=overview and 1540 or 1516
+  local p={x=x,y=2908,err=.2,age=.1,at=GetTime(),f=0}
+  locator.observeRoute(p) locator.observeRoute(p)
+  assert(#run.trace==(overview and 2 or 1))
+  assert(run.trace[#run.trace][1]==x)
+  p.x=x+50 p.age=.36 locator.observeRoute(p)
+  assert(run.trace[#run.trace][1]==x)
+ end
+ stage(4)
+ wall.attempt={} wall.crossing=true wall.ride={}
+ locator.observeRoute(nil)
+ assert(not wall.attempt and not wall.crossing and not wall.ride and #run.trace==2)
+ panel.overview=view run.trace=prior
 end
 stage(4)
 candidate={x=912,y=1662,f=0,err=1,at=98}

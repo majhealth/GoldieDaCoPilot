@@ -2,6 +2,8 @@
 
 ## Combined regression
 
+After reload at the entrance, the guide and shopping panel returned. The Journal displayed seven gold stops, four red skips and three cyan rare areas. Selecting Zerillis left the guide on the cave. This was a stationary check with other addons enabled. The 576 projection cases and 1,460 movement checks exercise rendering and guidance, not independent floor measurements.
+
 In WoW at the entrance, the first Journal open after reload showed the farm card alone. Community Upload opened separately with sharing off, no eligible records and no configured destination. Shopping remained visible. The gear estimate was 54.1 gold per hour before costs. Personal fields remained empty.
 
 G101 passed. Preview retained the entrance arrow while inspecting the wall approach. Map switched from the jump illustration to terrain. Return to live restored the original first objective and follow view. The replay checked all nine stages, preserved splits and learned jump state, rejected stale positions and closed on combat. G100 still needs an on-site trigger check. The illustration shows the mounted arc to the seam, dismount and hop onto the wall.

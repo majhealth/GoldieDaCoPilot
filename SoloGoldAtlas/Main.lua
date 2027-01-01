@@ -424,7 +424,7 @@ do
      {"Lashers + herbs","Add herb nodes between garden pulls.","Requires Herbalism for gathering. Check node skill first.","Compare extra gathering time and herb proceeds separately."}},
     ["Dire Maul North/Tribute"]={
      {"Spare the guard","Skip Mol'dar. Loot the courtyard chest near Fengus.","Inner door: Pick Lock, Large Seaforium Charge","or Truesilver Skeleton Key. Spare guards for tribute."},
-     {"Take the key","Kill Guard Mol'dar for the Gordok Inner Door Key.","Still collect the separate courtyard key near Fengus.","Avoid further pulls. Expect two chest rares instead of three."}},
+     {"Take the key","Loot Mol'dar's Inner Door Key in the first courtyard.","Still collect the separate courtyard key near Fengus.","Pulling Mol'dar can cost a rare item from tribute."}},
    }
 
  -- Map display aliases to stable evidence keys, independent of row order.
@@ -522,19 +522,87 @@ do
   end
   for _,bypass in ipairs({true,false}) do
    draft("Dire Maul North",bypass and "Tribute with inner-door bypass" or "Mol'dar key and reduced tribute",{
-    {"entry","North entrance","Bring a Crescent Key for access and a Gordok Ogre Suit for the captain. Avoid unnecessary guard pulls."},
+    {"entry","North entrance","Use the Crescent Key for entry. Bring a Gordok Ogre Suit for Kromcrush. The inner lock needs a separate plan."},
     bypass and {"skip","Outer court","Leave Mol'dar alone. Check your lockpicking, Truesilver Skeleton Key or Large Seaforium Charge before passing him."}
            or {"key","Outer court","In the first courtyard, defeat Mol'dar. Loot the Gordok Inner Door Key. Pulling him costs one chest rare. Avoid Kreeg."},
-    {"courtyard","Fengus patrol","Wait for Fengus to turn away from the center. Take the Courtyard Key from the chest and unlock the courtyard gate."},
-    {"trap","Knot's trap","Watch Slip'kik. While he is away, use Frost Oil and a Thorium Widget to repair the trap or wait for a clear crossing."},
+    {"courtyard","Fengus patrol","Go west. When Fengus leaves the middle, loot his chest for the Gordok Courtyard Key. Open the northwest gate."},
+    {"trap","Knot's trap","Watch for the Eye in the hall. Wait for Slip'kik to pass Knot. Repair the trap with Frost Oil and a Thorium Widget or cross when clear."},
     {"ramp","Warlock camp","Pass the camp and climb the gold-edged ramp to the wooden door."},
     bypass and {"unlock","Inner door","Pick the lock or use the skeleton key or seaforium charge. Save the suit for Kromcrush."}
            or {"open","Inner door","Open the wooden door with Mol'dar's Inner Door Key."},
     {"captain","Captain Kromcrush","Put on the Gordok Ogre Suit. Talk to the captain and wait for him to move away."},
     {"king","Arena pillar","Enter the arena by the pillar. Defeat King Gordok while keeping Cho'Rush alive."},
-    {"tribute","Mizzle","Loot the King. Speak to Mizzle and collect the tribute chest before leaving."},
-    {"outside","Return","Retrace the doorway, ramp and courtyard to the entrance. Reset only once outside."}
+    {"tribute","Mizzle","Loot the King. Speak to Mizzle and collect the tribute chest. Check its contents before heading back."},
+    {"outside","Return","Leave the arena through the inner door. Descend the ramp, pass Knot and retrace the courtyard gate to the entrance. Reset outside."}
    })
+  end
+  -- Tribute evidence is scoped to one access method and one attempt.
+  -- An open door alone cannot identify which tool the player used.
+  do
+   local north="Dire Maul North"
+   local bypass=key(north,"Tribute with inner-door bypass")
+   local reduced=key(north,"Mol'dar key and reduced tribute")
+   local tools={
+    pick={text="Use Pick Lock on the wooden door. Confirm that the lock opens."},
+    charge={item=4398,text="Use one Large Seaforium Charge at the wooden door. Wait for it to open."},
+    smith={item=15871,text="Use one Truesilver Skeleton Key at the wooden door. Check that it opens."},
+    guard={item=18268,text="Use the Gordok Inner Door Key from Mol'dar on the wooden door."}
+   }
+   function ZFV.tributePlan(mode,usable,events)
+    local tool=tools[mode]
+    if not tool then return end
+    local guard=mode=="guard"
+    local id=guard and reduced or bypass
+    local steps=ZFV.methods[id].stages
+    local plan={id=id,mode=mode,item=tool.item,step=1}
+    if not guard and (not usable or usable[tool.item or "pick"]~=true) then
+     plan.blocked="Confirm the selected lock skill or usable tool before skipping Mol'dar."
+     return plan
+    end
+    -- Evidence tokens represent actual outcomes, not button presses.
+    local required={
+     {"entry"},guard and {"kill:14326","loot:18268"} or {"skip:14326"},
+     {"loot:18266","gate-open"},{"past-slipkik"},{"ramp"},
+     {"used:"..mode,"inner-open"},{"past-captain"},{"king-down","observer-alive"},
+     {"king-loot","mizzle","tribute-loot"},{"outside","reset-confirmed"}
+    }
+    local part=1
+    for _,event in ipairs(events or {}) do
+     local group=required[plan.step]
+     if not group then break end
+     if event=="observer-dead" or (not guard and event=="kill:14326") then
+      plan.blocked="This attempt no longer matches the chosen Tribute route."
+      return plan
+     end
+     if event==group[part] then
+      part=part+1
+      if part>#group then part=1 plan.step=plan.step+1 end
+     end
+    end
+    local stage=steps[plan.step]
+    if not stage then plan.complete=true return plan end
+    plan.next=required[plan.step][part]
+    plan.title=stage[2]
+    plan.text=plan.step==6 and tool.text or stage[3]
+    if plan.next=="loot:18268" then plan.text="Check Mol'dar's loot for the Gordok Inner Door Key before continuing." end
+    if plan.next=="reset-confirmed" then plan.text="Reset from outside. Wait for the reset confirmation before entering again." end
+    return plan
+   end
+   -- Rate comparison uses each draft's equipment and chest model.
+   -- Cost is paid per opening, in copper. No local price means no quote.
+   function ZFV.tributeComparison(mode,cost,seconds,guardSeconds)
+    if not tools[mode] or mode=="guard" then return end
+    if mode=="pick" then cost=0 end
+    if type(cost)~="number" or not (cost>=0 and cost<math.huge) then return end
+    local a,b=ZFV.forecasts[bypass],ZFV.forecasts[reduced]
+    seconds,guardSeconds=seconds or a.seconds,guardSeconds or b.seconds
+    if type(seconds)~="number" or type(guardSeconds)~="number" or
+       not (seconds>0 and seconds<math.huge and guardSeconds>0 and guardSeconds<math.huge) then return end
+    local cycle=math.max(720,seconds)
+    local fallback=ZFV.forecast(reduced)*math.max(720,b.seconds)/math.max(720,guardSeconds)
+    local net=a.gross-b.cost
+    return (net-cost)*.36/cycle,fallback,net-fallback*cycle/.36
+   end
   end
   for _,herbs in ipairs({true,false}) do
    draft("Dire Maul East",herbs and "Lasher packs with Herbalism" or "Lasher packs",{
@@ -566,17 +634,49 @@ do
    local steps={
     {"entry","Earth Song Falls","Use the Scepter of Celebras portal. Follow the wall from the landing and let the rock patrol pass."},
     {"bridge","First bridge","Cross and turn left. Follow the wall past the dinosaurs, then turn right onto the rising bridge."},
-    {"princess","Princess Theradras","Stop at the arena entrance. Keep the way back to the bridge clear."},
-    {"loot","Princess loot","Loot the Princess before leaving the arena."}
+    {"princess","Princess Theradras","Stay on the broad grass away from the drop. Fear can send you toward the water. Leave the bridge approach clear."},
+    {"loot","Princess loot","Check the body for loot before leaving. If you fall early, return to the arena and check the kill before moving on."}
    }
    if gather then
     steps[#steps+1]={"lake","Lake overlook","Check the landing for a Behemoth before descending. Gather only along the cleared path."}
-    steps[#steps+1]={"rotgrip","Rotgrip","Wait for separation from the hydras. Loot Rotgrip and head up the ramp."}
+    steps[#steps+1]={"rotgrip","Rotgrip","Look across the water toward the falls. Wait until Rotgrip separates from the hydras. Loot before climbing the ramp."}
     steps[#steps+1]={"gizlock","Tinkerer Gizlock","Pass the burrowers and keep right inside the chamber. Leave room for knockback."}
     steps[#steps+1]={"final","Gizlock loot","Collect the last drops. Track harvested herbs separately from boss loot."}
    end
    draft("Maraudon",gather and "Three bosses and herbs" or "Princess loop",steps)
   end
+ end
+ -- Review a single attempt. Site visits, kills, loot and gathering are distinct.
+ function ZFV.circuit(method,events)
+  local princess=key("Maraudon","Princess loop")
+  local herbs=key("Maraudon","Three bosses and herbs")
+  local east=key("Dire Maul East","Lasher packs")
+  local garden=key("Dire Maul East","Lasher packs with Herbalism")
+  local order,needsHerb
+  if method==princess then order={"entry","bridge","princess","loot"}
+  elseif method==herbs then
+   order={"entry","bridge","princess","loot","lake","rotgrip","rotgrip-loot","gizlock","final"}
+   needsHerb=true
+  elseif method==east or method==garden then
+   order={"entry","garden","pack","pack-loot","circuit","last-pack","loot"}
+   needsHerb=method==garden
+  else return end
+  local n,herb,packs=1,false,0
+  local waiting=false
+  for _,event in ipairs(events) do
+   if event=="reset" then n,herb,packs,waiting=1,false,0,false
+   elseif n>1 and event=="herb-loot" and needsHerb and n<=#order then herb=true
+   elseif event==order[n] and not waiting then
+    if event=="pack-loot" or event=="loot" and (method==east or method==garden) then packs=packs+1 end
+    n=n+1
+   elseif n==6 and (method==east or method==garden) then
+    if event=="pack" then waiting=true
+    elseif event=="pack-loot" and waiting then packs=packs+1 waiting=false end
+   end
+  end
+  local nextStep=waiting and "pack-loot" or order[n]
+  if not nextStep and needsHerb and not herb then nextStep="herb-loot" end
+  return {next=nextStep,complete=not nextStep,packs=packs,gathered=herb}
  end
  function ZFV.replay(id,events)
   local method=ZFV.methods[id]
@@ -2343,7 +2443,10 @@ local function nearest(p,x,y)
  end
  local gap=math.sqrt(best)/2
  local ax,ay=bx,by
- local reach=gap>24 and 0 or math.min(30,20+gap*.8)
+ -- While rejoining, aim at the same closest point as the dotted connector.
+ -- Looking ahead along a bend here can direct the player across the wall.
+ if gap>12 then return ax,ay,gap,k,ax,ay end
+ local reach=math.min(30,20+gap*.8)
  for i=k+2,#p,2 do
   local dx,dy=p[i]-bx,p[i+1]-by
   local dist=math.sqrt(dx*dx+dy*dy)
@@ -2663,7 +2766,9 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
   local cx,cy=W*.5,H*.72
   local dx,dy=x-cx,y-cy
   local len=math.sqrt(dx*dx+dy*dy)
-  if gap>3 and len>12 then
+  -- Outside the pool the short gong segment has no surveyed approach.
+  -- Keep the segment visible without drawing a shortcut across the ruins.
+  if gap>3 and len>12 and not (step==8 and gap>12 and not recorded) then
    for dist=11,math.min(len-1,W),7 do
     local u,v=cx+dx*dist/len,cy+dy*dist/len
     if u<3 or u>W-3 or v<3 or v>H-3 then break end
@@ -3437,6 +3542,7 @@ local function landmarkCue(gap,k)
  -- On the entrance shoulder a lateral offset is normal. Keep the measured
  -- dot and connector, and use the visible ravine rather than a detour cue.
  if step==1 and k and k<=3 and gap>12 and gap<=25 then return "Enter the ravine  /  Follow the bend" end
+ if step==8 and gap>12 then return "Follow the pool edge to the gong" end
  if step>=5 and step<=7 then
   if gap<5 then return "Boss area  /  Check your level" end
   if step==5 then return "Pass between the braziers to the arch" end
@@ -3581,6 +3687,14 @@ local function guide(p)
   if wall.passed then approach=true end
   local dest=j or block
   local path=db.jumpApproach
+  -- Keep drawing the recorded bend around the hill. The gate is still
+  -- nearly thirty yards from the high block. A straight line cuts the bend.
+  if not j and not gate and p.x<925 and p.y>=1600 and distance(p,block)>=12 then
+   wallHint("climb")
+   ribbon(p,x,y,gap,k,ax,ay,false)
+   nav:SetText("Right of the gate  /  Pass the pot")
+   return
+  end
   if j and j==candidate then path=nil end
   if j and path and not gate and not wall.passed and not wall.gate then
    local _,_,off=nearest(path,p.x,p.y)
@@ -3655,7 +3769,7 @@ local function guide(p)
  if d<1.5 and not j then nav:SetText("Near waypoint") return end
  local mode
  if approach then mode="BLOCKS" elseif j then mode=d<15 and "FACE" or "TAKEOFF"
- elseif #paths[step]==2 or gap>15 then mode="BEARING"
+ elseif #paths[step]==2 then mode="BEARING"
  elseif gap>12 then mode="REJOIN" end
  local angle=math.deg(turn)
  local steer=math.abs(angle)<14 and "Straight" or (math.abs(angle)>155 and "Turn around" or (angle>0 and "Left" or "Right")..string.format("  %.0f°",math.abs(angle)))
@@ -3818,6 +3932,23 @@ local function trackWall(p)
   if not wall.confirmed then landing(p,falling) end
  end
 end
+-- Tracking is independent of the selected camera. A display-only fix is
+-- never a trace sample or evidence of a landing.
+function locator.observeRoute(p)
+ if not p then
+  last=nil
+  if step==4 then abandon() wall.ride=nil end
+  return
+ end
+ if run and p.err<=2 and p.age<.35 then
+  local trace=run.trace
+  local prev=trace[#trace]
+  if #trace<1400 and (not prev or prev[3]~=step or (prev[1]-p.x)^2+(prev[2]-p.y)^2>=100) then
+   trace[#trace+1]={math.floor(p.x+.5),math.floor(p.y+.5),step}
+  end
+ end
+ trackWall(p)
+end
 local function update(_,dt)
  if live and panel:IsShown() and select(8,GetInstanceInfo())==209 and not pos() then
   locator.poll(209)
@@ -3862,8 +3993,8 @@ local function update(_,dt)
  if elapsed<1/60 then return end
  elapsed=elapsed%(1/60)
  local p=pos()
+ locator.observeRoute(p)
  if panel.overview then
-  if p then trackWall(p) end
   local est=locator.display(209)
   local x,y,f
   if p then x,y,f=p.x,p.y,p.f
@@ -3877,24 +4008,7 @@ local function update(_,dt)
   nav:SetText("Overview  /  "..steps[step][1])
   return
  end
- if not p then
-  last=nil
-  if step==4 then abandon() wall.ride=nil end
-
-
-  waiting()
-  return
- end
- if run and p.err<=2 and p.age<.35 then
-  local trace=run.trace
-  local prev=trace[#trace]
-  if #trace<1400 and (not prev or prev[3]~=step or (prev[1]-p.x)^2+(prev[2]-p.y)^2>=100) then
-   trace[#trace+1]={math.floor(p.x+.5),math.floor(p.y+.5),step}
-  end
- end
-
-
- trackWall(p)
+ if not p then waiting() return end
  guide(p)
 end
 local function stop()
@@ -4761,7 +4875,7 @@ do
     {"Sergeant Bly",68,55,"Pyramid",8548,274646,274647,274648},
     {"Nekrum Gutchewer",85,72,"Pyramid",274643,274644,274645,9471},
     {"Shadowpriest Sezz'ziz",103,63,"Pyramid",9470,9473,9474,9475},
-    {"Sandarr Dunereaver",164,111,"Pool exit route",274659,274660,9523},
+    {"Sandarr Dunereaver",97,118,"Pool exit route",274659,274660,9523},
     {"Dustwraith",59,111,"Pool shoreline",12471,12469},
     {"Zerillis",214,68,"Before Theka turn",12470,274658},
    }
@@ -4814,7 +4928,11 @@ do
      end
     end
     -- Search-area callouts end beside the landmark, never on the route.
-    for i,anchor in ipairs({{159,101},{83,94},{185,59}}) do
+    -- Anchor search areas to the pool's south bend, shore and Theka junction.
+    -- Offsets separate the callouts from the path. No patrol or spawn coordinates.
+    local south,shore,turn=routes[9],routes[8],routes[2]
+    for i,anchor in ipairs({{south[5]-5,south[6]+4},
+       {shore[#shore-1]-7,shore[#shore]+6},{turn[9]+5,turn[10]+2}}) do
      local pin=bosses[11+i]
      stroke(map,pin[2],pin[3],anchor[1],anchor[2],2,.05,.08,.09,"ARTWORK")
      stroke(map,pin[2],pin[3],anchor[1],anchor[2],1,.47,.89,.95,"OVERLAY",5)
@@ -4866,10 +4984,59 @@ do
     end)
     row:SetScript("OnLeave",function()GameTooltip:Hide()end)
    end
+   -- Small original silhouettes keep the route readable without portrait files.
+   -- Seven rows per icon, leaving its lower-right corner for the stop badge.
+   local symbols={
+    [1]={"..##...","..####.",".#####.","..#..#.","..#....","..#....","..#...."}, -- mallet
+    [2]={"..#.#..",".#####.","#.#.#.#",".##.##.","#.#.#.#",".###...","#......"}, -- scarab
+    [3]={".####..","######.","#..#.#.","######.",".####..",".#.#...","......."}, -- skull
+    [4]={"#....#.","##..##.",".####..","..##...",".####..","##..#..",".#....."}, -- paired blades
+    [5]={"...#...","#..#..#","##.#.##",".#####.",".#####.",".......",".###..."}, -- crown
+    [6]={"...###.","..##..#",".##....",".##....","#.##...","###....",".##...."}, -- wave
+    [7]={".#####.","##.#...","##.....",".####..","...##..","..##...","###...."}, -- serpent
+    [12]={"..##...","######.","#.####.","#.###..",".###...",".###...","..#...."}, -- shield
+    [13]={".......","..###..",".#...#.","#..#..#",".#...#.","..##...","......."}, -- eye
+    [14]={"#......",".###...",".#..#..","#######",".#..#..",".###...","#......"}, -- bow
+   }
+   local function insignia(pin,k)
+    local mask=symbols[k]
+    if not mask then return end
+    local optional=k>11
+    local r,g,b=1,.82,.42
+    if optional then r,g,b=.39,.92,1 end
+    pin.selected:ClearAllPoints()
+    pin.selected:SetPoint("TOPLEFT",-1,1)
+    pin.selected:SetPoint("BOTTOMRIGHT",1,-1)
+    pin.selected:SetDrawLayer("ARTWORK",0)
+    pin.selected:SetColorTexture(1,.97,.82,1)
+    local function rect(x,y,w,h,order)
+     local t=pin:CreateTexture(nil,"ARTWORK",nil,order)
+     t:SetPoint("TOPLEFT",x,-y) t:SetSize(w,h)
+     if order==2 or order==4 then t:SetColorTexture(r,g,b,1)
+     else t:SetColorTexture(.04,.03,.03,.98) end
+    end
+    rect(1,1,14,14,1)
+    if optional then
+     rect(0,0,16,1,4) rect(0,15,16,1,4)
+     rect(0,1,1,14,4) rect(15,1,1,14,4)
+    end
+    for row,bits in ipairs(mask) do
+     for start,span in bits:gmatch("()(#+)") do
+      rect(2+(start-1)*1.6,2+(row-1)*1.6,#span*1.6,1.65,2)
+     end
+    end
+    rect(8,6,7,9,3)
+    local tag=pin:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+    tag:SetPoint("BOTTOMRIGHT",-1,1) tag:SetTextColor(r,g,b)
+    tag:SetShadowOffset(1,-1) tag:SetShadowColor(0,0,0,1)
+    tag:SetText(optional and "R" or tostring(k))
+    pin.badge=tag
+   end
    for i,boss in ipairs(bosses) do
     local k=i
-    local pin=control(map,boss[2]-8,boss[3]-8,16,16,i<=7 and tostring(i) or i<=11 and "" or "|cff74eaffR|r",function()choose(k)end)
+    local pin=control(map,boss[2]-8,boss[3]-8,16,16,"",function()choose(k)end)
     pins[k]=pin pin.bossIndex=k
+    insignia(pin,k)
     if i>=8 and i<=11 then
      for n=0,11 do
       local a,b=n*math.pi/6,(n+1)*math.pi/6
@@ -4881,6 +5048,7 @@ do
      GameTooltip:SetOwner(map,"ANCHOR_TOP") GameTooltip:SetText(bosses[k][1])
      GameTooltip:AddLine(k<=7 and "Farm stop" or k<=11 and "Skip this event" or "Search area: "..bosses[k][4])
      if k>11 then GameTooltip:AddLine("Possible location only. Check for a sighting.") end
+     if k==13 then GameTooltip:AddLine("Also check the huts between the graves and altar.") end
      GameTooltip:Show()
     end)
     pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
