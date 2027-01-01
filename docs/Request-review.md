@@ -64,3 +64,13 @@ The January 1 review supersedes historical topic numbers. See [live observations
 | Compare real income | G032, G052, G056, G069, G073, G082 | Time complete loops including deaths, travel and selling. Distinguish partial attempts, actual and estimated income. Keep creator estimates separate from community averages. |
 | Simple voluntary sharing | G062–G064, G083–G084, G089 | Select hosted form link, copy, open, copy computed batch, paste once and submit. Private validated responses, deduplication, no files, identities, companion or dedicated site. Opt-out hides comparison and stops exports while retaining personal history. |
 | Publish responsibly | G057–G061, G065, G077, G085 | Wiki home, independent issue link in Settings and CurseForge, external tips only, no private details or home infrastructure. Audit permissions and package before release. |
+
+## Follow-ups after the 48-hour audit
+
+| Request | Delivery checks | Evidence required |
+|---|---|---|
+| Separate equipped upgrades from duplicates | G016, G053 | Preserve the worn copy and evaluate a fresh tracked duplicate independently. Removing an old blanket exclusion must leave other rules intact. |
+| Return from the pool | G006, G007 | Start at Gahz'rilla, pass the rocks and fork, finish at the portal. Check the full path in both views. Keep unverified precision out of the guide. |
+| Portraits | G097 | Recognizable boss and rare portraits with order or R badges, readable names on hover. |
+| Smooth follow | G007 | Cold start facing portal, hold both turn directions and right-mouse free look through release, check arrow continuity and map motion separately. Dotted connector off route, clear on rejoin. |
+| Continue phase checks | G090 | Reconcile new requests with scheduled actions and distinguish simulations from live evidence. |

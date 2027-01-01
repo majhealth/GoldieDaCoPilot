@@ -375,6 +375,16 @@ do
   if yaw then assert(math.abs((yaw-locator.fix.yaw+math.pi)%(2*math.pi)-math.pi)<.02) end
  end
  local raw=locator.fix
+ raw.apron=true
+ assert(not locator.read(209) and locator.display(209))
+ raw.apron=nil
+ t=t+.04
+ locator.poll(209)
+ local oldZoom=GetCameraZoom
+ GetCameraZoom=function()return 15 end
+ locator.poll(209)
+ assert(not pin and locator.read(209)==raw and locator.display(209)==first)
+ GetCameraZoom=oldZoom
  first.yaw=math.pi-.05
  raw.yaw=-math.pi+.05
  raw.w=raw.w+2
@@ -455,6 +465,42 @@ do
 end
 
 
+-- Cold acquisition around the entrance, including the portal-facing view.
+do
+ for _,pitch in ipairs({.12,.35,.65,1,1.35}) do
+  local hits=0
+  for i=0,23 do
+   local yaw=i*math.pi/12
+   local rows={}
+   for _,a in ipairs(locator.nodes) do
+    local dn,dw,dz=a[2]-1216,a[3]-842,a[4]-16
+    local h=math.cos(yaw)*dn+math.sin(yaw)*dw
+    local r=math.sin(yaw)*dn-math.cos(yaw)*dw
+    local u,d=math.sin(pitch)*h+math.cos(pitch)*dz,math.cos(pitch)*h-math.sin(pitch)*dz+20
+    if d<0 then
+     rows[#rows+1]=locator.bearing(a,1691.66667*math.atan2(r,-d)/math.rad(89),-705,1706.66667,720,15,90)
+    elseif u>0 then rows[#rows+1]=locator.bearing(a,r*705/u,705,1706.66667,720,15,90) end
+   end
+   local p=locator.acquire(rows,20,nil,209)
+   if not p then
+    for _,ray in ipairs(rows) do assert(ray.back,"mixed camera acquisition failed") end
+   end
+   if p and p.apron then
+    assert(not locator.acquire(rows,20,nil,1))
+    local far={}
+    for _,ray in ipairs(rows) do
+     far[#far+1]={ray[1],ray[2]+100,ray[3],ray[4],back=true,x=ray.x,y=ray.y,angle=ray.angle}
+    end
+    assert(not locator.acquire(far,20,nil,209))
+   end
+   if p then
+    assert(math.abs(p.n-1216)<.1 and math.abs(p.w-842)<.1)
+    hits=hits+1
+   end
+  end
+  assert(hits==24, tostring(pitch).." hits "..hits)
+ end
+end
 db={} live=true run={}
 build()
 live=false preview=true

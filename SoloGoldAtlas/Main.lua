@@ -1333,7 +1333,7 @@ do
  -- A top bearing constrains right/up. A rear bearing constrains
  -- right/depth. Their intersection recovers position independently
  -- of dungeon dimensions. Angular corrections are scaled to milliradians.
- function locator.solve(rows,zoom,seed)
+ function locator.solve(rows,zoom,seed,plane)
   local behind,ax,ay=0,0,0
   local n,w,z=0,0,0
   if seed then n,w,z=seed.n,seed.w,seed.z end
@@ -1344,7 +1344,7 @@ do
     ax,ay=ax+cos(a),ay+sin(a)
    end
   end
-  if behind<2 or #rows-behind<2 or #rows<7 then return end
+  if behind<2 or (#rows==behind and not plane) or #rows<7 then return end
   local yaw,pitch=math.atan2(ay,ax),seed and seed.pitch or .55
   for pass=1,9 do
    local s,c,u,v=sin(yaw),cos(yaw),sin(pitch),cos(pitch)
@@ -1372,6 +1372,9 @@ do
      for k=1,6 do r[k]=r[k]+j[i]*j[k] end
     end
    end
+   -- Rear-only views lose one degree of freedom. Fix height only for
+   -- the flat portal apron, using its recorded elevation.
+   if plane then m[3][3]=m[3][3]+1 end
    if not adjust(m) then return end
    local dn,dw,dz=m[1][6],m[2][6],m[3][6]
    if pass>=5 and dn^2+dw^2+dz^2<.01 and worst<.003 and abs(pitch)<1.58 and abs(z)<3000 and abs(n)<20000 and abs(w)<20000 then
@@ -1380,6 +1383,25 @@ do
    n,w,z=n+dn,w+dw,z+dz
    yaw,pitch=yaw+m[4][6]/1000,pitch+m[5][6]/1000
   end
+ end
+ -- Rear bearings alone cannot separate altitude from forward displacement.
+ -- Retry mixed views from the map center at a shallow angle. A seed is
+ -- only a starting point and must pass the same residual and bounds tests.
+ function locator.acquire(rows,zoom,seed,map)
+  local p=locator.solve(rows,zoom,seed)
+  if not p and map==209 and #rows>=7 then
+   p=locator.solve(rows,zoom,{n=1560,w=960,z=0,pitch=.25})
+  end
+  if not p and map==209 and #rows>=7 then
+   for _,row in ipairs(rows) do if not row.back then return end end
+   local apron=locator.solve(rows,zoom,{n=1216,w=842,z=16,pitch=.15},true)
+   if apron and math.abs(apron.pitch)<.38 and (apron.n-1216)^2+(apron.w-842)^2<144 then
+    apron.apron=true
+    p=apron
+   end
+  end
+  if p and map==209 and (p.n<1116 or p.n>2117 or p.w<500 or p.w>1400) then return end
+  return p
  end
  function locator.bearing(node,x,y,hw,hh,inset,fov)
   local edge=hh-inset
@@ -1444,7 +1466,7 @@ do
  end
  function locator.stop()
   pcall(release)
-  locator.turn,locator.moving=nil,nil
+  locator.turn,locator.moving,locator.slowSample=nil,nil,nil
   rows,previous,locator.fix,zone,locator.visual=nil,nil,nil,nil,nil
  end
  local function sample(node)
@@ -1481,14 +1503,19 @@ do
    locator.reason=locator.lastReason or "Locating"
    started,zoom,rows,index,moved=now,GetCameraZoom(),{},0,false
   elseif now-started>1.65 or math.abs(GetCameraZoom()-zoom)>.05 then
-   locator.stop() return
+   -- Only the pending rays depend on the old zoom. Keep the last
+   -- display anchor and let the normal freshness checks expire it.
+   release()
+   rows=nil
+   if GetUnitSpeed("player")>0 then locator.moving=true end
+   return
   end
   local walking=GetUnitSpeed("player")>0
   if walking then locator.moving=true end
   moved=moved or walking
   if own then
    hold=hold+1
-   if hold<2 then return end
+   if hold<(locator.slowSample and 3 or 2) then return end
    local ray=sample(locator.nodes[index])
    rows[#rows+1]=ray
    local base=locator.fix
@@ -1503,21 +1530,21 @@ do
     end
    end
    if index==9 or index==13 or index==#locator.nodes or (index>13 and index%4==1) then
-    local fix=locator.solve(rows,zoom,previous)
+    local fix=locator.acquire(rows,zoom,previous,map)
     -- A turn can invalidate early bearings. Retry with recent rays only.
     if not fix and #rows>10 then
      local recent={}
      for i=#rows-8,#rows do recent[#recent+1]=rows[i] end
-     fix=locator.solve(recent,zoom,previous)
+     fix=locator.acquire(recent,zoom,previous,map)
      if fix then started=now-(now-started)*9/index end
     end
     if fix or index==#locator.nodes then
      release()
      if fix then
       fix.at,fix.map=moved and (started+now)/2 or now,map
-      locator.moving,locator.turn=moved,nil
+      locator.moving,locator.turn,locator.slowSample=moved,nil,nil
       previous,locator.fix,locator.lastReason=fix,fix,nil
-     else previous=nil locator.lastReason="Waiting for bearings ("..#rows..")" end
+     else previous=nil locator.slowSample=not locator.slowSample locator.lastReason="Waiting for bearings ("..#rows..")" end
      delay=now+(moved and 0 or .025)
      rows=nil
      return
@@ -1531,13 +1558,13 @@ do
  function locator.poll(map)
   if not pcall(tick,map) then locator.stop() locator.reason="Position unavailable" delay=GetTime()+3 end
  end
- function locator.read(map)
+ function locator.read(map,displayOnly)
   local p=locator.fix
-  if p and p.map==map and GetTime()-p.at<.85 then return p end
+  if p and (not p.apron or displayOnly) and p.map==map and GetTime()-p.at<.85 then return p end
  end
  -- Ease the display only. Never record a synthetic position.
  function locator.display(map)
-  local p=locator.read(map)
+  local p=locator.read(map,true)
   local v,now=locator.visual,GetTime()
   local turn=locator.turn
   if turn and now-turn.at>.22 then turn=nil end
