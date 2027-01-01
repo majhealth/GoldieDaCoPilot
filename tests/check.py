@@ -303,6 +303,77 @@ assert(not pos())
 GetPlayerFacing=function()return 0 end
 assert(pos().x==1516)
 UnitPosition=nil assert(not pos())
+-- Replay measured viewport offsets inside ZF. Side-edge data must be discarded.
+do
+ local readings={[37]={1202.95959,15},[22]={2112.78687,15},[66]={3303.7522,15},[10]={817.44873,15},[23]={3398.333,352.89566},[28]={2534.27319,1425},[27]={1706.83728,1425},[13]={2832.96704,15},[11]={3398.333,1300.89417},[38]={859.31708,15},[29]={933.56293,15},[26]={1777.84546,1425},[48]={2052.57397,1425},[61]={3398.333,695.50671},[58]={1614.18396,1425},[33]={1263.40759,1425}}
+ local rays={}
+ for _,node in ipairs(locator.nodes) do
+  local r=readings[node[1]]
+  if r then rays[#rays+1]=locator.bearing(node,r[1]-1706.6666,r[2]-720,1706.6666,720,15,90) end
+ end
+ do
+ local oldTime=GetTime
+ local pin,quest,t= nil,123,20
+ local function scale() return 1 end
+ local f={GetCenter=function() return unpack(readings[pin]) end,GetWidth=function()return 30 end,GetEffectiveScale=scale,IsAnchoringRestricted=function()return false end}
+ WorldFrame={GetCenter=function()return 1706.6666,720 end,GetEffectiveScale=scale,GetWidth=function()return 3413.3332 end,GetHeight=function()return 1440 end}
+ GetCameraZoom=function()return 26.4237 end
+ GetCVar=function()return "90" end
+ Enum={SuperTrackingType={Quest=0}}
+ C_Navigation={HasValidScreenPosition=function()return true end,GetFrame=function()return f end}
+ C_SuperTrack={GetSuperTrackedMapPin=function()if pin then return 2,pin end end,
+ GetHighestPrioritySuperTrackingType=function()return pin and 6 or quest and 0 end,
+ GetSuperTrackedQuestID=function()return quest end,SetSuperTrackedQuestID=function(q)quest=q end,
+ SetSuperTrackedMapPin=function(k,id)pin=id quest=nil end,ClearSuperTrackedMapPin=function()pin=nil end}
+ GetTime=function()return t end
+ GetUnitSpeed=function()return 0 end
+ """+p[p.index('local locator={}'):p.index('local function nativePosition()')]+"""
+ for i=1,40 do t=t+.01 locator.poll(209) end
+ assert(locator.read(209) and not locator.read(1))
+ assert(quest==123 and not pin)
+ t=t+1
+ assert(not locator.read(209))
+ locator.poll(209)
+ assert(pin)
+ pin=999
+ locator.poll(209)
+ assert(pin==999)
+ t=t+2
+ locator.poll(209)
+ assert(pin==999)
+ pin=nil
+ t=t+2
+ locator.poll(209)
+ assert(pin)
+ locator.stop()
+ assert(not pin)
+ GetTime=oldTime
+end
+ assert(#rays==12)
+ local p=assert(locator.solve(rays,26.4237))
+ assert(math.abs(p.n-1216)<1 and math.abs(p.w-842)<1 and math.abs(p.yaw)<.01)
+ assert(not locator.solve({},26))
+ rays[1].x=-rays[1].x
+ assert(not locator.solve(rays,26))
+end
+do
+ for _,place in ipairs({{1216,842,16},{-4800,-1300,350},{-9000,250,22},{3900,220,20},{-150,75,50}}) do
+  local n,w,z=unpack(place)
+  local rows={}
+  for _,a in ipairs(locator.nodes) do
+   local r,h= w-a[3],a[2]-n
+   local u,d=math.sin(.65)*h+math.cos(.65)*(a[4]-z),math.cos(.65)*h-math.sin(.65)*(a[4]-z)+20
+   if d<0 then
+    local theta=math.atan2(r,-d)
+    rows[#rows+1]=locator.bearing(a,1691.66667*theta/math.rad(89),-705,1706.66667,720,15,90)
+   elseif u>0 then rows[#rows+1]=locator.bearing(a,r*705/u,705,1706.66667,720,15,90) end
+  end
+  local p=locator.solve(rows,20)
+  assert(p and math.abs(p.n-n)<.01 and math.abs(p.w-w)<.01 and math.abs(p.z-z)<.01)
+ end
+end
+
+
 db={} live=true run={}
 build()
 live=false preview=true

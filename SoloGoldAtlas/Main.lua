@@ -1208,6 +1208,208 @@ local function label(x,y,w,font)
  return t
 end
 -- Native north/west coordinates in yards. Never substitute a stale reading.
+-- Goldie bearing intersection. Only use straight portions of the viewport
+-- boundary. Side transitions are nonlinear and are deliberately discarded.
+local locator={}
+do
+ -- Blizzard TaxiNodes, Forever 1.60.1.71091. North, west, elevation in yards.
+ local landmarks={
+  {37,139.2,1325.8,193.5},
+  {22,-1197.2,29.7,176.9},
+  {66,931.3,-1430.1,64.7},
+  {10,478.9,1536.6,131.3},
+  {28,2827.3,-289.2,107.2},
+  {27,8643.6,841.0,23.3},
+  {13,-0.1,-859.9,58.8},
+  {38,-1767.6,3263.9,4.9},
+  {29,966.6,1040.3,104.3},
+  {26,6341.4,557.7,16.3},
+  {48,5068.4,-337.2,367.4},
+  {58,3374.7,997.0,5.2},
+  {33,2681.1,1461.7,232.9},
+  {11,1568.6,268,-43.1},{61,2302.4,-2524.6,104.4},{23,1677.6,-4315.7,61.2},
+  {6,-4821.8,-1155.4,502.2},{2,-8832.8,478.6,109.6},{31,-4491.9,-775.9,-39.5},
+  {74,-6552.6,-1168.3,309.3},{18,-14444.3,509.6,26.2},{32,-3825.4,-4516.6,10.4},
+  {72,-6811.4,836.7,49.8},{12,-10515.5,-1261.7,41.3},{7,-3792.3,-783.3,9.1},
+  {64,2722,-3880.6,100.9},{62,7793.6,-2403.5,489.3},{77,-2380.7,-1882.7,95.9},
+ }
+ local sin,cos,abs,sqrt=math.sin,math.cos,math.abs,math.sqrt
+ local function adjust(matrix)
+  for i=1,5 do
+   local best=i
+   for j=i+1,5 do if abs(matrix[j][i])>abs(matrix[best][i]) then best=j end end
+   matrix[i],matrix[best]=matrix[best],matrix[i]
+   local row=matrix[i]
+   local pivot=row[i]
+   if abs(pivot)<1e-8 then return end
+   for k=i,6 do row[k]=row[k]/pivot end
+   for j=1,5 do
+    if j~=i then
+     local other=matrix[j]
+     local weight=other[i]
+     for k=i,6 do other[k]=other[k]-weight*row[k] end
+    end
+   end
+  end
+  return true
+ end
+ -- A top bearing constrains right/up. A rear bearing constrains
+ -- right/depth. Their intersection recovers position independently
+ -- of dungeon dimensions. Angular corrections are scaled to milliradians.
+ function locator.solve(rows,zoom,seed)
+  local behind,ax,ay=0,0,0
+  local n,w,z=0,0,0
+  if seed then n,w,z=seed.n,seed.w,seed.z end
+  for _,row in ipairs(rows) do
+   if row.back then
+    behind=behind+1
+    local a=math.atan2(row[3]-w,row[2]-n)-row.angle-math.pi
+    ax,ay=ax+cos(a),ay+sin(a)
+   end
+  end
+  if behind<2 or #rows-behind<2 or #rows<7 then return end
+  local yaw,pitch=math.atan2(ay,ax),seed and seed.pitch or .55
+  for pass=1,9 do
+   local s,c,u,v=sin(yaw),cos(yaw),sin(pitch),cos(pitch)
+   local m={}
+   for i=1,5 do m[i]={0,0,0,0,0,0} end
+   local worst=0
+   for _,row in ipairs(rows) do
+    local dn,dw,dz=row[2]-n,row[3]-w,row[4]-z
+    local along,right=c*dn+s*dw,s*dn-c*dw
+    local a,b=u,v
+    if row.back then a,b=-v,u end
+    local vertical=a*along+b*dz-(row.back and zoom or 0)
+    local x,y=row.x,row.y
+    local diff=x*vertical-y*right
+    if pass>=4 then
+     local span=sqrt(vertical^2+right^2)
+     if span<1 or right*x+vertical*y<=0 then return end
+     worst=math.max(worst,abs(diff)/span)
+     local weight=1000/math.max(200,span)
+     x,y,diff=x*weight,y*weight,diff*weight
+    end
+    local j={a*c*x-s*y,a*s*x+c*y,b*x,(along*y+a*right*x)/1000,(a*dz-b*along)*x/1000,diff}
+    for i=1,5 do
+     local r=m[i]
+     for k=1,6 do r[k]=r[k]+j[i]*j[k] end
+    end
+   end
+   if not adjust(m) then return end
+   local dn,dw,dz=m[1][6],m[2][6],m[3][6]
+   if pass>=5 and dn^2+dw^2+dz^2<.01 and worst<.003 and abs(pitch)<1.58 and abs(z)<3000 and abs(n)<20000 and abs(w)<20000 then
+    return {n=n,w=w,z=z,yaw=yaw,pitch=pitch,residual=worst}
+   end
+   n,w,z=n+dn,w+dw,z+dz
+   yaw,pitch=yaw+m[4][6]/1000,pitch+m[5][6]/1000
+  end
+ end
+ function locator.bearing(node,x,y,hw,hh,inset,fov)
+  local edge=hh-inset
+  if abs(abs(y)-edge)>.1 or abs(x)>=hw-inset-1 then return end
+  local row={node[1],node[2],node[3],node[4]}
+  if y<0 then
+   row.back=true
+   row.angle=x/(hw-inset)*math.rad(25+.3*fov*hw/hh)
+   if abs(row.angle)>math.rad(84) then return end
+   row.x,row.y=sin(row.angle),cos(row.angle)
+  else
+   local length=sqrt(x*x+y*y)
+   row.x,row.y=x/length,y/length
+  end
+  return row
+ end
+ locator.nodes=landmarks
+end
+do
+ local S,N=C_SuperTrack,C_Navigation
+ local priorQuest
+ local own,rows,index,started,delay,hold,zone,zoom,previous
+ local function plain(v) return not issecretvalue or not issecretvalue(v) end
+ local function release()
+  if own then
+   local k,id=S.GetSuperTrackedMapPin()
+   if plain(k) and plain(id) and k==2 and id==own then
+    S.ClearSuperTrackedMapPin()
+    local current=S.GetSuperTrackedQuestID()
+    local top=S.GetHighestPrioritySuperTrackingType()
+    if priorQuest and priorQuest>0 and plain(current) and plain(top) and (not current or current==0)
+       and (not top or top==Enum.SuperTrackingType.Quest) then S.SetSuperTrackedQuestID(priorQuest) end
+   end
+   priorQuest=nil
+   own=nil
+  end
+ end
+ function locator.stop()
+  pcall(release)
+  rows,previous,locator.fix,zone=nil,nil,nil,nil
+ end
+ local function sample(node)
+  if not N.HasValidScreenPosition() then return end
+  local f=N.GetFrame()
+  if not f or f:IsAnchoringRestricted() then return end
+  local x,y=f:GetCenter()
+  local size=f:GetWidth()
+  if not plain(x) or not plain(y) or not plain(size) or not x or not y then return end
+  local scale=WorldFrame:GetEffectiveScale()/f:GetEffectiveScale()
+  local cx,cy=WorldFrame:GetCenter()
+  local hw,hh=WorldFrame:GetWidth()*scale/2,WorldFrame:GetHeight()*scale/2
+  local fov=tonumber(GetCVar("cameraFov"))
+  if not fov or hw<=0 or hh<=0 then return end
+  local dx,dy=x-cx*scale,y-cy*scale
+  local margin=hh-math.abs(dy)
+  if margin<1 or margin>math.max(size,32) then return end
+  return locator.bearing(node,dx,dy,hw,hh,margin,fov)
+ end
+ local function tick(map)
+  local now=GetTime()
+  if not N or not S or InCombatLockdown() or not map then locator.stop() return end
+  if zone~=map then locator.stop() zone=map end
+  if not rows and delay and now<delay then return end
+  local k,id=S.GetSuperTrackedMapPin()
+  local top=S.GetHighestPrioritySuperTrackingType()
+  if not plain(k) or not plain(id) or not plain(top) or
+     (own and (k~=2 or id~=own)) or (not own and (k or id or (top and top~=Enum.SuperTrackingType.Quest))) then
+   locator.stop() locator.reason="Tracking busy" delay=now+1 return
+  end
+  if not rows then
+   priorQuest=S.GetSuperTrackedQuestID()
+   if not plain(priorQuest) then priorQuest=nil return end
+   locator.reason=locator.lastReason or "Locating"
+   started,zoom,rows,index=now,GetCameraZoom(),{},0
+  elseif now-started>1.65 or math.abs(GetCameraZoom()-zoom)>.05 then
+   locator.stop() return
+  end
+  if own then
+   hold=hold+1
+   if hold<3 then return end
+   rows[#rows+1]=sample(locator.nodes[index])
+   if index==13 or index==#locator.nodes then
+    local fix=locator.solve(rows,zoom,previous)
+    if fix or index==#locator.nodes then
+     release()
+     if fix then
+      fix.at,fix.map=(started+now)/2,map
+      previous,locator.fix,locator.lastReason=fix,fix,nil
+     else previous,locator.fix=nil,nil locator.lastReason="Waiting for bearings ("..#rows..")" end
+     delay=now+(GetUnitSpeed("player")>0 and 0 or .15)
+     rows=nil
+     return
+    end
+   end
+  end
+  index=index+1
+  own,hold=locator.nodes[index][1],0
+  S.SetSuperTrackedMapPin(2,own)
+ end
+ function locator.poll(map)
+  if not pcall(tick,map) then locator.stop() locator.reason="Position unavailable" delay=GetTime()+3 end
+ end
+ function locator.read(map)
+  local p=locator.fix
+  if p and p.map==map and GetTime()-p.at<.85 then return p end
+ end
+end
 local function nativePosition()
  local n,w,z,map=UnitPosition("player")
  local facing=GetPlayerFacing()
@@ -1424,6 +1626,7 @@ function ZFV.ground(frame,w,h,scale,ox,oy)
  return tiles
 end
 local function clearMap()
+ if locator.camera then locator.camera:Hide() end
  for i=1,jcount do joins[i]:Hide() end
  jcount=0
 
@@ -1916,7 +2119,29 @@ local function waiting()
   end
  end
  if panel.hintActive then panel.hintActive=nil routeNote() end
- nav:SetText("Route preview  /  No live position")
+ local estimate=locator.read(209)
+ if estimate then
+  local x,y=3200-2*estimate.w,16000/3-2*estimate.n
+  local u,v=151+(x-1300)*.082,12+(y-1500)*.082
+  if u>0 and u<W and v>0 and v<H then
+   if not locator.camera then
+    locator.camera=hud:CreateTexture(nil,"OVERLAY",nil,6)
+    locator.camera:SetTexture("Interface\\Minimap\\MinimapArrow")
+    locator.camera:SetSize(24,24)
+   end
+   locator.camera:ClearAllPoints()
+   locator.camera:SetPoint("CENTER",hud,"TOPLEFT",u,-v)
+   locator.camera:SetRotation(estimate.yaw)
+   locator.camera:Show()
+   local tx,ty=nearest(paths[step],x,y)
+   local turn=wrap(math.atan2(x-tx,y-ty)-estimate.yaw)
+   local cue=math.abs(turn)<.22 and "Ahead" or (turn>0 and "Left " or "Right ")..math.floor(math.abs(math.deg(turn))+.5).." deg"
+   nav:SetText("Camera estimate  /  "..cue)
+   return
+  end
+ end
+ if locator.camera then locator.camera:Hide() end
+ nav:SetText("Route preview  /  "..(locator.reason or "No live position"))
 end
 -- Rejoin the scarab passage from the portal after a death. The wall
 -- itself is behind terrain and a straight bearing cuts through it.
@@ -2241,6 +2466,9 @@ local function trackWall(p)
  end
 end
 local function update(_,dt)
+ if live and panel:IsShown() and select(8,GetInstanceInfo())==209 and not pos() then
+  locator.poll(209)
+ else locator.stop() end
  if not live or select(8,GetInstanceInfo())~=209 then
 
   return
@@ -2272,6 +2500,7 @@ local function update(_,dt)
 
  end
  if InCombatLockdown() then
+  if locator.camera then locator.camera:Hide() end
   if step==4 then abandon() wall.ride=nil last=nil air=false end
   if elapsed>=.1 then elapsed=0 guide(nil) end
   return
@@ -2300,7 +2529,7 @@ local function update(_,dt)
  guide(p)
 end
 local function stop()
-
+ locator.stop()
  completed=nil
  if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() end
  frame:SetScript("OnUpdate",nil)
@@ -2510,6 +2739,26 @@ SlashCmdList.SGA=function(msg)
    end
   end
   print("Use /gdcfarm account RUN COST_IN_COPPER OUTSIDE_SALES_IN_COPPER EXTRA_SECONDS")
+ elseif msg=="locate" then
+  local _,kind,_,_,_,_,_,map=GetInstanceInfo()
+  if kind~="party" or InCombatLockdown() then print("Goldie  •  Check position inside a dungeon out of combat.") return end
+  if locator.scan then return end
+  local scan=CreateFrame("Frame")
+  locator.scan=scan
+  local deadline=GetTime()+3
+  scan:SetScript("OnUpdate",function()
+   local here=select(8,GetInstanceInfo())
+   local active=live and panel and panel:IsShown()
+   local safe=here==map and not InCombatLockdown()
+   if safe and not active then locator.poll(map) end
+   local p=safe and locator.read(map)
+   if not safe or p or GetTime()>deadline then
+    scan:SetScript("OnUpdate",nil)
+    locator.scan=nil
+    if not active then locator.stop() end
+    print(p and ("Goldie  •  Map %d  /  Estimated N %.1f  W %.1f  /  Camera %.0f°"):format(map,p.n,p.w,math.deg(p.yaw)%360) or "Goldie  •  No reliable position")
+   end
+  end)
  elseif msg=="spec" then
   print("Zul'Farrak   •   See Farm Journal > Class reports for route evidence.")
  elseif msg=="history" then SlashCmdList.SGASHOP("history")
