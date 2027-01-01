@@ -36,7 +36,7 @@ Settings opens four side-by-side cards with a miniature window and button render
 
 Use ExehnTV’s DungeonJournal as the primary visual reference. Use warm brown panels, brass borders, gold headings and a two-column gallery of illustrated routes as the catalog grows. Keep the route title readable over art. Match settings, alerts, supply and sales screens. Improve image sharpness and small text contrast.
 
-Keep raw uploads in the contributor’s browser. Submit approved fields only to an isolated hosted validator with independent size, schema, rate and duplicate checks. No home network access or raw uploads to local infrastructure. Separate public reports from release credentials. No hosting or uploads enabled by this plan.
+Use an existing hosted form for voluntary numbers only. No player files, dedicated website, companion app or home infrastructure. Keep public reports separate from release credentials. This proposal enables no collection.
 
 ## 1 · Establish the reference and the route evidence
 
@@ -56,7 +56,7 @@ Keep raw uploads in the contributor’s browser. Submit approved fields only to 
 | Earnings | What did I earn and where did time go? | Expand a loop for runs, splits, deaths, drops, cash, attributed sales, expenses and unrealized estimates. |
 | Sales | What will sell, what stays, and why? | Auto, review and off visibly distinct. Protect a drop, review eligible stacks and inspect actual receipts. |
 | Settings | What changes when I click? Same sidebar, header, margins and controls as the Journal. | Group Guide, Alerts, Supplies, Selling, Display and Privacy. Plain labels, short consequence text, current value, scoped restore and undo. Keep advanced controls collapsed. |
-| Share runs | What leaves my machine? | Preview fields, select link for copying, show file location and last save instructions. Explain manual upload and how to stop. |
+| Share runs | What leaves my machine? | Preview values, explain the destination and select a link to copy. Show how to cancel and opt out. |
 
 Use one emphasized action per view. Secondary actions stay quiet. Use words and icons alongside color. Distinguish selected, hovered, pressed, disabled, active and unavailable. Keep critical information visible without hover. Avoid modals during movement. Back returns to the last selection. Escape closes the top layer first.
 
@@ -72,9 +72,15 @@ Use one emphasized action per view. Secondary actions stay quiet. Use words and 
 
 - [ ] Define a complete session from starting travel through the final vendor return, including resets, deaths, idle time and travel once. Distinguish individual dungeon splits from full-session results. Keep partial sessions visible locally and label exclusions. Attribute later sales once. Show cash and confirmed proceeds less tracked costs separately from unsold potential.
 - [ ] Compare the same route, version and timing basis. Divide total realized net gold by total elapsed hours. Label this a time-weighted rate across submitted loops. Show sample count, freshness and optional class/spec filters. Difference = (personal / community − 1) × 100. Hide percentages for missing or nonpositive baselines. Show insufficient data instead of invented rates. Explain voluntary sampling.
-- [ ] Sharing is optional. When off, stop creating export records and remove community controls, columns and gaps. Retain local tracking. Explain existing disk copies and prior submissions. Offer a separate clear-export control. Do not backfill private history.
-- [ ] Bundle a separate export-only SavedVariables module. Include only route/version, class, spec, duration, net copper and a random per-loop duplicate key. Derive g/h. No account, player, guild, chat, precise location or persistent player identifiers. Verify the saved file after logout or UI reload.
-- [ ] Minimal upload page, no companion app. Parse as bounded data, never execute uploaded Lua. Reject unknown fields, invalid values and oversized files. Preview before explicit submission, deduplicate and show accepted/rejected counts. Retain only required aggregates and deduplication data. Publish dated community snapshots with addon updates. No live service required to farm.
+### Hosted form proposal
+
+This replaces the earlier file-export and custom upload page proposal. No form is live.
+
+1. Opt in to sharing. Leave personal tracking independent. When off, hide comparisons and stop generating records. Never backfill previously private runs. Allow clearing pending summaries and explain that clearing does not withdraw previous submissions.
+2. For each completed loop generate a stable random duplicate key for that loop alone. Show the player the farm, route version, class, spec, elapsed seconds including downtime and realized net copper. Encode numeric fields only. Exclude character, account, realm, precise time, coordinates, inventory, chat and payment details.
+3. Preview inside Goldie. Offer a selectable [prefilled Google Forms link](https://support.google.com/docs/answer/2839588?hl=en). The player copies it, opens it in a browser, checks the answers and presses Submit. Opening a prefilled link sends the values to Google and may leave them in browser history. Offer a plain link and separately copyable numeric line for players who prefer to keep data out of URLs.
+4. Use a responder-only link with no email collection, attachments, public results or edit access. Verify the signed-out experience. Apply [response validation](https://support.google.com/docs/answer/3378864/set-rules-for-your-form) and keep the [linked Sheet](https://support.google.com/docs/answer/2917686?hl=en) private. Test cancellation, link changes, bogus input, repeated submissions and signed losses with synthetic data before launch.
+5. Treat all submissions as unverified. Recheck field count, allowlisted numeric codes, valid class/spec combinations, bounds, duplicates and outliers before aggregation. Never execute submitted formulas or scripts. Quarantine suspicious batches. Anonymous forms cannot authenticate gameplay or ensure one submission per player. Suppress unreliable results. Publish only reviewed dated aggregates in addon updates. No home server, raw file processing or public Sheet.
 
 ## 5 · Computer-use sign-off for every iteration
 

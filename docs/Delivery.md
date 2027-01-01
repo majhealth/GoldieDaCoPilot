@@ -92,8 +92,8 @@ Record each new product request here before implementation. Separate research, s
 
 ## Sharing and distribution
 - [ ] Compare personal and community rates and signed difference per versioned farm. Include sample size, freshness, optional class/spec filters and no-data states. Keep external examples separate.
-- [ ] Implement optional minimal export, opt-out hiding comparisons, no private backfill, clear export, copyable link and file location. Preserve local tracking. No companion software.
-- [ ] Validate browser parsing, preview, explicit upload, isolated validation, duplicate and abuse controls, aggregation and bundled snapshots before enabling collection. No raw files on home systems.
+- [ ] Prototype opt-in Share Run with an in-game summary and selectable prefilled Google Forms link. Keep a plain form plus a copyable numeric record as fallback. No companion, file upload or self-hosted website.
+- [ ] Test the form with synthetic records. Disable email collection and public results. Restrict the linked Sheet to maintainers. Validate duplicates, invalid fields, excessive submissions and outliers before publishing any aggregates.
 - [ ] Verify public issue link copy and reporting from Settings and CurseForge, wiki, command list, migration notes, dependency labels and independent tester handoff. Check release permissions, privacy, secrets, ZIP contents and clean upgrade. Hold CurseForge publication for live sign-off.
 
 ## Acceptance checks from the conversation review
@@ -125,8 +125,8 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [ ] Offer bag-space comparisons without deleting items. Rank low-value items by actual space freed and retained earnings. Avoid suggesting equipped, protected or uncertain gear.
 - [ ] Document optional TSM, Auctioneer and other supported pricing sources with a no-price fallback. Verify AH recommendations only exceed vendor after fees and farm-specific thresholds. No automatic AH actions.
 - [ ] Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines.
-- [ ] Verify export checkbox off stops new summaries and hides comparison columns without gaps. Preserve personal history, never backfill and explain existing copies. Verify dedicated file after reload or logout and selectable upload link.
-- [ ] Validate route, version, class, spec, duration, net copper and per-loop deduplication key only. Preview in browser before submission. Enforce independent hosted validation, rate limits and duplicate rejection. Bundle dated aggregates. No companion app or raw uploads to home infrastructure.
+- [ ] Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
+- [ ] Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Show that opening the link discloses fields to Google. Require explicit Submit. Bundle dated aggregates.
 
 ## Product boundaries and repeatability
 
@@ -137,7 +137,7 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [ ] Verify no residual attack buttons, targeting, protected combat bindings, old slash commands, migration helpers or external addon modifications on fresh install and upgrade. Keep manual gameplay and general mechanic warnings.
 - [ ] Check the outside shopping reminder, minimap access, commands and vendor policy on a character without healing or mana abilities. Respect manual item goals. Confirm the first-use experience with an independent Rogue tester.
 - [ ] Verify reset availability during repeated batches, the next refresh, vendor trip and return. Compare actual elapsed time with the sum of recorded stages and off-route time. Keep the five local indicators advisory.
-- [ ] Keep community participation optional and distinct from bug reporting and tipping. Reconcile the proposed manual upload with the no-dedicated-site decision before enabling any collection. Never direct raw player saves to GitHub Issues or a home server.
+- [ ] Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
 - [ ] Maintain an evidence record for every new request. Update the relevant checklist before implementing it. Separate superseded requests, simulated checks, live observations and independently reproduced outcomes.
 
 ## Retired
