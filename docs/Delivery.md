@@ -43,6 +43,10 @@ G007 local comparison results. Seven synthetic route positions at constant eleva
 
 Evaluate broader independent coverage for acquisition while retaining a dedicated turn selector. These synthetic bearings assume all pins are available. This does not compare complete addons, floor meshes, frame times or live player accuracy.
 
+G007 accuracy target. Test 99.7–99.8% acquisition and within-one-yard accuracy separately, retaining turning coverage and scan limits. Use independently confirmed positions without artificial offsets. Validate on unseen poses.
+
+G007 offset experiment. With the combined local pool, keep pin selection and simulated measurements fixed and shift only the coordinates used to solve. Across the same 4,200 cases, all variants acquired 4,185 fixes. Mean horizontal error was 0.303 yd at baseline, 0.341 north and 0.343 south with a 0.1 yd shift. Shifting both horizontal axes by +0.1 or -0.1 gave 0.371 and 0.372 yd. North alone put one extra case within a yard (4,104 vs 4,103) while worsening mean error. No coordinate shift shipped. Rear-only bearings accounted for eight of nine missing orientations at one interior test site in an independent 71-point reserve experiment. Prioritize real front bearings or verified terrain constraints.
+
 G007 geometry and density. Validate walkable surfaces, reject impossible floors and wall crossings, and compare dropout rate, heading stability and latency with larger independent reference pools. Evaluate doubling the reference count only where the client supplies enough distinct usable pins. Do not duplicate measurements or increase scan latency to hit a count.
 
 G007 reference coverage. Implement independent directional sampling, mouse-look handling, motion continuity and bounded terrain checks. Compare the 28 flight points against a wider independently sourced set of flight points and area POIs. Select useful directions per camera angle, measure time to fix, test mouse-look motion and shared pin contention, and check height against walkable terrain. Use scenery for visual route instructions. Require measurable bearings before treating any object as a positioning reference.
