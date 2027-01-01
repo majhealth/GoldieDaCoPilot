@@ -16,14 +16,14 @@ Follow the nine stages below. The guide estimates camera direction from game mar
 
 ## Learning the wall skip
 
-Stage 4 records automatically in a live solo run with Dungeon Maps Navigation running. You do not have to press any guide buttons for a detected crossing.
+Stage 4 guides you to the high block. Use the block and seam as landmarks. No coordinate collection is required.
 
 1. [Approach](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=177s) — mount after the graveyard. Pass the scarabs, turn right at the barred gate and ride past the large pot into the slot.
-2. [Line up](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=202s) — climb the carved slab to the higher block. Keep the masonry left and rock right. The last reliable grounded position and facing before the jump are captured.
+2. [Line up](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=202s) — climb the carved slab to the higher block. Keep the masonry left and rock right. Aim into the narrow seam between them.
 3. [Cross](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=204s) — jump mounted and dismount in the seam. Hop onto the flat wall. Steady yourself there for about half a second before remounting. If you miss, remount and try again.
 4. [On top](https://www.youtube.com/watch?v=oU_XcqlYT1o&t=209s) — look for stage 5. Remount, drop through the opening and follow the jars to the two Shadowhunters. Keep the pyramid inactive.
 
-The detector checks for a nearby launch, dismount, forward travel and several distinct stable height estimates. A previously learned landing can help confirm a repeat. A locator gap, ambiguous height, combat, death or early remount can prevent confirmation. The addon cannot directly identify the terrain beneath you. If detection misses, **Landed** is the manual fallback. **Pin gate**, **Mark** and **Save** remain available for manual calibration. **/gdcfarm undojump** restores the last backup outside combat.
+Automatic recording requires precise position, height and facing. Camera estimates do not enable it. With precise data, the detector checks for a nearby launch, dismount, forward travel and several distinct stable height estimates. A previously learned landing can help confirm a repeat. A locator gap, ambiguous height, combat, death or early remount can prevent confirmation. The addon cannot directly identify the terrain beneath you. If detection misses, **Landed** is the manual fallback. **Pin gate**, **Mark** and **Save** are optional controls available with precise data. **/gdcfarm undojump** restores the last backup outside combat.
 
 The next run can replay a measured approach as you come within eight yards of it. The ribbon yields to close alignment near takeoff. During the crossing, the marker points to the learned landing. The initial bearing is approximate. Very short or interrupted recordings may yield only a takeoff. A significantly different manual calibration is preserved. Use **/gdcfarm bags** for the ledger during stage 4.
 
