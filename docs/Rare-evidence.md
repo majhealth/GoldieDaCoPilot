@@ -1,6 +1,6 @@
 # Zul'Farrak rare search areas
 
-G006, G012 and G013 remain open for visual sightings. The three markers are inspection controls for optional opportunities. A map callout never proves a live spawn and never advances the guide.
+Sandarr and Zerillis have visual sightings. Full patrols and a current Dustwraith sighting remain open. The three markers are inspection controls for optional opportunities. A map callout never proves a live spawn and never advances the guide.
 
 | NPC | Where to check | What changed |
 | --- | --- | --- |
@@ -9,6 +9,26 @@ G006, G012 and G013 remain open for visual sightings. The three markers are insp
 | Zerillis (10082) | Junction before turning toward Theka | The leader now follows the fifth cave-to-Theka vertex, projected at (194.2, 64.0), rather than the middle of the scarab field. |
 
 Coordinates above are Journal pixels before the leader offset, calculated with the shared projection. The entrance, boss positions, route geometry, detours and exit direction remain unchanged.
+
+## Visual checks
+
+- [Sandarr](https://www.youtube.com/watch?v=tQZ4oXSXZyM&t=1083s). At 18:03 the rider crosses the lane between tents. At 18:08.51, 18:09.09 and 18:09.68, the full-health rare moves from the tent edge into the lane beside a campfire, with Blood Drinkers nearby. Keep the detour conditional on detection. The frames do not give a complete patrol or a precise spawn.
+- [Zerillis](https://www.youtube.com/watch?v=zrVn9hdC_zU&t=115s). At 1:55.92 the level 45 nameplate is visible beside the slope opposite two jars. The slope and scarab are visible again at 10:03.78 with the same nameplate. The 19:13 sample alone does not identify him. Do not count chapters as independent kills.
+
+## Further evidence for G006
+
+The [Forever farm walkthrough](https://conquestcapped.com/guides/wow-forever/zul-farrak-gold-farm/) reports Dustwraith with four other mobs near the pyramid. It places both other rares on the entrance dunes, a less specific and conflicting description. [The Outfit's map notes](https://www.theoutfitguild.com/dungeons/zul-farrak.html) explain why the leads may differ. Its underlying Classic data includes four possible Dustwraith sites, including the pool, steps and graveyard, plus two Sandarr sites. The notes also put Zerillis by the Shadowpriests before Theka. These are useful search areas during footage review. Do not connect those sites as a patrol or use Classic coordinates as confirmed Forever locations.
+
+| Forever footage | What the description establishes | Next visual check |
+| --- | --- | --- |
+| SimonizeShow TV [2:00](https://www.youtube.com/watch?v=zrVn9hdC_zU&t=120s), [10:01](https://www.youtube.com/watch?v=zrVn9hdC_zU&t=601s), [19:12](https://www.youtube.com/watch?v=zrVn9hdC_zU&t=1152s) | The creator marks three Zerillis chapters in a Rogue boot farm. | Compare the patrol before aggro against the junction, fountain and Shadowpriests in all three chapters. Check whether the segments are separate encounters before counting them. |
+| [Pool fight at 16:30](https://www.youtube.com/watch?v=tQZ4oXSXZyM&t=990s) and [Sandarr at 18:03](https://www.youtube.com/watch?v=tQZ4oXSXZyM&t=1083s) | The creator names Sandarr between the pool fight and the earnings recap at 18:55. | Check the uninterrupted approach before the pull, nameplate and terrain. A chase after aggro could put the kill far from the spawn. |
+| [Druid run](https://www.youtube.com/watch?v=rTOAyCnJHbk) | The Korean target frame at 3:40 shows Sandarr at 4,830/7,206 HP on the rocky bend after the pool. | Already in combat. This supports a second sighting, not an additional spawn point. |
+| [Snupy, full run from 4:55](https://www.youtube.com/watch?v=8E0jsHWbR-M&t=295s) | The description names all three rares in a targeting macro. | Check for an actual target and terrain. Macro text alone cannot establish presence. |
+
+These new leads come from text and chapter listings. Their frames still need review.
+
+## Existing marker checks
 
 The [Forever walkthrough](https://wowforever.be/guides/dungeons/zul-farrak/guide/) and [Forever dungeon guide](https://www.icy-veins.com/wow-forever/zulfarrak-guide) agree on the general exit and Theka search areas. Their Dustwraith descriptions differ. [Historical player sightings](https://www.wowhead.com/forever/npc=10081/dustwraith) also describe the graveyard and huts. Those comments span different versions of the game. None establishes an exact current patrol or a guaranteed appearance.
 

@@ -385,7 +385,7 @@ do
     {"Dire Maul East","Lasher packs","Reported","Gather Whip Lashers in the garden. Avoid elite packs.","Frost Mage or Protection Paladin. Optional herbs.","Nature immunity rules out a Hurricane-based farm."},
     {"Dire Maul North","Tribute","Reported","Bypass guards, spare Cho'Rush and kill King Gordok.","Hunter • Collect tribute from Mizzle. Budget for doors.","Hunter guides 55–90 g/h. One claims 90–100."},
     {"Maraudon","Princess loop","Reported","Use the Scepter shortcut. Loot Princess Theradras.","Affliction Warlock or Protection Warrior reports.","Compare the longer herb and boss circuit."},
-    {"Lower Blackrock Spire","Two bosses","Reported","Bear footage shows Zigris and Wyrmthalak.","Compare complete loops before choosing the fastest path.","Wyrmthalak trinket binds on pickup. No AH sale."},
+    {"Lower Blackrock Spire","Two bosses","Reported","Skip the spider for Zigris and Wyrmthalak.","Compare complete loops before choosing the fastest path.","Wyrmthalak trinket binds on pickup. No AH sale."},
     {"Blackrock Depths","Boss circuit","Reported","Skip low-value packs and sell bound boss gear.","Feral Druid • Bear route. Check door access first.","Extra elemental kills may slow the loop."},
     {"Dire Maul East","Caster route","Reported","Target bosses and satyrs for gear and Felcloth.","Shadow Priest • Separate from the garden farm.","Price shards, essences and books separately."},
     {"Zul'Farrak","Graveyard","Reported","Open graves in batches and kite the zombies.","Frost Mage • Area damage and slows.","A trash loop earns differently from a boss loop."},
@@ -449,7 +449,7 @@ do
   [key("Dire Maul East","Lasher packs with Herbalism")]={"garden","lasher packs","herb gathering","pack loot"},
   [key("Maraudon","Princess loop")]={"approach","Princess","boss loot"},
   [key("Lower Blackrock Spire","Two bosses")]={"first target","second target","boss loot"},
-  [key("Lower Blackrock Spire","Three-boss proposal")]={"first target","second target","third target","boss loot"},
+  [key("Lower Blackrock Spire","Three-boss proposal")]={"Mother Smolderweb","Quartermaster Zigris","Overlord Wyrmthalak","boss loot"},
   [key("Lower Blackrock Spire","Wyrmthalak only")]={"boss skips","Wyrmthalak","boss loot"},
   [key("Zul'Farrak","Boss loop")]={"cave","graveyard","carved slab","terrace","pool","final loot"},
   [key("Blackrock Depths","Boss circuit")]={"first boss","optional pack skips","last boss","boss loot"},
@@ -634,6 +634,46 @@ do
   end
   spire(true)
   spire(false)
+  -- Keep the filmed three-boss sequence out of the priced two-boss comparison.
+  local pair=ZFV.methods[key("Lower Blackrock Spire","Two bosses")].stages
+  ZFV.methods[key("Lower Blackrock Spire","Three-boss proposal")].reviewSteps={
+   pair[1],
+   {"mother","Mother Smolderweb","Stay near the chamber wall. Watch for spiderlings and move out of the green cloud."},
+   {"mother-loot","Spider chamber loot","Clear remaining spiderlings. Check the boss separately from the smaller corpses."},
+   {"ramp","Stone passage","Follow the stone passage past the scarabs toward the stacked crates."},
+   pair[3],pair[4],
+   {"city","Hordemar City","Check the bottom of the wooden ramp for patrols before descending."},
+   pair[5],pair[6]
+  }
+  -- Offline evidence only. A target frame, path stage or price is never a receipt.
+  -- Each loot token means a pickup attributed to that NPC in the current attempt.
+  local spireChecks={
+   [key("Lower Blackrock Spire","Wyrmthalak only")]={"skip:10596","skip:9736","kill:9568","loot:9568"},
+   [key("Lower Blackrock Spire","Two bosses")]={"skip:10596","kill:9736","loot:9736","kill:9568","loot:9568"},
+   [key("Lower Blackrock Spire","Three-boss proposal")]={"kill:10596","loot:10596","kill:9736","loot:9736","kill:9568","loot:9568"}
+  }
+  function ZFV.spireProof(method,events)
+   local order=spireChecks[method]
+   if not order then return end
+   local i,conflict,grouped,inGroup=0,false,false,false
+   for _,event in ipairs(events or {}) do
+    if event=="entry" or event=="reset" or event=="reset-confirmed" then
+     i,conflict,grouped=event=="entry" and 1 or 0,false,inGroup
+    elseif event=="group" or event=="buyer-joined" then
+     inGroup,grouped=true,true
+    elseif event=="group-left" then
+     inGroup=false
+    elseif i>0 then
+     if event==order[i] then i=i+1
+     elseif type(event)=="string" and (event:match("^kill:") or event:match("^skip:") or event:match("^loot:")) then
+      conflict=true
+     end
+    end
+   end
+   local matched=i>#order and not conflict
+   return {complete=matched and not grouped,groupComplete=matched and grouped,conflict=conflict,
+           next=i==0 and "entry" or order[i],buyerIncome=0}
+  end
   -- Partial visual sequence only. Repeated pool visits are different objectives.
   ZFV.methods[key("Dire Maul East","Caster route")].reviewSteps={
    {"entry","East entrance","Check the courtyard patrols before crossing."},
@@ -857,7 +897,14 @@ do
  end
  local function encode(r)
   local a=r.share
-  if not a or r.method~="Zul'Farrak/Boss loop" or not ZFV.finished(r) then return end
+  if type(a)~="table" or r.method~="Zul'Farrak/Boss loop" or not ZFV.finished(r) then return end
+  -- An old saved run must never be relabeled as evidence for a revised route.
+  if r.routeVersion~=ZFV.methods[r.method].version or type(a.key)~="number"
+    or a.key<1e13 or a.key>=1e14 or a.key%1~=0
+    or (a.spec~=1 and a.spec~=2 and a.spec~=3) then return end
+  local valid=false
+  for _,classID in pairs(classes) do if classID==a.class then valid=true break end end
+  if not valid then return end
   for _,npc in ipairs({8127,7272,7271,7797,7267,7795,7273}) do
    if not r.killed or not r.killed[npc] then return end
   end
@@ -2939,9 +2986,9 @@ function ZFV.rareReceipt(origin,id,n)
  return item.npc
 end
 rare.tips={
- [10080]="Let nearby patrols pass before pulling.",
+ [10080]="Pull away from the tents and fire.",
  [10081]="Check the guards before approaching.",
- [10082]="Use a corner to break line of sight."
+ [10082]="Wait for a gap along the slope."
 }
 local function routeNote()
  if not step or not note then return end
@@ -3550,15 +3597,21 @@ end
 -- ravine up to the fork, without implying a surveyed path to the pool.
 locator.ravine={}
 for i=1,28 do locator.ravine[i]=entrance[i] end
+-- A recorded detour skirts the east shoulder beyond the usual 25-yard
+-- corridor. Keep this exception local rather than widening every leg.
+locator.eastShoulder={1598,2364,1603,2334,1600,2324,1583,2311}
 function locator.recovery(s,x,y)
  if s<=1 or s>=9 then return end
  local path
- if (s==3 and y>1800) or (s==4 and x>1245 and not wall.passed and not wall.crossing) then
+ -- Hand off to the wall route within its rejoin radius, not at a fixed
+ -- longitude that still leaves almost 50 yards of the scarab trail.
+ if (s==3 and y>1800) or (s==4 and x>1166 and not wall.passed and not wall.crossing
+     and select(3,nearest(paths[4],x,y))>12) then
   path=returnPath
  elseif (s==2 or s>=5) and y>entrance[28]+10 then
   path=locator.ravine
  end
- if path and select(3,nearest(path,x,y))<=25 then return path end
+ if path and (select(3,nearest(path,x,y))<=25 or select(3,nearest(locator.eastShoulder,x,y))<=5) then return path end
 end
 -- A pin identifies a landmark, not a surveyed way through the terrain.
 local function landmarkCue(gap,k)
@@ -5092,6 +5145,8 @@ do
      GameTooltip:SetOwner(map,"ANCHOR_TOP") GameTooltip:SetText(bosses[k][1])
      GameTooltip:AddLine(k<=7 and "Farm stop" or k<=11 and "Skip this event" or "Search area: "..bosses[k][4])
      if k>11 then GameTooltip:AddLine("Possible location only. Check for a sighting.") end
+     if k==12 then GameTooltip:AddLine("Watch the lane beside the tents and campfire.") end
+     if k==14 then GameTooltip:AddLine("Scan the sandy slope opposite the pair of jars.") end
      if k==13 then GameTooltip:AddLine("Also check the huts between the graves and altar.") end
      GameTooltip:Show()
     end)

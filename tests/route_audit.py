@@ -66,8 +66,64 @@ def landmarks(p):
             "Missing northeast turn toward fork")
 
 
+def motion(lua):
+    # Rounded XY only. A saved wall-stage re-entry, downsampled on straights.
+    # Keep all observations around the two former handoff failures.
+    wall=[
+        (1532,2864),(1550,2805),(1553,2743),(1549,2683),(1553,2624),(1575,2570),
+        (1577,2510),(1578,2448),(1588,2404),(1591,2394),(1593,2384),(1596,2374),
+        (1598,2364),(1600,2354),(1602,2344),(1603,2334),(1600,2324),(1592,2317),
+        (1583,2311),(1575,2304),(1567,2297),(1559,2291),(1550,2286),(1542,2279),
+        (1515,2226),(1478,2178),(1465,2120),(1438,2064),(1432,2004),(1480,1969),
+        (1541,1977),(1597,1954),(1591,1958),(1589,1954),(1568,1897),(1537,1845),
+        (1500,1796),(1444,1748),(1398,1708),(1315,1646),(1298,1636),(1289,1631),
+        (1280,1626),(1269,1622),(1262,1615),(1254,1609),(1245,1604),(1236,1598),
+        (1229,1590),(1222,1583),(1214,1577),(1203,1570),(1194,1564),(1185,1559),
+        (1177,1552),(1178,1539),(1174,1522),(1169,1540),(1150,1574),(1143,1582),
+        (1136,1590),(1131,1599),(1125,1607),(1118,1615),(1110,1621),(1101,1625),
+        (1091,1626),(1081,1625),(1071,1621),(1062,1617),(1052,1613),(1043,1608),
+        (1034,1603),(1025,1599),(1016,1594),(1007,1589),(997,1584),(957,1577),
+        (947,1580),(938,1585),(930,1592),(922,1598),(914,1605),(904,1608),
+        (894,1611),(886,1618),(888,1628),(894,1637),(898,1646),(901,1656),
+        (908,1664),(918,1666),
+    ]
+    # A separate recorded entry played in reverse. No recorded pool departure.
+    reverse=[
+        (1433,2000),(1423,2038),(1432,2068),(1443,2097),(1454,2127),(1465,2157),
+        (1483,2181),(1512,2196),(1535,2239),(1531,2270),(1532,2302),(1532,2333),
+        (1537,2366),(1553,2394),(1565,2424),(1576,2455),(1586,2484),(1588,2515),
+        (1582,2545),(1576,2575),(1568,2605),(1556,2631),(1561,2661),(1550,2687),
+        (1548,2720),(1539,2748),(1551,2776),(1551,2807),(1547,2838),(1532,2865),
+        (1516,2903),
+    ]
+    steer=lua.execute("local locator,wall={},{}\n"
+        +section('local entrance={','-- Navigation stages include')
+        +section('local function nearest(', 'local hud')
+        +section('local returnPath={}', '-- A pin identifies a landmark')
+        +"""return function(s,x,y)
+            local r=locator.recovery(s,x,y)
+            return r~=nil,nearest(r or paths[s],x,y)
+        end""")
+    for i,(x,y) in enumerate(wall):
+        recovery,u,v,gap,leg,sx,sy=steer(4,x,y)
+        require(recovery==(i<wall.index((1185,1559))), f"Wrong recovery at {x},{y}")
+        require(gap<34 and math.dist((x,y),(u,v))<68, f"Distant steering at {x},{y}")
+        if gap>12:
+            require((u,v)==(sx,sy),"Off-route cue passed the nearest point")
+    require(not steer(4,1645,2334)[0],"East shoulder override leaks beyond the recorded bend")
+    prev=0
+    for x,y in reverse:
+        recovery,u,v,gap,leg,sx,sy=steer(9,x,y)
+        require(not recovery and leg>=prev and gap<16,f"Exit rejoin at {x},{y}")
+        require((u,v)==(sx,sy) if gap>12 else v>y, f"Exit aims away at {x},{y}")
+        prev=leg
+    require((u,v)==(1516,2908),"Exit does not finish at portal")
+    print(f"Motion replay passed: {len(wall)} wall re-entry and {len(reverse)} reversed ravine samples")
+
+
 def main():
     lua = LuaRuntime(unpack_returned_tuples=True)
+    motion(lua)
     raw, curves, steps, convert, project = lua.execute(
         "local W,H=322,139 local locator={}\n"
         "local function GetTime() return 0 end local function IsMounted() return true end\n"

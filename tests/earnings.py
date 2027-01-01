@@ -53,12 +53,12 @@ trees = {
 
 def compile_rows(rows, allowed, asof, clears=None):
     number(asof)
-    seen, totals = {}, {}
+    seen, totals, accepted = {}, {}, {}
     for row in rows:
         method, version, batch, receipt, finished, seconds, net, items, *identity = row
-        if identity and (len(identity)!=2 or number(identity[0]) not in (1,2,3,4,5,7,8,9,11) or not number(identity[1],1,3)):
+        if identity and (len(identity)!=2 or number(identity[0]) not in trees or not number(identity[1],1,3)):
             raise ValueError('Invalid run identity')
-        if (method, version) not in allowed:
+        if not isinstance(method,str) or (method, version) not in allowed:
             raise ValueError('Unknown method or version')
         for n in (version, batch, receipt, finished):
             number(n)
@@ -68,22 +68,27 @@ def compile_rows(rows, allowed, asof, clears=None):
         number(net, -10**10, 10**10)
         if type(items) is not list:
             raise ValueError('Invalid loot')
-        for item, quantity in items:
-            number(item)
-            number(quantity)
-        signature = row[:2] + row[5:]
+        pairs = sorted((number(item),number(quantity)) for item,quantity in items)
+        if len({item for item,_ in pairs}) != len(pairs):
+            raise ValueError('Duplicate item')
+        signature = (method,version,seconds,net,pairs,identity)
         if receipt in seen:
-            if seen[receipt] != signature:
+            oldtime,oldbatch,oldsignature=seen[receipt]
+            if oldsignature != signature:
                 raise ValueError('Conflicting duplicate receipt')
-            continue
-        seen[receipt] = signature
-        if asof-finished > 90*86400:
-            continue
+            # Re-pasting cannot refresh an expired earnings sample or add a batch.
+            if (finished,batch)>=(oldtime,oldbatch):
+                continue
+        seen[receipt] = (finished,batch,signature)
+    for finished,batch,(method,version,seconds,net,_,identity) in seen.values():
+        # A completed route stays possible after its earning data goes stale.
         if identity and clears is not None:
             cls, spec = identity
             name = trees[cls][0] + "/" + trees[cls][spec]
-            counts = clears.setdefault((method, version), {})
+            counts = accepted.setdefault((method, version), {})
             counts[name] = counts.get(name, 0) + 1
+        if asof-finished > 90*86400:
+            continue
         g = totals.setdefault((method, version), [set(), 0, 0, 0, 0])
         g[0].add(batch)
         g[1] += 1
@@ -95,6 +100,11 @@ def compile_rows(rows, allowed, asof, clears=None):
         if loops >= 30 and len(batches) >= 5:
             result.append(f'  [{json.dumps(method)}]={{version={version},loops={loops},'
                           f'batches={len(batches)},seconds={seconds},net={net},asof={latest}}},\n')
+    # Publish only after validating the entire replacement. Never append to a
+    # prior snapshot or retain an early promotion after a later conflict.
+    if clears is not None:
+        clears.clear()
+        clears.update(accepted)
     return ''.join(result)
 
 
@@ -105,10 +115,11 @@ def snapshot(source, rows, asof):
     text = compile_rows(rows, {("Zul'Farrak/Boss loop",1)}, asof, clears)
     prefix, tail = after.split("   local approved={")
     _, suffix = tail.split("}\n   local evidence,labels,community=", 1)
-    approved = []
+    by_method = {}
     for (method, version), counts in sorted(clears.items()):
         values = ",".join(f"[{json.dumps(name)}]={n}" for name,n in sorted(counts.items()))
-        approved.append(f"[{json.dumps(method)}]={{[{version}]={{{values}}}}}")
+        by_method.setdefault(method, []).append(f"[{version}]={{{values}}}")
+    approved = [f"[{json.dumps(method)}]={{"+",".join(values)+"}" for method,values in by_method.items()]
     return (before+start+text+end+prefix+"   local approved={"+",".join(approved)
             +"}\n   local evidence,labels,community="+suffix)
 

@@ -829,7 +829,7 @@ do
   group=false combat=true sight() assert(not run.rares)
   combat=false sight() assert(n==0 and run.rares[10082])
   busy=false stage(4) sight() assert(n==0 and note.txt:find("seam"))
-  stage(1) sight() sight() assert(n==1 and note.txt:find("corner") and note.txt:find("Antu"))
+  stage(1) sight() sight() assert(n==1 and note.txt:find("gap along the slope") and note.txt:find("Antu"))
   dead=true watcher.handlers.OnEvent(nil,"UNIT_HEALTH","nameplate6")
   assert(run.rares[10082].deadAt and not rare.id and note.txt==steps[1][3])
   dead=false sight() assert(not rare.id and n==1)

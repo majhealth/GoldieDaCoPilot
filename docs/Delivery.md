@@ -6,6 +6,10 @@
 
 Development checks may cover a local build before release. A check covers only the specific observation described. Open rows include partially implemented features. The first release still requires a successful recorded solo loop.
 
+G094. The [first LBRS attempt](Video-review.md#lbrs-attempt-one) shows all three bosses. A reset precedes the second spider. The draft compares independent kill and pickup events, with grouped attempts separate and no buyer payment assumed. Verify full travel and net value before listing.
+
+G006 / G007. [Two rare sightings by name](Rare-evidence.md#visual-checks) and [123 replay positions](Route-audit.md#recorded-motion-replay) support the new hints and wall handoff. Dustwraith, full patrols, physical movement and the pool-to-fork return remain open.
+
 G054 / G055. Retest conflicting prices, an unrelated cash increase during a moved stack and sale reconciliation.
 G062 / G063 / G083 / G086 / G107 / G119. Exercise local opt-in, run identity, duplicate-safe numeric preview, clearing, unavailable form and no backfill. Reject mixed specs and grouped attempts. No production submission during testing.
 
@@ -134,7 +138,7 @@ G094 / G095. Replay [Lower Spire](https://conquestcapped.com/guides/wow-forever/
 
 G092 / G093 release regression. The former check could accept one variant for an entire wing. The release validator now requires both route assignments and both playable evidence records before sign-off.
 
-G108 developer check. Synthetic accepted counts override both unknown and blocked for the exact method, version, class and spec. Removal restores prior evidence. Invalid counts are ignored. No production counts or community uploader yet.
+G108 developer check. All 27 simulated specializations passed promotion from unknown and blocked, withdrawal, deduplication and conflict handling. Earnings expire after 90 days. Keep reviewed clear evidence until withdrawn or superseded by a route version. The compiler currently accepts only the ZF v1 method. No public collection or published results.
 
 G104 live check. After reload the Journal showed one nine-stage ZF boss loop with the pyramid skipped. Balance, Protection Paladin, Retribution, Enhancement and Affliction showed green checks. The remaining 22 specs showed question marks. The active guide stayed on Antu’sul.
 

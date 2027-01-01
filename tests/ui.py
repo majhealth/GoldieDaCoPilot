@@ -201,6 +201,7 @@ do
     function GameTooltip:SetOwner(owner,side) assert(owner==b:GetParent() and side=="ANCHOR_TOP") end
     function GameTooltip:AddLine(s) hints[#hints+1]=s end
     b.scripts.OnEnter(b)
+    assert(hints[3]:find(({[12]="tents",[13]="huts",[14]="slope"})[b.bossIndex]))
     assert(hints[1]:find("Search area") and hints[2]:find("Possible location"))
     assert(hints[1]:find(({[12]="Pool exit route",[13]="Pool shoreline",[14]="Before Theka turn"})[b.bossIndex]))
     b.scripts.OnLeave(b)

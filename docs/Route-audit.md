@@ -9,6 +9,14 @@ Run `python tests/route_audit.py` from the repository root with the normal Lua t
 - [Entrance observations](Validation.md#g007-directional-selection) come from three recorded bearing solutions reproduced in [check.py](../tests/check.py), including the standalone shoulder sample. These are position estimates at different places. Their distances from the route centerline do not measure absolute location error.
 - The independent Python projection checks both zooms, heading handedness, forward direction, native coordinate inversion and map scale. An independently computed point-to-segment distance compares the rendered bends and the underlying path in both directions at intervals of at most two yards. Three negative controls remove the western bend, remove the southern exit bend or invent a crossing over the wall.
 
+## Recorded motion replay
+
+The test includes 92 rounded XY positions from a recorded return to the wall stage, sampled sparsely on straight sections and densely through the two handoffs. It calls the shipped recovery selector and nearest-point steering directly. A separate entry recording supplies 31 samples in reverse order from the fork to the portal. No player identifiers, timestamps or local saved variables are needed to replay the test.
+
+Before the fix, five successive positions on the east shoulder dropped the scarab path and selected targets 423–441 yards away. Seven more samples left the scarab path too early, up to 49 yards off the wall approach. Recovery now recognizes a five-yard band around the recorded shoulder and hands off when the wall path is within the existing 12-yard rejoin distance. A point farther east must still fail. The exit check requires ordered legs, forward guidance or a perpendicular rejoin and a final target at the portal.
+
+The replay passed all 123 positions. A separate check on the full local wall recording found a largest route offset of 32.34 yards across 210 samples. The shoulder data informs this fix, so this is a regression test, not an independent accuracy estimate. The recording has no exit-stage samples. The reverse check tests the shared ravine only and says nothing about riding from the pool to the fork. It also does not measure frame timing or steering under camera movement.
+
 ## Last offline result
 
 The test passed all 576 projections and rejected all three shortcuts. The largest sampled curve displacement was 0.97 yards against a 1.5-yard limit. The entrance offsets were 0.79, 9.52 and 14.82 yards against a 20-yard corridor check. Shifting each sample east by 40 yards placed it beyond the 25-yard recovery window.

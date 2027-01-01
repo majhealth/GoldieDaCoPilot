@@ -38,4 +38,51 @@ table.insert(log,6,"herb-loot")
 assert(check(h,log).complete and not check(e,log).gathered)
 for _,key in ipairs({p,m,e,h}) do assert(not ZFV.listings[key]) end
 print("Circuit replay passed for two garden and two Maraudon drafts")
+local proof=ZFV.spireProof
+local lbrs="Lower Blackrock Spire/"
+local one=lbrs.."Wyrmthalak only"
+local two=lbrs.."Two bosses"
+local three=lbrs.."Three-boss proposal"
+local filmed={"entry","mother","mother-loot","ramp","zigris","potions","city","pillar","loot"}
+local pending,done=ZFV.replay(three,filmed)
+assert(not pending and done==9 and not ZFV.listings[three])
+filmed[7]="reset"
+assert(ZFV.replay(three,filmed)[1]=="entry")
+local routes={
+ [one]={"entry","skip:10596","skip:9736","kill:9568","loot:9568"},
+ [two]={"entry","skip:10596","kill:9736","loot:9736","kill:9568","loot:9568"},
+ [three]={"entry","kill:10596","loot:10596","kill:9736","loot:9736","kill:9568","loot:9568"}
+}
+assert(not proof("unknown",{}))
+for id,events in pairs(routes) do
+ assert(not ZFV.listings[id] and proof(id,events).complete)
+ for other in pairs(routes) do
+  if other~=id then assert(proof(other,events).conflict and not proof(other,events).complete) end
+ end
+ for index=1,#events do
+  local gap={unpack(events)}
+  table.remove(gap,index)
+  assert(not proof(id,gap).complete)
+  for _,split in ipairs({"reset","reset-confirmed","entry"}) do
+   local interrupted={unpack(events)}
+   table.insert(interrupted,index+1,split)
+   if index>1 or split~="entry" then assert(not proof(id,interrupted).complete) end
+  end
+ end
+ local grouped={unpack(events)}
+ table.insert(grouped,#grouped-1,"buyer-joined")
+ table.insert(grouped,"asking-price:150")
+ local buyer=proof(id,grouped)
+ assert(buyer.groupComplete and not buyer.complete and buyer.buyerIncome==0)
+ assert(proof(id,{"group","reset",unpack(events)}).groupComplete)
+ assert(proof(id,{"group","reset","group-left",unpack(events)}).complete)
+ table.insert(grouped,"group-left")
+ assert(proof(id,grouped).groupComplete)
+end
+local footage={"entry","target:9736","target:9568","loot:9568","reset","entry","kill:10596","loot:10596"}
+assert(not proof(two,footage).complete and proof(three,footage).next=="kill:9736")
+local mix={"entry","skip:10596","kill:9736","loot:9568","loot:9736","kill:9568","loot:9568"}
+assert(proof(two,mix).conflict and not proof(two,mix).complete)
+assert(not proof(one,{"entry","spider","skip","pillar","loot"}).complete)
+print("LBRS solo, group, split attempts and per-boss receipts passed")
 """)

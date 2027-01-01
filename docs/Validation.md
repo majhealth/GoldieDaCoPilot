@@ -2,6 +2,8 @@
 
 ## Combined regression
 
+The parallel pass tested [recorded wall re-entry](Route-audit.md#recorded-motion-replay), rare hints, three LBRS objective sets, group handling and corrected community snapshots for 27 specs. All passed offline. [Sandarr and Zerillis](Rare-evidence.md#visual-checks) have video evidence. The method register remains gated on full evidence. No public data was imported.
+
 G006 / G097 follow-up. Reload in WoW restored the entrance guide, terrain and Shopping. Clicking Sandarr showed Pool exit route, Bloodsand Belt, Sandarr's shoulder item and Troll Temper in the loot pane. The active guide remained on Antu'sul. Gold numbers and cyan R badges now sit alongside silhouettes. Check the tight grouping at the pool on small screens separately. No patrol observed.
 
 G007 follow-up. Simulated camera motion with expired bearings clears direction and rejoin dots while retaining the camera marker. New readings restore the connector. This test does not establish live movement accuracy.
