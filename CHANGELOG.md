@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.40
+# GoldieDaCoPilot 0.2.0-beta.41
+
+- Leave RareScanner in place. Show encounter warnings without class-specific ability recommendations or button overlays.
+
+## 0.2.0-beta.40
 
 - Leave other addons untouched and retire personal build suggestions.
 

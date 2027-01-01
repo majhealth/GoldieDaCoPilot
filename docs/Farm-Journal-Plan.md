@@ -1,6 +1,6 @@
 # GoldieDaCoPilot · Farm Journal plan
 
-Implementation in progress • First release gate: one complete Zul’Farrak loop
+[Delivery checklist](Delivery.md) · Implementation in progress • First release gate: one complete Zul’Farrak loop
 
 A first-time solo player should be able to choose a suitable farm, reach it, run it without a video, exit, sell and understand the return on their time. A repeat player should be able to resume in one click. Keep combat manual. No personal client settings, character names, class-specific bindings or combat automation in Goldie.
 
@@ -18,7 +18,7 @@ A first-time solo player should be able to choose a suitable farm, reach it, run
 - [x] Inspect the preview outside ZF in WoW. Confirm the sample is readable, the sound plays, dragging works and reset dismisses it. Nine-class simulations cover the basic controls.
 - [ ] Test the pulse, persistence across reload and real combat timing in-game. Check overlapping casts, interrupted casts, simultaneous adds, deaths, stealth, re-entry, group changes and transitions. Keep urgent instructions visible first. Never strobe or replay the same cue every frame.
 - [ ] For **every farm and every fight** inventory bosses, trash packs, patrols, optional encounters, rares, summons, post-kill threats and hazards. Record trigger, evidence, short action wording, priority, duration, dismissal, repeat rule and fallback when data is unavailable. Include an explicit no-warning decision for routine fights. Test each trigger and non-trigger with stored fixtures and observed runs before claiming coverage.
-- [ ] Use encounter actions such as “Interrupt Healing Wave” and “Destroy the healing ward”. Retire class-specific ability coaching. Do not prescribe rotations, talents or forms. Do not perform actions for players.
+- [x] Use encounter actions such as “Interrupt Healing Wave” and “Destroy the healing ward”. Retire class-specific ability coaching. Do not prescribe rotations, talents or forms. Do not perform actions for players.
 
 ### Route suitability for everyone
 

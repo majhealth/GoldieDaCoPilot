@@ -31,7 +31,7 @@ The next run can replay a measured approach as you come within eight yards of it
 
 Zerillis, Sandarr Dunereaver and Dustwraith can appear as optional encounters. The guide checks your target, nearby visible nameplates outside combat (English names), and the visible RareScanner alert if available. A scanner alert is a lead. It does not give the current position of a patrol. Sightings are stored once per run with the time and route step. A confirmed corpse suppresses that rare for this run.
 
-Choose whether to pull. Target the rare yourself to confirm the sighting. The route stays on the same step, and wall instructions take priority over sighting notes. If the RareScanner alert overlaps the guide, the addon attempts to move it out of combat and restore its anchor when the guide closes.
+Choose whether to pull. Target the rare yourself to confirm the sighting. The route stays on the same step, and wall instructions take priority over sighting notes. Goldie reads visible RareScanner sightings without moving the popup. Move the guide if needed.
 
 Positions and line segments are estimates. Some stages show a bearing only. Correct stages with Back or Next. A saved takeoff is more useful than the initial block estimate. The guide does not move or jump for you.
 

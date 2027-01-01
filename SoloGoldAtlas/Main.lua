@@ -1432,23 +1432,6 @@ function rare.check()
   if step~=4 and step~=5 then routeNote() end
  end
 end
-function rare.layout()
- local b=_G.RARESCANNER_BUTTON
- if not b or InCombatLockdown() then return end
- if live and panel:IsShown() then
-  if rare.anchor or b:GetNumPoints()~=1 then return end
-  local x,y=b:GetCenter()
-  local a,c=panel:GetCenter()
-  if not x or not a or math.abs(x-a)>380 or math.abs(y-c)>430 then return end
-  rare.anchor={b:GetPoint(1)}
-  b:ClearAllPoints()
-  b:SetPoint("CENTER",UIParent,"CENTER",UIParent:GetWidth()*.15,UIParent:GetHeight()*.22)
- elseif rare.anchor then
-  b:ClearAllPoints()
-  b:SetPoint(unpack(rare.anchor))
-  rare.anchor=nil
- end
-end
 -- The gate, launch block and landing are distinct. Store only player-confirmed fixes.
 local wall={}
 local function distance(a,b)
@@ -2040,7 +2023,6 @@ local function update(_,dt)
  slow=slow+dt
  if slow>=1 then
   slow=0
-  pcall(rare.layout)
   pcall(rare.check)
   if not InCombatLockdown() then
    tally()
@@ -2097,15 +2079,10 @@ local function update(_,dt)
  trackWall(p)
  guide(p)
 end
-do
- local reset=CreateFrame("Frame")
- reset:RegisterEvent("PLAYER_REGEN_ENABLED")
- reset:SetScript("OnEvent",function() pcall(rare.layout) end)
-end
 local function stop()
  releaseLocator()
  completed=nil
- if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() pcall(rare.layout) end
+ if panel then resetWall() panel.routeStage=nil rare.id=nil panel:Hide() end
  frame:SetScript("OnUpdate",nil)
  if live then
   run.last=time()
@@ -2926,105 +2903,17 @@ do
  end
  local shownAt={}
  local interruptUntil=0
- -- Read the current spellbook and visible bar page, never drive buttons.
- local stops={
-  DRUID={{106839,16979},{5211,8983,22570}}, WARRIOR={{6552,72},{12809}},
-  ROGUE={{1766},{408}}, MAGE={{2139},{}}, PRIEST={{},{15487}},
-  SHAMAN={{57994,8042},{}}, PALADIN={{96231},{853}},
-  WARLOCK={{19647},{30283}}, HUNTER={{147362,34490},{19577}}
- }
- local rim=CreateFrame("Frame",nil,UIParent)
- rim:Hide()
- rim:SetFrameStrata("TOOLTIP")
- rim:EnableMouse(false)
- local edges={}
- for i=1,4 do
-  local t=rim:CreateTexture(nil,"OVERLAY")
-  t:SetPoint(i==1 and "TOPLEFT" or i==2 and "BOTTOMLEFT" or i==3 and "TOPLEFT" or "TOPRIGHT")
-  t:SetPoint(i==1 and "TOPRIGHT" or i==2 and "BOTTOMRIGHT" or i==3 and "BOTTOMLEFT" or "BOTTOMRIGHT")
-  if i<=2 then t:SetHeight(3) else t:SetWidth(3) end
-  edges[i]=t
- end
- local function ready(id)
-  local pet=id==19647
-  local name=C_Spell.GetSpellName(id)
-  if not name then return end
-  local info=C_Spell.GetSpellInfo(name)
-  local rank=info and info.spellID or id
-  local function learned(s)
-   if pet then return UnitExists("pet") and not UnitIsDeadOrGhost("pet") and IsSpellKnown and IsSpellKnown(s,true) end
-   return (IsPlayerSpell and IsPlayerSpell(s)) or (IsSpellKnown and IsSpellKnown(s)) or
-    (C_SpellBook and C_SpellBook.IsSpellInSpellBook and C_SpellBook.IsSpellInSpellBook(s,Enum.SpellBookSpellBank.Player))
-  end
-  if not learned(rank) then
-   if not learned(id) then return end
-   rank=id
-  end
-  if not C_Spell.IsSpellUsable(rank) then return end
-  local cd=C_Spell.GetSpellCooldown(rank)
-  if not cd or cd.isEnabled==false or cd.startTime+cd.duration>GetTime() then return end
-  local inRange=C_Spell.IsSpellInRange(rank,"target")
-  if inRange~=true and inRange~=1 then return end
-  return name
- end
- local function chooseStop()
-  local kit=stops[select(2,UnitClass("player"))]
-  if not kit then return end
-  for mode,ids in ipairs(kit) do
-   for _,id in ipairs(ids) do
-    local ok,name=pcall(ready,id)
-    if ok and name then return name,mode end
-   end
-  end
- end
- local prefixes={"EABButton","ActionButton","MultiBarBottomLeftButton","MultiBarBottomRightButton","MultiBarRightButton","MultiBarLeftButton","MultiBar5Button","MultiBar6Button","MultiBar7Button","PetActionButton"}
- local function matches(b,name,pet)
-  if not b or not b:IsVisible() or b:GetEffectiveAlpha()<.1 then return end
-  if pet then return GetPetActionInfo(b:GetID())==name end
-  local slot=b:GetAttribute("action") or b.action
-  if not slot or slot==0 then return end
-  local kind,id,subtype=GetActionInfo(slot)
-  if kind=="macro" then
-   if subtype=="item" then return end
-   if subtype~="spell" then id=GetMacroSpell(id) end
-  elseif kind~="spell" then return end
-  return id and C_Spell.GetSpellName(id)==name
- end
- local function highlight(name,mode)
-  for _,prefix in ipairs(prefixes) do
-   for i=1,prefix=="EABButton" and 144 or 12 do
-    local b=_G[prefix..i]
-    if b then
-     local ok,match=pcall(matches,b,name,prefix=="PetActionButton")
-     if ok and match then
-      local x,y=b:GetCenter()
-      local scale=b:GetEffectiveScale()/UIParent:GetEffectiveScale()
-      rim:ClearAllPoints()
-      rim:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x*scale,y*scale)
-      rim:SetSize(b:GetWidth()*scale+6,b:GetHeight()*scale+6)
-      for _,edge in ipairs(edges) do edge:SetColorTexture(mode==1 and .1 or 1,mode==1 and 1 or .7,.35,1) end
-      rim:Show()
-      return
-     end
-    end
-   end
-  end
- end
- local activeCast,activeAbility,lastAnnounce
+ local activeCast,lastAnnounce
  local function cue()
   local panel=SoloGoldAtlasGuide
   if not compact() or not InCombatLockdown() or not UnitCastingInfo or not UnitCanAttack("player","target") or UnitIsDeadOrGhost("target") or UnitIsDeadOrGhost("player") then return end
   local cast,_,_,_,finish,_,guid,locked,id=UnitCastingInfo("target")
   if not cast or locked~=false or not finish or finish<=GetTime()*1000 then return end
-  -- Save long cooldowns for the healing cast, even if a bolt can be stopped.
-  if id==12739 or id==15659 then return end
-  local name,mode=chooseStop()
-  if mode==2 and (id==15245 or id==4971 or id==11899 or id==11086) then return end
-  if not name then return end
-  local key=finish
-  if key~=activeCast or activeAbility~=name then
-   activeCast,activeAbility=key,name
-   local line=(mode==1 and "Interrupt" or "Try control").." • "..name.."  /  "..cast
+  local line=casts[id]
+  if not line or not line:find("^Interrupt") then return end
+  local key=guid or (id..":"..finish)
+  if key~=activeCast then
+   activeCast=key
    if panel then panel.mechanic=line panel.mechanicUntil=finish/1000 end
    interruptUntil=finish/1000
    if lastAnnounce~=key then
@@ -3032,18 +2921,15 @@ do
     ZFV.warn(line,finish/1000)
    end
    if live and run then run.stopCues=(run.stopCues or 0)+1 end
-   rim:Hide()
-   pcall(highlight,name,mode)
   end
   return true
  end
  local function clearCue()
   local panel=SoloGoldAtlasGuide
-  if activeAbility then
+  if activeCast then
    if panel and panel.mechanicUntil==interruptUntil then panel.mechanicUntil=nil end
    ZFV.endCast()
-   activeCast,activeAbility,interruptUntil=nil,nil,0
-   rim:Hide()
+   activeCast,interruptUntil=nil,0
   end
  end
  local ticker=CreateFrame("Frame")
@@ -3061,7 +2947,7 @@ do
   local panel=SoloGoldAtlasGuide
   if not text or not compact() or not UnitCanAttack("player",unit) or UnitIsDeadOrGhost(unit) then return end
   local now=GetTime()
-  if activeAbility and now<interruptUntil then return end
+  if activeCast and now<interruptUntil then return end
   if priority or text:find("^Interrupt") then interruptUntil=now+2.5
   elseif now<interruptUntil then return end
   if shownAt[text] and now-shownAt[text]<2 then return end

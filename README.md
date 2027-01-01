@@ -1,5 +1,7 @@
 # GoldieDaCoPilot
 
+[Delivery checklist](docs/Delivery.md) · [Farm Journal plan](docs/Farm-Journal-Plan.md)
+
 Plan a solo Zul'Farrak run, learn the wall skip and compare what you earned across runs. This beta supports the nine-stage Zul'Farrak route in WoW Forever.
 
 ## Before you enter
@@ -14,7 +16,7 @@ Goldie leaves other addons alone. In Settings, Guide alerts enables Goldie warni
 
 ### Interrupt cues
 
-With the solo guide open with Guide alerts enabled, target a casting enemy. A teal outline marks a ready interrupt. Amber indicates conditional control such as a stun, which can fail on immune enemies. The cue uses your current spellbook, form, resource availability, range and cooldown. It clears when the target or cast changes. The game must expose the cast and spell checks. Macros must resolve to a spell for button highlighting on Blizzard or Ellesmere bars. Your bindings and actions stay under your control.
+Goldie names the enemy cast to interrupt when the game exposes a supported interruptible cast. You choose how to respond. Goldie does not inspect your class, highlight buttons or change targets.
 
 ## After a run
 
