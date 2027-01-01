@@ -522,6 +522,29 @@ for _,a in ipairs({0,math.pi/2,math.pi,-math.pi/2}) do
  local u,v=proj(10-20*math.sin(a),20-20*math.cos(a))
  assert(math.abs(x-u)<.001 and v<y)
 end
+do
+ local failed=209810
+ function m:SetTexture(id) if id==failed then error("missing tile") end self.boundID=id end
+ function m:GetTextureFileID() return rawget(self,"boundID") end
+ local frame=stub()
+ local function overview() return ZFV.ground(frame,348,232,.136,168,24) end
+ assert(#overview()==0)
+ local p={x=1067,y=1067,f=.6}
+ for _,zoom in ipairs({.38,1.05}) do
+  locator.tiles={}
+  local function draw() locator.terrain(p,zoom,locator.project(p,zoom)) end
+  draw()
+  assert(#locator.tiles==4)
+  for _,tile in ipairs(locator.tiles) do assert(tile.visible==false) end
+  failed=nil
+  draw()
+  for _,tile in ipairs(locator.tiles) do assert(tile.visible) end
+  failed=209810
+ end
+ failed=nil
+ assert(#overview()==6)
+ m.SetTexture=nil m.GetTextureFileID=nil
+end
 fixAt(912,1662)
 assert(nav.txt:find("Higher block") and not candidate)
 locator.stop()

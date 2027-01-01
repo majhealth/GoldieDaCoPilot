@@ -1664,7 +1664,7 @@ end
 -- in route units. Tile 29,27 begins at the origin of this projection.
 function ZFV.ground(frame,w,h,scale,ox,oy)
  local prior=type(frame.ground)=="table" and frame.ground
- if prior and frame.groundScale==scale and frame.groundX==ox and frame.groundY==oy then return prior end
+ if prior and #prior>0 and frame.groundScale==scale and frame.groundX==ox and frame.groundY==oy then return prior end
  frame.groundScale,frame.groundX,frame.groundY=scale,ox,oy
  for _,tile in ipairs(prior or {}) do tile:Hide() end
  local tiles={}
@@ -1704,12 +1704,15 @@ function locator.project(p,z)
   return W*.5+c*dx-s*dy,H*.72+.62*(s*dx+c*dy)
  end
 end
+local function bindFollowTile(t,id)
+ return t:SetTexture(id)~=false and t:GetTextureFileID()==id
+end
 function locator.terrain(p,z,px)
  local pool=locator.tiles or {}
  locator.tiles=pool
  local span=3200/3
  local radius=math.sqrt((W*.5)^2+(H*.72/.62)^2)/z+2
- local count=0
+ local count,complete=0,true
  for i=math.max(0,math.floor((p.x-radius)/span)),math.min(2,math.floor((p.x+radius)/span)) do
   for j=math.max(0,math.floor((p.y-radius)/span)),math.min(6,math.floor((p.y+radius)/span)) do
    local x,y=i*span,j*span
@@ -1719,7 +1722,12 @@ function locator.terrain(p,z,px)
    local t=pool[count] or plot:CreateTexture(nil,"BACKGROUND",nil,6)
    pool[count]=t
    local id=209802+7*i+j
-   if t.SetVertexOffset and t.GetTextureFileID and (t:GetTextureFileID()==id or t:SetTexture(id)~=false and t:GetTextureFileID()==id) then
+   local ready=t.SetVertexOffset and t.GetTextureFileID and t:GetTextureFileID()==id
+   if not ready and t.SetVertexOffset and t.GetTextureFileID then
+    local ok,loaded=pcall(bindFollowTile,t,id)
+    ready=ok and loaded
+   end
+   if ready then
     t:ClearAllPoints()
     t:SetPoint("TOPLEFT",0,0)
     t:SetSize(W,H)
@@ -1730,11 +1738,12 @@ function locator.terrain(p,z,px)
     end
     corner(1,a,b) corner(2,a,e) corner(3,d,b) corner(4,d,e)
     t:SetVertexColor(.72,.72,.72)
-    t:Show()
-   else t:Hide() end
+   else complete=false end
   end
  end
- for i=count+1,#pool do pool[i]:Hide() end
+ for i,t in ipairs(pool) do
+  if complete and i<=count then t:Show() else t:Hide() end
+ end
 end
 local function clearMap()
  for _,tile in ipairs(locator.tiles or {}) do tile:Hide() end
