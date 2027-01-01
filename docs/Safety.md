@@ -18,7 +18,9 @@ Goldie retains previously imported records. A historical name or bag match alone
 
 ## Personal exclusions
 
-Use `/gdcfarm vendor keep 4338` to protect Mageweave and `/gdcfarm vendor allow 4338` to resume ordinary checks. This never forces a sale. Silk, Mageweave and Runecloth are held for tailors, incomplete profession data and First Aid below conservative skill thresholds of 240, 260 and 300 respectively. Otherwise normal pricing rules apply. History marks matching equipped items as Worn. A name match does not prove that two copies are identical.
+Equipping a drop retires only that physical copy from sale tracking. A newly looted duplicate follows normal checks. When a saved equipment set contains the same item, Goldie requires every matching set to be active with a different copy confirmed in the matching slot. An inactive or uncertain set blocks sale. “Worn +1” means one matching item in bags in addition to the equipped copy. It does not guarantee eligibility.
+
+“Keep all copies” is a manual exclusion covering current and future drops. Right-click the item in Drop history to toggle that rule. Use `/gdcfarm vendor keep 4338` to protect Mageweave and `/gdcfarm vendor allow 4338` to resume ordinary checks. This never forces a sale. Silk, Mageweave and Runecloth are held for tailors, incomplete profession data and First Aid below conservative skill thresholds of 240, 260 and 300 respectively. Otherwise normal pricing rules apply. History marks matching equipped items as Worn. A name match does not prove that two copies are identical.
 
 Goldie leaves other addons alone. In Settings, Guide alerts enables Goldie warnings for selected solo ZF mechanics. Alerts off silences Goldie encounter warnings. The old clean and full commands control Goldie only. In Alert options, test the sound and movable text outside combat. A single red pulse is optional and off by default. Route suitability is under review.
 Right-click a Drop history row to toggle protection for its item ID. The Keep label shows active exclusions.

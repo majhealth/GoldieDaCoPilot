@@ -2,6 +2,10 @@
 
 Install the Python dependencies with `python -m pip install -r tests/requirements.txt`, then run `python tests/build.py`. The build checks the two archived files against source, scans for forbidden API and secret patterns, and runs simulated game and UI tests.
 
+## Duplicate equipment regression
+
+G016 and G053, simulated merchant. Equipping a tracked pair removed its receipt. A second, separately looted pair sold when a fully equipped set used a distinct copy. A second inactive set, an unknown set state, a matching item identity and a manual all-copy exclusion each blocked the sale. Login outside ZF with a tracked pair equipped removed its sale record before a gear swap. History reported a worn pair plus one bag match. A real duplicate sale remains unverified.
+
 ## Phase one control and route review
 
 - G010, simulation. Each of the nine UI scenarios runs in separate Lua environments with and without simulated boss, timer, map and journal addons during instance events. Group suppression, returning to solo, warnings and repeated layout calls passed both ways. No price provider is required for the standalone pass. Live testing used an existing addon configuration, so a fresh client with only Goldie installed remains outstanding.

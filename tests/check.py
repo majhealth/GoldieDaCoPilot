@@ -123,14 +123,40 @@ assert(gold==190 and items[1] and not items[2] and not items[5] and items[3] and
 assert(#SoloGoldAtlasLog.zfVendor.sales==1)
 handler(nil,"MERCHANT_CLOSED")
 SoloGoldAtlasLog.zfVendor.reviewOnly=nil
+-- First copy was farmed and then worn. Its receipt must not survive.
+put(13,12470,3,4,1)
+SoloGoldAtlasLog.zfVendor.items.guid13={id=12470,n=1,at=1}
+ItemLocation.CreateFromEquipmentSlot=function(_,slot) if slot==8 then return 13 end end
+GetInventoryItemID=function(_,slot) if slot==8 then return 12470 end end
+handler(nil,"PLAYER_EQUIPMENT_CHANGED")
+assert(not SoloGoldAtlasLog.zfVendor.items.guid13)
 put(10,12470,3,4,1) receipt(12470)
 SlashCmdList.SGAV("keep 12470")
 assert(ZFV.category(12470,0,10)=="hold")
 SlashCmdList.SGAV("allow 12470")
-C_EquipmentSet={GetEquipmentSetIDs=function()return {1} end,GetItemIDs=function()return {12470} end}
+C_EquipmentSet={GetEquipmentSetIDs=function()return {1} end,GetItemIDs=function()return {[8]=12470} end}
 assert(ZFV.category(12470,0,10)=="hold")
+items[12470]=items[10]
+assert(select(2,ZFV.catalogValue(12470))=="Vendor")
+C_EquipmentSet.GetEquipmentSetInfo=function(set)return "set",nil,set,set==1 end
+assert(ZFV.category(12470,0,10)=="vendor")
+C_EquipmentSet.GetEquipmentSetIDs=function() return {1,2} end
+assert(ZFV.category(12470,0,10)=="hold")
+C_EquipmentSet.GetEquipmentSetIDs=function() return {1} end
+items[13].g="guid10"
+assert(ZFV.category(12470,0,10)=="hold")
+items[13].g="guid13"
+SlashCmdList.SGAV("keep 12470")
+assert(ZFV.category(12470,0,10)=="hold")
+assert(select(2,ZFV.catalogValue(12470))=="Keep all copies")
+items[12470]=nil
+SlashCmdList.SGAV("allow 12470")
+local equippedSet=C_EquipmentSet
 C_EquipmentSet={GetEquipmentSetIDs=function() return {1} end,GetItemIDs=function() return {983} end}
 assert(ZFV.category(12470,0,10)=="vendor")
+local baselineSets=C_EquipmentSet
+equippedSet.GetItemIDs=function()return {[8]=12470,[1]=983} end
+C_EquipmentSet=equippedSet
 put(11,155,0,15,0) receipt(155)
 put(12,156,1,9,0) receipt(156)
 local delayed
@@ -138,6 +164,10 @@ C_Timer.After=function(t,f) if t==1.8 then delayed=f else f() end end
 handler(nil,"MERCHANT_SHOW") handler(nil,"MERCHANT_CLOSED") delayed()
 assert(items[10] and items[11])
 handler(nil,"MERCHANT_SHOW") items[11]=nil delayed()
+assert(items[13] and items[13].g=="guid13")
+items[13]=nil
+ItemLocation.CreateFromEquipmentSlot=nilf
+C_EquipmentSet=baselineSets
 assert(gold==220 and not items[10] and items[12] and items[6] and items[1] and items[3])
 assert(#SoloGoldAtlasLog.zfVendor.sales==2)
 handler(nil,"MERCHANT_CLOSED")
@@ -268,8 +298,18 @@ assert(not ZFV.category(402,0,2))
 state.zfVendor.archive={old=loot[2]}
 GetInventoryItemLink=function(_,slot) if slot==8 then return loot[2].link end end
 local worn=false
-for _,row in ipairs(ZFV.history()) do if row.id==402 then worn=row.task=="Worn" end end
+for _,row in ipairs(ZFV.history()) do if row.id==402 then worn=row.task=="Worn +1" and row.carried==1 end end
 assert(worn)
+-- Login outside the farm with a formerly tracked item equipped, then switch it into bags.
+GetInstanceInfo=function() return nil,nil,nil,nil,nil,nil,nil,1 end
+put(13,12470,3,4,1)
+ItemLocation.CreateFromEquipmentSlot=function(_,slot) if slot==8 then return 13 end end
+state.zfVendor.items.guid13={id=12470,n=1,at=1}
+handler(nil,"PLAYER_ENTERING_WORLD")
+assert(not state.zfVendor.items.guid13)
+items[2],items[13]=items[13],nil
+handler(nil,"PLAYER_EQUIPMENT_CHANGED")
+assert(not ZFV.category(12470,0,2))
 print("Legacy hold migration, replacement exclusion and provider price tests passed")
 print("Simulated vendor, archive isolation, market checks, mixed stacks and cross-run attribution passed")
 """)

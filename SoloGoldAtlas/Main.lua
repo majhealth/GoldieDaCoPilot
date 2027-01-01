@@ -552,7 +552,7 @@ do
   local name,link,q,_,_,_,_,_,_,_,price,c,_,bind=C_Item.GetItemInfo(id)
   if not name or not price or not q or not c or bind==nil then return name,"Checking","—" end
   local d=data().zfVendor or {}
-  if d.keep and d.keep[id] then return name,"Keep list",price>0 and zfMoney(price) or "—" end
+  if d.keep and d.keep[id] then return name,"Keep all copies",price>0 and zfMoney(price) or "—" end
   if c==12 or c==13 or bind==4 or id==8444 or id==8548 or id==9523 then return name,"Keep","—" end
   if q>=4 or price<=0 then return name,"Review","—" end
   if bind==1 then return name,"Vendor",zfMoney(price) end
@@ -625,7 +625,18 @@ do
    for _,set in ipairs(C_EquipmentSet.GetEquipmentSetIDs()) do
     local ids=C_EquipmentSet.GetItemIDs(set)
     if not ids then return "hold" end
-    for _,item in pairs(ids) do if item==id then return "hold" end end
+    for slot,item in pairs(ids) do
+     if item==id then
+      -- A fully worn set can only refer to the other copy. An inactive
+      -- set may point at this bag slot, so fail closed on any ambiguity.
+      if not C_EquipmentSet.GetEquipmentSetInfo or not GetInventoryItemID
+       or select(4,C_EquipmentSet.GetEquipmentSetInfo(set))~=true
+       or GetInventoryItemID("player",slot)~=id then return "hold" end
+      local loc=ItemLocation:CreateFromEquipmentSlot(slot)
+      local worn=loc and C_Item.DoesItemExist(loc) and C_Item.GetItemGUID(loc)
+      if not worn or worn==g then return "hold" end
+     end
+    end
    end
   end
   local bound=i.isBound
@@ -705,7 +716,7 @@ do
    end
   end
   for _,r in ipairs(rows) do
-   r.where="x"..r.found r.task=r.worn and "Worn" or tostring(r.carried)
+   r.where="x"..r.found r.task=r.worn and (r.carried>0 and ("Worn +"..r.carried) or "Worn") or tostring(r.carried)
    r.sale=r.source..(r.worn and "  •  Equipped" or "").."  •  Found "..r.found.."  •  Matching in bags "..r.carried.."  •  See /gdcfarm loot for vendor eligibility."
   end
   table.sort(rows,function(a,b) if a.at==b.at then return a.id<b.id end return a.at>b.at end)
@@ -1131,7 +1142,7 @@ do
    end
    tracking=select(8,GetInstanceInfo())==209 and not (IsInGroup and IsInGroup())
    known,added,requests,ready,sizes={},{},{},false,{}
-   if tracking then fresh() end
+   if tracking then fresh() elseif ItemLocation and C_Item and C_Item.GetItemGUID then rememberEquipment() end
    for g,r in pairs(db.items) do if time()-(r.at or 0)>604800 then db.items[g]=nil end end
   elseif e=="PLAYER_LEAVING_WORLD" or e=="MERCHANT_CLOSED" then
    open=false seq=seq+1 busy=nil
@@ -1190,7 +1201,7 @@ do
     if previewOnly then previewOnly=inventoryList() end
     draw()
    end
-   print("Goldie  •  Item "..id..(mode=="keep" and " protected" or " follows normal safeguards"))
+   print("Goldie  •  Item "..id..(mode=="keep" and " protected (all copies)" or " follows normal safeguards"))
    return
   elseif arg=="kept" then
    for key in pairs(db.keep or {}) do print("Protected  •  "..key) end
@@ -3175,7 +3186,7 @@ do
      GameTooltip:SetHyperlink(self.link)
      GameTooltip:AddLine(self.sale,1,.82,.46,true)
      if saleView=="history" then
-      GameTooltip:AddLine(self.kept and "Right-click to resume normal checks" or "Right-click to protect this item ID",.4,.95,.8,true)
+      GameTooltip:AddLine(self.kept and "Right-click to resume normal checks for all copies" or "Right-click to protect all copies, including future drops",.4,.95,.8,true)
      end
     elseif self.help then
      GameTooltip:SetText("Mallet of Zul'Farrak")
