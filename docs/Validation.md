@@ -68,3 +68,17 @@ Use the [Farm Journal plan](Farm-Journal-Plan.md) for the screen-by-screen visua
 ### Class reports
 
 Opened the report in WoW and clicked the nine class rows in order. All 27 spec labels fit. Inspected the Druid details and the final Warrior unknown state. Beta 45 supersedes the initial two examples with all nine classes. Automated tests count 12 reported working farms by spec, two limited attempts and 13 unknowns. No solo clear inferred from a menu test.
+
+### Beta 46 entrance checks
+
+G008 and G087. Clicked all fourteen pins in WoW. Seven farm stops, four crossed-out skips and three rare markers. Selecting optional or skipped encounters left the first objective intact. Simulated selections verify each detail. The wall jump and exit now have no boss number. Later objectives still need a field run.
+
+G010. The client reported instance 209 but no position, facing or best map at the portal. The guide correctly omitted its player pointer. Simulated coordinate recovery passes. Other addons were present during this check.
+
+G028. At the entrance, Goldie and an independent tracker showed 3:07 and 3:19 before reload, then 3:41 and 3:51. The old deficit did not grow. The first objective, five reset lights and third-party trackers remained visible.
+
+After a second in-instance reload the Sandstalker Ankleguards still showed Keep list and Dune Hacker showed Vendor. No sales, resets or objective changes. This check covers the entrance only.
+
+G006 and G007. The client rendered native minimap tiles under both the entrance route and the full Journal map. The entrance corridor follows the ravine visually. Returned to the Journal and separately to the directory with the selection intact. This is a north-up 2D overview. Dashes mark incomplete connections. Fixed marker offsets for skipped encounters and rares are schematic and still need survey. No live arrow or jump validation inferred.
+
+Terrain references use native TanarisInstance file IDs from the [WoW community listfile](https://github.com/wowdev/wow-listfile). No game texture files are packaged. Tests simulate six visible tiles and failure of one required tile.

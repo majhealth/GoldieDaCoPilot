@@ -37,10 +37,14 @@ The first planning review found four missing playable deliverables. The research
 
 - **0.2.0-beta.46 · G006** · Maintainer. Simulated twelve terrain tiles with one zero file ID. Eleven tiles were drawn and the incomplete terrain was labeled usable. Require zero terrain tiles and a labeled route sketch for malformed maps. Fixed by validating all file IDs before drawing. Nine simulated clients passed, including missing, incomplete, wrong, erroring and zero-ID maps. Live verification remains open.
 
+- **0.2.0-beta.46 · G087** · The guide numbered the wall jump and exit as bosses, shifting the last four labels. Simulation passed all nine stages against seven map stops. In-game check pending beyond the first stop.
+
+- **0.2.0-beta.46 · G028** · After a solo UI reload the active run lost about twelve seconds relative to the instance clock. Fixed. Simulation covers repeat reloads and normal re-entry. The first live retest preserved the original offset within two seconds.
+
 ## Current blockers
 
-- **0.2.0-beta.46 · G006** · Open. Installation resolved. Both installed files matched after backup and WoW reloaded. Live fallback lacked landmarks and the bug report button overlapped pricing. Live footer and landmark labels verified. The sketch failed visual review. Gold and blue paths, separated pyramid pins and the first preview leg are visible after reload. Check continuous corners, terrain detail and effective use of the map area. Check terrain and pin accuracy separately.
-- **0.2.0-beta.46 · G010** · Open. Confirm the client exposes position and facing in the instance without navigation addons. Test fallback and recovery if unavailable.
+- **0.2.0-beta.46 · G006** · Open. Installation resolved. Both installed files matched after backup and WoW reloaded. Live fallback lacked landmarks and the bug report button overlapped pricing. Live footer and landmark labels verified. The sketch failed visual review. Gold and blue paths, separated pyramid pins and the first preview leg are visible after reload. Native minimap tiles now render in the guide and Journal. Check rare patrols, skipped encounters, wall and return track against actual traversal. The schematic offsets are insufficient for verified locations.
+- **0.2.0-beta.46 · G010** · Open. The client returned no position or facing with other addons active. Fallback observed and recovery simulated. A live Goldie-only test and an accurate standalone position source remain outstanding.
 ## Resolved migration regression
 
 - **0.2.0-beta.46 · G011** · Fixed the false Keep classification for old bag flags. Tested old stack review, fresh copies and explicit exclusions. After reload, the original exclusion remained and nine affected historical stacks retained manual review. No live items were sold.
