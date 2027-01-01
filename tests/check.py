@@ -772,6 +772,18 @@ assert(nav.txt:find("Higher block") and not candidate)
 locator.stop()
 stage(2)
 print("Checkpoints, reload continuity and leg splits passed")
+for _,s in ipairs({2,5,6,7,8}) do
+ stage(s)
+ for _,spot in ipairs({{1516,2908},{1544,2796},{1551,2645},{1532,2266},{1436,2081}}) do
+  local x,y=spot[1],spot[2]
+  fixAt(x,y)
+  assert(nav.txt:find("ravine") and dot:IsShown() and step==s,nav.txt)
+  guide({x=x,y=y,err=.2,age=.1,f=0,at=100})
+  assert(nav.txt:find("ravine") and step==s,nav.txt)
+ end
+ assert(not locator.recovery(s,1427,2013) and not locator.recovery(s,850,2650))
+end
+assert(not locator.recovery(9,1516,2908))
 for i=3,4 do
  stage(i)
  for _,spot in ipairs({{1516,2908},{1532,2266},{1536,1973}}) do

@@ -81,6 +81,10 @@ G007 cold start. Reproduce loading while facing the portal at a shallow pitch. C
 
 G007 sustained turns. Keep the follow marker visible during long left and right turns, rapid reversals and brief bearing loss. Test sustained right-button free look, combined yaw and pitch changes, missing bearings, release and recovery. Check smooth camera motion, avoid stale steering, and draw a dotted connector to the nearest path projection while off course at either zoom. Verify during actual movement before closing.
 
+G007 re-entry regression. Preserve the current objective after re-entry. Test stages 2 through 8 at the portal, along the ravine, at the handoff and away from the corridor in both position modes. Confirm stage 9 still leads out. Never point through the hillside toward a later boss.
+
+G007 re-entry results. Both tracking modes passed the portal and ravine tests for intermediate stages. In the local recorded stage 7 replay, the ravine was selected for all 28 corridor samples and excluded at the one distant terrace sample. The live entrance marker and terrain returned after reload. A recorded position replay tests route choice only. Live movement and the full return are still open.
+
 G007 movement bug. Position lags and jumps during travel. Test camera turns away from the path, rapid reversals, marker drift, timing of reacquisition and continuity at both zooms against a smooth reference. Reject stale heading and location.
 
 G006 / G007 exit bug. Start the return at Gahz'rilla’s pool, follow walkable bends to the fork and retrace the entrance ravine to the portal. The Sandarr search area is never the route origin. Check the Journal, preview and both moving views against footage.

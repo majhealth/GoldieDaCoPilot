@@ -2623,6 +2623,20 @@ for i=1,40 do returnPath[i]=entrance[i] end
 for _,v in ipairs({1446,1747,1415,1721,1374,1684,1334,1649,1268,1619,1239,1601,1219,1572,1166,1575}) do
  returnPath[#returnPath+1]=v
 end
+-- Re-entry uses only the known approach. Later objectives share the
+-- ravine up to the fork, without implying a surveyed path to the pool.
+locator.ravine={}
+for i=1,28 do locator.ravine[i]=entrance[i] end
+function locator.recovery(s,x,y)
+ if s<=1 or s>=9 then return end
+ local path
+ if (s==3 and y>1800) or (s==4 and x>1245 and not wall.passed and not wall.crossing) then
+  path=returnPath
+ elseif (s==2 or s>=5) and y>entrance[28]+10 then
+  path=locator.ravine
+ end
+ if path and select(3,nearest(path,x,y))<=25 then return path end
+end
 -- A pin identifies a landmark, not a surveyed way through the terrain.
 local function landmarkCue(gap,k)
  if step>=5 and step<=7 then
@@ -2653,20 +2667,19 @@ local function waiting()
   local x,y=3200-2*estimate.w,16000/3-2*estimate.n
   if x>=400 and x<=2200 and y>=1100 and y<=3100 then
    local p={x=x,y=y,f=estimate.yaw}
-   local path=paths[step]
-   local returning=(step==3 and y>1800 or step==4 and x>1245) and select(3,nearest(returnPath,x,y))<=25
-   if returning then path=returnPath end
+   local returning=locator.recovery(step,x,y)
+   local path=returning or paths[step]
    local tx,ty,gap,k,ax,ay=nearest(path,x,y)
    local gate=step==4 and not returning and x<925 and y>=1600
 
    panel.zoom:Show()
    ribbon(p,tx,ty,gap,k,ax,ay,not k,returning and path or nil)
-   local landmark=landmarkCue(gap,k)
+   local landmark=not returning and landmarkCue(gap,k)
    if landmark then nav:SetText(landmark) return end
    local turn=wrap(math.atan2(x-tx,y-ty)-estimate.yaw)
    local cue=math.abs(turn)<.22 and "Ahead" or (turn>0 and "Left" or "Right")
    local yards=math.sqrt((x-tx)^2+(y-ty)^2)/2
-   if returning then cue=cue.." via scarabs"
+   if returning then cue=cue..(path==returnPath and " via scarabs" or " via ravine")
    elseif step==4 then
     if gate then plot.goal:Hide() end
     if gate and distance(p,db.jump or block)<12 then cue="Higher block  /  Aim at the seam" plot.goal:Hide()
@@ -2718,13 +2731,14 @@ local function guide(p)
   if step==4 then mark:Show() save:Show() panel.space:Show() panel.space:SetText("Pin gate") end
  end
  panel.waitStage=nil
- if (step==3 and p.y>1800 or step==4 and p.x>1245 and not wall.passed and not wall.crossing) then
-  local x,y,gap,k,ax,ay=nearest(returnPath,p.x,p.y)
-  if gap<=25 then
-   ribbon(p,x,y,gap,k,ax,ay,false,returnPath)
+ do
+  local path=locator.recovery(step,p.x,p.y)
+  if path then
+   local x,y,gap,k,ax,ay=nearest(path,p.x,p.y)
+   ribbon(p,x,y,gap,k,ax,ay,false,path)
    local turn=wrap(math.atan2(p.x-x,p.y-y)-p.f)
    local steer=math.abs(turn)<.24 and "Ahead" or (turn>0 and "Left " or "Right ")..math.floor(math.abs(math.deg(turn))+.5).." deg"
-   nav:SetText(steer.."  /  Return via scarabs")
+   nav:SetText(steer..(path==returnPath and "  /  Return via scarabs" or "  /  Follow ravine"))
    return
   end
  end
