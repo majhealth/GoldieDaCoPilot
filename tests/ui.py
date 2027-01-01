@@ -212,6 +212,10 @@ for _,o in ipairs(frames) do
 end
 assert(labels==1,"entrance label")
 local routes,stops=_testAtlas.overview(.136,168,24)
+local pool,back=routes[8],routes[9]
+assert(back[1]==pool[#pool-1] and back[2]==pool[#pool],"Exit must begin at the pool")
+assert(back[#back-1]==routes[1][1] and back[#back]==routes[1][2])
+for j=1,#back-2,2 do assert((back[j]-back[j+2])^2+(back[j+1]-back[j+3])^2<14^2,"Exit gap") end
 local lines={}
 for _,line in ipairs(frames) do
  if line.parent and line.parent.parent==atlas and line.layer=="OVERLAY" and (line.order==0 or line.order==2) then
@@ -223,9 +227,9 @@ for i,p in ipairs(routes) do
  for j=1,#p-2,2 do
   index=index+1
   local l=lines[index]
-  local shared=i==1 and j<#routes[9]
+  local shared=i==1 and j<27
   assert(l and l.lineWeight==(i==9 and 2 or shared and 8 or 3))
-  if i==9 then
+  if i==9 and j>#p-28 then
    local forward=lines[(#p-j-1)/2]
    assert(forward.x1==l.x2 and forward.y1==l.y2 and forward.x2==l.x1 and forward.y2==l.y1)
    assert(forward.lineWeight-l.lineWeight>=6 and forward.order<l.order)

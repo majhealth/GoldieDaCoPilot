@@ -368,7 +368,18 @@ do
  GetTime=function()return t end
  GetUnitSpeed=function()return 0 end
  """+p[p.index('local locator={}'):p.index('local function nativePosition()')]+"""
- for i=1,40 do t=t+.01 locator.poll(209) end
+ for i=1,27 do t=t+.01 locator.poll(209) if locator.read(209) then break end end
+ local first=assert(locator.display(209))
+ local raw=locator.fix
+ first.yaw=math.pi-.05
+ raw.yaw=-math.pi+.05
+ raw.w=raw.w+2
+ t=t+.03
+ local frame=locator.display(209)
+ assert(frame.yaw>math.pi-.05 and frame.yaw<math.pi+.05 and frame.w<raw.w and frame.w>raw.w-2)
+ C_Navigation.HasValidScreenPosition=function()return false end
+ for i=1,1+2*#locator.nodes do t=t+.01 locator.poll(209) end
+ assert(locator.fix==raw and locator.lastReason and not pin)
  assert(locator.read(209) and not locator.read(1))
  assert(quest==123 and not pin)
  t=t+1
@@ -598,7 +609,7 @@ for i=3,4 do
  end
 end
 do
- for i,word in pairs({[5]="ledge",[6]="chief",[7]="pool",[9]="ravine"}) do
+ for i,word in pairs({[5]="ledge",[6]="chief",[7]="pool",[9]="Exit"}) do
   stage(i)
   local prev=paths[i-1]
   local x,y=prev[#prev-1],prev[#prev]
@@ -624,7 +635,7 @@ for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do
 end
 for _,spec in ipairs({{.082,151,12,322,139},{.136,168,24,348,232}}) do
  local routes,stops,links=ZFV.overview(unpack(spec))
- assert(#routes==9 and #stops==9 and links[5] and links[7] and links[9] and not links[2])
+ assert(#routes==9 and #stops==9 and links[5] and links[7] and not links[9] and not links[2])
  for i,p in ipairs(paths) do
   assert(#routes[i]==#p)
   for j=1,#p,2 do

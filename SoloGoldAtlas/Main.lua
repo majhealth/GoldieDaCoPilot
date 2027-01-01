@@ -1240,7 +1240,10 @@ local live,run
 do
 -- Map-space landmarks and a simplified entrance run. Single points are bearings.
 local entrance={1516,2908,1532,2842,1540,2768,1547,2695,1554,2621,1580,2555,1585,2479,1561,2407,1536,2338,1532,2266,1494,2215,1458,2150,1436,2081,1427,2013,1465,1967,1536,1973,1608,1968,1581,1906,1539,1849,1493,1794,1530,1734,1586,1723,1657,1729,1711,1708,1786,1708,1850,1706}
-local exit={}
+-- Approximate terrain trace from the pool around the southern ruins.
+-- Only the final fourteen points are the recorded approach in reverse.
+local exit={774,1943,807,1973,836,2026,883,2074,954,2103,1023,2130,
+ 1096,2157,1168,2194,1220,2202,1254,2155,1310,2111,1366,2063}
 for i=27,1,-2 do exit[#exit+1]=entrance[i] exit[#exit+1]=entrance[i+1] end
 local paths={entrance,{1850,1706,1711,1708,1586,1723,1530,1734,1493,1794,1462,1767},
  {1462,1767,1412,1755,1385,1700,1332,1661,1275,1634,1215,1589,1165,1576,1166,1507},
@@ -1256,7 +1259,7 @@ local steps={
  {"Chief Ukorz",7267,"Stay on the terrace with Chief Ukorz.\nWatch for more adds as he gets low.\nClear survivors before stopping to loot.\nCheck both bosses for drops."},
  {"Velratha",7795,"Drop toward the pool and find Velratha.\nWait for her patrol to separate.\nClear a safe path to the gong.\nCheck for the mallet before continuing."},
  {"Gahz'rilla",7273,"Clear the shoreline beside the gong.\nUse the Mallet of Zul'Farrak to summon.\nKeep a wall behind you for knockbacks.\nLoot, then head back toward the ravine."},
- {"Exit",0,"Ride south. Exit before a manual reset.\nRepeat while slots and bags allow.\nHearth or ride to Gadgetzan, sell, return.\nWait for a green slot before the next run."}
+ {"Exit",0,"Leave the pool southeast around the ruins.\nCurve northeast to the fork, then head south.\nExit before resetting. Check green slots.\nSell in Gadgetzan when full, then return."}
 }
 -- Navigation stages include the wall jump and exit. Only encounters own a pin number.
 ZFV.stopStages={}
@@ -1416,7 +1419,7 @@ do
  end
  function locator.stop()
   pcall(release)
-  rows,previous,locator.fix,zone=nil,nil,nil,nil
+  rows,previous,locator.fix,zone,locator.visual=nil,nil,nil,nil,nil
  end
  local function sample(node)
   if not N.HasValidScreenPosition() then return end
@@ -1457,16 +1460,23 @@ do
   moved=moved or GetUnitSpeed("player")>0
   if own then
    hold=hold+1
-   if hold<3 then return end
+   if hold<2 then return end
    rows[#rows+1]=sample(locator.nodes[index])
-   if index==13 or index==#locator.nodes then
+   if index==9 or index==13 or index==#locator.nodes or (index>13 and index%4==1) then
     local fix=locator.solve(rows,zoom,previous)
+    -- A turn can invalidate early bearings. Retry with recent rays only.
+    if not fix and #rows>10 then
+     local recent={}
+     for i=#rows-8,#rows do recent[#recent+1]=rows[i] end
+     fix=locator.solve(recent,zoom,previous)
+     if fix then started=now-(now-started)*9/index end
+    end
     if fix or index==#locator.nodes then
      release()
      if fix then
       fix.at,fix.map=moved and (started+now)/2 or now,map
       previous,locator.fix,locator.lastReason=fix,fix,nil
-     else previous,locator.fix=nil,nil locator.lastReason="Waiting for bearings ("..#rows..")" end
+     else previous=nil locator.lastReason="Waiting for bearings ("..#rows..")" end
      delay=now+(moved and 0 or .025)
      rows=nil
      return
@@ -1483,6 +1493,22 @@ do
  function locator.read(map)
   local p=locator.fix
   if p and p.map==map and GetTime()-p.at<.85 then return p end
+ end
+ -- Ease the display only. Never record a synthetic position.
+ function locator.display(map)
+  local p=locator.read(map)
+  if not p then locator.visual=nil return end
+  local v,now=locator.visual,GetTime()
+  if not v or v.map~=map or now-v.time>.35 or (p.w-v.w)^2+(p.n-v.n)^2>144 then
+   v={map=map,time=now,w=p.w,n=p.n,yaw=p.yaw}
+   locator.visual=v
+  else
+   local gain=1-math.exp(-math.max(0,now-v.time)/.065)
+   v.time=now
+   v.w,v.n=v.w+gain*(p.w-v.w),v.n+gain*(p.n-v.n)
+   v.yaw=v.yaw+gain*((p.yaw-v.yaw+math.pi)%(2*math.pi)-math.pi)
+  end
+  return v
  end
 end
 local function nativePosition()
@@ -2249,12 +2275,15 @@ for _,v in ipairs({1446,1747,1415,1721,1374,1684,1334,1649,1268,1619,1239,1601,1
  returnPath[#returnPath+1]=v
 end
 -- A pin identifies a landmark, not a surveyed way through the terrain.
-local function landmarkCue(gap)
+local function landmarkCue(gap,k)
  if step>=5 and step<=7 then
   if gap<5 then return "Boss area  /  Check your level" end
   if step==5 then return "Follow the ledge to the terrace" end
   if step==6 then return "Find the chief on the terrace" end
   return "Find Velratha by the pool"
+ end
+ if step==9 and k and k<=#exit-28 then
+  return k<17 and "Exit estimate  /  Round the ruins southeast" or "Exit estimate  /  Northeast to the fork"
  end
  if step==9 and gap>12 then return "Find the south ravine  /  Exit route" end
 end
@@ -2270,7 +2299,7 @@ local function waiting()
   end
  end
  if panel.hintActive then panel.hintActive=nil routeNote() end
- local estimate=locator.read(209)
+ local estimate=locator.display(209)
  if estimate then
   local x,y=3200-2*estimate.w,16000/3-2*estimate.n
   if x>=400 and x<=2200 and y>=1100 and y<=3100 then
@@ -2283,7 +2312,7 @@ local function waiting()
 
    panel.zoom:Show()
    ribbon(p,tx,ty,gap,k,ax,ay,not k,returning and path or nil)
-   local landmark=landmarkCue(gap)
+   local landmark=landmarkCue(gap,k)
    if landmark then nav:SetText(landmark) return end
    local turn=wrap(math.atan2(x-tx,y-ty)-estimate.yaw)
    local cue=math.abs(turn)<.22 and "Ahead" or (turn>0 and "Left" or "Right")
@@ -2425,7 +2454,7 @@ local function guide(p)
   wall.landing=nil panel.wallText=nil routeNote()
  end
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
- local landmark=landmarkCue(gap)
+ local landmark=landmarkCue(gap,k)
  if landmark then nav:SetText(landmark) return end
  local dx,dy=(x-p.x)/2,(y-p.y)/2
  local d=math.sqrt(dx*dx+dy*dy)
@@ -2663,12 +2692,12 @@ local function update(_,dt)
   if elapsed>=.1 then elapsed=0 guide(nil) end
   return
  end
- if elapsed<(step==4 and .025 or .065) then return end
+ if elapsed<(step==4 and .025 or .03) then return end
  elapsed=0
  local p=pos()
  if panel.overview then
   if p then trackWall(p) end
-  local est=locator.read(209)
+  local est=locator.display(209)
   local x,y,f
   if p then x,y,f=p.x,p.y,p.f
   elseif est then x,y,f=3200-2*est.w,16000/3-2*est.n,est.yaw end
@@ -3587,7 +3616,7 @@ do
       local x,y,u,v=unpack(p,j,j+3)
       -- The exit retraces the first leg. Keep both journeys centered
       -- on the corridor with a separate edge for each direction.
-      local shared=i==1 and j<#routes[9]
+      local shared=i==1 and j<27
       if out then
        stroke(map,x,y,u,v,4,.04,.09,.13,"OVERLAY",1)
        stroke(map,x,y,u,v,2,.22,.94,1,"OVERLAY",2)
@@ -3670,7 +3699,7 @@ do
     pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
    end
    caption(atlas,16,288,348,true):SetText("|cffffd45e1–7  Route|r     |cff6beaffExit|r     |cffff8272Slash  Skip|r     R  Search area")
-   caption(atlas,16,312,348,false):SetText(#(map.ground or {})>0 and "Approximate pins. Gaps are unverified." or "Route sketch. Gaps are unverified.")
+   caption(atlas,16,312,348,false):SetText(#(map.ground or {})>0 and "Approximate pins and pool return." or "Route sketch. Gaps are unverified.")
    caption(atlas,16,338,348,false):SetText("Vendor by default. AH estimates include a 5% cut.")
    control(atlas,374,332,134,30,"Previous boss",function()choose(chosen-1)end)
    control(atlas,524,332,134,30,"Next boss",function()choose(chosen+1)end)

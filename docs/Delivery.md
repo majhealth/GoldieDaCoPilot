@@ -26,6 +26,12 @@ G053 / G016 Regression with Sandstalker Ankleguards. Protect the worn copy after
 
 G010 regression. Run the UI suite twice, with and without companion mocks during encounters and zone transitions. Keep a separate real clean-client gate. Check the installation, player guide, safety notes, ledger and distribution drafts against actual optional price providers. Remove retired tracking, history and bag protection claims.
 
+G007 movement bug. Position lags and jumps during travel. Test camera turns away from the path, rapid reversals, marker drift, timing of reacquisition and continuity at both zooms against a smooth reference. Reject stale heading and location.
+
+G006 / G007 exit bug. Start the return at Gahz'rilla’s pool, follow walkable bends to the fork and retrace the entrance ravine to the portal. The Sandarr search area is never the route origin. Check the Journal, preview and both moving views against footage.
+
+G097 portrait detail. Overlay route numbers on boss portraits and an R on rare portraits. Preserve legible fallback markers when artwork is unavailable.
+
 G007 regression. On isolated landmarks or an unmapped connector, never direct the player to rejoin a nonexistent line. Preserve the objective and present terrain-aware landmark instructions.
 
 G006 rare locations. Check search-area labels and non-overlapping marker access. Keep hover text clear of the route and adjacent pins. Keep reported areas separate from confirmed sightings and route stops. Validate against Forever footage before certifying patrols.
