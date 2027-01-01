@@ -1882,6 +1882,11 @@ local function trackWall(p)
   if not live or InCombatLockdown() or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then
    abandon() last=nil air=false wall.ride=nil return
   end
+  -- A manual save pins the takeoff, but must not lock out the next mounted jump.
+  if wall.confirmed and p.mount and not falling and precise(p) and nearBlocks(p) then
+   abandon()
+   wall.confirmed=nil
+  end
   if not falling then recordApproach(p,false) ride(p) end
   if not wall.confirmed and falling and not air and precise(last) and last.mount and nearBlocks(last) then
    wall.crossing=nil

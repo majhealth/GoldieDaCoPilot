@@ -432,6 +432,17 @@ do
  SlashCmdList.SGAUNDOJUMP()
  assert(step==4 and db.jump==good and db.jumpApproach==route and not db.jumpBackup)
  stage(4)
+ db={} resetWall()
+ candidate=sample(912,1662,10,false,false)
+ candidate.manual=true
+ confirm()
+ local pinned=db.jump
+ assert(pinned and wall.confirmed)
+ start() flat(7,false)
+ assert(step==4 and db.jump==pinned and not db.jumpLanding)
+ start() flat(14,false)
+ assert(step==5 and db.jump==pinned and not pinned.auto and db.jumpLanding.z==14)
+ stage(4)
  local manual=point(936,1660)
  db.jump=manual db.jumpApproach=nil
  start() flat(14,false)

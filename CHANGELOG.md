@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.28
+# GoldieDaCoPilot 0.2.0-beta.29
+
+- Resume automatic wall detection on remount after saving a manual takeoff. Preserve the manual calibration on retries.
+
+## 0.2.0-beta.28
 
 - Route local notifications into the visible guide and record warning counts against the active run.
 
