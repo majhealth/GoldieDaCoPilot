@@ -1,0 +1,156 @@
+{
+  "start": "2027-01-01",
+  "days": 14,
+  "phases": [
+    {
+      "version": "0.2.0-beta.46",
+      "title": "ZF map and standalone client",
+      "gate": "Verify terrain, pins and fallback against the ZF reference. Check saved exclusions before approaching a vendor. Test without optional addons and after reload.",
+      "state": "Active",
+      "lock": {
+        "G006": "30f6227f59363bbabed2aa0387d5d8179bbcab1f123725c25ca76ea134fb389c",
+        "G007": "6bc4e79af932d393ff8004040194c341520dc2dd871b34b638f35f85bc025f3d",
+        "G008": "2e619445798ff8f3d14e8cec6aec7ecca3888e523172148d5cb00131b4d9da2e",
+        "G010": "f03c0de577a5b7ea9c746b7349b15dc7b24304ab2749d7fb1dcfefaec2ce67e1",
+        "G011": "f45abbafc3cbb7c96cf1c59b85244d5b469d4235eedf1fdf0033503d3d8b635f",
+        "G028": "ad2584dcb936301c5e6e586ddd3034679ec3a4a9c11c6a2942e272d57d0db176",
+        "G087": "d49b70bbd809fd102cd94cae083baa20acf8cc49ad7f575423970d08bce3f477"
+      }
+    },
+    {
+      "version": "0.2.0-beta.47",
+      "title": "Navigation and wall jump",
+      "gate": "Follow the nine stages. Compare a missed jump with a successful replay after reload. Recheck map alignment.",
+      "state": "Frozen",
+      "lock": {
+        "G009": "4e1ec94e15d014d36173b9f5c0190f83ba3faa5ade6e5a61c7831d0830b64eea",
+        "G048": "e90dd359ae36614b743397c8646b20d7bc27807f9dd0214a244b90f7ee6cc34f",
+        "G066": "d0bd19b47dcc18baf9669fa83a1d15da0152a7885b7da4af0e51160137b49aec",
+        "G067": "b6123e4aa47fbcee6c409786d720cf950c3e5950c73cf5ba5d960d2a1ca6c3bb",
+        "G068": "fe297f58c48cb6523d15cfdc917bca20e398f64b8cf412c0a99724075e18e3ae"
+      }
+    },
+    {
+      "version": "0.2.0-beta.48",
+      "title": "Encounters and rare detours",
+      "gate": "Test warnings, interrupted casts and surviving adds. Confirm rare loot is attributed once and the route resumes.",
+      "state": "Frozen",
+      "lock": {
+        "G012": "7d5d02d2c2381a9db1d672778c19395d81ed6d14be1da5cdbc9a1453249342a9",
+        "G013": "5bf273f95e27a39f2eea94739e86b7803cc3f602a84814c64eddf4f2132de42b",
+        "G014": "6077679b753975fbb123ad7e7fea6204f1a61cda34130198d5a3bb4c056846b6",
+        "G041": "06468399c2b34258f7afa9ee4d058ba87eab516d35e041b7ad4c000f9e694319",
+        "G042": "4431b5de2ec283f165c03a5eb83571ba49604790adc2af680291e255fb11689f",
+        "G070": "353453973f48a4d0b97bd9130b6ac013506851ea175faf4338e6b2accd13c677",
+        "G071": "4aec56e922ae7539873139b7f3da4cec1a400649ab7e2defdc695890f7727c0c",
+        "G072": "e5350e5c986772029c1c50bf59cf369d695472bf9ec06c8f800ef77d768020d9"
+      }
+    },
+    {
+      "version": "0.2.0-beta.49",
+      "title": "Loot and merchant safety",
+      "gate": "Compare bag, review and merchant states. Test synthetic sales first. Authorize real transactions separately. Match receipts and keep exclusions.",
+      "state": "Frozen",
+      "lock": {
+        "G015": "29c78dd750c087864c96d38edd76fc7e0b62314f477949d4c2500ed00928b440",
+        "G016": "ce22265cfdaeedd6c77ea4bd7324bafbdfdd83edca5b85a23221a58728fbb9d2",
+        "G017": "0ad56c1e4bf8cc7f8631f61de558c5abc9f00aaba2dfcf9edc4cf58cb91f54d9",
+        "G053": "447832c0a1d945551078292af63171a6277774993c537d9e21978d327cd23fee",
+        "G054": "176920ca441f3fb39e4bac0415dcc124195d7f6ac693c64b4017d8b71c054cb0",
+        "G055": "9ed5d84ec014ef201eae80ef28daed23593cb4b9f64257a7bc33d2fa2a4a392c",
+        "G079": "3f8b1fc6487dee6f675219708e77d5d5572e8e0dd066240e52ac01468a79a7ad",
+        "G080": "fbd950fab755d1d245d80438e9ce7ffb1776a6511d2181dd43c7ce180aba27ae"
+      }
+    },
+    {
+      "version": "0.2.0-beta.50",
+      "title": "Complete loop and earnings",
+      "gate": "Observe a full run, exit, reset, vendor return and repeat entry. Reconcile splits, actual cash and pending value.",
+      "state": "Frozen",
+      "lock": {
+        "G032": "e006379766481906d6bed446814c20a5b69701f7d5940c36652f45a525b43d8c",
+        "G049": "a8523805b79d8999a540a1d5cc9d83b41b5c8dd2a1708581b9d817f5b904134d",
+        "G056": "10ed3fe5152842a32f8ce8c42e2e91f491187c41b5a7b003bbd03f6248e21a16",
+        "G069": "501fafc79eca74ad10ce9e43de67d86a6a7c234d02f8aa6d737c2186d02cfb57",
+        "G073": "6f4b29643af531eca0debf783ebccc28096d5bcc1f7604dd01a95b146d984b8c"
+      }
+    },
+    {
+      "version": "0.2.0-beta.51",
+      "title": "Interface and upgrade checks",
+      "gate": "Exercise every control in WoW at multiple scales. Recheck after a clean install and upgrade with a second tester.",
+      "state": "Frozen",
+      "lock": {
+        "G029": "8827d18668572f53b7303053eae5c253ef1b86285317b16827bee102d800c6ae",
+        "G030": "e0bd047d01a782ee1a141d91a32ff260e1a11886dedc2a9e87fc7edf79f37827",
+        "G033": "ebec170b69293d0c1a4b5d93ccf0ad4137f6edac8fd0eb427dff53b4f2353777",
+        "G037": "23406e6cf221eb1230c9945b3235f1c033be74f7d695b7ba9bb5eb392d33397e",
+        "G074": "6572e2f2c91687f44fb0684eaba0bcccff02dbf2391dbd8548bcc374429e1a69",
+        "G075": "533c007c1d6d3859abf5c5559294cc9f6aae6e40a5d35fdf900c25665389ad1d",
+        "G076": "bc5cab1aff3da3d500a8e9cf212a55ceb76d051e6c4dff32dc89d68b15168601",
+        "G078": "86bea8145c981b4550cb3f757240f0d59e9f770b36e64d19a7fbd6ba44719359",
+        "G085": "d6d7c8a0dca9a68616c1a8badf0d5562f7470a39f014ee3256ab1ecce437f9a9",
+        "G088": "351aef25928c18ac5a6f9c99173b587b609659a5061cea8b97526c95ab97c23f"
+      }
+    },
+    {
+      "version": "1.0",
+      "title": "Zul’Farrak public release",
+      "gate": "Recheck the packaged candidate, privacy, issue links and successful recorded loops. Require release sign-off before publishing.",
+      "state": "Frozen",
+      "lock": {
+        "G058": "17015449372734bde862dc1f3326dd1fe2b033163f9c467878d4a01f504da691",
+        "G065": "3e0cfca2a99d74b18c0118707ff95b699d6cf20e5a27142b6a48cc2daf297645",
+        "G077": "29a148a9764a83d73df151609e48f8c1c1789d28a49a1870b094be60cc023abb"
+      }
+    },
+    {
+      "version": "1.1",
+      "title": "Farm browser and route versions",
+      "gate": "Test search, return state, version changes, shared class evidence and map availability. Unsupported methods stay research-only.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.2",
+      "title": "Travel and bag planning",
+      "gate": "Test travel from different locations, unavailable transport, vendor return and bag pressure without automatic movement or deletion.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.3",
+      "title": "Dire Maul and Maraudon evidence",
+      "gate": "Review full Lasher, Tribute and Princess footage. Deliver evidence and eligibility decisions. No unsupported guide launches.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.4",
+      "title": "Lower Blackrock Spire and sale options",
+      "gate": "Validate the boss subset, binding and permitted trades. Compare vendor-only economics. No automated sales to players.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.5",
+      "title": "Community submission pilot",
+      "gate": "Use synthetic batches first. Check opt-out, selection, duplicates and privacy before any collection.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.6",
+      "title": "Community comparisons and optional support",
+      "gate": "Check baselines, estimates, empty states and opt-out. Check external support links separately from participation.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.7",
+      "title": "Remaining farm evidence and comparison",
+      "gate": "Reconcile all method records and video gaps. Keep unproven opportunities open. Schedule each qualified playable route in its own subsequent release.",
+      "state": "Planned"
+    },
+    {
+      "version": "1.8",
+      "state": "Planned",
+      "title": "Playable farm coverage sign-off",
+      "gate": "Before freezing this release, schedule each outstanding video-qualified method in a separate preceding delivery sprint. Reforecast this planned checkpoint explicitly. No credit for listing a farm without a playable, tested release."
+    }
+  ]
+}

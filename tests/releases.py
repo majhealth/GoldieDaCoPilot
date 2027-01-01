@@ -1,0 +1,103 @@
+"""Regenerate the timeline from the categorized checklist or check it for drift."""
+import argparse, datetime, hashlib, json, re
+from pathlib import Path
+
+docs = Path(__file__).resolve().parents[1] / 'docs'
+plan = json.loads((docs / 'releases.json').read_text(encoding='utf8'))
+target = docs / 'Releases.md'
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def render(source, plan):
+    versions = {'Baseline': []}
+    for phase in plan['phases']:
+        v = phase['version']
+        require(v not in versions, 'Duplicate version '+v)
+        versions[v] = []
+    seen = set()
+    for line in source.splitlines():
+        if not line.startswith('- ['):
+            continue
+        m = re.fullmatch(r'- \[([ x])\] \*\*(G\d+) · ([^*]+)\*\* (.+)', line)
+        require(m, 'Missing ID or release on '+line)
+        done, key, version, description = m.groups()
+        require(key not in seen, 'Duplicate '+key)
+        require(version in versions, 'Unknown release '+version)
+        require(version != 'Baseline' or done == 'x', 'Schedule reopened baseline work for a release')
+        seen.add(key)
+        versions[version].append((key, done, description))
+    require(seen, 'Empty checklist')
+    if any(k=='G091' and status=='x' for rows in versions.values() for k,status,_ in rows):
+        coverage = (docs/'Farm-coverage.md').read_text(encoding='utf8')
+        methods = [line for line in coverage.split('## Method register')[-1].splitlines() if line.startswith('| ')][2:]
+        require(methods, 'Missing coverage evidence')
+        for line in methods:
+            fields = [x.strip() for x in line.strip('|').split('|')]
+            require(len(fields)==5 and all(fields), 'Missing method evidence')
+            _, evidence, build, live, release = fields
+            if evidence.startswith('Excluded') and '](' in evidence:
+                continue
+            require(evidence.startswith('Qualified') and all('](' in x for x in (evidence,build,live,release)), 'Unverified farm '+fields[0])
+    start = datetime.date.fromisoformat(plan['start'])
+    out = ['# GoldieDaCoPilot release schedule', '',
+           '[Category checklist](Delivery.md) · [Release process](Release-process.md) · [Video register](Video-review.md)', '',
+           'Targets use two-week sprints. Dates are forecasts, not publication approvals. Each release depends on the previous candidate passing its checks. A missed gate holds the build. Record delays explicitly instead of silently moving dates.', '',
+           '| Version | Target | Deliverable | Scope | Checked |',
+           '| --- | --- | --- | --- | --- |']
+    details = []
+    active = []
+    for i, phase in enumerate(plan['phases']):
+        v = phase['version']
+        rows = versions[v]
+        require(rows, 'Empty release '+v)
+        state = phase['state']
+        require(state in ('Active','Frozen','Planned','Released'), 'Invalid state')
+        if state == 'Active':
+            active.append(v)
+        signature = {k:hashlib.sha256(d.encode()).hexdigest() for k,_,d in rows}
+        if 'lock' in phase or state != 'Planned':
+            require(phase.get('lock') == signature, 'Frozen scope changed for '+v+'. Schedule new work separately.')
+        count = sum(done=='x' for _,done,_ in rows)
+        if state == 'Released':
+            require(count == len(rows) and phase.get('evidence'), 'Missing sign-off for '+v)
+        date = start + datetime.timedelta(days=plan['days']*(i+1)-1)
+        title = phase['title']
+        out.append(f'| {v} | {date} | {title} | {state} | {count}/{len(rows)} |')
+        details += [f'## {v} · {title}', '', phase['gate'], '']
+        if phase.get('evidence'):
+            details += [phase['evidence'], '']
+        for k,done,d in rows:
+            details.append(f"- **{k}** · {'Checked' if done=='x' else 'Open'} · {d}")
+        details.append('')
+    require(len(active)==1, 'Exactly one active release required')
+    order = [dict(Released=0, Active=1, Frozen=2, Planned=3)[p['state']] for p in plan['phases']]
+    require(order == sorted(order), 'Release phases out of order')
+    out += ['', '**Current priority** · '+active[0], '', 'Already verified before scheduling · '+', '.join(k for k,_,_ in versions['Baseline']), '']
+    return '\n'.join(out+details).rstrip()+'\n'
+
+def regression(source):
+    line = next(x for x in source.splitlines() if x.startswith('- [ ]') and ' · '+next(p['version'] for p in plan['phases'] if p['state']=='Active')+'**' in x)
+    for bad in (source+'\n'+line, source+'\n- [ ] Unassigned',
+                source.replace(line, line+' Extra scope'), source.replace(line, ''),
+                source+'\n'+re.sub(r'G[0-9]+', 'G9999999', line)):
+        try:
+            render(bad,plan)
+        except ValueError:
+            continue
+        raise AssertionError('Invalid intake accepted')
+    render(source.replace(line,line.replace('[ ]','[x]')),plan)
+
+if __name__ == '__main__':
+    flags = argparse.ArgumentParser()
+    flags.add_argument('--write', action='store_true')
+    args = flags.parse_args()
+    source = (docs/'Delivery.md').read_text(encoding='utf8')
+    text = render(source,plan)
+    if any(line.startswith('- [ ]') and ' · '+next(p['version'] for p in plan['phases'] if p['state']=='Active')+'**' in line for line in source.splitlines()):
+        regression(source)
+    if args.write:
+        target.write_bytes(text.encode())
+    require(target.read_text(encoding='utf8') == text, 'Run python tests/releases.py --write and review the timeline')
+    print('Release assignments, frozen scopes and timeline verified')

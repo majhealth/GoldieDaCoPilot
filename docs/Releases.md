@@ -1,0 +1,172 @@
+# GoldieDaCoPilot release schedule
+
+[Category checklist](Delivery.md) · [Release process](Release-process.md) · [Video register](Video-review.md)
+
+Targets use two-week sprints. Dates are forecasts, not publication approvals. Each release depends on the previous candidate passing its checks. A missed gate holds the build. Record delays explicitly instead of silently moving dates.
+
+| Version | Target | Deliverable | Scope | Checked |
+| --- | --- | --- | --- | --- |
+| 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 0/7 |
+| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 0/5 |
+| 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 0/8 |
+| 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 0/8 |
+| 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
+| 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
+| 1.0 | 2027-04-08 | Zul’Farrak public release | Frozen | 0/3 |
+| 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/5 |
+| 1.2 | 2027-05-06 | Travel and bag planning | Planned | 0/2 |
+| 1.3 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
+| 1.4 | 2027-06-03 | Lower Blackrock Spire and sale options | Planned | 0/4 |
+| 1.5 | 2027-06-17 | Community submission pilot | Planned | 0/6 |
+| 1.6 | 2027-07-01 | Community comparisons and optional support | Planned | 0/3 |
+| 1.7 | 2027-07-15 | Remaining farm evidence and comparison | Planned | 0/2 |
+| 1.8 | 2027-07-29 | Playable farm coverage sign-off | Planned | 0/1 |
+
+**Current priority** · 0.2.0-beta.46
+
+Already verified before scheduling · G002, G005, G023, G024, G025, G026, G027, G031, G035, G036, G038, G039, G040, G043, G044, G050, G051, G052, G057, G061, G090
+
+## 0.2.0-beta.46 · ZF map and standalone client
+
+Verify terrain, pins and fallback against the ZF reference. Check saved exclusions before approaching a vendor. Test without optional addons and after reload.
+
+- **G006** · Open · Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
+- **G007** · Open · Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
+- **G008** · Open · Number only farm stops. Red circle and slash for skipped bosses, distinct optional rare markers. Keep all encounters inspectable. Never advance the guide for a skipped boss.
+- **G010** · Open · Test without any other addon installed. Use only native game data and Goldie for navigation, sightings, alerts, history, bag protections and tracking. Only auction quotes may use external addons.
+- **G011** · Open · Verify that older records and exclusions survive migration without re-enabling sale of uncertain items.
+- **G028** · Open · Verify route progress, exclusions and third-party behavior across a reload inside a solo run.
+- **G087** · Open · Verify that the same numbered route appears on the dungeon card detail, preview and live guide. Confirm the planned objective list excludes skipped bosses even though their pins remain inspectable. Test optional detours without changing the baseline path.
+
+## 0.2.0-beta.47 · Navigation and wall jump
+
+Follow the nine stages. Compare a missed jump with a successful replay after reload. Recheck map alignment.
+
+- **G009** · Open · Verify ZF route instructions for patrol timing, stealth bypass or clearing blockers, graveyard, pyramid skip, final loot, exit, resets, Gadgetzan vendor and return.
+- **G048** · Open · Observe a failed jump and successful automatic takeoff, facing, approach and landing capture. Reload and replay the improved path. Verify manual fallback and undo.
+- **G066** · Open · Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
+- **G067** · Open · Verify a movable, resizable, collapsible guide with a continuous racing line, readable turns, arrow, distance, next landmark, pause, resume, back and next. Show uncertainty if precise position is unavailable. Walk all nine ZF stages in order, skipping the pyramid. Verify turns, recovery, rare detours and missing navigation data.
+- **G068** · Open · Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
+
+## 0.2.0-beta.48 · Encounters and rare detours
+
+Test warnings, interrupted casts and surviving adds. Confirm rare loot is attributed once and the route resumes.
+
+- **G012** · Open · Identify farm-relevant rares for each route. Check Sandarr, Dustwraith and Zerillis against footage. Detect live sightings with native events, avoid duplicate and corpse alerts.
+- **G013** · Open · Explain each worthwhile detour, encounter hazards, loot and how to rejoin the route. Preserve progress if skipped. Verify timing during higher priority alerts.
+- **G014** · Open · Attribute sightings, kills, time, drops and receipts to the correct rare and run. Count each item once. Check prior records and leave unknown sources unattributed.
+- **G041** · Open · Verify live dismissal, priority, duplicate prevention and normal third-party behavior during a run.
+- **G042** · Open · Audit each boss, trash group, patrol, optional rare and aftermath. Include Antu’sul wards, heals, servants and overlapping late adds, Theka scarabs, Zum’rah undead, the paired chiefs and their adds, Velratha and Gahz’rilla. Verify locked casts, dead targets, failed pulls and recoveries. Repeat for every new route.
+- **G070** · Open · Test Healing Wave, healing and slowing wards, late double spawns, surviving adds after boss death, loot timing and safe departure. Never let a stage change erase a continuing hazard.
+- **G071** · Open · For each supported encounter store triggers, negative cases, priorities and recovery tests. Check death, missed casts, duplicates and overlapping warnings. Keep warnings class-neutral and player actions manual.
+- **G072** · Open · Validate large actionable text, size, independent sound and gentle flash toggles, movable preview, reset and no idle panel. Check disabled combinations, click-through during combat and saved placement.
+
+## 0.2.0-beta.49 · Loot and merchant safety
+
+Compare bag, review and merchant states. Test synthetic sales first. Authorize real transactions separately. Match receipts and keep exclusions.
+
+- **G015** · Open · Audit every boss and rare drop, common trash and valuable world drops. Check item IDs, binding, icons, tooltips, value loading and missing data against live Forever.
+- **G016** · Open · Show vendor value, net AH estimate and recommended disposition per item. Explain fee, margin, stack size and conflicting or missing data. Match the bag sale list and merchant rules.
+- **G017** · Open · Keep ZF vendor-first for speed. Test selling spare cloth versus listing costs, profession needs, exclusions and material AH wins. Evaluate the provisional one-gold stack margin against actual trip time.
+- **G053** · Open · Complete the drop catalog and exclusion UI. Check history against current bags, distinguish existing, mixed, equipped, set, locked, quest and missing items. Validate cloth profession thresholds, materials, BoEs, bound gear and greys.
+- **G054** · Open · Verify auction candidates against vendor net, stale, conflicting and missing quotes from supported providers. Keep a separate sale list. Review provider setup and future AH options. Document optional TSM, Auctioneer and other supported price sources. Only recommend AH when proceeds exceed vendor after fees and farm-specific margins. No automated posting.
+- **G055** · Open · Exercise auto, review, deselect, cancel, skip and off at a merchant. Match actual itemized receipts and wallet changes, including another seller removing stacks first.
+- **G079** · Open · Reproduce historical drop recovery with a synthetic five-drop case. Explain eligibility per stack before and after reload. Verify missing, merged, protected or previously sold items cannot sell again.
+- **G080** · Open · Verify the default for new users is automatic eligible sales on merchant open. Preserve existing Off and Review choices. Check exclusions before first drop, manual overrides, stack totals, per-item receipts and interrupted transactions.
+
+## 0.2.0-beta.50 · Complete loop and earnings
+
+Observe a full run, exit, reset, vendor return and repeat entry. Reconcile splits, actual cash and pending value.
+
+- **G032** · Open · Verify spent and near-expiry shapes, rolling countdowns and uncertainty live. Simulations cover the five-minute boundary. Keep server limits distinct from the local estimate.
+- **G049** · Open · Finish, loot, exit, manually reset, re-enter and repeat. Confirm death, corpse return, zoning, reload and failed resets do not spend slots. Verify batch timing, route to vendor and return. Check the next expiry and advisory lights across batches. Reconcile total time with stages and off-route time.
+- **G056** · Open · Reconcile run history, deaths, objective splits, averages, cash, costs, delayed receipts, unsold potential and complete trip net per hour. Distinguish partial runs, dungeon time and full travel, selling and downtime.
+- **G069** · Open · Distinguish encounter evade/reset from manual instance reset. Confirm actual rolling limits, existing lockouts, re-entry and unknown history. Track each expiration and never infer a fresh instance from death.
+- **G073** · Open · Watch a full run in game and compare the event log to actual path, encounters, loot, time and costs. Repeat after fixes, one boss at a time.
+
+## 0.2.0-beta.51 · Interface and upgrade checks
+
+Exercise every control in WoW at multiple scales. Recheck after a clean install and upgrade with a second tester.
+
+- **G029** · Open · Check every style on the Journal, settings, report dialog, minimap, preview and live guide, shopping, sale list, history, targets, bags, merchant review, ledger and encounter alerts.
+- **G030** · Open · Verify hover, pressed and selected states, legibility, scaling and repeat clicks in WoW. Keep reset states, warning visibility and item quality readable in every palette.
+- **G033** · Open · Replace repeated prose with icons, status and hover details. Improve artwork and contrast. Simplify the floating shortage panel. Apply the same warm styling to ledgers, settings, sales, navigation and dialogs.
+- **G037** · Open · Test every button, focus, Escape, saved positions, display scales, overlaps and a first-time user without coaching. Check clean install, missing dependencies, migrations, grouped state, errors and performance. Record live before and after results per control and style. Include ultrawide and small screens, light and dark locations, keyboard focus, empty data, long text and tooltip collisions. Ask a fresh tester to identify the next action.
+- **G074** · Open · Check every open action twice, including the minimap, menus, shopping, pack targets, sale list, ledger, guide, bag space and review. Preserve selection, unchecked items and parent view. Close only on explicit dismissal. Escape closes the top layer first.
+- **G075** · Open · Test all four illustrated style cards under Settings, Apply to All, each individual module, mixed selection and separate color controls. Compare previews with real frame art, borders, buttons and textures across reloads.
+- **G076** · Open · Review a clean installation and an upgrade with no personal setup. Remove obsolete shortcuts, bindings, migration helpers and commands without losing history. Retest public defaults across classes, specs and characters. Check for residual targeting, attack buttons, protected combat bindings and external addon changes. Preserve manual combat and mechanic warnings.
+- **G078** · Open · Verify shopping outside the instance, hide and reopen, quiet per-item shortages, distinct consumable ranks, item goals and mallet ownership versus quest status. No automatic consumption. Verify zero mutes a reminder, distinguish stored and unfinished mallets, and show quest hints. Repeat with another player.
+- **G085** · Open · Audit each release for character, account, profession, realm, UI scale and class assumptions. Detect capabilities on login and reload, refresh on bag, profession, spec and zone changes, and expose meaningful overrides. Class reports must not change player settings or gate access.
+- **G088** · Open · Check the outside shopping reminder, minimap access, commands and vendor policy on a character without healing or mana abilities. Respect manual item goals. Confirm the first-use experience with an independent Rogue tester.
+
+## 1.0 · Zul’Farrak public release
+
+Recheck the packaged candidate, privacy, issue links and successful recorded loops. Require release sign-off before publishing.
+
+- **G058** · Open · Initialize the native GitHub wiki and verify its home, Tips, bug form and guide links before making it the primary destination. No separate project website.
+- **G065** · Open · Verify public issue link copy and reporting from Settings and CurseForge, wiki, command list, migration notes, dependency labels and independent tester handoff. Check release permissions, privacy, secrets, ZIP contents and clean upgrade. Hold CurseForge publication for live sign-off. Check name availability, source links, the Issues template and copying a link while sharing is off. Have an independent tester install the clean ZIP.
+- **G077** · Open · Review repository, issue and release permissions and scan public files and package for secrets and personal information. Separate untrusted reports from builds, publishing privileges and private infrastructure.
+
+## 1.1 · Farm browser and route versions
+
+Test search, return state, version changes, shared class evidence and map availability. Unsupported methods stay research-only.
+
+- **G003** · Open · Check all dungeons and wings against the current Forever roster. Track multiple methods per dungeon, viable specs, prerequisites, immunities and evidence gaps. Recheck after changes.
+- **G004** · Open · Make every dungeon card open an illustrated map with the chosen method, encounter pins and a right-hand loot pane. No equipment ratings, BiS or spec filtering.
+- **G034** · Open · Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Separate playable farms from research. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
+- **G045** · Open · Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
+- **G086** · Open · Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
+
+## 1.2 · Travel and bag planning
+
+Test travel from different locations, unavailable transport, vendor return and bag pressure without automatic movement or deletion.
+
+- **G047** · Open · Compute feasible travel from current location to the correct entrance, including faction, transport, cooldowns, diversions and unavailable map data.
+- **G081** · Open · Offer bag-space comparisons without deleting items. Rank low-value items by actual space freed and retained earnings. Avoid suggesting equipped, protected or uncertain gear.
+
+## 1.3 · Dire Maul and Maraudon evidence
+
+Review full Lasher, Tribute and Princess footage. Deliver evidence and eligibility decisions. No unsupported guide launches.
+
+- **G022** · Open · Validate Dire Maul East Lashers against Nature immunity, North Tribute against guard skips and the 100 g/h claim, and Maraudon against distinct boss routes. Keep all claims separate from community averages.
+
+## 1.4 · Lower Blackrock Spire and sale options
+
+Validate the boss subset, binding and permitted trades. Compare vendor-only economics. No automated sales to players.
+
+- **G018** · Open · Support optional direct buyer sales for freely tradable items. Explain finding a buyer, price agreement, eligibility, fallback if unsold, and separate manual receipts. Never send chat or trade automatically.
+- **G019** · Open · Verify LBRS boss subset against full video before selecting stops. Compare short routes, including the proposed three-boss loop, with vendor-only results.
+- **G020** · Open · Check [Heart of Wyrmthalak](https://efficient.games/wowf/items/id22321) binding, current trading rules and eligibility before recommending any arranged sale. Keep [reported buyer value](https://www.youtube.com/watch?v=mIpG0Vy2Go8) separate from the unverified 150 g/h claim. No AH listing for bound gear.
+- **G021** · Open · Benchmark complete vendor-only and optional sale loops separately. Never book an estimate, drop or promised payment as received cash.
+
+## 1.5 · Community submission pilot
+
+Use synthetic batches first. Check opt-out, selection, duplicates and privacy before any collection.
+
+- **G062** · Open · Add [Community Upload](Farm-Journal-Plan.md#community-upload-menu) to the menu. Verify the three numbered steps with two independent select-and-copy controls, browser switching, bookmarking, preserved focus and batch, disabled sharing, missing form and empty history. Never imply a click copied or submitted data.
+- **G063** · Open · Export runs with one automatically calculated, preselected batch. Verify Ctrl+C in WoW, Ctrl+V into one Google Forms paragraph and Submit. No per-run entry, data in URLs, file upload, companion or self-hosting. Keep a bookmarkable link separate from the batch.
+- **G064** · Open · Test the form with synthetic records. Disable email collection and public results. Restrict the linked Sheet to maintainers. Validate duplicates, invalid fields, excessive submissions and outliers before publishing any aggregates.
+- **G083** · Open · Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
+- **G084** · Open · Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
+- **G089** · Open · Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
+
+## 1.6 · Community comparisons and optional support
+
+Check baselines, estimates, empty states and opt-out. Check external support links separately from participation.
+
+- **G059** · Open · Add Buy me a coffee to the external Tips section using a verified public PayPal link. Keep account details private and all features free.
+- **G060** · Open · Configure and preview the [CurseForge donation option](https://support.curseforge.com/support/solutions/articles/9000199552) before launch.
+- **G082** · Open · Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
+
+## 1.7 · Remaining farm evidence and comparison
+
+Reconcile all method records and video gaps. Keep unproven opportunities open. Schedule each qualified playable route in its own subsequent release.
+
+- **G001** · Open · Complete the [video and method register](Video-review.md) for every farm. Inspect full playback plus frame-by-frame transitions in the browser. Record gaps, timestamps and retests individually. Require full visual coverage per method before enabling the guide. Check timestamps, detours, landmarks, exits and repeatability. Creator descriptions alone are insufficient.
+- **G046** · Open · Compare ZF, Dire Maul East Lashers, North Tribute, Maraudon variants, LBRS and further candidates. Include prerequisites, alternatives, per-route loot rules, timing and realistic income.
+
+## 1.8 · Playable farm coverage sign-off
+
+Before freezing this release, schedule each outstanding video-qualified method in a separate preceding delivery sprint. Reforecast this planned checkpoint explicitly. No credit for listing a farm without a playable, tested release.
+
+- **G091** · Open · Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.

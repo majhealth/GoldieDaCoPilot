@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess, sys, tempfile, zipfile, hashlib
 root=Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable,'tests/releases.py'],cwd=root,check=True)
 addon=root/'SoloGoldAtlas'
 toc=addon/'SoloGoldAtlas.toc'
 version=next(s.split(': ',1)[1] for s in toc.read_text().splitlines() if s.startswith('## Version:'))
