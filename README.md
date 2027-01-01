@@ -22,6 +22,10 @@ Goldie leaves other addons alone. In Settings, Guide alerts enables Goldie warni
 
 Goldie names the enemy cast to interrupt when the game exposes a supported interruptible cast. You choose how to respond. Goldie does not inspect your class, highlight buttons or change targets.
 
+## Preview vendor decisions
+
+Open **Supplies & loot → Preview vendor list** away from a merchant. Uncheck rows to see the remaining total. Preview selections last only until you close the preview. To protect an item from future sales, right-click it in **Drop history**. Right-click again to restore normal checks. Use **Review first** for a fresh confirmation at the merchant.
+
 ## After a run
 
 - **/gdcfarm stats** compares recent cash, tracked sales, stage splits and potential gold per hour. The five dots estimate reset availability.

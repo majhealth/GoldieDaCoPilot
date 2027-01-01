@@ -1,4 +1,10 @@
-# GoldieDaCoPilot 0.2.0-beta.42
+# GoldieDaCoPilot 0.2.0-beta.43
+
+- Use the same completed runs and logged time for the Journal and ledger averages. Label recent attempts separately.
+- Preview eligible bag stacks without selling. Reopening preserves unchecked stacks. Improve rare-item contrast and distinguish Healthstone variants on both supply panels.
+- Dock tools consistently from every entry point and scale paired panels to fit narrow displays. Align history quantities and highlight the selected supplies tab.
+
+## 0.2.0-beta.42
 
 - Add Settings > Appearance with four frame styles, previews, per-module styles, Apply to All and independent color choices.
 - Keep the Journal open when browsing tools. Reopening a destination preserves it. Remove duplicate settings shortcuts and restrict wall calibration to live runs.

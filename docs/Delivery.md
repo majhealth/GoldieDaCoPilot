@@ -9,7 +9,8 @@ A check covers only the specific observation described. Open rows include partia
 - [x] Reopen Shopping list from Menu repeatedly without closing either. Repeat Preview, Pack targets, Bag space and Run ledger. Remove the global wall-jump shortcut and keep live calibration out of preview.
 - [x] Provide four distinct styles with illustrated previews of actual frame art, buttons, trim and indicators under Settings > Appearance. Identify the active style.
 - [x] Apply to All in one click. Allow separate styles for Journal and settings, guide, supplies and sales, ledger and alerts. Show mixed choices clearly.
-- [ ] Save each choice and verify it across reloads. Preserve positions, alert preferences, vendor rules, history and route progress. Leave other addons unchanged.
+- [x] Verify mixed styles, palette, moved alert, toggles, review mode, shopping goal and ledger history across a live UI reload.
+- [ ] Verify route progress, exclusions and third-party behavior across a reload inside a solo run.
 - [ ] Check every style on the Journal, settings, report dialog, minimap, preview and live guide, shopping, sale list, history, targets, bags, merchant review, ledger and encounter alerts.
 - [ ] Verify hover, pressed and selected states, legibility, scaling and repeat clicks in WoW. Keep reset states, warning visibility and item quality readable in every palette.
 
@@ -18,12 +19,15 @@ A check covers only the specific observation described. Open rows include partia
 - [ ] Verify spent and near-expiry shapes, rolling countdowns and uncertainty live. Simulations cover the five-minute boundary. Keep server limits distinct from the local estimate.
 - [ ] Replace repeated prose with icons, status and hover details. Improve artwork and contrast. Simplify the floating shortage panel. Apply the same warm styling to ledgers, settings, sales, navigation and dialogs.
 - [ ] Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today.
+- [x] Test Report a bug selection, copy/paste, Escape, Done and reopen with ledger visible. No issue submitted.
+- [x] Reproduce and fix the Shopping → Set pack targets overlap. Test narrow paired layout in simulation.
 - [ ] Test every button, focus, Escape, saved positions, display scales, overlaps and a first-time user without coaching. Check clean install, missing dependencies, migrations, grouped state, errors and performance.
 
 ## Encounters
 - [x] Remove boss-mod suppression, run-panel hiding, scanner repositioning and class-based interrupt suggestions from the implementation. Retain read-only sightings and guide positioning through DungeonNav. Verify class-neutral Healing Wave in simulations.
 - [x] Preview movable large text, hear sound, drag and reset in game. No idle warning panel.
-- [ ] Verify independent toggles, single soft pulse, saved placement across reload, early dismissal, priority, duplicate prevention and normal third-party behavior during a live run.
+- [x] Test independent controls, soft tint, timed dismissal, saved placement and reset in preview in WoW.
+- [ ] Verify live dismissal, priority, duplicate prevention and normal third-party behavior during a run.
 - [ ] Audit each boss, trash group, patrol, optional rare and aftermath. Include Antu’sul wards, heals, servants and overlapping late adds, Theka scarabs, Zum’rah undead, the paired chiefs and their adds, Velratha and Gahz’rilla. Verify locked casts, dead targets, failed pulls and recoveries. Repeat for every new route.
 
 ## Research and routing
@@ -35,6 +39,9 @@ A check covers only the specific observation described. Open rows include partia
 - [ ] Finish, loot, exit, manually reset, re-enter and repeat. Confirm death, corpse return, zoning, reload and failed resets do not spend slots. Verify batch timing, route to vendor and return.
 
 ## Supplies, bags and earnings
+- [x] Exercise plus/minus controls on both pages of supplies in WoW, verify shortages and restore goals. Test all 37 individual values in simulations.
+- [x] Test actual bag preview, repeated opens, deselection, Cancel and history protection without making sales.
+- [x] Use the same completion and elapsed-time rules for both averages. Test partial records and adjusted times.
 - [ ] Test per-rank shopping goals, zero mute, show/hide, stored and unfinished mallets, quest hints and a second player’s setup. Cover bag pressure with value comparisons and manual decisions only.
 - [ ] Complete the drop catalog and exclusion UI. Check history against current bags, distinguish existing, mixed, equipped, set, locked, quest and missing items. Validate cloth profession thresholds, materials, BoEs, bound gear and greys.
 - [ ] Verify auction candidates against vendor net, stale, conflicting and missing quotes from supported providers. Keep a separate sale list. Review provider setup and future AH options.

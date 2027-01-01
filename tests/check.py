@@ -23,6 +23,9 @@ local controls={}
 UISpecialFrames={}
 local function stub()
  local o=setmetatable({scripts={}}, {__index=function() return nilf end})
+ function o:IsShown() return self.visible==true end
+ function o:Show() self.visible=true end
+ function o:Hide() self.visible=false end
  o.CreateTexture=stub o.CreateFontString=stub
  function o:SetText(t) controls[t]=self end
  function o:SetScript(k,v) if k=="OnEvent" then handler=v end self.scripts[k]=v end
@@ -102,6 +105,7 @@ assert(gold==100)
 click("SoloGoldAtlasMerchant")
 assert(gold==100)
 click(-80)
+click("SoloGoldAtlasMerchant")
 click("Sell checked stacks")
 assert(gold==190 and items[2] and not items[5])
 click("SoloGoldAtlasMerchant")
@@ -583,8 +587,10 @@ db.openRun=nil enter() tally()
 assert(run.raw==0 and run.vendor==0)
 """)
 
-L.execute(p[p.index("local function duration(s)"):p.index("local function redraw()")]+"""
+L.execute("local ZFV={}\n"+p[p.index("local function elapsedTime"):p.index("local function zfMoney")]+p[p.index("local function duration(s)"):p.index("local function redraw()")]+"""
 local avg,n,s=averages({{resetAt=1,stage=9,seconds=100,splits={10,50}},{stage=1,seconds=12},{resetAt=2,stage=9,seconds=200,splits={30}}})
+local mixed,count=averages({{resetAt=1,stage=9,seconds=900,partial=true},{resetAt=2,stage=9,seconds=300,excludedSeconds=300},{resetAt=3,stage=9,seconds=200,excludedSeconds=40,overhead=20}})
+assert(mixed==180 and count==1)
 assert(avg==150 and n==2 and s[1]==20 and s[2]==50 and duration(avg)=="2:30")
 """)
 

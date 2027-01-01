@@ -29,12 +29,14 @@ function m:SetText(s) self.text=s end
 function m:HookScript(k,f)self.scripts[k]=f end
 m.SetScript=m.HookScript
 function m:SetWidth(x) self.width=x end
+function m:SetSize(w,h) self.width=w self.height=h end
+function m:SetScale(v) self.scale=v end
 function m:Show()self.visible=true end
 function m:Hide()self.visible=false end
 function m:SetShown(v)self.visible=v end
 function m:IsShown()return self.visible end
 m.IsVisible=m.IsShown
-function m:GetHeight()return self.screenHeight or 1080 end
+function m:GetHeight()return self.screenHeight or self.height or 1080 end
 function m:SetPoint(...) self.point={...} end
 function m:StartMoving() self.drag=true end
 function m:StopMovingOrSizing() self.drag=false end
@@ -146,6 +148,12 @@ for _,v in ipairs({{"Shopping list","Shopping"},{"Sale list","Sale list"},{"Drop
   assert(shop.visible and shop.heading.text:find(v[2]) and journal.visible and journal.active==2)
  end
 end
+click(shop,"Set pack targets")
+assert(journal.detail==SoloGoldAtlasTargets and journal.detail.point[2]==journal)
+UIParent.width=980 event("UI_SCALE_CHANGED")
+assert(journal.scale<1 and journal.detail.scale==journal.scale and journal.point[4]<0)
+UIParent.width=1920 event("UI_SCALE_CHANGED")
+assert(journal.scale==1 and journal.point[4]==0)
 click(supply,"Pack targets") click(supply,"Pack targets")
 local targets=SoloGoldAtlasTargets
 assert(targets.visible and journal.visible)
@@ -154,9 +162,32 @@ for _,v in ipairs(frames) do if v.id==2455 and v.parent==targets then
  click(v,"+") assert(SoloGoldAtlasLog.minimum[v.id]==before+1)
  click(v,"-") assert(SoloGoldAtlasLog.minimum[v.id]==before)
 end end
+do
+ local seen={}
+ for _,label in ipairs({"Mana","Health","Stones","Next","Bandages","Next"}) do
+  click(targets,label)
+  for _,v in ipairs(frames) do
+   if v.parent==targets and v.id and v.visible then
+    assert(not seen[v.id])
+    seen[v.id]=v.name.text
+    local old=SoloGoldAtlasLog.minimum[v.id] or 0
+    click(v,"+") assert(SoloGoldAtlasLog.minimum[v.id]==old+1)
+    click(v,"-") assert(SoloGoldAtlasLog.minimum[v.id]==old)
+   end
+  end
+ end
+ local n=0 for _ in pairs(seen) do n=n+1 end
+ assert(n==37 and seen[9421]:find("Base") and seen[19012]:find("+1",1,true) and seen[19013]:find("+2",1,true))
+ click(targets,"Mana")
+end
 click(targets,"Close")
 click(supply,"Bag space") click(supply,"Bag space")
 assert(SoloGoldAtlasSpace.visible and journal.visible)
+click(supply,"Preview vendor list")
+assert(SoloGoldAtlasReview.visible and not SoloGoldAtlasSpace.visible)
+click(supply,"Preview vendor list")
+click(SoloGoldAtlasReview,"Cancel")
+assert(not SoloGoldAtlasReview.visible)
 click(supply,"Selling settings") assert(journal.active==4 and not SoloGoldAtlasSpace.visible)
 click(rail,"Earnings")
 click(stats,"Run ledger") click(stats,"Run ledger")

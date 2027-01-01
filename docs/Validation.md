@@ -2,12 +2,28 @@
 
 Install the Python dependencies with `python -m pip install -r tests/requirements.txt`, then run `python tests/build.py`. The build checks the two archived files against source, scans for forbidden API and secret patterns, and runs simulated game and UI tests.
 
+## Live interaction audit · beta 43
+
+| Surface | Observed in WoW |
+| --- | --- |
+| Saved appearance | Reload preserved Frost, Modern menu and alerts, Royal guide and ledger, Classic shopping. Reapplied Expedition and Journal colors after testing. |
+| Warnings | Dragged preview, changed text, size, sound and pulse, checked smaller text with fading red tint and timed dismissal. Returned to large text, sound, no pulse. Reload retained moved location. Reset position dismissed preview. |
+| Navigation | Traversed preview through Exit and back to the first stage. Checked both zoom levels and guide Menu. No automatic calibration or progress claimed. |
+| Report a bug | Checked the selected GitHub template URL by copying and pasting back into the same field. Done and Escape dismissed the popup. Escape left the Journal and ledger visible. |
+| Pack targets | Opening from the floating list previously put controls under the Journal. Repeated the same sequence after fixing docking. Increased all mana goals, confirmed a stocked rank disappeared from shortages, restored goals. Exercised Health, Stones and Bandages including paging. |
+| Supply variants | After a second reload, Shopping stayed hidden until reopened. Checked distinct Base, +1 and +2 labels in both panels and the +1 item tooltip. Returned all three goals to zero. |
+| Guide tools | Twice opening Bag space from the guide replaced the ledger beside Earnings. Menu preserved the page. Bag-space vendor value agreed with preview. |
+| Sales | Tested Off, Automatic and Review first away from a merchant. Restored Review first. Five eligible stacks in preview. Unchecking two retained three at the expected total on repeat open. Cancelled, protected a historical item, reopened and verified four eligible stacks. Restored the original rule. No actual sale. |
+| Earnings | One open and four partial attempts in the ledger, zero completed in both views. No real full-loop result available. |
+
+Simulation adds a narrow paired display, both adjustments on 37 supply entries, merchant reopen after deselection, adjusted duration and exclusion of partial records. Live merchant, combat and small-screen tests remain open.
+
 ## Appearance and navigation · beta 42
 
 - In WoW, verified all four style previews. Applied Modern to all and Royal to Guide alone. The preview gained gold trim while the menu retained its flat edges. All showed mixed styles. Restored Expedition with Journal colors and verified the Settings round trip.
 - In WoW, verified palette changes on open panels, repeat opens for Shopping, Pack targets, Bag space, Preview and Run ledger, history paging through First, guide zoom and the absence of calibration in the wall-jump preview.
 - Simulations exercise each style globally and individually across the five module choices, all four palettes and all nine classes. Preview navigation covers nine stages in both directions.
-- Still needed in WoW — mixed-style reload, every window and style combination, small displays, live wall calibration, encounter cues and a merchant session. No real sales were part of these checks.
+- Still needed in WoW — every window and style combination, small displays, live wall calibration, encounter cues and a merchant session. No real sales were part of these checks.
 
 ## Live test plan
 

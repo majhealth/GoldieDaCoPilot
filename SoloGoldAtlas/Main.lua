@@ -913,7 +913,7 @@ do
  function ZFV.openDesk()
   if InCombatLockdown() then return end
   if desk then
-   desk:Show() ZFV.refreshDesk()
+   desk:Show() ZFV.refreshDesk() ZFV.detail(desk)
    return
   end
   desk=CreateFrame("Frame","SoloGoldAtlasSpace",UIParent)
@@ -962,7 +962,7 @@ do
    self.elapsed=(self.elapsed or 0)+dt
    if self.elapsed>=2 then self.elapsed=0 ZFV.refreshDesk() end
   end)
-  ZFV.refreshDesk()
+  ZFV.refreshDesk() ZFV.detail(desk)
  end
 
  SlashCmdList.SGASPACE=ZFV.openDesk
@@ -990,7 +990,7 @@ do
    return b
   end
   Theme.text(txt(review,20,19,440,"GameFontNormalLarge"),"|cffffce74ZF|r   |cffffffffReview vendor sale|r")
-  txt(review,20,50,458):SetText("Uncheck anything you want to keep. Only checked stacks sell.")
+  local explanation=txt(review,20,50,458,"GameFontHighlightSmall")
   local rows={}
   for i=1,8 do
    local b=button(20,80+32*(i-1),458,29,"",function(self)
@@ -1003,7 +1003,7 @@ do
    b.name=txt(b,39,8,266)
    b.price=txt(b,310,8,137) b.price:SetJustifyH("RIGHT")
    b:SetScript("OnEnter",function(self)
-    if self.record and not previewOnly then GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetHyperlink(self.record.link) end
+    if self.record and tostring(self.record.link):find("|Hitem:",1,true) then GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetHyperlink(self.record.link) end
    end)
    b:SetScript("OnLeave",function() GameTooltip:Hide() end)
    rows[i]=b
@@ -1022,6 +1022,7 @@ do
   end,true)
   draw=function()
    local list=previewOnly or inventoryList()
+   explanation:SetText(previewOnly and (#list==0 and "No eligible drops. No items will be sold." or "Preview only. Changes here do not affect sales or exclusions.") or "Uncheck anything you want to keep. Only checked stacks sell.")
    local max=math.max(1,math.ceil(#list/8))
    page=math.min(max,math.max(1,page))
    for i,b in ipairs(rows) do
@@ -1030,7 +1031,11 @@ do
     if r then
      b.checked=selected[r.g]==r.price
      Theme.text(b.box,b.checked and "|cffffce74[X]|r" or "[  ]")
-     b.name:SetText(r.n.." x  "..r.link)
+     local label=tostring(r.link):gsub("|c%x%x%x%x%x%x%x%x",function(code)
+      local shades={["|cff0070dd"]="|cff80caff",["|cff0070de"]="|cff80caff",["|cff9d9d9d"]="|cffc6c6c6",["|cffa335ee"]="|cffda99ff"}
+      return shades[code:lower()] or code
+     end)
+     b.name:SetText(r.n.." x  "..label)
      b.price:SetText(zfMoney(r.price))
     end
    end
@@ -1044,10 +1049,19 @@ do
  end
  local function showReview(demo)
   if not review then makeReview() end
+  if review:IsShown() and not demo and not previewOnly then draw() return end
   previewOnly=demo
   selected={} page=1
   for _,r in ipairs(demo or inventoryList()) do selected[r.g]=r.price end
   draw() review:Show()
+  if ZFV.detail then ZFV.detail(review) end
+ end
+ function ZFV.previewStock()
+  if open or busy or InCombatLockdown() or not db then return end
+  if review and review:IsShown() and previewOnly then
+   previewOnly=inventoryList() draw() ZFV.detail(review) return
+  end
+  showReview(inventoryList())
  end
  refresh=function()
   if not open or busy then return end
@@ -1127,6 +1141,7 @@ do
    if e=="PLAYER_LEAVING_WORLD" then tracking=false end
   elseif db then
    if e=="MERCHANT_SHOW" then
+    if review then review:Hide() end
     seq=seq+1
     open=true busy=nil
     local token=seq
@@ -1153,6 +1168,10 @@ do
   if (mode=="keep" or mode=="allow") and tonumber(id)>0 then
    db.keep=db.keep or {}
    db.keep[tonumber(id)]=mode=="keep" or nil
+   if review and review:IsShown() then
+    if previewOnly then previewOnly=inventoryList() end
+    draw()
+   end
    print("Goldie  •  Item "..id..(mode=="keep" and " protected" or " follows normal safeguards"))
    return
   elseif arg=="kept" then
@@ -2310,11 +2329,14 @@ local function duration(s)
  s=math.floor(s+.5)
  return string.format("%d:%02d",math.floor(s/60),s%60)
 end
+function ZFV.finished(r)
+ return r.resetAt and r.stage==9 and not r.skipped and not r.partial and (r.seconds or 0)>(r.excludedSeconds or 0)
+end
 local function averages(history)
  local sum,count,totals,counts=0,0,{},{}
  for _,r in ipairs(history) do
-  if r.resetAt and not r.skipped and r.stage==9 and r.seconds and r.seconds>0 then
-   sum=sum+r.seconds-(r.excludedSeconds or 0) count=count+1
+  if ZFV.finished(r) then
+   sum=sum+elapsedTime(r) count=count+1
   end
   for i,v in pairs(r.splits or {}) do
    totals[i]=(totals[i] or 0)+v counts[i]=(counts[i] or 0)+1
@@ -2331,7 +2353,7 @@ local function redraw()
  for i,r in ipairs(d.history) do
   if i<=5 then
    total=total+earned(r) t=t+elapsedTime(r) since=since+1
-   text[#text+1]=string.format("|cffffce74#%d|r    %s",r.id,summary(r))
+   text[#text+1]=string.format("|cffffce74#%d|r   %s   %s",r.id,ZFV.finished(r) and "Finished" or d.openRun==r.id and "Open" or "Partial",summary(r))
   end
  end
  sheet.cap:SetText(string.format("ZF resets   %d/5 available    •    Local estimate",left))
@@ -2341,7 +2363,7 @@ local function redraw()
   sheet.slots[i]:SetText(i.."   "..v)
   sheet.slots[i]:SetTextColor(r,g,b)
  end
- Theme.text(sheet.head,string.format("|cffffce74%.2fg|r     %.1fg/h     Recent runs  %d",total/10000,total*.36/math.max(1,t),since))
+ Theme.text(sheet.head,string.format("|cffffce74%.2fg|r     %.1fg/h     Recent attempts  %d",total/10000,total*.36/math.max(1,t),since))
  Theme.text(sheet.rows,#text>0 and table.concat(text,"\n\n") or "Enter Zul'Farrak solo to start your first run.")
  local latest=d.history[1]
  local avg,count,means=averages(d.history)
@@ -2351,7 +2373,7 @@ local function redraw()
  Theme.text(sheet.estimate,string.format("Latest   •   Vendor %.2fg    AH est. %.2fg    Unpriced %d\nPotential including cash   |cffffce74%.2fg   %s|r",vendor/10000,auction/10000,unknown,potential/10000,rate))
  if InCombatLockdown() then sheet.estimate:SetText("Inventory estimates resume after combat.") end
  sheet.adjust:SetText(latest and string.format("Run #%d   •   Costs %.2fg   •   Other sales %.2fg   •   Extra time %ds",latest.id or 0,(latest.expenses or 0)/10000,(latest.settled or 0)/10000,latest.overhead or 0) or "")
- sheet.avg:SetText("Average to reset   "..duration(avg).."    •    "..count.." runs reaching Exit")
+ sheet.avg:SetText("Average incl. extra time   "..duration(avg).."    •    "..count.." finished runs")
  for i=1,8 do
   local v=latest and latest.splits and latest.splits[i]
   sheet.split[i]:SetText(steps[i][1].."    |cffffffff"..duration(v).."|r   /   "..duration(means[i]))
@@ -2381,7 +2403,7 @@ dashboard=function()
   sheet.estimate=row(307)
   sheet.adjust=row(348,"GameFontHighlightSmall")
   sheet.avg=row(371)
-  Theme.text(row(392),"|cffffce74Stage times    /    latest and mean|r")
+  Theme.text(row(392),"|cffffce74Stage times    /    latest and mean across attempts|r")
   sheet.split={}
   for i=1,8 do
    local t=sheet:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
@@ -2397,7 +2419,7 @@ dashboard=function()
   sheet:SetScript("OnUpdate",function(_,dt) elapsed=elapsed+dt if elapsed>1 then elapsed=0 redraw() end end)
  end
  if not sheet:IsShown() then anchor(sheet,"ledgerPoint",0,ledgerOffset()) end
- redraw() sheet:Show()
+ redraw() sheet:Show() ZFV.detail(sheet)
 end
 local resetWatcher=CreateFrame("Frame")
 resetWatcher:RegisterEvent("CHAT_MSG_SYSTEM")
@@ -2488,6 +2510,12 @@ do
  local mana={2455,3385,3827,6149,13443,13444}
  local stones={9421,19012,19013,5510,19010,19011,5509,19008,19009,5511,19006,19007,5512,19004,19005}
  local lists={mana,healing,stones,bandages}
+ local variant={}
+ for i,id in ipairs(stones) do variant[id]=({"Base","+1","+2"})[(i-1)%3+1] end
+ local function supplyName(id)
+  local label=C_Item.GetItemInfo(id) or ("Item "..id)
+  return variant[id] and (label.."  •  "..variant[id]) or label
+ end
  local titles={"Mana","Health","Stones","Bandages"}
  local shopping,showShop,showHub,updateShop,iconButton
  local function caption(o,x,y,w,title)
@@ -2519,7 +2547,7 @@ do
  local function openTargets()
   if InCombatLockdown() then return end
   settings()
-  if targets then targets.refresh() targets:Show() return end
+  if targets then targets.refresh() targets:Show() ZFV.detail(targets) return end
   local w=CreateFrame("Frame","SoloGoldAtlasTargets",UIParent)
   Theme.parts[w]="Loot"
   targets=w w:SetSize(390,394) w:SetPoint("CENTER") w:SetFrameStrata("DIALOG")
@@ -2527,23 +2555,24 @@ do
   paint(w)
   Theme.text(caption(w,16,16,270,true),"|cffffce74GoldieDaCoPilot|r    Pack targets")
   control(w,320,10,54,24,"Close",function() w:Hide() end)
-  local tab,first,rows=1,1,{}
+  local tab,first,rows,filters=1,1,{},{}
   function w.refresh()
    for i,row in ipairs(rows) do
     local id=lists[tab][first+i-1]
     row.id=id row:SetShown(id~=nil)
     if id then
      row.icon:SetTexture(C_Item.GetItemIconByID(id) or 134400)
-     row.name:SetText(C_Item.GetItemInfo(id) or ("Item "..id))
+     row.name:SetText(supplyName(id))
      row.qty:SetText((C_Item.GetItemCount(id) or 0).." / "..(opts.minimum[id] or 0))
     end
    end
+   for i,b in ipairs(filters) do b.selected:SetShown(tab==i) end
    w.label:SetText(titles[tab].."    •    Bag / goal")
    w.more:SetShown(#lists[tab]>8)
    w.more:SetText(first==1 and "Next" or "Back")
   end
   for i,title in ipairs(titles) do
-   control(w,16+(i-1)*90,46,87,25,title,function() tab=i first=1 w.refresh() end)
+   filters[i]=control(w,16+(i-1)*90,46,87,25,title,function() tab=i first=1 w.refresh() end)
   end
   w.label=caption(w,16,84,270,false)
   w.more=control(w,312,77,62,22,"Next",function() first=first==1 and 9 or 1 w.refresh() end)
@@ -2552,6 +2581,15 @@ do
    rows[i]=row row:SetSize(358,29) row:SetPoint("TOPLEFT",16,-103-(i-1)*32)
    paint(row,2)
    row.icon=row:CreateTexture(nil,"ARTWORK") row.icon:SetSize(21,21) row.icon:SetPoint("LEFT",4,0)
+   row:EnableMouse(true)
+   row:SetScript("OnEnter",function(self)
+    if not self.id then return end
+    GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+    GameTooltip:SetItemByID(self.id)
+    if variant[self.id] then GameTooltip:AddLine("Improved Healthstone  •  "..variant[self.id],1,.82,.46,true) end
+    GameTooltip:Show()
+   end)
+   row:SetScript("OnLeave",function() GameTooltip:Hide() end)
    row.name=caption(row,32,8,172,false) row.qty=caption(row,208,8,77,false)
    local function adjust(delta)
     if not row.id then return end
@@ -2562,7 +2600,7 @@ do
    control(row,326,2,29,25,"+",function() adjust(1) end)
   end
   caption(w,16,368,358,false):SetText("Shift changes five at a time. Zero hides an item.")
-  w.refresh()
+  w.refresh() ZFV.detail(w)
  end
  SlashCmdList.SGATARGETS=openTargets
  local function malletRow()
@@ -2601,7 +2639,7 @@ do
     if target>0 then
      local n=C_Item.GetItemCount(id) or 0
      if n<target then
-      local name=C_Item.GetItemInfo(id) or ("Item "..id)
+      local name=supplyName(id)
       table.insert(out,{id=id,name=name,have=n,target=target,need=target-n,stone=k==3})
      end
     end
@@ -2619,7 +2657,9 @@ do
   shopping.tab:SetText(saleView and "Shopping" or "Sale list")
   local history=saleView=="history"
   Theme.text(shopping.heading,history and "|cffffcf64Goldie|r    History" or saleView and "|cffffcf64Goldie|r    Sale list" or "|cffffcf64Goldie|r    Shopping")
-  Theme.text(shopping.subtitle,history and "|cffe6c792ZF DROPS                              FOUND     STATUS|r" or saleView and "|cffe6c792AUCTION HOUSE                       QTY       EST. NET|r" or #records>0 and "|cffe6c792ITEM                                    BAG / GOAL       NEED|r" or "|cffe6c792PACK CHECK|r")
+  shopping.subtitle:SetText(history and "ZF DROPS" or saleView and "AUCTION HOUSE" or #records>0 and "ITEM" or "PACK CHECK")
+  shopping.middle:SetText(history and "FOUND" or saleView and "QTY" or #records>0 and "BAG / GOAL" or "")
+  shopping.last:SetText(history and "HELD" or saleView and "EST. NET" or #records>0 and "NEED" or "")
   shopping.empty:SetShown(#records==0)
   local any=false
   for _,v in pairs(opts.minimum) do if v>0 then any=true break end end
@@ -2661,7 +2701,9 @@ do
   paint(s)
   s.heading=caption(s,14,13,148,true)
   s.tab=control(s,166,8,86,22,"Sale list",function() saleView=not saleView page=1 drawShop() end)
-  s.subtitle=caption(s,14,40,300,false)
+  s.subtitle=caption(s,14,40,166,false)
+  s.middle=caption(s,180,40,72,false) s.middle:SetJustifyH("CENTER")
+  s.last=caption(s,238,40,63,false) s.last:SetJustifyH("RIGHT")
   s.empty=caption(s,15,64,293,true)
   control(s,259,8,49,22,"Hide",function() data().shopHidden=true s:Hide() end)
   s.rows={}
@@ -2726,6 +2768,48 @@ do
   drawShop() shopping:Show()
  end
  local hub
+ local function layoutDetail()
+  if not hub or not hub:IsShown() then return end
+  local d=hub.detail
+  if d and not d:IsShown() then d=nil hub.detail=nil end
+  local w,h=UIParent:GetWidth(),UIParent:GetHeight()
+  local dw=d and d:GetWidth() or 0
+  local scale=math.min(1,w/(720+dw),h/math.max(470,d and d:GetHeight()+20 or 0))
+  local shift=math.min(0,w/(2*scale)-dw-368)
+  hub:SetScale(scale) hub:ClearAllPoints()
+  hub:SetPoint("CENTER",UIParent,"CENTER",shift,0)
+  if d then
+   d:SetScale(scale) d:ClearAllPoints()
+   d:SetPoint("LEFT",hub,"RIGHT",10,0)
+   if d.Raise then d:Raise() end
+  end
+ end
+ function ZFV.detail(d)
+  if not d then return end
+  if not hub or not hub:IsShown() then
+   if d~=SoloGoldAtlasLedger then d:ClearAllPoints() d:SetPoint("CENTER") end
+   d:SetScale(math.min(1,UIParent:GetHeight()/(d:GetHeight()+20),UIParent:GetWidth()/(d:GetWidth()+20)))
+   return
+  end
+  local old=hub.detail
+  hub.detail=d
+  if old and old~=d then old:Hide() end
+  if not d.goldieDocked then
+   d.goldieDocked=true
+   d:HookScript("OnHide",function(self)
+    if hub.detail==self then hub.detail=nil layoutDetail() end
+    self:SetScale(1)
+   end)
+  end
+  layoutDetail()
+ end
+ local function attachOpen()
+  for _,key in ipairs({"SoloGoldAtlasTargets","SoloGoldAtlasSpace","SoloGoldAtlasLedger","SoloGoldAtlasReview"}) do
+   local d=_G[key]
+   if d and d:IsShown() then ZFV.detail(d) end
+  end
+  layoutDetail()
+ end
  local function placeIcon()
   local theta=math.rad(data().angle or 154)
   local dx,dy=math.cos(theta),math.sin(theta)
@@ -2782,7 +2866,7 @@ do
  end
  showHub=function()
   if InCombatLockdown() then return end
-  if hub then hub:Show() hub.refresh() return end
+  if hub then hub:Show() attachOpen() hub.refresh() return end
   local h=CreateFrame("Frame","SoloGoldAtlasHub",UIParent)
   hub=h h:SetSize(696,442) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
   h:SetScale(math.min(1,UIParent:GetWidth()/720,UIParent:GetHeight()/470))
@@ -2830,16 +2914,6 @@ do
    return function()
     if InCombatLockdown() then return end
     SlashCmdList.SGA(cmd)
-    local detail=cmd=="stats" and SoloGoldAtlasLedger or cmd=="bags" and SoloGoldAtlasSpace or cmd=="supplies" and targets
-    if detail and detail:IsShown() then
-     if h.detail and h.detail~=detail then h.detail:Hide() end
-     h.detail=detail
-     if UIParent:GetWidth()>=696+2*(detail:GetWidth()+20) then
-      detail:ClearAllPoints()
-      detail:SetPoint("CENTER",UIParent,"CENTER",358+detail:GetWidth()/2,0)
-     end
-     if detail.Raise then detail:Raise() end
-    end
    end
   end
   local farm,supply,stats,prefs=unpack(pages)
@@ -2883,7 +2957,8 @@ do
   control(supply,256,178,232,36,"Drop history",go("history"))
   control(supply,16,226,228,36,"Bag space",go("bags"))
   control(supply,256,226,232,36,"Selling settings",function()pick(4)end)
-  local sell=caption(supply,16,302,470,true)
+  local sell=caption(supply,16,302,233,true)
+  control(supply,256,288,232,36,"Preview vendor list",ZFV.previewStock)
   title(stats,16,20,464,"Earnings")
   local total=metric(stats,16,69,"Net gold")
   local spent=metric(stats,177,69,"Logged hours")
@@ -3051,7 +3126,7 @@ do
    for _,update in ipairs(options) do update(d) end
    local gold,seconds,n=0,0,0
    for _,v in ipairs(d.history) do
-    if v.resetAt and v.stage==9 and not v.skipped and not v.partial and (v.seconds or 0)>0 then
+    if ZFV.finished(v) then
      gold=gold+earned(v) seconds=seconds+elapsedTime(v) n=n+1
     end
    end
@@ -3076,7 +3151,7 @@ do
    refreshLights()
   end
   h:SetScript("OnShow",function() h.refresh() end)
-  pick(1)
+  pick(1) attachOpen()
   local report=CreateFrame("Frame",nil,h)
   report:SetSize(506,132) report:SetPoint("CENTER") report:SetFrameLevel(h:GetFrameLevel()+10)
   report:EnableMouse(true) paint(report)
@@ -3112,6 +3187,7 @@ do
  boot:RegisterEvent("UI_SCALE_CHANGED")
  for _,event in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","BAG_UPDATE_DELAYED"}) do boot:RegisterEvent(event) end
  boot:SetScript("OnEvent",function(_,event)
+  if event=="UI_SCALE_CHANGED" then layoutDetail() end
   if event=="PLAYER_ENTERING_WORLD" and shopping then shopping.manual=nil end
   if event=="PLAYER_REGEN_DISABLED" then
    for _,w in pairs({shopping,hub,targets}) do if w then w:Hide() end end
