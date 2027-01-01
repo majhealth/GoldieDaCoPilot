@@ -375,6 +375,24 @@ do
   if yaw then assert(math.abs((yaw-locator.fix.yaw+math.pi)%(2*math.pi)-math.pi)<.02) end
  end
  local raw=locator.fix
+ local selected={}
+ for i=1,24 do
+  local a={yaw=i*math.pi/12}
+  local plan=locator.plan(raw,a,true,0)
+  local used={}
+  assert(#plan==#locator.nodes)
+  for j,node in ipairs(plan) do
+   assert(not used[node[1]])
+   used[node[1]]=true
+   if j<=9 then selected[node[1]]=true end
+  end
+  local retry=locator.plan(raw,a,false,9)
+  for j=1,9 do assert(retry[j]==locator.nodes[j]) end
+ end
+ local count=0
+ for _ in pairs(selected) do count=count+1 end
+ assert(count>12)
+ IsMouselooking=function() return true end
  raw.apron=true
  assert(not locator.read(209) and locator.display(209))
  raw.apron=nil
@@ -465,14 +483,31 @@ do
 end
 
 
+-- Shallow portal view, observed in the entrance corridor. Rear only.
+do
+local angles={[28]=-.52339811,[27]=.09967857,[65]=-.41330024,[33]=.51347405,[62]=-.36299137,[58]=.18019091,[52]=-.68903519,[26]=.04439453,[559]=-.6812648,[3242]=-.74940751,[48]=-.19942272,[84]=-1.05500099,[44]=-1.04607513}
+local rays={}
+for _,pool in ipairs({locator.nodes,locator.plan({n=1237,w=826,z=16,pitch=.15,yaw=3.045},nil,false,0)}) do
+ for _,a in ipairs(pool) do
+  local t=angles[a[1]]
+  if t then angles[a[1]]=nil rays[#rays+1]={a[1],a[2],a[3],a[4],x=math.sin(t),y=math.cos(t),angle=t,back=true} end
+ end
+end
+assert(#rays==13)
+local p=assert(locator.acquire(rays,25.423666,nil,209))
+assert(p.apron and math.abs(p.n-1237.23)<.1 and math.abs(p.w-826.25)<.1)
+for _,a in ipairs(rays) do a[3]=a[3]+40 end
+assert(not locator.acquire(rays,25.423666,nil,209))
+end
 -- Cold acquisition around the entrance, including the portal-facing view.
 do
  for _,pitch in ipairs({.12,.35,.65,1,1.35}) do
-  local hits=0
+  local hits,adaptive=0,0
   for i=0,23 do
    local yaw=i*math.pi/12
+   local function observe(nodes)
    local rows={}
-   for _,a in ipairs(locator.nodes) do
+   for _,a in ipairs(nodes) do
     local dn,dw,dz=a[2]-1216,a[3]-842,a[4]-16
     local h=math.cos(yaw)*dn+math.sin(yaw)*dw
     local r=math.sin(yaw)*dn-math.cos(yaw)*dw
@@ -480,6 +515,16 @@ do
     if d<0 then
      rows[#rows+1]=locator.bearing(a,1691.66667*math.atan2(r,-d)/math.rad(89),-705,1706.66667,720,15,90)
     elseif u>0 then rows[#rows+1]=locator.bearing(a,r*705/u,705,1706.66667,720,15,90) end
+   end
+   return rows
+   end
+   local rows=observe(locator.nodes)
+   local seed={n=1216,w=842,z=16,pitch=pitch,yaw=yaw}
+   local planned=observe(locator.plan(seed,nil,true,0))
+   local result=locator.acquire(planned,20,seed,209)
+   if result then
+    assert(math.abs(result.n-1216)<.1 and math.abs(result.w-842)<.1)
+    adaptive=adaptive+1
    end
    local p=locator.acquire(rows,20,nil,209)
    if not p then
@@ -498,6 +543,7 @@ do
     hits=hits+1
    end
   end
+  assert(adaptive==24,tostring(pitch).." adaptive "..adaptive)
   assert(hits==24, tostring(pitch).." hits "..hits)
  end
 end

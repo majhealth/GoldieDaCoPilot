@@ -1288,6 +1288,7 @@ end
 -- Goldie bearing intersection. Only use straight portions of the viewport
 -- boundary. Side transitions are nonlinear and are deliberately discarded.
 local locator={}
+if SoloGoldAtlasLog then SoloGoldAtlasLog.cameraProbe=nil end
 do
  -- Blizzard TaxiNodes, Forever 1.60.1.71091. North, west, elevation in yards.
  local landmarks={
@@ -1395,7 +1396,12 @@ do
   if not p and map==209 and #rows>=7 then
    for _,row in ipairs(rows) do if not row.back then return end end
    local apron=locator.solve(rows,zoom,{n=1216,w=842,z=16,pitch=.15},true)
-   if apron and math.abs(apron.pitch)<.38 and (apron.n-1216)^2+(apron.w-842)^2<144 then
+   -- Bound the height prior to the first ravine segment, including
+   -- lateral movement. Never snap the measured position onto that segment.
+   if not apron or math.abs(apron.pitch)>=.38 or apron.residual>.0004 then return end
+   local dn,dw=apron.n-1216,apron.w-842
+   local t=math.max(0,math.min(1,(dn*30-dw*8)/(30^2+8^2)))
+   if (dn-t*30)^2+(dw+t*8)^2<144 then
     apron.apron=true
     p=apron
    end
@@ -1443,11 +1449,66 @@ do
   end
   return result
  end
+ -- Additional distant flight markers, rounded from the game TaxiNodes table.
+ local extra={
+  {559,5283.2,-3306.7,1658.9},{3242,4393.5,-2836.4,1108.1},
+  {65,6205.9,-1949.6,571.3},{52,6799.2,-4742.4,701.5},
+  {41,-4373.8,3338.7,12.3},{42,-4419.9,199.3,25.1},
+  {14,-711.5,-515.5,26.1},{43,283.7,-2002.8,194.7},
+  {8,-5421.9,-2930,347.3},{4,-10628.9,1036.7,34.1},
+  {79,-6113.8,-1142.7,-187.6},{25,-441.8,-2596.1,96.1},
+  {44,3661.5,-4390.4,113.1},{84,2998.7,-3050.1,117.2},
+  {20,-12414.2,146.3,3.3},{67,2271.1,-5340.8,87.1},
+ }
  locator.nodes=landmarks
+ -- Keep the first acquisition burst independent of camera guesses. When
+ -- a direction is available, sample alternating rear and front bearings.
+ -- Side-clipped markers give poor constraints. Never extend a scan.
+ function locator.plan(p,turn,steering,skip)
+  local yaw=turn and turn.yaw or p.yaw
+  local c,s=cos(yaw),sin(yaw)
+  local bins,used,out={{},{},{},{}},{},{}
+  for i=1,skip do out[i]=landmarks[i] used[out[i][1]]=true end
+  for _,set in ipairs({landmarks,extra}) do
+   for _,a in ipairs(set) do
+    local x,y=a[2]-p.n,a[3]-p.w
+    local d=sqrt(x*x+y*y)
+    if d>700 and not used[a[1]] then
+     local forward=(c*x+s*y)/d
+     local side=(s*x-c*y)/d
+     local b=(forward>0 and 3 or 1)+(side>0 and 1 or 0)
+     local up=sin(p.pitch)*forward+cos(p.pitch)*(a[4]-p.z)/d
+     local score=forward>0 and (up-abs(side)*.43) or (1-abs(abs(side)-.45))
+     bins[b][#bins[b]+1]={score+(steering and 1500 or 900)/d,a}
+    end
+   end
+  end
+  for _,bin in ipairs(bins) do table.sort(bin,function(a,b)return a[1]<b[1] end) end
+  local order=steering and {1,2,3,4} or {1,3,2,4}
+  while #out<#landmarks do
+   local before=#out
+   for _,b in ipairs(order) do
+    local bin=bins[b]
+    if #bin>0 and #out<#landmarks then out[#out+1]=table.remove(bin)[2] end
+   end
+   if #out==before then return landmarks end
+  end
+  return out
+ end
+ function locator.probe(rows)
+  local x,y=0,0
+  for _,r in ipairs(rows) do
+   if r.back then
+    local angle=math.atan2(r[3]-960,r[2]-1560)-r.angle-math.pi
+    x,y=x+cos(angle),y+sin(angle)
+   end
+  end
+  if x*x+y*y>2 then return {n=1560,w=960,z=16,pitch=.25,yaw=math.atan2(y,x)} end
+ end
 end
 do
  local S,N=C_SuperTrack,C_Navigation
- local priorQuest
+ local priorQuest,plan
  local own,rows,index,started,delay,hold,zone,zoom,previous,moved
  local function plain(v) return not issecretvalue or not issecretvalue(v) end
  local function release()
@@ -1501,6 +1562,8 @@ do
    priorQuest=S.GetSuperTrackedQuestID()
    if not plain(priorQuest) then priorQuest=nil return end
    locator.reason=locator.lastReason or "Locating"
+   local p=locator.fix
+   plan=p and not locator.slowSample and map==209 and locator.plan(p,locator.turn,IsMouselooking and IsMouselooking(),0) or locator.nodes
    started,zoom,rows,index,moved=now,GetCameraZoom(),{},0,false
   elseif now-started>1.65 or math.abs(GetCameraZoom()-zoom)>.05 then
    -- Only the pending rays depend on the old zoom. Keep the last
@@ -1516,7 +1579,7 @@ do
   if own then
    hold=hold+1
    if hold<(locator.slowSample and 3 or 2) then return end
-   local ray=sample(locator.nodes[index])
+   local ray=sample(plan[index])
    rows[#rows+1]=ray
    local base=locator.fix
    if base and base.map==map and (not locator.moving or now-base.at<.85) then
@@ -1525,12 +1588,22 @@ do
      local last=locator.turn or base
      local delta=(yaw-last.yaw+math.pi)%(2*math.pi)-math.pi
      if math.abs(delta)<.08+math.max(0,now-last.at)*8 then
-      locator.turn={yaw=last.yaw+delta,at=now}
+      local dt=now-last.at
+      local rate=0
+      if locator.turn and dt>.005 and dt<.15 and math.abs(delta)>.008 then
+       rate=math.max(-7,math.min(7,delta/dt))
+       if rate*(last.rate or 0)>0 then rate=.55*rate+.45*last.rate end
+      end
+      locator.turn={yaw=last.yaw+delta,at=now,rate=rate}
      end
     end
    end
    if index==9 or index==13 or index==#locator.nodes or (index>13 and index%4==1) then
     local fix=locator.acquire(rows,zoom,previous,map)
+    if not fix and not locator.slowSample and index==9 and plan==locator.nodes and map==209 then
+     local probe=locator.probe(rows)
+     if probe then plan=locator.plan(probe,nil,false,9) end
+    end
     -- A turn can invalidate early bearings. Retry with recent rays only.
     if not fix and #rows>10 then
      local recent={}
@@ -1552,7 +1625,7 @@ do
    end
   end
   index=index+1
-  own,hold=locator.nodes[index][1],0
+  own,hold=plan[index][1],0
   S.SetSuperTrackedMapPin(2,own)
  end
  function locator.poll(map)
@@ -1573,6 +1646,10 @@ do
   end
   if not p then locator.visual=nil return end
   local heading=turn and turn.yaw or (locator.turn and v and v.yaw) or p.yaw
+  -- Compensate for sample latency only while the mouse is steering.
+  if turn and IsMouselooking and IsMouselooking() then
+   heading=heading+(turn.rate or 0)*math.min(.045,now-turn.at)
+  end
   if not v or v.map~=map or now-v.time>.35 or (p.w-v.w)^2+(p.n-v.n)^2>144 then
    v={map=map,time=now,w=p.w,n=p.n,yaw=heading}
    locator.visual=v
