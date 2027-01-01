@@ -24,10 +24,10 @@ The target is a released, working guide for every visually validated solo dungeo
 | Farm | Video evidence | Playable build | Live loop | Release |
 | --- | --- | --- | --- | --- |
 | Zul'Farrak / Boss loop | Partial | ZF beta | Pending | 1.0 target |
-| Dire Maul East / Lasher packs | Pending | — | — | G093 · 1.3.2 target |
-| Dire Maul North / Tribute | Pending | — | — | G092 · 1.3.1 target |
-| Maraudon / Princess loop | Pending | — | — | G095 · 1.3.3 target |
-| Lower Blackrock Spire / Two bosses | Pending | — | — | G094 · 1.4.1 candidate |
+| Dire Maul East / Lasher packs | Pending | — | — | G093 · 0.2.0-beta.57 target |
+| Dire Maul North / Tribute | Pending | — | — | G092 · 0.2.0-beta.56 target |
+| Maraudon / Princess loop | Pending | — | — | G095 · 0.2.0-beta.58 target |
+| Lower Blackrock Spire / Two bosses | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
 | Blackrock Depths / Boss circuit | Pending | — | — | — |
 | Dire Maul East / Caster route | Pending | — | — | — |
 | Zul'Farrak / Graveyard | Pending | — | — | — |
@@ -59,8 +59,8 @@ The target is a released, working guide for every visually validated solo dungeo
 | Excavation Site: Wetlands / Solo research | Pending | — | — | — |
 | City of Dalaran / Solo research | Pending | — | — | — |
 | Upper Blackrock Spire / Solo research | Pending | — | — | — |
-| Lower Blackrock Spire / Wyrmthalak only | Pending | — | — | G094 · 1.4.1 candidate |
-| Lower Blackrock Spire / Three-boss proposal | Pending | — | — | G094 · 1.4.1 candidate |
+| Lower Blackrock Spire / Wyrmthalak only | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
+| Lower Blackrock Spire / Three-boss proposal | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
 | Razorfen Kraul / Early bosses | Pending | — | — | — |
 | Blackrock Depths / Pickpocket and Relic Coffers | Pending | — | — | — |
 | Maraudon / Three bosses and herbs | Pending | — | — | — |

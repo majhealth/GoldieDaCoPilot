@@ -11,7 +11,7 @@ Start with `/gdcfarm menu`. Append one option below to `/gdcfarm`.
 | mark / save / undojump | Capture a position, confirm it or restore the previous calibration |
 | stats / bags | Review runs or inspect bag space |
 | loot / vendor preview | List tracked drops or preview the review panel |
-| vendor auto / vendor on | Automatically sell eligible solo ZF drops outside the AH list on merchant open (default) |
+| vendor auto / vendor on | Automatically sell eligible tracked farm drops outside the AH list on merchant open (default) |
 | vendor review / vendor off | Require confirmation or pause all GoldieDaCoPilot sales |
 | spec | Check route suitability research status |
 | vendor sales | Inspect sales |

@@ -30,6 +30,19 @@ def render(source, plan):
         versions[version].append((key, done, description))
     require(seen, 'Empty checklist')
     done_ids = {k for rows in versions.values() for k,status,_ in rows if status=='x'}
+    require(plan['phases'][-1]['version']=='1.0' and 'G112' in {k for k,_,_ in versions['1.0']}, 'Missing public v1 coverage gate')
+    roster=set()
+    for line in (docs/'Dungeons.md').read_text(encoding='utf8').split('\n|---|---|---|---|---|\n',1)[1].split('\n\n',1)[0].splitlines():
+        name,method=[v.strip() for v in line.split('|')[1:3]]
+        roster.add(name+(' '+method if name=='Scarlet Monastery' else ''))
+    require(len(roster)>=34,'Incomplete dungeon roster')
+    for file in ('README.md','docs/Home.md','release/Description.md'):
+        entries=(docs.parent/file).read_text(encoding='utf8').splitlines()
+        require(all(entries.count('- '+name)==1 for name in roster), 'Check v1 roster in '+file)
+    if 'G112' in done_ids or plan['phases'][-1]['state']=='Released':
+        require('G091' in done_ids and all(p['state']=='Released' for p in plan['phases'][:-1]),'Public v1 requires all beta gates and farm coverage')
+        addon=(docs.parent/'SoloGoldAtlas/Main.lua').read_text(encoding='utf8')
+        require(all(('{"'+name.replace('Scarlet Monastery ','Scarlet Monastery","')+'"') in addon for name in roster), 'Missing in-game dungeon')
     coverage = (docs/'Farm-coverage.md').read_text(encoding='utf8')
     review = (docs/'Video-review.md').read_text(encoding='utf8')
     method_rows = [line for line in coverage.split('## Method register')[-1].splitlines() if line.startswith('| ')][2:]
@@ -79,6 +92,8 @@ def render(source, plan):
         if state == 'Released':
             require(count == len(rows) and phase.get('evidence'), 'Missing sign-off for '+v)
         date = start + datetime.timedelta(days=plan['days']*(i+1)-1)
+        if v=='1.0' and state!='Released':
+            date='After full coverage'
         title = phase['title']
         out.append(f'| {v} | {date} | {title} | {state} | {count}/{len(rows)} |')
         details += [f'## {v} · {title}', '', phase['gate'], '']

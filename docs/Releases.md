@@ -12,19 +12,20 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 0/8 |
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
-| 1.0 | 2027-04-08 | Zul’Farrak public release | Frozen | 0/3 |
-| 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/7 |
-| 1.2 | 2027-05-06 | Travel and bag planning | Planned | 0/2 |
-| 1.3 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
-| 1.3.1 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
-| 1.3.2 | 2027-06-17 | Dire Maul East · Lashers | Planned | 0/1 |
-| 1.3.3 | 2027-07-01 | Maraudon · Princess loop | Planned | 0/1 |
-| 1.4 | 2027-07-15 | Lower Blackrock Spire and sale options | Planned | 0/4 |
-| 1.4.1 | 2027-07-29 | LBRS · Targeted farming | Planned | 0/1 |
-| 1.5 | 2027-08-12 | Community submission pilot | Planned | 0/6 |
-| 1.6 | 2027-08-26 | Community comparisons and optional support | Planned | 0/3 |
-| 1.7 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
-| 1.8 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/1 |
+| 0.2.0-beta.52 | 2027-04-08 | Package and support readiness | Frozen | 0/3 |
+| 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 0/7 |
+| 0.2.0-beta.54 | 2027-05-06 | Travel and bag planning | Planned | 0/2 |
+| 0.2.0-beta.55 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
+| 0.2.0-beta.56 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
+| 0.2.0-beta.57 | 2027-06-17 | Dire Maul East · Lashers | Planned | 0/1 |
+| 0.2.0-beta.58 | 2027-07-01 | Maraudon · Princess loop | Planned | 0/1 |
+| 0.2.0-beta.59 | 2027-07-15 | Lower Blackrock Spire and sale options | Planned | 0/4 |
+| 0.2.0-beta.60 | 2027-07-29 | LBRS · Targeted farming | Planned | 0/1 |
+| 0.2.0-beta.61 | 2027-08-12 | Community submission pilot | Planned | 0/6 |
+| 0.2.0-beta.62 | 2027-08-26 | Community comparisons and optional support | Planned | 0/3 |
+| 0.2.0-beta.63 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
+| 0.2.0-beta.64 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/1 |
+| 1.0 | After full coverage | Full dungeon roster and public release | Planned | 0/1 |
 
 **Current priority** · 0.2.0-beta.46
 
@@ -103,15 +104,15 @@ Exercise every control in WoW at multiple scales. Recheck after a clean install 
 - **G085** · Open · Audit each release for character, account, profession, realm, UI scale and class assumptions. Detect capabilities on login and reload, refresh on bag, profession, spec and zone changes, and expose meaningful overrides. Class reports must not change player settings or gate access.
 - **G088** · Open · Check the outside shopping reminder, minimap access, commands and vendor policy on a character without healing or mana abilities. Respect manual item goals. Confirm the first-use experience with an independent Rogue tester.
 
-## 1.0 · Zul’Farrak public release
+## 0.2.0-beta.52 · Package and support readiness
 
-Recheck the packaged candidate, privacy, issue links and successful recorded loops. Require release sign-off before publishing.
+Test packaging, privacy, issue links and recorded loops. This is an internal beta checkpoint.
 
 - **G058** · Open · Initialize the native GitHub wiki and verify its home, Tips, bug form and guide links before making it the primary destination. No separate project website.
 - **G065** · Open · Verify public issue link copy and reporting from Settings and CurseForge, wiki, command list, migration notes, dependency labels and independent tester handoff. Check release permissions, privacy, secrets, ZIP contents and clean upgrade. Hold CurseForge publication for live sign-off. Check name availability, source links, the Issues template and copying a link while sharing is off. Have an independent tester install the clean ZIP.
 - **G077** · Open · Review repository, issue and release permissions and scan public files and package for secrets and personal information. Separate untrusted reports from builds, publishing privileges and private infrastructure.
 
-## 1.1 · Farm browser and route versions
+## 0.2.0-beta.53 · Farm browser and route versions
 
 Test search, return state, version changes, shared class evidence and map availability. Verify 3D terrain, camera controls, portrait picking and continuous entrance-to-exit navigation in WoW. Unsupported methods stay research-only.
 
@@ -123,38 +124,38 @@ Test search, return state, version changes, shared class evidence and map availa
 - **G045** · Open · Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
 - **G086** · Open · Track route changes by version. Preserve old records and distinguish a different method from a different class using the same path. Never label a class by a wall jump or assume stealth is mandatory.
 
-## 1.2 · Travel and bag planning
+## 0.2.0-beta.54 · Travel and bag planning
 
 Test travel from different locations, unavailable transport, vendor return and bag pressure without automatic movement or deletion.
 
 - **G047** · Open · Compute feasible travel from current location to the correct entrance, including faction, transport, cooldowns, diversions and unavailable map data.
 - **G081** · Open · Offer bag-space comparisons without deleting items. Rank low-value items by actual space freed and retained earnings. Avoid suggesting equipped, protected or uncertain gear.
 
-## 1.3 · Dire Maul and Maraudon evidence
+## 0.2.0-beta.55 · Dire Maul and Maraudon evidence
 
 Review full Lasher, Tribute and Princess footage. Deliver evidence and eligibility decisions. No unsupported guide launches.
 
 - **G022** · Open · Validate Dire Maul East Lashers against Nature immunity, North Tribute against guard skips and the 100 g/h claim, and Maraudon against distinct boss routes. Keep all claims separate from community averages.
 
-## 1.3.1 · Dire Maul North · Tribute
+## 0.2.0-beta.56 · Dire Maul North · Tribute
 
 Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require full visual evidence, a playable release and a successful live repeat loop.
 
 - **G092** · Open · Deliver a validated Dire Maul North Tribute guide with preserved guards, tribute collection, exit and reset.
 
-## 1.3.2 · Dire Maul East · Lashers
+## 0.2.0-beta.57 · Dire Maul East · Lashers
 
 Show the garden approach, pack order, safe pull areas, elite avoidance, optional herbs and no-boss exit. Verify Nature immunity and applicable damage types. Do not assume Hurricane works or rule out all Druid methods. Require full visual evidence, a playable release and a successful live repeat loop.
 
 - **G093** · Open · Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit.
 
-## 1.3.3 · Maraudon · Princess loop
+## 0.2.0-beta.58 · Maraudon · Princess loop
 
 Validate access with and without the Scepter, optional stops, exit and repeat time. Test class and spec suitability without assuming universal access. Schedule distinct validated variants independently. Require full visual evidence, a playable release and a successful live repeat loop.
 
 - **G095** · Open · Deliver validated Maraudon solo variants with separate paths, requirements and returns.
 
-## 1.4 · Lower Blackrock Spire and sale options
+## 0.2.0-beta.59 · Lower Blackrock Spire and sale options
 
 Validate the boss subset, binding and permitted trades. Compare vendor-only economics. No automated sales to players.
 
@@ -163,13 +164,13 @@ Validate the boss subset, binding and permitted trades. Compare vendor-only econ
 - **G020** · Open · Check [Heart of Wyrmthalak](https://efficient.games/wowf/items/id22321) binding, current trading rules and eligibility before recommending any arranged sale. Keep [reported buyer value](https://www.youtube.com/watch?v=mIpG0Vy2Go8) separate from the unverified 150 g/h claim. No AH listing for bound gear.
 - **G021** · Open · Benchmark complete vendor-only and optional sale loops separately. Never book an estimate, drop or promised payment as received cash.
 
-## 1.4.1 · LBRS · Targeted farming
+## 0.2.0-beta.60 · LBRS · Targeted farming
 
 Verify the profitable boss subset and skip markings. Compare the two-boss, proposed three-boss and Wyrmthalak-only approaches. Deliver the first validated route and separately schedule other qualified variants. Verify Heart of Wyrmthalak eligibility, buyer conditions, vendor-only fallback and receipts. Keep price per drop separate from gold per hour. Require full visual evidence, a playable release and a successful live repeat loop.
 
 - **G094** · Open · Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics.
 
-## 1.5 · Community submission pilot
+## 0.2.0-beta.61 · Community submission pilot
 
 Use synthetic batches first. Check opt-out, selection, duplicates and privacy before any collection.
 
@@ -180,7 +181,7 @@ Use synthetic batches first. Check opt-out, selection, duplicates and privacy be
 - **G084** · Open · Include only numeric route, version, class, spec, elapsed seconds, signed net copper and a random per-loop duplicate key. Preview before copying. Explain that pasting data into Google Forms exposes it to Google. Test multi-run batches and repeat submissions. Require explicit Submit. Bundle dated aggregates.
 - **G089** · Open · Keep reporting and tips independent of community sharing. Evaluate Google Forms and a private Sheet against the [no-hosting proposal](Farm-Journal-Plan.md#hosted-form-proposal). Never request game files or grant public spreadsheet access.
 
-## 1.6 · Community comparisons and optional support
+## 0.2.0-beta.62 · Community comparisons and optional support
 
 Check baselines, estimates, empty states and opt-out. Check external support links separately from participation.
 
@@ -188,7 +189,7 @@ Check baselines, estimates, empty states and opt-out. Check external support lin
 - **G060** · Open · Configure and preview the [CurseForge donation option](https://support.curseforge.com/support/solutions/articles/9000199552) before launch.
 - **G082** · Open · Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
 
-## 1.7 · Remaining farm evidence and comparison
+## 0.2.0-beta.63 · Remaining farm evidence and comparison
 
 Reconcile all method records and video gaps. Keep unproven opportunities open. Schedule each qualified playable route in its own subsequent release.
 
@@ -196,8 +197,14 @@ Reconcile all method records and video gaps. Keep unproven opportunities open. S
 - **G046** · Open · Compare ZF, Dire Maul East Lashers, North Tribute, Maraudon variants, LBRS and further candidates. Include prerequisites, alternatives, per-route loot rules, timing and realistic income.
 - **G096** · Open · Continue the [34-entry discovery pass](Dungeons.md#discovery-pass--january-1-2027). Research every current dungeon and wing beyond the named farms. Search for alternate objectives, boss subsets, profession routes and rare farms. Record sources and negative findings per dungeon. Repeat on new patches. Add every new lead to the coverage and video registers, then schedule every qualified method for playable delivery under G091.
 
-## 1.8 · Playable farm coverage sign-off
+## 0.2.0-beta.64 · Playable farm coverage sign-off
 
 Before freezing this release, schedule each outstanding video-qualified method in a separate preceding delivery sprint. Reforecast this planned checkpoint explicitly. No credit for listing a farm without a playable, tested release.
 
 - **G091** · Open · Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
+
+## 1.0 · Full dungeon roster and public release
+
+Hold publication until all 34 dungeon and wing entries are in the game, all qualifying farm guides pass and the full package is signed off.
+
+- **G112** · Open · Require the entire planned dungeon roster and verified coverage before v1 publication.
