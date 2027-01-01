@@ -12,6 +12,20 @@ This first pass uses public creator descriptions and chapter markers. No indepen
 | Shadow Priest | [Nine-boss route](https://www.youtube.com/watch?v=rYm7zI8tEMs) includes the pyramid. | Different route. Keep out of wall comparisons. |
 | Rogue | [Rogue solo account](https://www.youtube.com/watch?v=l7UG-ZnkFI0) reports a farm without specifying talents in the description. | No inferred spec. |
 
+### Additional solo reports
+
+| Spec | Report | Scope |
+| --- | --- | --- |
+| Beast Mastery and Survival | [Hunter boss footage description](https://www.youtube.com/watch?v=FU7sllpbLgQ) and [Survival account](https://us.forums.blizzard.com/en/wow/t/zulfarrak-gold-farming/2452662?page=2) | Partial and slow respectively. A [hunter session](https://www.youtube.com/watch?v=WA2TT9d4Yt8) does not name a spec. |
+| Arcane and Frost | [Arcane creator account](https://zolotube.com/watch?v=tKWkIFrWYr8) and [Frost guide](https://battlepost.net/en/tips/solo-gold/mage) | Frost is a graveyard farm. Do not infer a Fire build from an unspecified non-Frost run. |
+| Retribution | [Otteray](https://www.youtube.com/watch?v=mmtnEH0kiac) | Jump and gong. |
+| Combat and Subtlety | [Rogue section](https://conquestcapped.com/guides/wow-forever/zul-farrak-gold-farm/) | Guide explicitly identifies both. The [second Rogue report](https://www.youtube.com/watch?v=b3uKi5Pc_i4) alone cannot identify spec. |
+| Enhancement | [Mathrak2k](https://www.youtube.com/watch?v=zQUZ6Ckw3Wc) | Solo route with skip guidance. |
+| Affliction | [Snatch](https://www.youtube.com/watch?v=F6W_lkjLMyw) | Six bosses and optional rares. |
+| Fury | [Dual wield report](https://zolotube.com/watch?v=JhRBmzmGq8o) | PvP equipment. |
+
+For every farm, search each class and spec separately. Mark a working farm when an account or guide identifies the spec and describes farming solo. Record partial attempts separately. Keep route variants in the details. Unconfirmed specs remain open. Evidence is a sample, not an exhaustive census or guarantee of a clear.
+
 Review the [original Balance reference](https://www.youtube.com/watch?v=oU_XcqlYT1o) and [ramp skip](https://www.youtube.com/watch?v=6y6impGHBYo) against live map positions before changing jump calibration. No class restriction follows from missing evidence.
 
 ## Candidate routes

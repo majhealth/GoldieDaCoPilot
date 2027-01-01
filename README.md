@@ -6,7 +6,7 @@ Plan a solo Zul'Farrak run, learn the wall skip and compare what you earned acro
 
 ## Class reports
 
-Choose **Farm Journal → Class reports**. Select a row for context. Wall identifies reports matching the skip, ZF indicates another or unspecified path, and a question mark means evidence is missing. [Sources and route differences](docs/Route-evidence.md) explain the distinctions.
+Choose **Farm Journal → Class reports**. Select a row for context. A green plus marks a reported working solo farm. A gold tilde marks a partial or slow attempt. A question mark means evidence is missing. Different farms may cover different bosses. [Sources and route differences](docs/Route-evidence.md) explain the distinctions.
 
 ## Appearance
 

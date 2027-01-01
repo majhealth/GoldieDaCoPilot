@@ -38,4 +38,4 @@ Use the [Farm Journal plan](Farm-Journal-Plan.md) for the screen-by-screen visua
 
 ### Class reports
 
-Opened the report in WoW and clicked the nine class rows in order. All 27 spec labels fit. Inspected the Druid details and the final Warrior unknown state. The first card only named two wall examples, so a second line now separates the other ZF reports. Confirm that change after reload. No solo clear inferred from a menu test.
+Opened the report in WoW and clicked the nine class rows in order. All 27 spec labels fit. Inspected the Druid details and the final Warrior unknown state. Beta 45 supersedes the initial two examples with all nine classes. Automated tests count 12 reported working farms by spec, two limited attempts and 13 unknowns. No solo clear inferred from a menu test.

@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.44
+# GoldieDaCoPilot 0.2.0-beta.45
+
+- Cover all nine classes in the ZF report. Distinguish functional farms from partial attempts and keep the pyramid skip in route details.
+
+## 0.2.0-beta.44
 
 - Compare reported ZF routes by class and spec without filtering by the current character. Separate wall-route reports from other clears and unknowns.
 - Limit new Healthstone goals to one per unique variant and make preview quality colors independent of the hyperlink format.

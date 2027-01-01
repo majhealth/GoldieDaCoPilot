@@ -2938,30 +2938,30 @@ do
   local count=metric(farm,338,128,"Finished runs")
   caption(farm,16,202,472,false):SetText("Exit + reset required. Includes logged costs and extra time.")
   local fit=caption(farm,16,220,346,false)
-  caption(farm,16,238,346,false):SetText("Other ZF reports   •   Feral Druid, Shadow Priest, Rogue")
+  caption(farm,16,238,346,false):SetText("Compare specs, boss runs and graveyard farms.")
   control(farm,365,220,123,30,"Class reports",function() pick(7) end)
   do
    local reports=block(h,180,54,504,375,.174,.121,.071)
    pages[7]=reports
    title(reports,16,15,356,"Zul'Farrak   /   Class reports")
    control(reports,383,10,104,28,"Back",function() pick(1) end)
-   caption(reports,16,48,470,false):SetText("Wall = matching route     ZF = other or unclear route     ? = unverified")
+   caption(reports,16,48,470,false):SetText("+  Functional farm reported       ~  Partial or slow attempt       ?  Unknown")
    local rows={
-    {"Druid","Balance","Feral","Restoration","Wall","ZF","?", "Balance • Two wall runs reported. Feral • Route details unclear."},
-    {"Hunter","Beast Mastery","Marksmanship","Survival"},
-    {"Mage","Arcane","Fire","Frost"},
-    {"Paladin","Holy","Protection","Retribution","?","Wall","?", "Protection • One timed wall run. Includes the gong boss."},
-    {"Priest","Discipline","Holy","Shadow","?","?","ZF","Shadow • The nine-boss example includes the pyramid event."},
-    {"Rogue","Assassination","Combat","Subtlety","?","?","?","A solo ZF report exists. Spec and exact path unconfirmed."},
-    {"Shaman","Elemental","Enhancement","Restoration"},
-    {"Warlock","Affliction","Demonology","Destruction"},
-    {"Warrior","Arms","Fury","Protection"}
+    {"Druid","Balance","Feral","Restoration","+","+","?", "Balance • Pyramid skip. Feral • Solo farm, path unclear."},
+    {"Hunter","Beast Mastery","Marksmanship","Survival","~","?","~","Beast Mastery • Partial boss run. Survival • Slow attempt."},
+    {"Mage","Arcane","Fire","Frost","+","?","+","Arcane • Solo farm. Frost • Graveyard packs for gold."},
+    {"Paladin","Holy","Protection","Retribution","?","+","+","Protection and Retribution • Pyramid skip and gong."},
+    {"Priest","Discipline","Holy","Shadow","?","?","+","Shadow • Nine bosses including the pyramid event."},
+    {"Rogue","Assassination","Combat","Subtlety","?","+","+","Combat and Subtlety • Both described in a farming guide."},
+    {"Shaman","Elemental","Enhancement","Restoration","?","+","?","Enhancement • Solo gold route with a jump skip."},
+    {"Warlock","Affliction","Demonology","Destruction","+","?","?","Affliction • Six bosses plus rare spawns."},
+    {"Warrior","Arms","Fury","Protection","?","+","?","Fury • Dual wield solo farm in PvP gear."}
    }
    local detail=caption(reports,16,322,472,true)
    local picks={}
    local function choose(i)
     for k,b in ipairs(picks) do b.selected:SetShown(k==i) end
-    detail:SetText(rows[i][8] or (rows[i][1].." • No verified wall-route result in this sample."))
+    detail:SetText(rows[i][8] or (rows[i][1].." • No solo report yet."))
    end
    for i,r in ipairs(rows) do
     local k=i
@@ -2971,10 +2971,10 @@ do
     for j=1,3 do
      local state=r[j+4] or "?"
      local t=caption(b,76+133*(j-1),7,131,false)
-     t:SetText(r[j+1].."  "..(state=="Wall" and "|cff76efaeWall|r" or state=="ZF" and "|cffffd084ZF|r" or "?"))
+     t:SetText(r[j+1].."  "..(state=="+" and "|cff76efae+|r" or state=="~" and "|cffffd084~|r" or "?"))
     end
    end
-   caption(reports,16,350,470,false):SetText("Creator reports only. All classes can start the guide.")
+   caption(reports,16,350,470,false):SetText("Reports cover different routes. A farm may skip bosses.")
    choose(1)
   end
   caption(farm,16,258,474,true):SetText("Bring the Mallet of Zul'Farrak for Gahz'rilla.")
@@ -3182,7 +3182,7 @@ do
    cleanButton.selected:SetShown(not d.fullUI)
    fullButton.selected:SetShown(not not d.fullUI)
    alerts:SetText("Encounter display   •   "..(d.fullUI and "Alerts off" or "Guide alerts"))
-   fit:SetText("Wall examples   •   Balance Druid, Protection Paladin")
+   fit:SetText("Solo farm reports across all 9 classes")
    local here=select(8,GetInstanceInfo())==209 and not IsInGroup()
    primary:SetText(here and "Show guide" or "Preview guide")
    hint:SetText(not DungeonNavLocator and "Install DungeonNav for position guidance." or here and "Solo route active in Zul'Farrak." or "Enter Zul'Farrak solo to begin tracking.")

@@ -117,6 +117,15 @@ for _,b in ipairs(frames) do
  end
 end
 assert(count==9)
+local yes,maybe,unknown=0,0,0
+for _,v in ipairs(frames) do
+ if v.parent and v.parent.parent==reports and type(v.text)=="string" then
+  if v.text:find("|cff76efae+|r",1,true) then yes=yes+1
+  elseif v.text:find("|cffffd084~|r",1,true) then maybe=maybe+1
+  elseif v.text:sub(-1)=="?" then unknown=unknown+1 end
+ end
+end
+assert(yes==12 and maybe==2 and unknown==13,yes.."/"..maybe.."/"..unknown)
 click(reports,"Back") assert(journal.active==1)
 click(rail,"Settings")
 click(prefs,"Appearance")
