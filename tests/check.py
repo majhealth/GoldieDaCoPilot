@@ -448,6 +448,19 @@ do
  start() flat(14,false)
  assert(step==5 and db.jump==pinned and not pinned.auto and db.jumpLanding.z==14)
  stage(4)
+ resetWall()
+ for y=1698,1662,-4 do sample(912,y,10,true,false) end
+ sample(912,1658,11,true,true)
+ local gap
+ for i=1,80 do gap=sample(912,1650,12,true,false) end
+ guide(gap)
+ assert(step==4 and wall.attempt.waiting and nav.txt:find("Dismount"))
+ sample(912,1650,12,false,false)
+ assert(wall.crossing)
+ sample(912,1649,13,false,true)
+ flat(14,false)
+ assert(step==5 and db.jump==pinned and db.jumpLanding.z==14)
+ stage(4)
  local manual=point(936,1660)
  db.jump=manual db.jumpApproach=nil
  start() flat(14,false)

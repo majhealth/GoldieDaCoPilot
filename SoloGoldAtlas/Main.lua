@@ -1392,7 +1392,7 @@ local function wallHint(phase)
  local hints={
   gate="Ride past scarabs to the barred gate.\nTurn right past the pot into the slot.",
   climb="Climb the carved slab to the higher block.\nWall left, rock right. Auto-recording.",
-  launch="Ride down the seam. Jump off the lip.\nDismount in the gap. Hop onto the wall.",
+  launch="Move first, then jump off the lip.\nDismount in the gap. Hop onto the wall.",
   seam="Hop out of the seam onto the flat top.\nHold still briefly on top. Auto-checking.",
   exit="Remount on top. Drop between the pillars.\nRide between the jars to the two guards."
  }
@@ -1663,6 +1663,13 @@ local function guide(p)
   end
   -- Preview the active pin instead of steering to a superseded takeoff.
   if candidate and candidate.manual then j=candidate gate=nil end
+  if wall.attempt and wall.attempt.waiting and p.mount then
+   wallHint("seam")
+   ribbon(p,p.x,p.y,0,nil,nil,nil,true)
+   plot.goal:Hide()
+   nav:SetText("In the gap? Dismount, then hop up.")
+   return
+  end
   if wall.crossing or wall.confirmed then
    wallHint("seam")
    if wall.confirmed or not wall.attempt then note:SetText("Already on top? Click Landed.\nIf below the wall, remount and retry.") end
@@ -1860,10 +1867,13 @@ local function landing(p,falling)
  local now=GetTime()
  local s=a.start
  local d=distance(s,p)
- if now-a.time>12 or d>22 or (a.prev and (now-a.prev.at>.65 or distance(p,a.prev)>9)) then abandon() return end
+ if now-a.time>35 or (a.dismounted and now-a.dismounted>12) or d>22 or (a.prev and (now-a.prev.at>.65 or distance(p,a.prev)>9)) then abandon() return end
  a.prev=p
  if not wall.crossing then
-  if now-a.time>2.5 then abandon() end
+  if now-a.time>2.5 then
+   if now-a.time>30 or not p.mount or d<3 or not p.z or not s.z or p.z<s.z-1 then abandon()
+   else a.waiting=true end
+  end
   return
  end
  if p.mount then abandon() return end
@@ -1905,8 +1915,9 @@ local function trackWall(p)
    candidate=last
    save:SetText("Save *")
   end
-  if not wall.confirmed and wall.attempt and candidate and not p.mount and last and last.mount and (air or falling or wall.departed) and GetTime()-candidate.at<120 and distance(p,candidate)<22 then
+  if not wall.confirmed and wall.attempt and candidate and not p.mount and last and last.mount and (air or falling or wall.departed or wall.attempt.waiting) and GetTime()-candidate.at<120 and distance(p,candidate)<22 then
    wall.crossing=true
+   wall.attempt.dismounted=GetTime()
   end
   air=falling
   if not falling then last=p end

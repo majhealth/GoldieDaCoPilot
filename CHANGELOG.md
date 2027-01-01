@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.31
+# GoldieDaCoPilot 0.2.0-beta.32
+
+- Allow up to 30 seconds to dismount in the gap after a mounted jump. Keep the landing height and fresh position checks.
+
+## 0.2.0-beta.31
 
 - Aim at the active manual pin while calibrating instead of directing the player back to an older saved launch point.
 
