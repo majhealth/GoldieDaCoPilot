@@ -2801,6 +2801,10 @@ do
   local ew=math.abs(dx)>.22 and (dx>0 and "E" or "W") or ""
   return string.format("You  %.1f, %.1f     /     %s",x,y,ns..ew=="" and "At destination" or "Head "..ns..ew)
  end
+ local function flightPoint()
+  if UnitFactionGroup and UnitFactionGroup("player")=="Horde" then return {32.2,66.3,"Horde flight master"} end
+  return {47.9,67.1,"Alliance flight master"}
+ end
  local function travel(zone,zf,x,y)
   local horde=UnitFactionGroup and UnitFactionGroup("player")=="Horde"
   local flight=zf and "Gadgetzan" or horde and "Bloodvenom Post" or "Talonbranch Glade"
@@ -2819,7 +2823,13 @@ do
   if not zf and zone==1448 then
    return "Irontree Woods","Follow the road to the green pools in northern Felwood. Look for level 53-54 Toxic Horrors."
   end
-  if not zf and (zone==1450 or zone==1452) then
+  if not zf and zone==1450 then
+   local p=flightPoint()
+   local near=x and (x-p[1])^2+((y-p[2])*2/3)^2<1
+   return near and "Fly to "..flight or x and compass(x,y,p) or "South of Lake Elune'ara",
+    (near and "Speak to the flight master." or "Go to the flight point south of the lake. Skip the Nighthaven flights.").." Choose "..flight.." if known. Otherwise use Timbermaw Hold only if safe.",p
+  end
+  if not zf and zone==1452 then
    return "Cross Timbermaw Hold","Fly to "..flight.." if unlocked. Otherwise take the southwest road to the tunnel and follow signs for Felwood. Watch for hostile furbolgs."
   end
   if not zf and zone==1440 and x and x>45 and x<67 and y<45 then
@@ -2856,7 +2866,9 @@ do
  local function refresh()
   local x,y,zone=pos()
   local zf=db.plannedFarm=="zf"
-  local label,detail=travel(zone,zf,x,y)
+  local label,detail,via=travel(zone,zf,x,y)
+  card.via=via
+  card.back:SetShown(not zf and not via) card.nextSpot:SetShown(not zf and not via)
   if zf then
    card.destination:SetText("Tanaris   /   38.7, 19.5")
    card.direction:SetText(label)
@@ -2873,7 +2885,7 @@ do
    end
    if best<9 then arrived=true at=time() base=count() end
   end
-  local t=stops[index]
+  local t=via or stops[index]
   if x and arrived and (x-t[1])^2+((y-t[2])*2/3)^2<.15 then
    index=index%#stops+1 t=stops[index]
   end
@@ -2888,13 +2900,15 @@ do
   card.total:SetText(arrived and string.format("Essence of Water   %+d in bags     %d:%02d",count()-base,math.floor(seconds/60),seconds%60) or "Irontree Woods   /   No profession required")
  end
  local function pin()
+  refresh()
+  local pinMap=card.via and 1450 or map
   if not (C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) or
-    (C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(map)) then
+    (C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(pinMap)) then
    print("Goldie  /  Use the coordinates on the guide.") return
   end
-  local t=map==1446 and entrance or stops[index]
+  local t=card.via or (map==1446 and entrance or stops[index])
   local ok=pcall(function()
-   C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(map,t[1]/100,t[2]/100))
+   C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(pinMap,t[1]/100,t[2]/100))
    if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
   end)
   if not ok then print("Goldie  /  Use the coordinates on the guide.") end
@@ -5865,7 +5879,7 @@ do
      stroke(pin,4,4,12,12,2,1,.25,.2)
     end
     pin:SetScript("OnEnter",function(s)
-     GameTooltip:SetOwner(map,"ANCHOR_TOP") GameTooltip:SetText(bosses[k][1])
+     GameTooltip:SetOwner(h,"ANCHOR_TOP") GameTooltip:SetText(bosses[k][1])
      GameTooltip:AddLine(k<=7 and "Farm stop" or k<=11 and "Skip this event" or "Search area: "..bosses[k][4])
      if k>11 then GameTooltip:AddLine("Possible location only. Check for a sighting.") end
      if k==12 then GameTooltip:AddLine("Watch the lane beside the tents and campfire.") end

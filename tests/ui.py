@@ -254,7 +254,33 @@ local zone=1450
 C_Map={GetBestMapForUnit=function()return zone end,GetPlayerMapPosition=function()return {GetXY=function()return .51,.29 end}end}
 local w=GoldieFelwood
 w.scripts.OnUpdate(w,1)
-assert(w.direction.text=="Cross Timbermaw Hold" and w.detail.text:find("Talonbranch"))
+assert(w.direction.text:find("Head SW") and w.detail.text:find("Talonbranch") and w.destination.text:find("47.9"))
+do
+ local old,oldPoint=UnitFactionGroup,UiMapPoint
+ local dest
+ UiMapPoint={CreateFromCoordinates=function(...)return {...}end}
+ C_Map.SetUserWaypoint=function(p)dest=p end
+ click(w,"Set waypoint") assert(dest[1]==1450 and math.abs(dest[2]-.479)<.001)
+ UnitFactionGroup=function()return "Horde" end
+ click(w,"Set waypoint") assert(math.abs(dest[2]-.322)<.001 and w.detail.text:find("Bloodvenom"))
+ UnitFactionGroup=old
+ local position,taxi=C_Map.GetPlayerMapPosition,UnitOnTaxi
+ local function visit(z,x,y)
+  zone=z
+  C_Map.GetPlayerMapPosition=function()return {GetXY=function()return x,y end}end
+  w.scripts.OnUpdate(w,1)
+ end
+ visit(1450,.479,.671)
+ assert(w.direction.text=="Fly to Talonbranch Glade" and not w.nextSpot.visible)
+ UnitOnTaxi=function()return true end
+ visit(1448,.50,.23)
+ assert(w.direction.text=="Flight in progress" and not w.total.text:find("in bags"))
+ UnitOnTaxi=taxi
+ visit(1448,.623,.242)
+ click(w,"Set waypoint")
+ assert(dest[1]==1448 and w.nextSpot.visible and w.direction.text:find("Head NW"))
+ C_Map.GetPlayerMapPosition,UiMapPoint=position,oldPoint
+end
 zone=1448
 w.scripts.OnUpdate(w,1)
 assert(w.destination.text:find("Southeast") and w.direction.text:find("Head N"),w.destination.text)
@@ -337,7 +363,7 @@ do
    if b.bossIndex>11 then
     GameTooltip=CreateFrame("Frame")
     local hints={}
-    function GameTooltip:SetOwner(owner,side) assert(owner==b:GetParent() and side=="ANCHOR_TOP") end
+    function GameTooltip:SetOwner(owner,side) assert(owner==journal and side=="ANCHOR_TOP") end
     function GameTooltip:AddLine(s) hints[#hints+1]=s end
     b.scripts.OnEnter(b)
     assert(hints[3]:find(({[12]="tents",[13]="huts",[14]="slope"})[b.bossIndex]))

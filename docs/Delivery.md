@@ -8,7 +8,11 @@ G034 and G115 beta verification. The first page now combines six cards. Check se
 
 G034. Replace cycling filters with multi-select dropdowns for farm type, continent and zone. Match any checked value per group and all active groups together. Show selections when closed, preserve search and GPH bounds, and test clearing, dismissal, sorting and Reset.
 
-G034 validation. The live Journal opened without the overlay after reload. The previous controls passed type, continent and a sorted 30-60 GPH range. The new dropdowns replace those controls. Across 18 simulations, multiple checked types, continents and zones, intersections, no results, independent clearing, full reset and four sort orders passed. Escape closed the popup before the Journal. Recheck these dropdowns in the live client, including search and Felwood selection. The simulated travel checks cover the teleport, Moonglade onward guidance and entry from the southeast.
+G034 / G115 travel defect. In Nighthaven the title sent players to the tunnel while the body recommended a flight and the pin targeted the final farm. Match the title, directions and pin to the faction flight point, then switch to the shore after landing.
+
+G034 / G115 live acceptance. Check all four menus, multi-selection, search, bounds and reset after reload. Select Felwood and check the handoff from Gadgetzan to the shoreline. Continue the active phase after travel.
+
+G034 validation. The live Journal opened without the overlay after reload. The previous controls passed type, continent and a sorted 30-60 GPH range. The new dropdowns replace those controls. Across 18 simulations, multiple checked types, continents and zones, intersections, no results, independent clearing, full reset and four sort orders passed. Escape closed the popup before the Journal. Live after reload, two types and two continents combined with Felwood and Feralas returned three farms. Feralas search sorted Tribute first by Top GPH. Reset with 30-60 Low GPH returned Lasher packs, Toxic Horrors and the ZF loop in order. Open world, Kalimdor and Felwood led to the correct card. The teleport from Gadgetzan updated the guide at Nighthaven. The revised pin and final leg need live verification. The simulated travel checks cover the teleport, Moonglade onward guidance and entry from the southeast.
 
 G034 first-open regression. Detail actions covered the filters and last row before the community page was created. Require a single visible page before any tab click.
 
@@ -29,6 +33,8 @@ G045 / G109. Compare the highest repeatable net income accessible to level 60 ch
 G034 / G105 / G113 / G114. Check why only ZF appears. Surface evidence-backed candidate previews separately while retaining the playable route gate. Exclude weak or unconfirmed farms from public listings.
 
 G056 / G074 / G013. Cover death counts across resurrection and reload, signed copper, child-first dismissal and urgent casts during a rare sighting.
+
+G006 live retest. Repeated Dustwraith clicks kept Desertwalker Cane and Mutilator visible. Escape dismissed the Journal without ending Felwood. The tooltip covered the map header. Anchor above the Journal and recheck in game. Current patrol evidence remains open.
 
 G006 / G007. Recheck the remaining rare areas and terrace handoff with footage. Parallel checks cover reset accounting, receipts and loot decisions under their existing gates.
 

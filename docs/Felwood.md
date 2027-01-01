@@ -2,7 +2,7 @@
 
 Open **Farm Journal > Felwood > Select farm** or enter `/gdcfarm felwood`. Close with X to end the guide. Minimize to keep it active. Reloading restores an active card and restarts its counters.
 
-1. Travel to northern Felwood. Use Talonbranch Glade for Alliance or Bloodvenom Post for Horde if unlocked. Ride toward the green pools at Irontree Woods.
+1. From Moonglade use the [flight points south of the lake](https://wowfdb.com/zones/moonglade/map/) at 47.9, 67.1 for Alliance or 32.2, 66.3 for Horde. The Nighthaven flights go elsewhere. Travel to northern Felwood. Use Talonbranch Glade for Alliance or Bloodvenom Post for Horde if unlocked. Ride toward the green pools at Irontree Woods.
 2. Approach the nearest bank. The card selects a starting point from your map position. Set waypoint uses the client waypoint feature when available. Use the displayed coordinates otherwise.
 3. Pull one Toxic Horror at a time. Follow the water around obstacles. Leave contested spawns and loop back on the opposite bank.
 4. Check local auction prices for Essence of Water. The timer and bag change begin near the pools. Moving or selling items affects the count. Goldie does not auto-sell this farm or record unsold loot as cash.
