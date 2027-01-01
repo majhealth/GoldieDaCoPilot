@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.32
+# GoldieDaCoPilot 0.2.0-beta.33
+
+- Update the terrace guide during combat when DungeonNav confirms Ruuzlu's death. Warn about late Sandfury adds and cleanup after the Chief.
+
+## 0.2.0-beta.32
 
 - Allow up to 30 seconds to dismount in the gap after a mounted jump. Keep the landing height and fresh position checks.
 

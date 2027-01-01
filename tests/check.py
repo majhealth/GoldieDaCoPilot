@@ -274,6 +274,16 @@ stage(3)
 watcher.handlers.OnEvent(nil,"ENCOUNTER_END",597,"Witch Doctor Zum'rah",1,5,1)
 guide({x=1200,y=1800,err=1,age=.1,f=0})
 assert(completed==3 and note.txt:find("surviving undead"))
+completed=nil stage(5)
+watcher.handlers.OnEvent(nil,"ENCOUNTER_START",600,"Chief Ukorz Sandscalp",1,5)
+guide(nil) assert(note.txt:find("Ruuzlu") and step==5)
+DungeonNavCharDB={run={map=209,killed={[7797]=true}}}
+enemy="Chief Ukorz Sandscalp"
+UnitCanAttack=function()return true end UnitHealthMax=function()return 100 end UnitHealth=function()return 35 end
+guide(nil) assert(step==6 and note.txt:find("Sandfury"))
+watcher.handlers.OnEvent(nil,"ENCOUNTER_END",600,enemy,1,5,1)
+guide(nil) assert(completed==6 and note.txt:find("Chief down"))
+DungeonNavCharDB=nil enemy=nil panel.cleanup=nil
 completed=nil stage(1)
 do
  local oldRun,oldLive,oldDead,oldTime=run,live,UnitIsDeadOrGhost,time

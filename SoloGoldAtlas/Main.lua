@@ -1596,10 +1596,22 @@ local function wrap(a) return (a+math.pi)%(2*math.pi)-math.pi end
 local encounterStage={[595]=1,[596]=2,[597]=3,[600]=6,[593]=7,[594]=8}
 local completed
 local watcher=CreateFrame("Frame")
+watcher:RegisterEvent("ENCOUNTER_START")
 watcher:RegisterEvent("ENCOUNTER_END")
-watcher:SetScript("OnEvent",function(_,_,id,name,_,_,success)
+watcher:SetScript("OnEvent",function(_,event,id,name,_,_,success)
  if not live or not run or select(8,GetInstanceInfo())~=209 then return end
  if issecretvalue and (issecretvalue(id) or issecretvalue(success) or issecretvalue(name)) then return end
+ if id==600 then
+  panel.chief=event=="ENCOUNTER_START"
+  panel.late=false panel.cleanup=false
+  if success==1 and (step==5 or step==6) then
+   panel.cleanup=true
+   if db and db.fullUI==false and panel:IsShown() and not IsInGroup() and InCombatLockdown() and RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo then
+    pcall(RaidNotice_AddMessage,RaidWarningFrame,"Chief down • Check for surviving adds",ChatTypeInfo.RAID_WARNING)
+   end
+  end
+ end
+ if event=="ENCOUNTER_START" then return end
  if success==1 and step and step<9 and step~=4 and (encounterStage[id]==step or name==steps[step][1]) then
   completed=step
   if step==3 and InCombatLockdown() and db and db.fullUI==false and panel:IsShown() and not IsInGroup()
@@ -1631,7 +1643,23 @@ for _,v in ipairs({1446,1747,1415,1721,1374,1684,1334,1649,1268,1619,1239,1601,1
 end
 local function guide(p)
  if InCombatLockdown() then
-  if encounterHints[step] then
+  if (step==5 or step==6) and (panel.chief or panel.cleanup) then
+   local k=DungeonNavCharDB and DungeonNavCharDB.run
+   if step==5 and k and k.map==209 and k.killed and k.killed[7797] and (not run.copy or run.copy==k.zone) then stage(6) end
+   local tip=panel.cleanup and "Chief down. Clear remaining adds." or step==5 and "Both bosses cleave. Focus Ruuzlu first." or "Watch for late adds and enrage."
+   note:SetText(tip)
+   panel.hintActive=true
+   if panel.chief and not panel.late and UnitHealthMax and UnitCanAttack("player","target") and UnitName("target")=="Chief Ukorz Sandscalp" then
+    local hp,maxhp=UnitHealth("target"),UnitHealthMax("target")
+    if not (issecretvalue and (issecretvalue(hp) or issecretvalue(maxhp))) and maxhp and maxhp>0 and hp and hp>0 and hp<=maxhp*.35 then
+     panel.late=true
+     if db and db.fullUI==false and panel:IsShown() and not IsInGroup() and RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo then
+      pcall(RaidNotice_AddMessage,RaidWarningFrame,"Chief low • Prepare for adds",ChatTypeInfo.RAID_WARNING)
+     end
+    end
+   end
+   if panel.late then note:SetText("Chief low. Watch for Sandfury adds.") end
+  elseif encounterHints[step] then
    note:SetText(completed==3 and step==3 and "Zum'rah down • Clear surviving undead before looting." or encounterHints[step])
    panel.hintActive=true
   end
@@ -1639,6 +1667,7 @@ local function guide(p)
   return
  end
 
+ panel.cleanup=nil
  if panel.hintActive then panel.hintActive=nil routeNote() end
  if p.err>3 or p.age>.55 then waiting() return end
  panel.waitStage=nil
@@ -2773,7 +2802,8 @@ do
   if event=="NAME_PLATE_UNIT_ADDED" or event=="PLAYER_TARGET_CHANGED" then
    local n=UnitName(unit)
    local ward=wardText(n)
-   if ward then notify(unit,ward)
+   if n=="Sandfury Slave" and SoloGoldAtlasGuide.chief and UnitAffectingCombat and UnitAffectingCombat(unit) then notify(unit,"Sandfury adds active")
+   elseif ward then notify(unit,ward)
    elseif n=="Earthgrab Totem" then notify(unit,"Earthgrab totem active")
    elseif n=="Servant of Antu'sul" then notify(unit,"Switch to the summoned adds") end
   elseif spell then
@@ -2807,7 +2837,9 @@ do
   for i=1,40 do
    local unit="nameplate"..i
    if UnitExists(unit) then
-    local key=wardText(UnitName(unit))
+    local n=UnitName(unit)
+    local key=wardText(n)
+    if n=="Sandfury Slave" and SoloGoldAtlasGuide.chief and UnitAffectingCombat and UnitAffectingCombat(unit) then key="Sandfury adds active" end
     if key and (not shownAt[key] or GetTime()-shownAt[key]>=5) then
      pcall(notify,unit,key)
      if shownAt[key] and GetTime()-shownAt[key]<5 then break end
