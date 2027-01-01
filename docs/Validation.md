@@ -2,6 +2,19 @@
 
 Install the Python dependencies with `python -m pip install -r tests/requirements.txt`, then run `python tests/build.py`. The build checks the two archived files against source, scans for forbidden API and secret patterns, and runs simulated game and UI tests.
 
+## Interactive map review
+
+For G098, compare the same dungeon locations at matching UI scales in separate passes. Use DungeonNav as a visual benchmark only. Build Goldie independently using original or licensed materials and record provenance. Repeat the Goldie pass with other addons off.
+
+| Scene | What a first-time player should see |
+| --- | --- |
+| Entrance | Recognizable terrain, current floor, start and next turn. The path stays visible over the ground. |
+| Boss approach | The next boss stands out. Hover reveals its name and click opens loot without moving the camera. |
+| Pyramid | Separate optional and skipped encounters. Show the jump approach, landing and height change without obscuring the ledge. |
+| Return | The exit and travel direction remain clear where paths overlap, including without color. |
+
+Record time to identify each destination, wrong turns, extra clicks and obscured markers for both views. Check small and wide displays, pan, zoom, orbit, reset and theme changes. Require no hidden objectives, no misleading connections through walls and a documented usability improvement before visual sign-off. Keep third-party screenshots out of the package.
+
 ## Beta 46 candidate
 
 - Live outside ZF. The game used the route sketch. Landmark labels appeared and the bug report control stopped overlapping the price note. The paths need a separate drawing layer.
