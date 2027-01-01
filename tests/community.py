@@ -241,3 +241,158 @@ for sequence in (old+fresh,fresh+old):
     assert not compile_rows(sequence,allowed,later,counts)
     assert counts=={(route,1):{"Druid/Feral":30}}
 print('Community round trip, 27 spec promotions, duplicate rejection and corrections passed')
+
+# The shipped menu in a synthetic focus-aware edit box. No OS clipboard,
+# browser, form service or personal history is touched.
+menu = section('   title(page,16,16,440,"Community Upload")', '\n  end\n  local report=CreateFrame')
+vm.globals().payload = payload
+vm.execute("""
+local fields,buttons,notes={},{},{}
+local db={history={},shareRuns=false}
+local h={refresh=function() end}
+local pages,tabs,rail={},{},{}
+local ZFV={methods={["Zul'Farrak/Boss loop"]={version=1}}}
+local function data() return db end
+local function title() end
+local function paint() end
+local function pick() end
+local function noop() end
+local focused
+local function box()
+ return {
+  SetSize=noop,SetPoint=noop,SetAutoFocus=noop,SetFontObject=noop,SetMaxLetters=noop,
+  SetScript=function(f,k,v) f[k]=v end,
+  SetShown=function(f,b) f.visible=b end,
+  SetText=function(f,t) f.value=f.truncate and t:sub(1,45) or t end,
+  GetText=function(f) return f.value end,
+  EnableMouse=function(f,b) f.enabled=b end,
+  ClearFocus=function(f) if focused==f then focused=nil f:OnEditFocusLost() end end,
+  SetFocus=function(f) if focused then focused:ClearFocus() end focused=f end,
+  HighlightText=function(f) f.selected=f.value end}
+end
+function CreateFrame(kind)
+ local b=box()
+ if kind=="EditBox" then fields[#fields+1]=b end
+ return b
+end
+local page=box()
+local function caption(_,x,y)
+ notes[y]=box() return notes[y]
+end
+local function control(_,x,y,w,h,name,fn)
+ local b=box() b.click=fn buttons[name]=b return b
+end
+function UnitClass() return "Druid","DRUID" end
+function IsInGroup() return false end
+function GetPrimaryTalentTree() return 2 end
+function date(_,t) return tostring(t) end
+""" +section('local function earned(r)','local function zfMoney')+
+section('function ZFV.finished(r)','local function averages')+
+section('-- Optional numeric reporting','-- Only the positioning preview')+
+menu+"""
+local click=buttons["Community Upload"].click
+local toggle=buttons["Sharing off"].click
+local clear=buttons["Clear pending data"]
+local link,batch=fields[1],fields[2]
+click()
+assert(not link.enabled and not batch.enabled and not clear.visible)
+toggle() assert(db.shareRuns and not link.enabled)
+local r={stage=9,seconds=750,resetAt=100,sold=10000,expenses=300,raw=500,
+ finds={{id=9467,n=3},{id=9640,n=4}},
+ killed={[8127]=true,[7272]=true,[7271]=true,[7797]=true,[7267]=true,[7795]=true,[7273]=true}}
+db.history[1]=r ZFV.trackShare(db,r,true)
+r.share.key=tonumber(payload:match("^%d+,%d+,%d+,%d+,%d+,%d+,%d+,(%d+)"))
+click()
+assert(clear.visible and not link.enabled and batch.enabled and not focused)
+assert(notes[92].value:find("100") and not payload:find("Zul"))
+ZFV.formURL="https://example.invalid/test"
+click() link:OnMouseUp()
+assert(focused==link and link.selected==ZFV.formURL and notes[92].value:find("Ctrl+C",1,true))
+link:OnEscapePressed()
+assert(not focused)
+batch:OnMouseUp()
+assert(focused==batch and batch.selected==payload and link.value==ZFV.formURL)
+batch:SetText("altered") batch:OnTextChanged(true)
+assert(batch.value==payload)
+page:OnHide()
+assert(not focused and r.share)
+click() batch:OnMouseUp()
+assert(batch.selected==payload)
+batch:OnEnterPressed() assert(not focused)
+batch.truncate=true click() assert(not batch.enabled)
+batch.truncate=false click() assert(batch.enabled)
+clear.click()
+assert(not clear.visible and db.shareRuns and not r.share and r.sold==10000)
+ZFV.trackShare(db,r,false) assert(not r.share)
+for i=1,50 do
+ local row=setmetatable({finds={},resetAt=i},{__index=r})
+ db.history[i]=row ZFV.trackShare(db,row,true)
+end
+click()
+local full=batch.value
+assert(batch.enabled and select(2,full:gsub(";",""))==49)
+for _,row in ipairs(db.history) do
+ for i=1,160 do row.finds[i]={id=5000000+i,n=1} end
+end
+click() assert(not batch.enabled and clear.visible and notes[92].value:find("too large"))
+toggle()
+assert(not link.enabled and not batch.enabled and not clear.visible)
+toggle()
+for _,r in ipairs(db.history) do
+ ZFV.trackShare(db,r,false)
+ assert(not r.share and r.finds[160])
+end
+assert(ZFV.shareText(db)=="")
+""")
+
+# Check the final Lua source after replacing the reviewed release snapshot.
+def benchmark(source):
+    begin = source.index(' ZFV.reports={\n')
+    end = source.index('\nend\n-- Optional numeric reporting', begin)
+    return LuaRuntime().execute("""
+local id="Zul'Farrak/Boss loop"
+local ZFV={methods={[id]={version=1}}}
+function ZFV.forecast() return 7 end
+""" + source[begin:end] + """
+return function(now,private,version)
+ ZFV.methods[id].version=version
+ return ZFV.benchmark(id,now,private)
+end
+""")
+
+
+reviewed = [r.copy() for r in old]
+for i,r in enumerate(reviewed):
+    r[5] = 400 + 60*i
+    r[6] = -1000 if i%2 else 7000
+fallback=(7,"Estimate",0)
+for subset in (reviewed[:29],[r[:2]+[1+i%4]+r[3:] for i,r in enumerate(reviewed)]):
+    temp=snapshot(src,subset,now)
+    assert benchmark(temp)(now,False,1)==fallback
+    assert badge_source(temp)(route,1,"Druid/Feral",True)==("green",len(subset))
+published=snapshot(src,reviewed+reviewed,now)
+assert all(str(r[3]) not in published for r in reviewed)
+assert published==snapshot(published,reviewed,now)
+read=benchmark(published)
+weighted=.36*sum(r[6] for r in reviewed)/sum(r[5] for r in reviewed)
+assert read(now,False,1)==(weighted,"Community",30)
+assert read(now+90*86400,False,1)==read(now,False,1)
+for args in ((now+90*86400+1,False,1),(now-1,False,1),(now,True,1),(now,False,2)):
+    assert read(*args)==fallback
+assert benchmark(snapshot(published,reviewed[1:],now))(now,False,1)==fallback
+reviewed[0][6]-=10000
+replacement=snapshot(published,reviewed,now)
+assert benchmark(replacement)(now,False,1)[0]<weighted
+assert benchmark(snapshot(replacement,reviewed,later))(later,False,1)==fallback
+assert badge_source(snapshot(replacement,reviewed,later))(route,1,"Druid/Feral",False)==("green",30)
+
+begin=src.index("   function ZFV.hasClear(")
+end=src.index("   local detail=caption(reports",begin)
+LuaRuntime().execute("local ZFV={}\n"+src[begin:end]+"""
+local row={"Druid","Balance","Feral","Restoration"}
+local video={["Druid/Balance"]={video="clip",clear=1}}
+local text,vid=ZFV.sources(row,video,{["Druid/Feral"]=1,["Druid/Balance"]=2})
+assert(text=="Community clear  •  Balance, Feral" and vid=="Video clear  •  Balance")
+assert(not ZFV.sources(row,video,{}))
+""")
+print("Community selection, cancellation, size limits, source separation, weighted releases and withdrawal passed")

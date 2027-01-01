@@ -2,6 +2,8 @@
 
 [Player home](docs/Home.md) · [Report a bug](https://github.com/majhealth/GoldieDaCoPilot/issues/new?template=bug_report.md) · [Tips](docs/Home.md#tips)
 
+**Felwood beta**  Open the [Toxic Horror guide](docs/Felwood.md) with `/gdcfarm felwood` for a six-stop Essence of Water circuit. No profession required.
+
 [Release schedule](docs/Releases.md) · [Delivery checklist](docs/Delivery.md) · [Farm Journal plan](docs/Farm-Journal-Plan.md)
 
 GoldieDaCoPilot helps solo players plan and repeat gold farms in WoW Forever. Check supplies, follow the route, manage drops and compare net gold per hour across runs.

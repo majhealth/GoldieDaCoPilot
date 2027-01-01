@@ -349,6 +349,85 @@ do
 end
 """+Path(__file__).with_name("merchant.lua").read_text(encoding="utf8")+"""
 -- New character with one live receipt and unrelated external records.
+do
+ local state=SoloGoldAtlasLog
+ local save={items,state.history,state.zfVendor,GetProfessions,GetProfessionInfo,TSM_API,AucAdvanced,NaowhForever}
+ local function sample(id,n,class)
+  items={}
+  state.history={}
+  state.zfVendor={items={},sales={},marketNotice=true}
+  handler(nil,"PLAYER_ENTERING_WORLD")
+  put(1,id,1,class or 7,0,n)
+  local link="|Hitem:"..id..":0|h[Sample]|h"
+  items[1].hyperlink=link items[link]=items[1] items[id]=items[1]
+  state.zfVendor.items.guid1={id=id,n=n,map=209,run=23,link=link,at=1}
+  return state.zfVendor
+ end
+ local function info(id,expected,phrase)
+  assert(ZFV.category(id,0,1)==expected)
+  local text=ZFV.history()[1].sale
+  assert(text:find(phrase,1,true),text)
+  local sale=ZFV.auctions()
+  if expected=="AH" or expected=="check" then
+   assert(#sale==1 and text:find(sale[1].sale,1,true))
+  else assert(#sale==0) end
+  local out,original={},print
+  print=function(m) out[#out+1]=m end
+  SlashCmdList.SGAV("list")
+  print=original
+  assert(out[1]:find(phrase,1,true),out[1])
+  return text
+ end
+ TSM_API,AucAdvanced,NaowhForever=nil,nil,nil
+ GetProfessions=function() return nil,nil,nil,nil,nil,6 end
+ for id,threshold in pairs({[4306]=240,[4338]=260,[14047]=300}) do
+  local d=sample(id,10)
+  GetProfessionInfo=function()return "First Aid",nil,threshold-1,nil,nil,nil,129 end
+  info(id,"hold","Cloth reserved")
+  assert(select(2,ZFV.catalogValue(id))=="Reserve")
+  GetProfessionInfo=function()return "First Aid",nil,threshold,nil,nil,nil,129 end
+  info(id,"vendor","Spare cloth without a quote")
+  assert(select(2,ZFV.catalogValue(id))=="Vendor")
+  d.keep={[id]=true}
+  info(id,"hold","Keep all copies")
+  d.keep=nil
+  GetProfessionInfo=function()return "Tailoring",nil,300,nil,nil,nil,197 end
+  info(id,"hold","Cloth reserved")
+  GetProfessionInfo=function()return nil end
+  info(id,"hold","Cloth reserved")
+  GetProfessionInfo=function()error("no profession data") end
+  info(id,"hold","Cloth reserved")
+  assert(select(2,ZFV.catalogValue(id))=="Reserve")
+ end
+ GetProfessions,GetProfessionInfo=save[4],save[5]
+ local d=sample(4338,10)
+ local price=1084
+ TSM_API={GetCustomPriceValue=function() return price end}
+ info(4338,"vendor","Below 1g extra per stack")
+ price=1085
+ AucAdvanced={API={GetMarketValue=function() return 1084 end}}
+ info(4338,"hold","Conflicting prices")
+ AucAdvanced=nil
+ local text=info(4338,"AH","Sell at AH  x10")
+ assert(text:find("Vendor 0g 03s 00c",1,true) and text:find("AH net after 5% fee  1g 03s 00c",1,true))
+ assert(text:find("Gain over vendor  1g 00s 00c",1,true) and text:find("1g minimum",1,true))
+ TSM_API=nil
+ info(4338,"check","AH net unavailable")
+ d=sample(4338,5)
+ d.items.guid1.map=nil
+ info(4338,"vendor","Spare cloth without a quote")
+ d=sample(8170,10)
+ info(8170,"check","No usable quote")
+ TSM_API={GetCustomPriceValue=function() return 33 end}
+ d.allMargins=true
+ info(8170,"AH","Any profit")
+ d.items.guid1.mixed=7
+ info(8170,"AH","Sell at AH  x3")
+ assert(ZFV.auctions()[1].value==93)
+ items,state.history,state.zfVendor=save[1],save[2],save[3]
+ TSM_API,AucAdvanced,NaowhForever=save[6],save[7],save[8]
+ print("Cloth thresholds, per-stack prices, conflicts, merchant command and sale history agree")
+end
 items={}
 local state=SoloGoldAtlasLog
 state.zfVendor={items={},sales={}}
@@ -1077,7 +1156,8 @@ do
   end
   guide({x=x,y=y,err=.2,age=.1,f=0,at=100})
   assert(nav.txt==msg and step==i)
-  fixAt(paths[i][1],paths[i][2])
+  local p=paths[i]
+  if i==9 then fixAt(p[1],p[2]) else fixAt(p[#p-1],p[#p]) end
   if i==9 then assert(not nav.txt:find("Find the south")) else assert(nav.txt:find("Boss area")) end
  end
  locator.fix=nil
@@ -1213,7 +1293,7 @@ for i,number in ipairs({1,2,3,0,4,5,6,7,0}) do
 end
 for _,spec in ipairs({{.082,151,12,322,139},{.136,168,24,348,232}}) do
  local routes,stops,links=ZFV.overview(unpack(spec))
- assert(#routes==9 and #stops==9 and links[5] and links[7] and not links[9] and not links[2])
+ assert(#routes==9 and #stops==9 and links[5] and not links[7] and not links[9] and not links[2])
  for i,p in ipairs(paths) do
   assert(#routes[i]==#p)
   for j=1,#p,2 do

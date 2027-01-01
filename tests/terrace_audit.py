@@ -2,7 +2,7 @@
 
 Run python tests/terrace_audit.py with the regular Lua test dependency.
 A change of objective is not proof of a kill, a jump landing or a traversable
-link. The stage-five trace contains a substantial gap. Never interpolate it.
+link. The stage-five trace contains a substantial gap. Test the intervening corridor independently with the Feral minimap.
 """
 import json
 import math
@@ -36,7 +36,8 @@ def make_replay():
         function locator.display() return locator.fix end
         function locator.read() return locator.fix end
         local function ribbon(p,x,y,gap,k,ax,ay,free)
-            assert(free and not k,"Direction line invented across inaccessible terrain")
+            if wall.landing and step==5 then assert(free and not k)
+            else assert(not free and k,"Missing filmed path") end
         end
     """ + section('local entrance={','-- Navigation stages include')
         + section('local function nearest(', 'local hud')
@@ -70,10 +71,10 @@ def main():
     require(113<=timing['seam']<=138 and 168<=timing['terrace']<=202
             and 205<=timing['pool']<=224, "Terrace chronology changed")
     for stage,words in [(5,('braziers','arch','shadowhunters')),(6,('terrace','adds')),
-                        (7,('arch','braziers','drop','pool'))]:
+                        (7,('arch','brazier','drop','pool'))]:
         text=steps[stage][3].lower()
         require(all(w in text for w in words),f"Missing stage {stage} instructions")
-        require(len(paths[stage])==2,"Review new terrain against the missing segment")
+        require((len(paths[stage])==2)==(stage==6),"Missing arch or pool route")
     start=FRAGMENTS[0][0]
     gap=math.dist(FRAGMENTS[0][-1],FRAGMENTS[1][0])/2
     require(45<gap<46,"Recording gap changed")
@@ -84,9 +85,26 @@ def main():
                          or strategy=='alternating' and i%2==1)
                 cue,note=guide(5,x,y,bool(bearing),part==0 and i==0)
                 near=math.dist(start,(x,y))<28
-                expected='jars' if near else 'braziers'
+                expected='jars' if near else 'braziers' if not part else 'arch'
                 require(expected in cue.lower() and expected in note.lower(),
                         f"{strategy} at {x},{y} expected {expected}, got {cue!r}, {note!r}")
+    # Pool center on six Feral frames at 506.75s through 531.75s.
+    # Recover a second trace without importing the route as test inputs.
+    from route_audit import distance,points
+    upper=points(paths[5])
+    for i,(px,py) in enumerate([(72,165),(51,153),(40,143),(32,129),(20,125)]):
+        x,y=1158-4.55*(px-25),1871-4.55*(py-125)
+        require(distance((x,y),upper)<18,f"Outside filmed upper passage {i}")
+        for mode in (True,False):
+            cue,_=guide(5,x,y,mode,False)
+            require('arch' in cue or 'Boss area' in cue,cue)
+    back=points(paths[7])
+    for i,(px,py) in enumerate([(25,125),(39,135),(62,153),(71,126),(77,115),(96,105)]):
+        x,y=1158-4.55*(px-25),1871-4.55*(py-125)
+        require(distance((x,y),back)<14,f"Missed pool departure {i}")
+        for mode in (True,False):
+            cue,_=guide(7,x,y,mode,False)
+            require('pool' in cue or (i==5 and 'Boss area' in cue),cue)
     for bearing in (True,False):
         guide(5,*start,not bearing,True)
         cue,note=guide(5,start[0]+28,start[1],bearing,False)
@@ -96,7 +114,7 @@ def main():
         cue,_=guide(7,1129,1853,bearing,False)
         require('pool' in cue.lower(),"Missing pool direction on terrace departure")
     print(f"Passed 124 terrace replays, four handoff boundaries and two pool departure checks. "
-          f"Unobserved gap {gap:.2f} yards. No crossing inferred.")
+          f"Native gap {gap:.2f} yards. 11 filmed samples replayed in both modes.")
 
 
 if __name__=="__main__":

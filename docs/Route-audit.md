@@ -21,7 +21,7 @@ The replay passed all 123 positions. A separate check on the full local wall rec
 
 The next replay adds 66 cases, bringing the total to 189. The route selector and steering run against 22 positions recorded on the graveyard return, then against the same positions with Theka as the pending objective. This second pass is a counterfactual test. The tracker previously dropped Theka's recovery at the fork, pointing over 100 yards across the ruins. It now follows the known eastern bend up to the scarab turn. The stage-two assertion in [check.py](../tests/check.py) now requires that recovery at the fork. Stages five through eight still have no surveyed link across the ruins.
 
-Twelve actual positions after the stage changed to the graveyard show a westward detour north of Theka. Guidance previously pointed back to the old stop 50.7 yards away. The detour applies only on stage three, within six yards of the recorded passage and more than twelve yards from the main route. The replay requires one handoff with westward guidance throughout. Ten more samples recorded with Velratha active check the return from the portal into the ravine. That trace ends before the fork. The terrace recording contains a gap of over 45 yards, and the data establishes neither a continuous wall crossing nor a rare-specific diversion. These gaps remain open.
+Twelve actual positions after the stage changed to the graveyard show a westward detour north of Theka. Guidance previously pointed back to the old stop 50.7 yards away. The detour applies only on stage three, within six yards of the recorded passage and more than twelve yards from the main route. The replay requires one handoff with westward guidance throughout. Ten more samples recorded with Velratha active check the return from the portal into the ravine. That trace ends before the fork. The terrace recording contains a gap of over 45 yards, and the data establishes neither a continuous wall crossing nor a rare-specific diversion. See the filmed passage below for the stage-five connection. The jump itself remains a manual maneuver.
 
 ## Last offline result
 
@@ -39,4 +39,12 @@ The test runs the live steering function at every sample. Legs must advance or s
 
 ## Terrace handoff
 
-The terrace_audit.py suite checks 31 recorded stage-five positions with four position-source strategies plus four landing expiry cases and two departure cases. Switching to camera bearings used to leave the remount prompt over the arch cue. Both paths now clear the landing at 14 yards. All 130 checks pass. The 45.59-yard gap between recorded fragments is still unmeasured.
+The terrace_audit.py suite checks 31 recorded stage-five positions with four position-source strategies plus four landing expiry cases and two departure cases. Switching to camera bearings used to leave the remount prompt over the arch cue. Both paths now clear the landing at 14 yards. All 130 checks pass. The recorded fragments end 45.59 yards apart. The intervening passage now follows the film.
+
+## Terrace passage
+
+[Outbound](https://www.youtube.com/watch?v=tymwgCdd77E&t=331s) at 331.75 seconds shows the wall landing. At 336.75 two Shadowhunters stand between braziers. At 341.75 the rider passes them, crosses the gate by 346.75 and heads southeast at 351.75 and 356.75. Stage five starts on the landing side. No path segment connects the lower block through the wall.
+
+[Return](https://www.youtube.com/watch?v=tymwgCdd77E&t=506s) at 506.75 shows the yard, then northwest travel at 511.75, the lip at 516.75, the descent beside the brazier at 521.75, shoreline at 526.75 and pool steps at 531.75. Stage seven reverses the arch before descending.
+
+The terrace suite adds 11 minimap observations in both tracking modes. The 192-pixel crop uses a local fit of 4.55 map units per pixel. The 18-yard outward and 14-yard return bounds check passage shape, not exact positions. Shared route tests reject missing turns and shortcuts. Developer acceptance covers recorded travel and these filmed transitions. It does not assert a complete in-game traversal.

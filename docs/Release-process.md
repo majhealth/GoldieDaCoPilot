@@ -49,7 +49,7 @@ The owner moved public v1 after full dungeon coverage. The previous single-dunge
 
 - **0.2.0-beta.46 · G006** · Open. Installation resolved. Both installed files matched after backup and WoW reloaded. Live fallback lacked landmarks and the bug report button overlapped pricing. Live footer and landmark labels verified. The sketch failed visual review. Gold and blue paths, separated pyramid pins and the first preview leg are visible after reload. Native minimap tiles now render in the guide and Journal. Check rare patrols, skipped encounters, wall and return track against actual traversal. The schematic offsets are insufficient for verified locations.
 - **0.2.0-beta.46 · G010** · Closed. The isolated client check passed. Movement and recovery remain separate under G007.
-- **0.2.0-beta.46 · G007** · Open. Close and far views and overview checked at the entrance. Test the approach, rejoin and exit against independent observations. G087 covers route consistency only.
+- **0.2.0-beta.46 · G007** · Developer replay passed. See [terrace passage](Route-audit.md#terrace-passage) for approach, rejoin and exit evidence. Physical traversal and complete-loop testing remain separate.
 ## Resolved migration regression
 
 - **0.2.0-beta.46 · G011** · Fixed the false Keep classification for old bag flags. Tested old stack review, fresh copies and explicit exclusions. After reload, the original exclusion remained and nine affected historical stacks retained manual review. No live items were sold.

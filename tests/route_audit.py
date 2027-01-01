@@ -45,8 +45,11 @@ def samples(path):
 def landmarks(p):
     # Frozen corridor windows from the recorded map revision. The film supplies
     # landmark order and turns, never numeric coordinates.
-    require([i for i,path in enumerate(p,1) if len(path)==1]==[5,6,7], "Invented terrace crossing")
-    for i in (1,2,3,7,8):
+    require([i for i,path in enumerate(p,1) if len(path)==1]==[6], "Chief should stay on terrace")
+    require(p[4][0]==(924,1671) and p[4][-1]==(1162,1871),"Missing upper wall or yard")
+    require(p[4][3:-1]==p[6][1:6][::-1],"Return does not reverse the guarded arch")
+    require(distance((949,1866),p[6])<6,"Pool route misses brazier descent")
+    for i in (1,2,3,6,7,8):
         require(p[i-1][-1]==p[i][0], f"Gap after stage {i}")
     require(p[8][-14:]==p[0][:14][::-1], "Ravine does not retrace entry")
     for i,path in enumerate(p,1):

@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess, sys, tempfile, zipfile, hashlib
 root=Path(__file__).resolve().parents[1]
-for suite in ('dmn','economy','route_audit','terrace_audit','encounter_audit','install_audit','circuits'):
+for suite in ('dmn','economy','route_audit','terrace_audit','encounter_audit','install_audit','reset_audit','detour_audit','ledger_audit','window_audit','circuits'):
     subprocess.run([sys.executable,f'tests/{suite}.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/encounters.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'tests/community.py'],cwd=root,check=True)

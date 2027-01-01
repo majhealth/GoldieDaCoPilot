@@ -104,6 +104,10 @@ C_Timer={After=function(_,f)f()end}
 C_Item={GetItemCount=function()return 0 end,GetItemInfo=function(id)return tostring(id)end,GetItemIconByID=function()return 1 end}
 SoloGoldAtlasLog={fight={minimum={[3928]=3}},jump={x=1}}
 """)
+    if cls == "DRUID":
+        L.execute("""C_AddOns={GetAddOnMetadata=function(addon,key)
+ assert(addon=="SoloGoldAtlas" and key=="Version") return "0.2.0-beta.46"
+end}""")
     L.execute(src + "\n_testAtlas=ZFV")
     L.execute("""
 StaticPopupDialogs={}
@@ -123,6 +127,23 @@ local journal=SoloGoldAtlasHub
 local rail
 for _,f in ipairs(frames) do if f.text=="Farm Journal" then rail=f.parent end end
 assert(journal.active==1)
+do
+ local old=_testAtlas.activeGuide
+ cmd("felwood")
+ local w=GoldieFelwood
+ assert(w.visible and w.direction.text:find("Travel"))
+ local x,y=.496,.23
+ local pin=nil
+ C_Map={GetBestMapForUnit=function()return 1448 end,GetPlayerMapPosition=function()return {GetXY=function()return x,y end}end,SetUserWaypoint=function(p)pin=p end}
+ UiMapPoint={CreateFromCoordinates=function(m,a,b)return {m,a,b} end}
+ w.scripts.OnUpdate(w,1)
+ assert(w.destination.text:find("West bank"),w.destination.text)
+ click(w,"Set waypoint") assert(pin[1]==1448 and math.abs(pin[2]-.4834)<.001)
+ click(w,"Next spot") assert(w.destination.text:find("Southwest"))
+ click(w,"Back") assert(w.destination.text:find("West bank"))
+ click(w,"close") assert(not w.visible and not SoloGoldAtlasLog.felwoodActive and old==_testAtlas.activeGuide)
+ C_Map=nil UiMapPoint=nil
+end
 local savedResets=SoloGoldAtlasLog.resets
 SoloGoldAtlasLog.resets={time()-3300,time()-120}
 journal.refresh()
@@ -160,17 +181,57 @@ local farm,supply,stats,prefs=pageOf("Check supplies"),pageOf("Shopping list"),p
 for _,v in ipairs(frames) do
  if v.parent==prefs then assert(v.text~="Wall jump" and v.text~="Pack targets") end
 end
-local visibleGuides=0
+do
+local visibleGuides,previews,browse=0,{},nil
 for _,b in ipairs(frames) do
  if b.parent==rail then
   assert(b.text~="All dungeons")
-  if b.text=="Farm guides" then assert(not b.visible) end
+  if b.text=="Dungeon list" then browse=b end
  elseif b.place and b.method and b.status and b.visible then
-  visibleGuides=visibleGuides+1
-  assert(b.place.text=="Zul'Farrak" and b.method.text=="Boss loop")
+  if b.status.text:find("Preview",1,true) then
+   previews[#previews+1]=b
+  else
+   visibleGuides=visibleGuides+1
+   assert(b.place.text=="Zul'Farrak" and b.method.text=="Boss loop")
+  end
  end
 end
-assert(visibleGuides==1)
+assert(visibleGuides==1 and browse and browse.visible==(cls=="DRUID"))
+assert(#previews==(cls=="DRUID" and 4 or 0))
+assert(#_testAtlas.browserEntries("1.0.0")==1)
+if cls=="DRUID" then
+ local entries=_testAtlas.browserEntries("0.2.0-beta.46")
+ local active=_testAtlas.activeGuide
+ local expected={"Dire Maul East/Lasher packs","Dire Maul North/Tribute","Lower Blackrock Spire/Three bosses","Maraudon/Princess"}
+ click(rail,"Dungeon list")
+ local directory=pageOf("Next step")
+ local function field(label)
+  for _,f in ipairs(frames) do if f.parent==directory and f.text==label then return f end end
+  error(label)
+ end
+ local prev,nextStep,map=field("Previous step"),field("Next step"),field("Map & loot")
+ assert(journal.active==8 and map.visible and not prev.visible and not nextStep.visible)
+ for i,b in ipairs(previews) do
+  local r=entries[i+1]
+  assert(b.place.text.."/"..b.method.text==expected[i])
+  assert(not r.farm.profile and r.preview and #r.preview>1)
+  b.scripts.OnClick(b)
+  local function verify(k)
+   assert(journal.active==8 and b.selected.visible and not map.visible)
+   assert(prev.visible==(k>1) and nextStep.visible==(k<#r.preview))
+   assert(field(r.preview[k][3]).visible)
+   assert(field(string.format("Preview   %d / %d     %s",k,#r.preview,r.preview[k][2])).visible)
+   assert(_testAtlas.activeGuide==active and not r.farm.profile)
+  end
+  verify(1)
+  for k=2,#r.preview do click(directory,"Next step") verify(k) end
+  b.scripts.OnClick(b) verify(#r.preview)
+  click(directory,"Class reports") assert(journal.active==7)
+  click(pageOf("Back"),"Back") verify(#r.preview)
+  for k=#r.preview-1,1,-1 do click(directory,"Previous step") verify(k) end
+ end
+end
+end
 click(rail,"Farm Journal")
 click(farm,"Map & loot") assert(journal.active==9 and not rail.visible)
 local atlas=pageOf("Next boss")
@@ -212,13 +273,13 @@ do
     b.scripts.OnEnter(b)
     assert(hints[3]:find(({[12]="tents",[13]="huts",[14]="slope"})[b.bossIndex]))
     assert(hints[1]:find("Search area") and hints[2]:find("Possible location"))
-    assert(hints[1]:find(({[12]="Pool exit route",[13]="Pool shoreline",[14]="Before Theka turn"})[b.bossIndex]))
+    assert(hints[1]:find(({[12]="Pool exit route",[13]="Huts beyond graveyard",[14]="Before Theka turn"})[b.bossIndex]))
     b.scripts.OnLeave(b)
     assert(not GameTooltip.visible)
    end
   end
  end
- assert(pos[13][1]<pos[7][1] and math.abs(pos[13][2]-pos[7][2])<32)
+ assert(pos[13][1]>pos[3][1] and pos[13][2]<pos[3][2])
  for i,p in pairs(badges) do
   assert(p[1]>=7 and p[1]<=341 and p[2]>=8 and p[2]<=224)
   for j,q in pairs(pos) do

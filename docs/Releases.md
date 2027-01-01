@@ -6,12 +6,12 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 
 | Version | Target | Deliverable | Scope | Checked |
 | --- | --- | --- | --- | --- |
-| 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 5/7 |
-| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 1/5 |
-| 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 2/8 |
-| 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 3/8 |
-| 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
-| 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 1/10 |
+| 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 6/7 |
+| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 2/5 |
+| 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 3/8 |
+| 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 4/8 |
+| 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 1/5 |
+| 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 2/10 |
 | 0.2.0-beta.52 | 2027-04-08 | Package and support readiness | Frozen | 0/3 |
 | 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 5/18 |
 | 0.2.0-beta.54 | 2027-05-06 | Travel and bag planning | Planned | 1/3 |
@@ -37,7 +37,7 @@ Already verified before scheduling · G002, G005, G023, G024, G025, G026, G027, 
 Verify terrain, pins and fallback against the ZF reference. Check saved exclusions before approaching a vendor. Test without optional addons and after reload.
 
 - **G006** · Open · Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
-- **G007** · Open · Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
+- **G007** · Checked · Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
 - **G008** · Checked · Number only farm stops. Red circle and slash for skipped bosses, distinct optional rare markers. Keep all encounters inspectable. Never advance the guide for a skipped boss.
 - **G010** · Checked · Test without any other addon installed. Use only native game data and Goldie for navigation, sightings, alerts, history, bag protections and tracking. Only auction quotes may use external addons.
 - **G011** · Checked · Verify that older records and exclusions survive migration without re-enabling sale of uncertain items.
@@ -48,7 +48,7 @@ Verify terrain, pins and fallback against the ZF reference. Check saved exclusio
 
 Follow the nine stages. Compare a missed jump with a successful replay after reload. Recheck map alignment.
 
-- **G009** · Open · Verify ZF route instructions for patrol timing, stealth bypass or clearing blockers, graveyard, pyramid skip, final loot, exit, resets, Gadgetzan vendor and return.
+- **G009** · Checked · Verify ZF route instructions for patrol timing, stealth bypass or clearing blockers, graveyard, pyramid skip, final loot, exit, resets, Gadgetzan vendor and return.
 - **G048** · Open · Observe a failed jump and successful automatic takeoff, facing, approach and landing capture. Reload and replay the improved path. Verify manual fallback and undo.
 - **G066** · Open · Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
 - **G067** · Open · Verify a movable, resizable, collapsible guide with a continuous racing line, readable turns, arrow, distance, next landmark, pause, resume, back and next. Show uncertainty if precise position is unavailable. Walk all nine ZF stages in order, skipping the pyramid. Verify turns, recovery, rare detours and missing navigation data.
@@ -59,7 +59,7 @@ Follow the nine stages. Compare a missed jump with a successful replay after rel
 Test warnings, interrupted casts and surviving adds. Confirm rare loot is attributed once and the route resumes.
 
 - **G012** · Open · Identify farm-relevant rares for each route. Check Sandarr, Dustwraith and Zerillis against footage. Detect live sightings with native events, avoid duplicate and corpse alerts.
-- **G013** · Open · Explain each worthwhile detour, encounter hazards, loot and how to rejoin the route. Preserve progress if skipped. Verify timing during higher priority alerts.
+- **G013** · Checked · Explain each worthwhile detour, encounter hazards, loot and how to rejoin the route. Preserve progress if skipped. Verify timing during higher priority alerts.
 - **G014** · Checked · Attribute sightings, kills, time, drops and receipts to the correct rare and run. Count each item once. Check prior records and leave unknown sources unattributed.
 - **G041** · Open · Verify live dismissal, priority, duplicate prevention and normal third-party behavior during a run.
 - **G042** · Open · Audit each boss, trash group, patrol, optional rare and aftermath. Include Antu’sul wards, heals, servants and overlapping late adds, Theka scarabs, Zum’rah undead, the paired chiefs and their adds, Velratha and Gahz’rilla. Verify locked casts, dead targets, failed pulls and recoveries. Repeat for every new route.
@@ -72,7 +72,7 @@ Test warnings, interrupted casts and surviving adds. Confirm rare loot is attrib
 Compare bag, review and merchant states. Test synthetic sales first. Authorize real transactions separately. Match receipts and keep exclusions.
 
 - **G015** · Open · Audit every boss and rare drop, common trash and valuable world drops. Check item IDs, binding, icons, tooltips, value loading and missing data against live Forever.
-- **G016** · Open · Show vendor value, net AH estimate and recommended disposition per item. Explain fee, margin, stack size and conflicting or missing data. Match the bag sale list and merchant rules.
+- **G016** · Checked · Show vendor value, net AH estimate and recommended disposition per item. Explain fee, margin, stack size and conflicting or missing data. Match the bag sale list and merchant rules.
 - **G017** · Open · Keep ZF vendor-first for speed. Test selling spare cloth versus listing costs, profession needs, exclusions and material AH wins. Evaluate the provisional one-gold stack margin against actual trip time.
 - **G053** · Open · Complete the drop catalog and exclusion UI. Check history against current bags, distinguish existing, mixed, equipped, set, locked, quest and missing items. Validate cloth profession thresholds, materials, BoEs, bound gear and greys.
 - **G054** · Checked · Verify auction candidates against vendor net, stale, conflicting and missing quotes from supported providers. Keep a separate sale list. Review provider setup and future AH options. Document optional TSM, Auctioneer and other supported price sources. Only recommend AH when proceeds exceed vendor after fees and farm-specific margins. No automated posting.
@@ -86,7 +86,7 @@ Observe a full run, exit, reset, vendor return and repeat entry. Reconcile split
 
 - **G032** · Open · Verify spent and near-expiry shapes, rolling countdowns and uncertainty live. Simulations cover the five-minute boundary. Keep server limits distinct from the local estimate.
 - **G049** · Open · Finish, loot, exit, manually reset, re-enter and repeat. Confirm death, corpse return, zoning, reload and failed resets do not spend slots. Verify batch timing, route to vendor and return. Check the next expiry and advisory lights across batches. Reconcile total time with stages and off-route time.
-- **G056** · Open · Reconcile run history, deaths, objective splits, averages, cash, costs, delayed receipts, unsold potential and complete trip net per hour. Distinguish partial runs, dungeon time and full travel, selling and downtime.
+- **G056** · Checked · Reconcile run history, deaths, objective splits, averages, cash, costs, delayed receipts, unsold potential and complete trip net per hour. Distinguish partial runs, dungeon time and full travel, selling and downtime.
 - **G069** · Open · Distinguish encounter evade/reset from manual instance reset. Confirm actual rolling limits, existing lockouts, re-entry and unknown history. Track each expiration and never infer a fresh instance from death.
 - **G073** · Open · Watch a full run in game and compare the event log to actual path, encounters, loot, time and costs. Repeat after fixes, one boss at a time.
 
@@ -98,7 +98,7 @@ Exercise every control in WoW at multiple scales. Recheck after a clean install 
 - **G030** · Open · Verify hover, pressed and selected states, legibility, scaling and repeat clicks in WoW. Keep reset states, warning visibility and item quality readable in every palette.
 - **G033** · Open · Replace repeated prose with icons, status and hover details. Improve artwork and contrast. Simplify the floating shortage panel. Apply the same warm styling to ledgers, settings, sales, navigation and dialogs.
 - **G037** · Open · Test every button, focus, Escape, saved positions, display scales, overlaps and a first-time user without coaching. Check clean install, missing dependencies, migrations, grouped state, errors and performance. Record live before and after results per control and style. Include ultrawide and small screens, light and dark locations, keyboard focus, empty data, long text and tooltip collisions. Ask a fresh tester to identify the next action.
-- **G074** · Open · Check every open action twice, including the minimap, menus, shopping, pack targets, sale list, ledger, guide, bag space and review. Preserve selection, unchecked items and parent view. Close only on explicit dismissal. Escape closes the top layer first.
+- **G074** · Checked · Check every open action twice, including the minimap, menus, shopping, pack targets, sale list, ledger, guide, bag space and review. Preserve selection, unchecked items and parent view. Close only on explicit dismissal. Escape closes the top layer first.
 - **G075** · Open · Test all four illustrated style cards under Settings, Apply to All, each individual module, mixed selection and separate color controls. Compare previews with real frame art, borders, buttons and textures across reloads.
 - **G076** · Checked · Review a clean installation and an upgrade with no personal setup. Remove obsolete shortcuts, bindings, migration helpers and commands without losing history. Retest public defaults across classes, specs and characters. Check for residual targeting, attack buttons, protected combat bindings and external addon changes. Preserve manual combat and mechanic warnings.
 - **G078** · Open · Verify shopping outside the instance, hide and reopen, quiet per-item shortages, distinct consumable ranks, item goals and mallet ownership versus quest status. No automatic consumption. Verify zero mutes a reminder, distinguish stored and unfinished mallets, and show quest hints. Repeat with another player.

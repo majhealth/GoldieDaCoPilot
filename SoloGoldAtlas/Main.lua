@@ -37,7 +37,7 @@ local function newEntry(db,at,gold,reloading)
  end
  if not r or not db.openRun or r.id~=db.openRun then
   db.serial=(db.serial or 0)+1
-  r={id=db.serial,started=at,raw=0,sold=0,vendor=0,seconds=0,trace={}}
+  r={id=db.serial,started=at,deaths=0,raw=0,sold=0,vendor=0,seconds=0,trace={}}
   db.openRun=r.id
   window(db.entries,at) table.insert(db.entries,at)
   table.insert(db.history,1,r)
@@ -79,6 +79,7 @@ local function confirmReset(db,now)
  db.lastReset=now
  db.openRun=nil
  table.insert(db.resets,now)
+ return true
 end
 local function recordSale(id,v,source)
  if not id then return end
@@ -99,6 +100,7 @@ local function elapsedTime(r)
  return math.max(1,(r.seconds or 0)-(r.excludedSeconds or 0))+(r.overhead or 0)
 end
 local function zfMoney(c)
+ if c<0 then return "-"..zfMoney(-c) end
  return string.format("%dg %02ds %02dc", math.floor(c/10000),math.floor(c/100)%100,c%100)
 end
 local Theme={names={"Journal","Frost","Grove","Ember"},bindings={},labels={}}
@@ -326,6 +328,29 @@ function Theme.fold(parent,title,callback)
 end
 local ZFV={}
 -- The Journal can browse research without activating a farm or its vendor rules.
+-- The game visits every UISpecialFrames entry on Escape. Give it one Goldie
+-- entry and point that entry at the top visible window as layers change.
+do
+ local stack,idle={},nil
+ function ZFV.dismissible(frame,eligible)
+  if not UISpecialFrames then return end
+  if not idle then
+   idle=CreateFrame("Frame",nil,UIParent)
+   idle:Hide()
+   table.insert(UISpecialFrames,"SoloGoldAtlasDismiss")
+  end
+  local function change(show)
+   for i=#stack,1,-1 do if stack[i]==frame then table.remove(stack,i) end end
+   if show and (not eligible or eligible()) then stack[#stack+1]=frame end
+   SoloGoldAtlasDismiss=stack[#stack] or idle
+  end
+  frame:HookScript("OnShow",function() change(true) end)
+  frame:HookScript("OnHide",function() change(false) end)
+  local function refresh() change(frame:IsShown()) end
+  refresh()
+  return refresh
+ end
+end
 do
  ZFV.methods={}
  ZFV.profiles={}
@@ -778,6 +803,26 @@ do
   end
   return entries
  end
+ -- Read-only previews never register a profile, price or live route.
+ function ZFV.browserEntries(version)
+  local entries=ZFV.guides()
+  if type(version)~="string" or not version:find("-beta",1,true) then return entries end
+  local listed={}
+  for _,r in ipairs(entries) do listed[r.farm.id]=true end
+  local function preview(place,method,label,access)
+   local id=key(place,method)
+   local farm=ZFV.methods[id]
+   local steps=farm and (farm.stages or farm.reviewSteps)
+   if not listed[id] and steps and #steps>0 then
+    entries[#entries+1]={place,label,"Preview",access,farm=farm,preview=steps}
+   end
+  end
+  preview("Dire Maul East","Lasher packs","Lasher packs","Avoid Nature damage. Herbalism is optional.")
+  preview("Dire Maul North","Tribute with inner-door bypass","Tribute","Bring a usable door tool or lock skill. Spare the guards.")
+  preview("Lower Blackrock Spire","Three-boss proposal","Three bosses","Spider, Zigris, Wyrmthalak. The trinket binds on pickup.")
+  preview("Maraudon","Princess loop","Princess","The portal shortcut requires the Scepter of Celebras.")
+  return entries
+ end
  function ZFV.profile(map,id)
   local choices=ZFV.profiles[map]
   if not choices then return end
@@ -981,21 +1026,29 @@ do
   return table.concat(fields,",")
  end
  function ZFV.shareText(db)
-  local rows,seen,conflict={},{},{}
+  local rows,seen,conflict,dates={},{},{},{}
   if db.shareRuns then
    for _,r in ipairs(db.history) do
     local line=encode(r)
     if line then
      local key=r.share.key
      if not seen[key] then
-      seen[key]=line rows[#rows+1]=line
+      seen[key]=line rows[#rows+1]=line dates[line]=r.resetAt
      elseif seen[key]~=line then conflict[seen[key]]=true end
     end
    end
    -- Never pick a winner between conflicting copies of a receipt.
    for i=#rows,1,-1 do if conflict[rows[i]] then table.remove(rows,i) end end
   end
-  return table.concat(rows,";"),#rows
+  local first,last
+  for _,line in ipairs(rows) do
+   local t=dates[line]
+   if type(t)=="number" and t>0 then first=math.min(first or t,t) last=math.max(last or t,t) end
+  end
+  local text=table.concat(rows,";")
+  -- Keep the complete batch local when it cannot fit the single form field.
+  if #rows>50 or #text>50000 then return "",#rows,first,last,true end
+  return text,#rows,first,last,false
  end
 end
 -- Only the positioning preview accepts mouse input. Live warnings are click-through.
@@ -1054,13 +1107,16 @@ do
   if test and InCombatLockdown() then return end
   local now=GetTime()
   if not test and f.castEnd and f.castEnd>now and not deadline then return end
+  -- A low-priority ping must not consume the first interrupt sound.
+  -- Refreshes during the same cast still use the normal throttle.
+  local urgent=deadline and deadline>now and (not f.castEnd or f.castEnd<=now)
   save()
   f.test=test f.castEnd=deadline
   f.untilTime=deadline or now+(test and 15 or 3)
   place() f:SetAlpha(1) f:EnableMouse(test==true)
   label:SetText(text)
   f:SetShown(test or not d.hideNotice)
-  if now-last>=2 then
+  if urgent or now-last>=2 then
    last=now
    if not d.muteNotice and PlaySound then pcall(PlaySound,SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959,"Master") end
    if d.noticePulse then veil.start=now veil:SetAlpha(0) veil:Show() end
@@ -1251,11 +1307,13 @@ do
   end
   return low,high,stale
  end
- local function compare(id,link,price,quickCount)
+ local function compare(id,link,price,quickCount,details)
   local low,high,stale=market(id,link)
+  if details then details.quick=quickCount end
   if stale then return "check",0,"Refresh market prices" end
   if not low then return "check",0 end
   local net,upper=math.floor(low*95/100),math.floor(high*95/100)
+  if details then details.net,details.upper=net,upper end
   if net<=price and upper>price then return "hold",0 end
   if net>price then
    if quickCount and (net-price)*quickCount<10000 and (upper-price)*quickCount>=10000 then
@@ -1264,19 +1322,6 @@ do
    return "AH",net
   end
   return "vendor",0
- end
- function ZFV.catalogValue(id)
-  local name,link,q,_,_,_,_,_,_,_,price,c,_,bind=C_Item.GetItemInfo(id)
-  if not name or not price or not q or not c or bind==nil then return name,"Checking","—" end
-  local d=data().zfVendor or {}
-  if d.keep and d.keep[id] then return name,"Keep all copies",price>0 and zfMoney(price) or "—" end
-  if c==12 or c==13 or bind==4 or id==8444 or id==8548 or id==9523 then return name,"Keep","—" end
-  if q>=4 or price<=0 then return name,"Review","—" end
-  if bind==1 then return name,"Vendor",zfMoney(price) end
-  local result,net=compare(id,link,price,not d.allMargins and q<3 and 1)
-  if result=="AH" and (d.allMargins or q>=3 or net-price>=10000) then return name,"AH net",zfMoney(net) end
-  if result=="hold" or result=="check" then return name,"Check AH","Vend. "..zfMoney(price) end
-  return name,"Vendor",zfMoney(price)
  end
  -- Dungeon-specific AH defaults. Family rules also cover random suffixes
  -- and world drops that cannot be exhaustively identified by boss tables.
@@ -1307,25 +1352,49 @@ do
   return table.concat(fields,":")
  end
  local cloth={[4306]=240,[4338]=260,[14047]=300}
- local function reserve(id)
-  if db.keep and db.keep[id] then return true end
-  if not cloth[id] then return false end
+ local function needCloth(id)
   if not GetProfessions or not GetProfessionInfo then return true end
   local found=false
   for _,index in pairs({GetProfessions()}) do
    local _,_,rank,_,_,_,line=GetProfessionInfo(index)
-   if not line or line==0 then return true end
+   if type(line)~="number" or line<=0 then return true end
    found=true
-   if line==197 or (line==129 and (rank or 0)<cloth[id]) then return true end
+   if line==197 or (line==129 and (type(rank)~="number" or rank<cloth[id])) then return true end
   end
   return not found
  end
- local function assess(g,i,b,s)
+ local function reserve(id)
+  if db and db.keep and db.keep[id] then return true end
+  if not cloth[id] then return false end
+  local ok,needed=pcall(needCloth,id)
+  return not ok or needed
+ end
+ function ZFV.catalogValue(id)
+  local name,link,q,_,_,_,_,_,_,_,price,c,_,bind=C_Item.GetItemInfo(id)
+  if not name or not price or not q or not c or bind==nil then return name,"Checking","—" end
+  local d=data().zfVendor or {}
+  if d.keep and d.keep[id] then return name,"Keep all copies",price>0 and zfMoney(price) or "—" end
+  if reserve(id) then return name,"Reserve",zfMoney(price) end
+  if c==12 or c==13 or c==17 or c==18 or bind==4 or id==9240 or id==9241 or id==8444 or id==8548 or id==9523 then return name,"Keep","—" end
+  if q>=4 or price<=0 then return name,"Review","—" end
+  if bind==1 then return name,"Vendor",zfMoney(price) end
+  local quick=not d.allMargins and q<3
+  local result,net,stale=compare(id,link,price,quick and 1)
+  if result=="AH" and (not quick or net-price>=10000) then return name,"AH net",zfMoney(net) end
+  if result=="hold" then return name,"Conflict","Vend. "..zfMoney(price) end
+  if result=="check" and (stale or (not (quick and cloth[id]) and onList(auctionRules[209],id,c,bind,q))) then
+   return name,"Check AH","Vend. "..zfMoney(price)
+  end
+  return name,"Vendor",zfMoney(price)
+ end
+ local function assess(g,i,b,s,details)
   local r=db and db.items[g]
   if not r or not i or r.id~=i.itemID or r.n~=i.stackCount then return end
   local id,link=i.itemID,i.hyperlink
   if r.recovered and (i.isBound~=true or signature(link)~=r.recovered) then return "hold" end
-  if id==9240 or id==9241 or id==8444 or id==8548 or id==9523 or reserve(id) then return "hold" end
+  if db.keep and db.keep[id] then return "hold",nil,false,nil,"Keep all copies" end
+  if reserve(id) then return "hold",nil,false,nil,"Cloth reserved for professions or missing skill data" end
+  if id==9240 or id==9241 or id==8444 or id==8548 or id==9523 then return "hold" end
   if not link or i.isLocked or not C_Container.GetContainerItemQuestInfo then return "hold" end
   if r.protectedByBags then return "hold" end
   if b==0 then
@@ -1371,25 +1440,51 @@ do
   end
   if bound or bind==nil then return "hold" end
   -- ZF quick sales use a per-stack margin, after the auction cut.
-  local farm=ZFV.profile(r.map)
+  local farm=ZFV.profile(r.map or 209)
   local quick=farm and farm.sales=="vendor" and not db.allMargins and price>0 and not i.hasNoValue and quality<3
-  local decision,net,reason=compare(id,link,price,quick and count)
+  local decision,net,reason=compare(id,link,price,quick and count,details)
   if reason then return "check",0,false,count,reason end
   if quick then
    if (decision=="AH" and (net-price)*count<10000) or (decision=="check" and cloth[id] and not r.ah) then
-    if r.mixed or r.ah then return "hold" end
-    return "vendor",vendor,not r.manualReview
+    if r.mixed or r.ah then return "hold",nil,false,count,"Mixed stack or previous auction candidate" end
+    return "vendor",vendor,not r.manualReview,count,decision=="check" and "Spare cloth without a quote" or "Below 1g extra per stack"
    end
   end
   if decision=="AH" then
    r.ah=true
    return "AH",net*count,false,count,"Above vendor after 5% fee"
-  elseif decision=="hold" then return "hold"
+  elseif decision=="hold" then return "hold",nil,false,count,"Conflicting prices"
   elseif decision=="check" and (r.ah or onList(rules,id,c,bind,quality)) then
    return "check",0,false,count,"No usable quote"
   end
   if quality>=4 or r.mixed or i.hasNoValue or price<=0 then return "hold" end
-  return "vendor",vendor,not r.manualReview
+  return "vendor",vendor,not r.manualReview,count,decision=="check" and "No quote for ordinary loot" or "No auction gain"
+ end
+ -- Only display code requests the breakdown. Merchant decisions and totals
+ -- continue to use the same item checks without formatting tooltip text.
+ local function describe(g,i,b,s)
+  local detail={}
+  local k,v,auto,n,why=assess(g,i,b,s,detail)
+  if not k then return "hold",0,0,"Unverified quantity or item" end
+  n=n or (i.stackCount-(db.items[g].mixed or 0))
+  if n<1 then return "hold",0,0,"Unverified quantity" end
+  local _,_,_,_,_,_,_,_,_,_,price,_,_,bind=C_Item.GetItemInfo(i.hyperlink or i.itemID)
+  local action=k=="AH" and "Sell at AH" or k=="vendor" and (auto and "Vendor" or "Review at vendor")
+    or k=="check" and "Check AH" or "Hold"
+  local sale=action.."  x"..n.."  •  Vendor "..(price and zfMoney(price*n) or "unknown")
+  if detail.net then
+   sale=sale.."\nAH net after 5% fee  "..zfMoney(detail.net*n)
+   if detail.upper~=detail.net then sale=sale.." to "..zfMoney(detail.upper*n) end
+   if price then
+    local gain=(detail.net-price)*n
+    sale=sale.."\n"..(gain<0 and "Below vendor by " or "Gain over vendor  ")..zfMoney(math.abs(gain))
+   end
+   sale=sale..(detail.quick and "  •  1g minimum" or "  •  Any profit")
+  elseif bind==1 or i.isBound then sale=sale.."\nBound  •  No auction"
+  elseif k~="hold" then sale=sale.."\nAH net unavailable" end
+  if why and k~="AH" then sale=sale.."\n"..why end
+  if db.items[g].mixed then sale=sale.."\nOnly the farmed quantity is shown." end
+  return k,v,n,sale
  end
  local function dropKey(id,link)
   return id.."|"..(type(link)=="string" and link:match("|h%[(.-)%]|h") or "")
@@ -1424,9 +1519,15 @@ do
   for _,x in pairs(db.items) do
    if type(x.link)=="string" and not byKey[dropKey(x.id,x.link)] then add(x,"Goldie") end
   end
-  scan(function(g,i)
+  scan(function(g,i,b,s)
    local row=byKey[dropKey(i.itemID,i.hyperlink)]
-   if row then row.carried=row.carried+i.stackCount end
+   if row then
+    row.carried=row.carried+i.stackCount
+    if db.items[g] then
+     local ok,_,_,_,text=pcall(describe,g,i,b,s)
+     if ok then row.details=(row.details or "").."\nBag "..b.." / "..s.."  •  "..text end
+    end
+   end
   end)
   if GetInventoryItemLink then
    for slot=1,19 do
@@ -1438,7 +1539,7 @@ do
   end
   for _,r in ipairs(rows) do
    r.where="x"..r.found r.task=r.worn and (r.carried>0 and ("Worn +"..r.carried) or "Worn") or tostring(r.carried)
-   r.sale=r.source..(r.worn and "  •  Equipped" or "").."  •  Found "..r.found.."  •  Matching in bags "..r.carried.."  •  See /gdcfarm loot for vendor eligibility."
+   r.sale=r.source..(r.worn and "  •  Equipped" or "").."  •  Found "..r.found.."  •  Matching in bags "..r.carried..(r.details or "\nNo tracked stack in bags.")
   end
   table.sort(rows,function(a,b) if a.at==b.at then return a.id<b.id end return a.at>b.at end)
   return rows
@@ -1448,11 +1549,9 @@ do
   if not db or InCombatLockdown() then return rows end
   scan(function(g,i,b,s)
    if not db.items[g] then return end
-   local ok,k,v,_,count,why=pcall(assess,g,i,b,s)
+   local ok,k,v,count,reason=pcall(describe,g,i,b,s)
    if ok and (k=="AH" or k=="check") then
     local name=C_Item.GetItemInfo(i.hyperlink) or ("Item "..i.itemID)
-    local reason=why.."  •  "..(v>0 and ("Net estimate "..zfMoney(v)) or "Check AH price")
-    if db.items[g].mixed then reason=reason.."  •  Only the farmed quantity is shown." end
     rows[#rows+1]={id=i.itemID,name=name,where="x"..count,task=v>0 and string.format("%.2fg",v/10000) or "Check",sale=reason,link=i.hyperlink,value=v,slot=b*1000+s}
    end
   end)
@@ -1460,7 +1559,7 @@ do
   for _,x in pairs(db.archive or {}) do past[dropKey(x.id,x.link)]=true end
   if next(past) then
    scan(function(g,i,b,s)
-    if db.items[g] or not i.hyperlink or not past[dropKey(i.itemID,i.hyperlink)] or db.keep and db.keep[i.itemID] then return end
+    if db.items[g] or not i.hyperlink or not past[dropKey(i.itemID,i.hyperlink)] or reserve(i.itemID) then return end
     local bound=i.isBound
     if bound==nil and C_Item.IsBound then bound=C_Item.IsBound(ItemLocation:CreateFromBagAndSlot(b,s)) end
     if bound~=false then return end
@@ -1471,7 +1570,7 @@ do
      if ok and quick and k=="AH" and net-price<10000 then return end
      if ok and (k=="AH" or k=="check") then
       rows[#rows+1]={id=i.itemID,name=name,link=i.hyperlink,value=net,slot=b*1000+s,where="x1",task=k=="AH" and "Verify" or "Check",
-       sale=(k=="AH" and "Estimated net "..zfMoney(net) or "Price unavailable").."  •  Historical match only. Verify before posting."}
+       sale="Verify x1  •  Vendor "..zfMoney(price).."\n"..(k=="AH" and "AH net after 5% fee  "..zfMoney(net) or "Price unavailable").."\nHistorical match only. Verify before posting."}
      end
     end
    end)
@@ -1629,7 +1728,7 @@ do
    local v=data().history[i]
    if v then gold=gold+earned(v) sec=sec+elapsedTime(v) end
   end
-  desk.slots:SetText((free<=3 and "|cffffae57" or "|cff72df89")..free.." free|r    /    "..left.." ZF resets left"..(left==0 and ("   •   ~"..math.ceil(wait/60).." min") or ""))
+  desk.slots:SetText((free<=3 and "|cffffae57" or "|cff72df89")..free.." free|r    /    ZF resets ~"..left.."/5"..(left==0 and ("   •   ~"..math.ceil(wait/60).." min") or ""))
   desk.raw:SetText(zfMoney(r and r.raw or 0))
   desk.sold:SetText(zfMoney(r and r.sold or 0))
   desk.rate:SetText(sec>=60 and string.format("%.2f g/h",gold*.36/sec) or "Timing…")
@@ -1664,7 +1763,7 @@ do
   desk:SetFrameStrata("DIALOG") desk:SetClampedToScreen(true)
   desk:SetMovable(true) desk:EnableMouse(true) desk:RegisterForDrag("LeftButton")
   desk:SetScript("OnDragStart",desk.StartMoving) desk:SetScript("OnDragStop",desk.StopMovingOrSizing)
-  table.insert(UISpecialFrames,"SoloGoldAtlasSpace")
+  ZFV.dismissible(desk)
   local function txt(parent,x,y,w,label,font,right)
    local t=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlightSmall")
    t:SetPoint("TOPLEFT",x,-y) t:SetWidth(w) t:SetJustifyH(right and "RIGHT" or "LEFT")
@@ -1719,7 +1818,7 @@ do
   review:SetFrameStrata("DIALOG")
   review:EnableMouse(true)
   review:Hide()
-  table.insert(UISpecialFrames,"SoloGoldAtlasReview")
+  ZFV.dismissible(review)
   paint(review)
   Theme.symbol(review,"close",-10,13,"Cancel review",function() review:Hide() end)
   local function txt(b,x,y,w,font)
@@ -1964,14 +2063,10 @@ do
   local n,h,v=0,0,0
   scan(function(g,i,b,s)
    if db.items[g] then
-    local ok,k,price=pcall(assess,g,i,b,s)
+    local ok,k,price,_,details=pcall(arg=="list" and describe or assess,g,i,b,s)
     if ok and k=="vendor" then n=n+1 v=v+price else h=h+1 end
     if arg=="list" then
-     local label=ok and k or "hold"
-     if label=="AH" then label=price>0 and ("Keep for AH  •  est. "..zfMoney(price)) or "Sale list  •  Check AH price"
-     elseif label=="check" then label="Hold  •  No quote"
-     elseif label=="vendor" then label="Vendor  •  "..zfMoney(price) end
-     print((i.hyperlink or i.itemID).." x"..i.stackCount.."  "..label)
+     print((i.hyperlink or i.itemID).."  "..(ok and details or "Hold  •  Check item data"))
     end
    end
   end)
@@ -1993,15 +2088,20 @@ local paths={entrance,{1850,1706,1711,1708,1586,1723,1530,1734,1493,1794,1462,17
  {1462,1767,1412,1755,1385,1700,1332,1661,1275,1634,1215,1589,1165,1576,1166,1507},
  {1166,1507,1169,1540,1150,1574,1136,1590,1125,1607,1110,1621,1101,1625,
   1091,1626,1081,1625,1062,1617,1034,1603,1007,1589,997,1584,957,1577,947,1580,
-  930,1592,914,1605,894,1611,886,1618,888,1628,894,1637,898,1646,901,1656,908,1664,912,1662},{1162,1871},{1158,1871},{850,1947},{850,1947,853,1934,814,1943,774,1943},exit}
+  930,1592,914,1605,894,1611,886,1618,888,1628,894,1637,898,1646,901,1656,908,1664,912,1662},
+ -- Start above the jump. The arch is traversed both ways, the drop only toward water.
+ {924,1671,948,1670,971,1692,995,1726,1030,1776,1069,1802,1101,1829,1127,1847,1162,1871},
+ {1158,1871},
+ {1158,1871,1127,1847,1101,1829,1069,1802,1030,1776,995,1726,970,1796,949,1866,921,1917,850,1947},
+ {850,1947,853,1934,814,1943,774,1943},exit}
 local steps={
  {"Antu'sul",8127,"Follow the ravine north, then turn east.\nWatch patrols. Stealth past if possible.\nOtherwise wait for a gap or clear blockers.\nStop outside the cave before pulling."},
  {"Theka",7272,"Loot the cave and return to the fork.\nHead northwest toward the scarabs.\nIsolate Theka from the nearby patrol.\nCheck for surviving scarabs before moving."},
  {"Zum'rah",7271,"Follow the path into the graveyard.\nLeave graves closed on this boss route.\nClear space around the witch doctor.\nFinish surviving zombies before looting."},
  {"Wall jump",0,"Ride past scarabs to the barred gate.\nPass the right pot. Climb the carved slab.\nJump from the high block into the seam.\nDismount, then hop onto the wall."},
- {"Ruuzlu",7797,"Follow the wall to the two braziers.\nPass through the arch. Skip the pyramid.\nClear Shadowhunters in the yard first.\nThen approach Ruuzlu and the chief."},
+ {"Ruuzlu",7797,"Follow the wall to the two braziers.\nPass through the arch. Skip the pyramid.\nClear both Shadowhunters in the passage.\nThen approach Ruuzlu and the chief."},
  {"Chief Ukorz",7267,"Stay on the terrace with Chief Ukorz.\nWatch for more adds as he gets low.\nClear survivors before stopping to loot.\nCheck both bosses for drops."},
- {"Velratha",7795,"Ride back through the same arch.\nAt the braziers, drop toward the pool.\nWatch for Velratha along the water.\nClear her patrol before using the gong."},
+ {"Velratha",7795,"Ride back through the same arch.\nDrop beside the brazier toward the pool.\nWatch for Velratha along the water.\nClear her patrol before using the gong."},
  {"Gahz'rilla",7273,"Clear Blood Drinkers near the gong.\nUse the Mallet of Zul'Farrak to summon.\nKeep a wall behind you for knockbacks.\nLoot, then head back toward the ravine."},
  {"Exit",0,"Ride southeast past the huts.\nBend northeast, then south under arches.\nExit before resetting. Check green slots.\nSell in Gadgetzan when full, then return."}
 }
@@ -2666,6 +2766,110 @@ local function moveable(f,key,x,y)
  f:SetScript("OnDragStop",finish)
  f:SetScript("OnHide",finish)
 end
+-- Independent open-world guide. No instance or merchant registration.
+do
+ local stops={{49.6,23,"North bank"},{48.34,24.34,"West bank"},{49.09,26.56,"Southwest shallows"},
+  {50,27.1,"South bank"},{50.77,27.03,"Southeast bank"},{51.06,23.42,"East bank"}}
+ local map=1448
+ local card,index,arrived,at,base
+ local function pos()
+  if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetPlayerMapPosition then return end
+  if C_Map.GetBestMapForUnit("player")~=map then return end
+  local p=C_Map.GetPlayerMapPosition(map,"player")
+  if not p or not p.GetXY then return end
+  local x,y=p:GetXY()
+  if x and y and x>0 and y>0 then return 100*x,100*y end
+ end
+ local function count()
+  local get=C_Item and C_Item.GetItemCount or GetItemCount
+  return get and get(7080,false) or 0
+ end
+ local function refresh()
+  local x,y=pos()
+  if x and not arrived then
+   local best=math.huge
+   for i,p in ipairs(stops) do
+    local d=(x-p[1])^2+((y-p[2])*2/3)^2
+    if d<best then index,best=i,d end
+   end
+   if best<9 then arrived=true at=time() base=count() end
+  end
+  local t=stops[index]
+  if x and arrived and (x-t[1])^2+((y-t[2])*2/3)^2<.15 then
+   index=index%#stops+1 t=stops[index]
+  end
+  local label="Travel to northern Felwood"
+  local detail="Take a flight to Talonbranch Glade (Alliance) or Bloodvenom Post (Horde). Follow the road to Irontree Woods."
+  if IsInInstance and IsInInstance() then
+   label="Leave the instance first"
+   detail="Exit through the portal. Travel to northern Felwood. From Moonglade, check the flight master for a Felwood flight."
+  elseif x then
+   local dx,dy=t[1]-x,t[2]-y
+   local ns=math.abs(dy)>.28 and (dy>0 and "S" or "N") or ""
+   local ew=math.abs(dx)>.22 and (dx>0 and "E" or "W") or ""
+   label=string.format("You  %.1f, %.1f     /     Head %s",x,y,ns..ew)
+   detail=arrived and "Follow the green shoreline. Pull one Toxic Horror at a time. Skip contested spawns and circle back on the opposite bank." or "Follow the road to Irontree Woods. Look for green pools and level 53-54 Toxic Horrors. Follow the shore around rocks."
+  end
+  card.destination:SetText(string.format("%s   /   %.1f, %.1f",t[3],t[1],t[2]))
+  card.direction:SetText(label)
+  card.detail:SetText(detail)
+  local seconds=at and math.max(0,time()-at) or 0
+  card.total:SetText(arrived and string.format("Essence of Water   %+d in bags     %d:%02d",count()-base,math.floor(seconds/60),seconds%60) or "Irontree Woods   /   No profession required")
+ end
+ local function pin()
+  if not (C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) or
+    (C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(map)) then
+   card.direction:SetText("Use the coordinates on your Felwood map") return
+  end
+  local t=stops[index]
+  local ok=pcall(function()
+   C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(map,t[1]/100,t[2]/100))
+   if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
+  end)
+  if not ok then print("Goldie  /  Use Felwood coordinates on the guide.") end
+ end
+ function ZFV.felwood()
+  if not card then
+   card=CreateFrame("Frame","GoldieFelwood",UIParent)
+   Theme.parts[card]="Guide"
+   card:SetSize(346,289) card:SetFrameStrata("DIALOG")
+   moveable(card,"felwoodPoint",math.min(490,UIParent:GetWidth()*.30),-4)
+   paint(card)
+   local function text(y,font,value)
+    local l=card:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
+    l:SetPoint("TOPLEFT",16,-y) l:SetWidth(314) l:SetJustifyH("LEFT")
+    if value then l:SetText(value) end
+    return l
+   end
+   text(15,"GameFontNormalLarge","Felwood   /   Toxic Horrors")
+   card.destination=text(51,"GameFontNormalLarge")
+   card.direction=text(77)
+   card.detail=text(105)
+   card.total=text(176,"GameFontNormal")
+   text(202,"GameFontHighlightSmall","Auction Essence of Water. Check local prices. No auto-sales on this route.")
+   local function button(x,w,name,fn)
+    local b=CreateFrame("Button",nil,card)
+    b:SetPoint("TOPLEFT",x,-242) b:SetSize(w,31)
+    brass(b,w) b:SetNormalFontObject("GameFontHighlight") b:SetText(name) b:SetScript("OnClick",fn)
+   end
+   button(16,118,"Set waypoint",pin)
+   button(144,84,"Back",function() index=(index-2)%#stops+1 refresh() end)
+   button(237,93,"Next spot",function() index=index%#stops+1 refresh() end)
+   Theme.symbol(card,"minimize",-36,9,"Minimize",Theme.fold(card,"Felwood",function() end))
+   Theme.symbol(card,"close",-8,9,"End Felwood guide",function()
+    db.felwoodActive=nil card:Hide() at=nil arrived=nil base=nil index=nil
+   end)
+   local elapsed=0
+   card:SetScript("OnUpdate",function(_,dt)
+    elapsed=elapsed+dt
+    if elapsed>=.4 then elapsed=0 refresh() end
+   end)
+  end
+  db.felwoodActive=true
+  index=index or 1
+  card.restore:Hide() card:Show() refresh()
+ end
+end
 local sheet
 local function ledgerOffset()
  return math.max(0,math.min(128,UIParent:GetHeight()/2-320))
@@ -3105,7 +3309,7 @@ function ZFV.rareReceipt(origin,id,n)
 end
 rare.tips={
  [10080]="Pull away from the tents and fire.",
- [10081]="Check the guards before approaching.",
+ [10081]="Separate from guards before pulling.",
  [10082]="Wait for a gap along the slope."
 }
 local function routeNote()
@@ -3167,9 +3371,21 @@ function rare.check(unit)
   end
  end
  local safe=step~=4 and step~=5 and not InCombatLockdown()
+ -- Record the sighting immediately, but let the active notification finish.
+ -- A later poll must still see the rare before offering a detour.
+ if safe and id and (id~=rare.id or rare.pendingNote) and ZFV.noticeBusy and ZFV.noticeBusy() then
+  if rare.id then rare.id=nil rare.pendingNote=nil routeNote() end
+  return
+ end
  if rare.id~=id then
   rare.id=id
-  if safe then routeNote() end
+  rare.pendingNote=true
+ end
+ -- Death can arrive while the guide is showing combat instructions.
+ -- Refresh once on the first safe poll, even if the ID is already nil.
+ if safe and rare.pendingNote then
+  rare.pendingNote=nil
+  routeNote()
  end
  if safe and r and not r.alerted and panel:IsShown() and db and not db.fullUI and
     ZFV.warn and not ZFV.noticeBusy() then
@@ -3190,6 +3406,8 @@ function ZFV.buildLookAhead()
  local function buildPreview()
   f=CreateFrame("Frame",nil,panel)
   panel.lookAhead=f
+  f:Hide()
+  ZFV.dismissible(f)
   f:SetPoint("TOPLEFT",6,-48) f:SetSize(338,300)
   f:SetFrameLevel((panel:GetFrameLevel() or 0)+10)
   f:EnableMouse(true)
@@ -3273,6 +3491,7 @@ function ZFV.buildLookAhead()
   end
   f:SetScript("OnUpdate",refresh)
   function f.open()
+   if f:IsShown() then return end
    for _,t in ipairs(ZFV.ground(map,W,H,.082,151,12)) do t:Show() end
    f.select(step) f:Show() refresh(nil,1)
   end
@@ -3543,9 +3762,10 @@ local function build()
  panel.updateRouteNote=routeNote
  panel:SetSize(350,354)
  local function syncExtra() if SoloGoldAtlasLayout then SoloGoldAtlasLayout() end end
+ moveable(panel,"zfCard",-math.min(550,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
  panel:HookScript("OnShow",syncExtra)
  panel:HookScript("OnHide",syncExtra)
- moveable(panel,"zfCard",-math.min(550,UIParent:GetWidth()*.29),UIParent:GetHeight()/2-235)
+ panel.refreshDismiss=ZFV.dismissible(panel,function() return preview end)
  paint(panel)
  buildMap()
  ZFV.buildWallAid()
@@ -3747,15 +3967,23 @@ function locator.recovery(s,x,y)
  if path and (select(3,nearest(path,x,y))<=25 or select(3,nearest(locator.eastShoulder,x,y))<=5) then return path end
 end
 -- A pin identifies a landmark, not a surveyed way through the terrain.
-local function landmarkCue(gap,k)
+local function landmarkCue(gap,k,x,y)
  -- On the entrance shoulder a lateral offset is normal. Keep the measured
  -- dot and connector, and use the visible ravine rather than a detour cue.
  if step==1 and k and k<=3 and gap>12 and gap<=25 then return "Enter the ravine  /  Follow the bend" end
  if step==8 and gap>12 then return "Follow the pool edge to the gong" end
  if step>=5 and step<=7 then
-  if gap<5 then return "Boss area  /  Check your level" end
-  if step==5 then return "Pass between the braziers to the arch" end
+  local route=paths[step]
+  if x and y and (x-route[#route-1])^2+(y-route[#route])^2<100 then
+   return "Boss area  /  Check your level"
+  end
+  if step==5 then
+   if not k or k<=7 then return "Pass between the braziers to the arch" end
+   return "Through the arch  /  Check for guards"
+  end
   if step==6 then return "Find the chief on the terrace" end
+  if k and k<=7 then return "Back through the arch  /  pool route" end
+  if k and k<=11 then return "Drop by the brazier toward the pool" end
   return "Find Velratha by the pool"
  end
  if step==9 and k and k<=#exit-28 then
@@ -3814,7 +4042,7 @@ local function waiting()
    panel.zoom:Show()
    if not returning and locator.landingCue(p) then return end
    ribbon(p,tx,ty,gap,k,ax,ay,not k,returning and path or nil)
-   local landmark=not returning and landmarkCue(gap,k)
+   local landmark=not returning and landmarkCue(gap,k,x,y)
    if landmark then nav:SetText(landmark) return end
    local turn=wrap(math.atan2(x-tx,y-ty)-estimate.yaw)
    local cue=math.abs(turn)<.22 and "Ahead" or (turn>0 and "Left" or "Right")
@@ -3961,7 +4189,7 @@ local function guide(p)
  elseif locator.landingCue(p) then return
  end
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
- local landmark=landmarkCue(gap,k)
+ local landmark=landmarkCue(gap,k,p.x,p.y)
  if landmark then nav:SetText(landmark) return end
  local dx,dy=(x-p.x)/2,(y-p.y)/2
  local d=math.sqrt(dx*dx+dy*dy)
@@ -4246,7 +4474,7 @@ local function stop()
  if live then
   run.last=time()
   local _,_,_,left=capacity()
-  print("ZF  "..summary(run).."    "..left.." ZF resets left")
+  print("ZF  "..summary(run).."    "..left.."/5 ZF resets available (local estimate)")
  end
  live,preview,run,last,candidate,air=nil,nil,nil,nil,nil,false
 end
@@ -4258,10 +4486,12 @@ local function start()
  if not panel then build() end
  if live then panel:Show() return end
  preview=not inside()
+ if panel.refreshDismiss then panel.refreshDismiss() end
  if not preview then
   live=true
   local serial=db.serial
   run=newEntry(db,time(),GetMoney(),resumingUI)
+  if not UnitIsDeadOrGhost("player") then run.deathPending=nil end
   ZFV.trackShare(db,run,db.serial~=serial)
   resumingUI=false
   baseline=db.packRun==run.id and db.packStart or inventory()
@@ -4281,11 +4511,25 @@ local function sync()
   if not live then start() end
  elseif live then stop() end
 end
+frame:RegisterEvent("PLAYER_DEAD")
+frame:RegisterEvent("PLAYER_ALIVE")
+frame:RegisterEvent("PLAYER_UNGHOST")
 frame:RegisterEvent("PLAYER_MONEY")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LEAVING_WORLD")
 frame:RegisterEvent("GROUP_ROSTER_UPDATE")
 frame:SetScript("OnEvent",function(_,ev,initialLogin,isReload)
+ if ev=="PLAYER_DEAD" or ev=="PLAYER_ALIVE" or ev=="PLAYER_UNGHOST" then
+  if live and run and inside() then
+   if ev=="PLAYER_DEAD" then
+    if not run.deathPending then run.deaths=(run.deaths or 0)+1 end
+    run.deathPending=true
+   elseif not UnitIsDeadOrGhost("player") then
+    run.deathPending=nil
+   end
+  end
+  return
+ end
  if ev=="GROUP_ROSTER_UPDATE" and run and IsInGroup() then run.share=nil end
  if ev=="PLAYER_MONEY" then
   if live and run and inside() then
@@ -4302,6 +4546,7 @@ frame:SetScript("OnEvent",function(_,ev,initialLogin,isReload)
   paused=nil
  elseif ev=="PLAYER_ENTERING_WORLD" then
   db=data()
+  if db.felwoodActive and ZFV.felwood then C_Timer.After(1,function() if db.felwoodActive then ZFV.felwood() end end) end
   resumingUI=isReload==true and not initialLogin and inside() and not live
   C_Timer.After(1,sync)
  else sync() end
@@ -4346,7 +4591,7 @@ local function redraw()
  for i,r in ipairs(d.history) do
   if i<=5 then
    total=total+earned(r) t=t+elapsedTime(r) since=since+1
-   text[#text+1]=string.format("|cffffce74#%d|r   %s   %s",r.id,not ZFV.sameRoute(r) and "Archive" or ZFV.finished(r) and "Finished" or d.openRun==r.id and "Open" or "Partial",summary(r))
+   text[#text+1]=string.format("|cffffce74#%d|r   %s   %s",r.id,not ZFV.sameRoute(r) and "Archive" or ZFV.finished(r) and "Finished" or d.openRun==r.id and "Open" or "Partial",summary(r)..((r.deaths or 0)>0 and ("   Deaths "..r.deaths) or ""))
   end
  end
  sheet.cap:SetText(string.format("ZF resets   %d/5 available    •    Local estimate",left))
@@ -4380,7 +4625,7 @@ dashboard=function()
   moveable(sheet,"ledgerPoint",0,ledgerOffset())
   sheet:Hide()
   paint(sheet)
-  table.insert(UISpecialFrames,"SoloGoldAtlasLedger")
+  ZFV.dismissible(sheet)
   local function row(y,font)
    local l=sheet:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
    l:SetPoint("TOPLEFT",22,-y) l:SetWidth(492) l:SetJustifyH("LEFT") return l
@@ -4424,9 +4669,9 @@ resetWatcher:SetScript("OnEvent",function(_,e,msg)
  if not msg or not INSTANCE_RESET_SUCCESS or (issecretvalue and issecretvalue(msg)) then return end
  if select(8,GetInstanceInfo())==209 then return end
  if msg==string.format(INSTANCE_RESET_SUCCESS,"Zul'Farrak") then
-  confirmReset(data(),time())
+  if not confirmReset(data(),time()) then return end
   local n,wait,_,left=capacity()
-  print("ZF reset confirmed. "..left.." ZF resets left."..(n>=5 and (" Oldest expires in "..math.ceil(wait/60).." min.") or ""))
+  print("ZF reset confirmed. Local estimate  "..left.."/5 available."..(n>=5 and (" Next slot in "..math.ceil(wait/60).." min.") or ""))
  end
 end)
 SLASH_SGA1="/gdcfarm"
@@ -4435,6 +4680,7 @@ SLASH_SGA2="/goldatlas"
 SlashCmdList.SGA=function(msg)
  if not db then return end
  msg=strtrim(msg or ""):lower()
+ if msg=="felwood" then ZFV.felwood() return end
  if msg:match("^trim") then
   local id,value=msg:match("^trim (%d+) (%d+)$")
   local seconds=tonumber(value)
@@ -4557,7 +4803,7 @@ do
   local w=CreateFrame("Frame","SoloGoldAtlasTargets",UIParent)
   Theme.parts[w]="Loot"
   targets=w w:SetSize(390,394) w:SetPoint("CENTER") w:SetFrameStrata("DIALOG")
-  w:EnableMouse(true) table.insert(UISpecialFrames,"SoloGoldAtlasTargets")
+  w:EnableMouse(true) ZFV.dismissible(w)
   paint(w)
   Theme.text(caption(w,16,16,270,true),"|cffffce74GoldieDaCoPilot|r    Pack targets")
   Theme.symbol(w,"close",-10,9,"Close pack targets",function() w:Hide() end)
@@ -4887,7 +5133,6 @@ do
   local h=CreateFrame("Frame","SoloGoldAtlasHub",UIParent)
   hub=h h:SetSize(696,442) h:SetPoint("CENTER") h:SetFrameStrata("DIALOG") h:EnableMouse(true)
   h:SetScale(math.min(1,UIParent:GetWidth()/720,UIParent:GetHeight()/470))
-  table.insert(UISpecialFrames,"SoloGoldAtlasHub")
   paint(h)
   local function block(parent,x,y,w,ht,r,g,b)
    local f=CreateFrame("Frame",nil,parent)
@@ -4940,27 +5185,43 @@ do
   do
    local directory=block(h,180,54,504,375,.174,.121,.071)
    pages[8]=directory
-   local browse=control(rail,8,220,140,36,"Farm guides",function() pick(8) end)
+   local browse=control(rail,8,220,140,36,"Dungeon list",function() pick(8) end)
    tabs[8]=browse
-   local entries=ZFV.guides()
+   local metadata=C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
+   local entries=ZFV.browserEntries(metadata and metadata("SoloGoldAtlas","Version"))
    browse:SetShown(#entries>1)
    local page,buttons,lines=1,{},{}
    title(directory,16,14,250,"Dungeon farms")
    local pageText=caption(directory,363,19,54,true)
    local back,forward
-   local selected
+   local selected,prevStep,nextStep,body
+   local function review(delta)
+    local r=entries[selected]
+    local stages=r and r.preview
+    body:SetShown(stages~=nil)
+    lines[3]:SetShown(not stages) lines[4]:SetShown(not stages)
+    prevStep:Hide() nextStep:Hide()
+    if not stages then return end
+    r.index=math.max(1,math.min(#stages,(r.index or 1)+delta))
+    local step=stages[r.index]
+    lines[1]:SetText(string.format("Preview   %d / %d     %s",r.index,#stages,step[2]))
+    lines[2]:SetText(r[4])
+    body:SetText(step[3])
+    prevStep:SetShown(r.index>1) nextStep:SetShown(r.index<#stages)
+   end
    local mapOpen=control(directory,361,336,127,28,"Map & loot",function()
     local row=entries[selected]
-    if row and row.farm.profile==ZFV.activeGuide then h.openFarmMap(8) end
+    if row and not row.preview and row.farm.profile~=nil and row.farm.profile==ZFV.activeGuide then h.openFarmMap(8) end
    end)
    local function selectEntry(i)
     selected=(page-1)*6+i
     local row=entries[selected]
-    mapOpen:SetShown(row~=nil and row.farm.profile==ZFV.activeGuide)
+    mapOpen:SetShown(row~=nil and not row.preview and row.farm.profile~=nil and row.farm.profile==ZFV.activeGuide)
     for k,b in ipairs(buttons) do b.selected:SetShown(row~=nil and k==i) end
     if not row then return end
     lines[1]:SetText(row[1].."  /  "..row[2])
     for n=2,4 do lines[n]:SetText(row[n+2] or "") end
+    review(0)
    end
    local function show(n)
     page=math.max(1,math.min(n,math.ceil(#entries/6)))
@@ -4973,7 +5234,7 @@ do
       b.place:SetText(r[1]) b.method:SetText(r[2])
       local shade=({Guide="76efae",Reported="8ad6fe",Changed="ffa878"})[r[3]] or "ebcc95"
       local g,source=ZFV.benchmark(r.farm.id,time(),not data().shareRuns)
-      b.status:SetText("|cff"..shade..(g and string.format("%s %.1f g/h",source=="Estimate" and "Est." or "Avg.",g) or r[3]).."|r")
+      b.status:SetText("|cff"..shade..(r.preview and "Preview" or g and string.format("%s %.1f g/h",source=="Estimate" and "Est." or "Avg.",g) or r[3]).."|r")
      end
     end
     selectEntry(1)
@@ -4989,6 +5250,10 @@ do
     b.status=caption(b,375,10,94,false)
    end
    for i=1,4 do lines[i]=caption(directory,16,249+(i-1)*21,475,i==1) end
+   body=caption(directory,16,291,470,false)
+   body:SetWordWrap(true)
+   prevStep=control(directory,16,336,86,28,"Previous step",function() review(-1) end)
+   nextStep=control(directory,108,336,94,28,"Next step",function() review(1) end)
    control(directory,218,336,130,28,"Class reports",function()
     local row=entries[selected]
     if row then h.showSpecs(8,row.farm.place,row.farm.method) end
@@ -5017,7 +5282,7 @@ do
   local reference,refLabel=metric(farm,338,128,"Est. vendor g/h")
   local basis=caption(farm,16,202,472,false)
   local fit=caption(farm,16,220,346,false)
-  caption(farm,16,238,346,false):SetText("Check solo clears for this boss loop.")
+  caption(farm,16,238,346,false):SetText(tabs[8]:IsShown() and "Open Dungeon list to browse other routes." or "Check solo clears for this boss loop.")
   control(farm,365,220,123,30,"Class reports",function() h.showSpecs(1,"Zul'Farrak","Boss loop") end)
   do
    local reports=block(h,180,54,504,375,.174,.121,.071)
@@ -5063,16 +5328,28 @@ do
     if record.blocker and record.source and not record.clear then return cross end
     return "?"
    end
+   function ZFV.sources(row,evidence,community)
+    local verified,video={},{}
+    for j=2,4 do
+     local name=row[j]
+     local key=row[1].."/"..name
+     local record=evidence[key]
+     if ZFV.hasClear(community[key]) then verified[#verified+1]=name end
+     if record and record.video and record.clear and not record.blocker then video[#video+1]=name end
+    end
+    if #verified==0 then return end
+    return "Community clear  •  "..table.concat(verified,", "),
+     #video>0 and "Video clear  •  "..table.concat(video,", ") or nil
+   end
    local detail=caption(reports,16,322,472,true)
+   local methodLabel=caption(reports,16,350,470,false)
+   local methodText
    local picks={}
    local function choose(i)
     for k,b in ipairs(picks) do b.selected:SetShown(k==i) end
-    local verified={}
-    for j=2,4 do
-     local name=rows[i][j]
-     if ZFV.hasClear(community[rows[i][1].."/"..name]) then verified[#verified+1]=name end
-    end
-    if #verified>0 then detail:SetText("Community clear  •  "..table.concat(verified,", ")) return end
+    local verified,video=ZFV.sources(rows[i],evidence,community)
+    methodLabel:SetText(video or methodText)
+    if verified then detail:SetText(verified) return end
     detail:SetText((evidence==confirmed["Zul'Farrak/Boss loop"] and rows[i][5]) or (rows[i][1].."  •  No verified solo clear for this loop yet."))
    end
    for i,r in ipairs(rows) do
@@ -5084,11 +5361,10 @@ do
      labels[#labels+1]={caption(b,76+133*(j-1),6,131,false),r[1],r[j+1]}
     end
    end
-   local methodLabel=caption(reports,16,350,470,false)
    function h.showSpecs(from,dungeon,method)
     h.reportFrom=from
     Theme.text(heading,dungeon.."   /   Specs")
-    methodLabel:SetText(method.."   •   Choose a class for details.")
+    methodText=method.."   •   Choose a class for details."
     local key=dungeon.."/"..method
     evidence=confirmed[key] or {}
     community=data().shareRuns and ZFV.methodClears(approved,key,ZFV.methods[key].version) or {}
@@ -5114,7 +5390,7 @@ do
     {"Nekrum Gutchewer",85,72,"Pyramid",274643,274644,274645,9471},
     {"Shadowpriest Sezz'ziz",103,63,"Pyramid",9470,9473,9474,9475},
     {"Sandarr Dunereaver",97,118,"Pool exit route",274659,274660,9523},
-    {"Dustwraith",59,111,"Pool shoreline",12471,12469},
+    {"Dustwraith",183,14,"Huts beyond graveyard",12471,12469},
     {"Zerillis",214,68,"Before Theka turn",12470,274658},
    }
    local atlas=block(h,12,54,672,375,.174,.121,.071)
@@ -5122,6 +5398,7 @@ do
    local backTo=1
    local function openMap(from) backTo=from pick(9) end
    h.openFarmMap=openMap
+   control(farm,365,291,123,23,"Felwood",function() ZFV.felwood() end)
    control(farm,365,259,123,30,"Map & loot",function() openMap(1) end)
    local cardHit=CreateFrame("Button",nil,card)
    cardHit:SetAllPoints() cardHit:SetScript("OnClick",function() openMap(1) end)
@@ -5166,11 +5443,11 @@ do
      end
     end
     -- Search-area callouts end beside the landmark, never on the route.
-    -- Anchor search areas to the pool's south bend, shore and Theka junction.
+    -- Anchor search areas to the pool's south bend, hut lane and Theka junction.
     -- Offsets separate the callouts from the path. No patrol or spawn coordinates.
-    local south,shore,turn=routes[9],routes[8],routes[2]
+    local south,huts,turn=routes[9],routes[4],routes[2]
     for i,anchor in ipairs({{south[5]-5,south[6]+4},
-       {shore[#shore-1]-7,shore[#shore]+6},{turn[9]+5,turn[10]+2}}) do
+       {huts[23]+3,huts[24]-5},{turn[9]+5,turn[10]+2}}) do
      local pin=bosses[11+i]
      stroke(map,pin[2],pin[3],anchor[1],anchor[2],2,.05,.08,.09,"ARTWORK")
      stroke(map,pin[2],pin[3],anchor[1],anchor[2],1,.47,.89,.95,"OVERLAY",5)
@@ -5227,7 +5504,7 @@ do
    -- from the paired bosses and stay outside the artwork.
    local badgeOffset={
     [1]={0,17},[2]={0,-17},[3]={16,0},[4]={0,-17},[5]={16,0},
-    [6]={0,17},[7]={0,17},[12]={16,0},[13]={-16,0},[14]={0,17}
+    [6]={0,17},[7]={0,17},[12]={16,0},[13]={16,0},[14]={0,17}
    }
    local symbols={
     [1]={"..##...","..####.",".#####.","..#..#.","..#....","..#....","..#...."}, -- mallet
@@ -5297,7 +5574,7 @@ do
      if k>11 then GameTooltip:AddLine("Possible location only. Check for a sighting.") end
      if k==12 then GameTooltip:AddLine("Watch the lane beside the tents and campfire.") end
      if k==14 then GameTooltip:AddLine("Scan the sandy slope opposite the pair of jars.") end
-     if k==13 then GameTooltip:AddLine("Also check the huts between the graves and altar.") end
+     if k==13 then GameTooltip:AddLine("Scan the huts before the stairs, then the pool shore.") end
      GameTooltip:Show()
     end)
     pin:SetScript("OnLeave",function()GameTooltip:Hide()end)
@@ -5487,7 +5764,7 @@ do
   local function refreshLights()
    local _,_,_,free=capacity()
    local now=time()
-   if slots.hover then GameTooltip:SetText("Zul'Farrak  •  "..free.." of 5 resets ready") end
+   if slots.hover then GameTooltip:SetText("Zul'Farrak  •  "..free.."/5  •  Local estimate") end
    for i,light in ipairs(h.resetLights) do
     local text,r,g,b=slotTime(i,now)
     local ready=text=="Ready"
@@ -5497,7 +5774,10 @@ do
     light:SetVertexColor(r,g,b)
     if slots.hover then GameTooltip:AddDoubleLine("Reset "..i,text,1,.85,.55,r,g,b) end
    end
-   if slots.hover then GameTooltip:Show() end
+   if slots.hover then
+    GameTooltip:AddLine("Only confirmed Zul'Farrak resets recorded here count. Earlier resets or other instance limits may still prevent entry.",1,.82,.44,true)
+    GameTooltip:Show()
+   end
   end
   slots:EnableMouse(true)
   slots:SetScript("OnEnter",function(self)
@@ -5559,16 +5839,42 @@ do
    title(page,16,16,440,"Community Upload")
    local status=caption(page,16,92,470,true)
    local note=caption(page,16,115,470,false)
+   local summary
+   local function cancel(self)
+    self:ClearFocus()
+    status:SetText(summary)
+   end
    local function field(y)
     local b=CreateFrame("EditBox",nil,page)
     b:SetSize(464,30) b:SetPoint("TOPLEFT",16,-y)
     b:SetAutoFocus(false) b:SetFontObject("GameFontHighlightSmall") paint(b)
-    b:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
-    b:SetScript("OnEnterPressed",function(self) self:ClearFocus() end)
-    b:SetScript("OnMouseUp",function(self) self:HighlightText() end)
+    b:SetMaxLetters(50000)
+    b:SetScript("OnEscapePressed",cancel)
+    b:SetScript("OnEnterPressed",cancel)
+    b:SetScript("OnEditFocusLost",function() status:SetText(summary) end)
+    b:SetScript("OnTextChanged",function(self,user)
+     if user and self.original then self:SetText(self.original) self:HighlightText() end
+    end)
+    b:SetScript("OnMouseUp",function(self)
+     if not self.ready then cancel(self) return end
+     self:SetFocus() self:HighlightText()
+     status:SetText("Selected  •  Press Ctrl+C to copy or Esc to cancel.")
+    end)
     return b
    end
    local link,batch=field(165),field(240)
+   local function fill(box,value,fallback)
+    box:ClearFocus()
+    box.original=value or fallback
+    box:SetText(box.original)
+    if value and box:GetText()~=value then
+     box.original="Text did not fit. No partial copy available."
+     box:SetText(box.original)
+     value=nil
+    end
+    box.ready=value~=nil
+    box:EnableMouse(box.ready)
+   end
    local refresh
    local toggle=control(page,16,46,224,32,"Sharing off",function()
     local db=data()
@@ -5578,6 +5884,7 @@ do
    end)
    local clear=control(page,252,46,228,32,"Clear pending data",function()
     ZFV.clearShare(data()) refresh()
+    status:SetText("Cleared locally. Past submissions are unchanged.")
    end)
    caption(page,16,143,460,true):SetText("1   Copy the form link with Ctrl+C and open it in a browser.")
    caption(page,16,218,460,true):SetText("2   Select the run data and press Ctrl+C.")
@@ -5586,17 +5893,22 @@ do
    caption(page,16,342,465,false):SetText("No character name, chat, account or bag contents are included.")
    refresh=function()
     local d=data()
-    local text,n=ZFV.shareText(d)
+    local text,n,first,last,oversized=ZFV.shareText(d)
     toggle:SetText(d.shareRuns and "Sharing on" or "Sharing off")
-    clear:SetShown(n>0)
-    status:SetText(d.shareRuns and (n.." eligible runs   /   Only new solo clears qualify") or "Off   /   Personal history stays private")
+    local pending=false
+    for _,r in ipairs(d.history) do if r.share then pending=true break end end
+    clear:SetShown(d.shareRuns and pending or false)
+    summary=d.shareRuns and (n.." eligible runs   /   Only new solo clears qualify") or "Off   /   Personal history stays private"
+    if n>0 and first and last and date then
+     summary=string.format("%d runs  •  Zul'Farrak v1  •  %s – %s",n,date("%d %b %Y",first),date("%d %b %Y",last))
+    end
+    if oversized then summary="Batch too large. Nothing was copied or cleared." end
+    status:SetText(summary)
     note:SetText("Route, class, spec, time, coins, sales, costs, net, run key and drops.")
-    link:SetText(ZFV.formURL or "Form unavailable during testing")
-    batch:SetText(n>0 and text or "No eligible completed runs")
-    batch:ClearFocus() link:ClearFocus()
-    if n>0 then batch:HighlightText() end
+    fill(link,d.shareRuns and ZFV.formURL or nil,d.shareRuns and "Form unavailable during testing" or "Sharing is off")
+    fill(batch,n>0 and not oversized and text or nil,oversized and "Too large for a single form response." or "No eligible completed runs")
    end
-   page:SetScript("OnHide",function() link:ClearFocus() batch:ClearFocus() end)
+   page:SetScript("OnHide",function() link:ClearFocus() batch:ClearFocus() status:SetText(summary) end)
    tabs[10]=control(rail,8,267,140,34,"Community Upload",function() pick(10) refresh() end)
   end
   local report=CreateFrame("Frame",nil,h)
@@ -5617,6 +5929,8 @@ do
   control(report,396,92,96,26,"Done",closeReport)
   h:HookScript("OnHide",closeReport)
   report:Hide()
+  ZFV.dismissible(h)
+  ZFV.dismissible(report)
   control(rail,8,329,140,34,"Report a bug",function()
    ZFV.stopTest()
    report:Show()

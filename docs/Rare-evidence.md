@@ -5,12 +5,14 @@ Sandarr and Zerillis have visual sightings. Full patrols and a current Dustwrait
 | NPC | Where to check | What changed |
 | --- | --- | --- |
 | Sandarr Dunereaver (10080) | South of the pool along the return bend | The old leader ended at (159, 101) near the ruins. The new leader ends beside the third return vertex, projected at (104.9, 95.5). The button sits below the pool. |
-| Dustwraith (10081) | Check the shoreline and the huts between the graveyard and altar | The leader stays beside the pool. Hover explains the second reported area. One button avoids implying two spawns. |
+| Dustwraith (10081) | Check the shoreline and the huts between the graveyard and altar | The leader points to huts beyond the graveyard. The shoreline remains a secondary search area. One button avoids implying two spawns. |
 | Zerillis (10082) | Junction before turning toward Theka | The leader now follows the fifth cave-to-Theka vertex, projected at (194.2, 64.0), rather than the middle of the scarab field. |
 
 Coordinates above are Journal pixels before the leader offset, calculated with the shared projection. The entrance, boss positions, route geometry, detours and exit direction remain unchanged.
 
 ## Visual checks
+
+[Karaburan](https://www.youtube.com/watch?v=TaZurFV-_nE) shows the [German name for NPC 10081](https://www.wowhead.com/forever-ptr/de/npc%3D10081/karaburan) at full health beside a skull-roofed tent at 0-2.61 seconds. At 13.48 seconds combat has started. The chase cannot establish a patrol. A [second historical clip](https://www.youtube.com/watch?v=RQsinzov5iI&t=12s) shows the pyramid end on the minimap. These older clients support a search hint only. A named Forever sighting and visual retest of the revised leader remain open.
 
 - [Sandarr](https://www.youtube.com/watch?v=tQZ4oXSXZyM&t=1083s). At 18:03 the rider crosses the lane between tents. At 18:08.51, 18:09.09 and 18:09.68, the full-health rare moves from the tent edge into the lane beside a campfire, with Blood Drinkers nearby. Keep the detour conditional on detection. The frames do not give a complete patrol or a precise spawn.
 - [Zerillis](https://www.youtube.com/watch?v=zrVn9hdC_zU&t=115s). At 1:55.92 the level 45 nameplate is visible beside the slope opposite two jars. The slope and scarab are visible again at 10:03.78 with the same nameplate. The 19:13 sample alone does not identify him. Do not count chapters as independent kills.

@@ -2,9 +2,23 @@
 
 [Request review](Request-review.md) · [Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
 
+[Felwood beta guide](Felwood.md) covers the G115 priority pilot. Wider profitability comparisons remain open. Beta builds include read-only dungeon previews for Lashers, Tribute, LBRS and Maraudon. Preview availability is separate from route approval.
+
+Developer acceptance on this build covers [G007 filmed terrace replay](Route-audit.md#terrace-passage), [G009 directions and G013 detours](Detour-audit.md), [G016 item pricing](Auction.md), [G056 ledger reconciliation](Ledger-audit.md) and [G074 repeated opens](Window-audit.md). These are regression checks. Full player runs, live layout review and rare patrol verification remain separate. See [reset tests](Reset-audit.md), [community validation](Community-validation.md) and [rare sightings](Rare-evidence.md) for partial evidence.
+
 [Combined regression results](Validation.md#combined-regression) cover the entrance preview, encounter simulations, sale safeguards and local reporting pilot.
 
 Development checks may cover a local build before release. A check covers only the specific observation described. Open rows include partially implemented features. The first release still requires a successful recorded solo loop.
+
+G115 priority exception. Add an immediate standalone beta guide to Toxic Horrors at Irontree Woods in Felwood with waypoint, farming instructions and AH guidance. Preserve dungeon progression and prevent any new automatic sales. Resume the planned dungeon work afterward.
+
+G045 / G109. Compare the highest repeatable net income accessible to level 60 characters across classes without profession or high gear requirements. Distinguish vendor cash, AH valuation and observed results.
+
+G034 / G105 / G113 / G114. Check why only ZF appears. Surface evidence-backed candidate previews separately while retaining the playable route gate. Exclude weak or unconfirmed farms from public listings.
+
+G056 / G074 / G013. Cover death counts across resurrection and reload, signed copper, child-first dismissal and urgent casts during a rare sighting.
+
+G006 / G007. Recheck the remaining rare areas and terrace handoff with footage. Parallel checks cover reset accounting, receipts and loot decisions under their existing gates.
 
 G071 / G076. The [encounter replay](Encounter-audit.md) covers duplicate completions, death and inactive adds. The [installation audit](Install-audit.md) covers 109 simulated sessions including a partial vendor save. Both run on every build.
 
@@ -79,7 +93,7 @@ For every task in every phase, define the observable result, comparison or pass 
 - [ ] **G004 · 0.2.0-beta.53** Make every dungeon card open an illustrated map with the chosen method, encounter pins and a right-hand loot pane. No equipment ratings, BiS or spec filtering.
 - [x] **G005 · Baseline** Simulate opening the ZF map from the Journal and directory, all 14 pins, next and previous encounter and returning to the originating page.
 - [ ] **G006 · 0.2.0-beta.46** Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
-- [ ] **G007 · 0.2.0-beta.46** Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
+- [x] **G007 · 0.2.0-beta.46** Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
 
 G053 / G016 Regression with Sandstalker Ankleguards. Protect the worn copy after swapping or reloading. Evaluate a separately tracked duplicate for sale without inheriting protection from the first pair. Distinguish explicit exclusions from legacy flags in the Journal and history.
 
@@ -211,17 +225,17 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 - [ ] **G097 · 0.2.0-beta.53** Replace G008 number and letter pins on every farm map with recognizable boss and rare portraits or icons. Show the full encounter name on hover, retain a distinct rare frame and red slash for skips, and show route order in details. Verify hover, click-to-loot, missing artwork, tight clusters and small UI scales in WoW without other addons.
 - [ ] **G099 · 0.2.0-beta.54** Use independently written positioning math and sourced game facts. Keep third-party code and proprietary datasets out of the package. Extend the G007 standalone locator to every dungeon and wing. Verify position, facing, floor, accuracy, transitions and recovery per dungeon in WoW. Respect existing tracking and other addons, never show a stale fix, and separate location availability from route support.
 - [ ] **G098 · 0.2.0-beta.53** Build a standalone interactive 3D map of the actual dungeon for each supported method, starting with Zul'Farrak. Use verified geometry and elevation with pan, zoom, orbit and reset. Trace entrance, traversable turns, height changes, wall jump, each farm boss, optional rares and the exit from the same route data as G007. Integrate G097 hover and loot selection. Validate against footage and live movement including stacked floors, occlusion and the return trip. A schematic or flat image cannot pass. Use DungeonNav only as a visual reference. Compare the two views in WoW at matching scales using the [map review](Validation.md#interactive-map-review). Pass the [independent accuracy check](Validation.md#map-accuracy) for each route revision before marking it verified.
-- [ ] **G009 · 0.2.0-beta.47** Verify ZF route instructions for patrol timing, stealth bypass or clearing blockers, graveyard, pyramid skip, final loot, exit, resets, Gadgetzan vendor and return.
+- [x] **G009 · 0.2.0-beta.47** Verify ZF route instructions for patrol timing, stealth bypass or clearing blockers, graveyard, pyramid skip, final loot, exit, resets, Gadgetzan vendor and return.
 - [x] **G010 · 0.2.0-beta.46** Test without any other addon installed. Use only native game data and Goldie for navigation, sightings, alerts, history, bag protections and tracking. Only auction quotes may use external addons.
 - [x] **G011 · 0.2.0-beta.46** Verify that older records and exclusions survive migration without re-enabling sale of uncertain items.
 
 ## Optional encounters and farm economics
 
 - [ ] **G012 · 0.2.0-beta.48** Identify farm-relevant rares for each route. Check Sandarr, Dustwraith and Zerillis against footage. Detect live sightings with native events, avoid duplicate and corpse alerts.
-- [ ] **G013 · 0.2.0-beta.48** Explain each worthwhile detour, encounter hazards, loot and how to rejoin the route. Preserve progress if skipped. Verify timing during higher priority alerts.
+- [x] **G013 · 0.2.0-beta.48** Explain each worthwhile detour, encounter hazards, loot and how to rejoin the route. Preserve progress if skipped. Verify timing during higher priority alerts.
 - [x] **G014 · 0.2.0-beta.48** Attribute sightings, kills, time, drops and receipts to the correct rare and run. Count each item once. Check prior records and leave unknown sources unattributed.
 - [ ] **G015 · 0.2.0-beta.49** Audit every boss and rare drop, common trash and valuable world drops. Check item IDs, binding, icons, tooltips, value loading and missing data against live Forever.
-- [ ] **G016 · 0.2.0-beta.49** Show vendor value, net AH estimate and recommended disposition per item. Explain fee, margin, stack size and conflicting or missing data. Match the bag sale list and merchant rules.
+- [x] **G016 · 0.2.0-beta.49** Show vendor value, net AH estimate and recommended disposition per item. Explain fee, margin, stack size and conflicting or missing data. Match the bag sale list and merchant rules.
 - [ ] **G017 · 0.2.0-beta.49** Keep ZF vendor-first for speed. Test selling spare cloth versus listing costs, profession needs, exclusions and material AH wins. Evaluate the provisional one-gold stack margin against actual trip time.
 - [ ] **G018 · 0.2.0-beta.59** Support optional direct buyer sales for freely tradable items. Explain finding a buyer, price agreement, eligibility, fallback if unsold, and separate manual receipts. Never send chat or trade automatically.
 - [ ] **G019 · 0.2.0-beta.59** Verify LBRS boss subset against full video before selecting stops. Compare short routes, including the proposed three-boss loop, with vendor-only results.
@@ -275,7 +289,7 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 - [ ] **G053 · 0.2.0-beta.49** Complete the drop catalog and exclusion UI. Check history against current bags, distinguish existing, mixed, equipped, set, locked, quest and missing items. Validate cloth profession thresholds, materials, BoEs, bound gear and greys.
 - [x] **G054 · 0.2.0-beta.49** Verify auction candidates against vendor net, stale, conflicting and missing quotes from supported providers. Keep a separate sale list. Review provider setup and future AH options. Document optional TSM, Auctioneer and other supported price sources. Only recommend AH when proceeds exceed vendor after fees and farm-specific margins. No automated posting.
 - [ ] **G055 · 0.2.0-beta.49** Exercise auto, review, deselect, cancel, skip and off at a merchant. Match actual itemized receipts and wallet changes, including another seller removing stacks first.
-- [ ] **G056 · 0.2.0-beta.50** Reconcile run history, deaths, objective splits, averages, cash, costs, delayed receipts, unsold potential and complete trip net per hour. Distinguish partial runs, dungeon time and full travel, selling and downtime.
+- [x] **G056 · 0.2.0-beta.50** Reconcile run history, deaths, objective splits, averages, cash, costs, delayed receipts, unsold potential and complete trip net per hour. Distinguish partial runs, dungeon time and full travel, selling and downtime.
 
 ## Optional creator support
 - [x] **G057 · Baseline** Publish the [repository player home](Home.md), Tips section and direct GitHub Issues link. Keep reporting independent of funding.
@@ -321,7 +335,7 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [ ] **G073 · 0.2.0-beta.50** Watch a full run in game and compare the event log to actual path, encounters, loot, time and costs. Repeat after fixes, one boss at a time.
 
 ### User experience and distribution
-- [ ] **G074 · 0.2.0-beta.51** Check every open action twice, including the minimap, menus, shopping, pack targets, sale list, ledger, guide, bag space and review. Preserve selection, unchecked items and parent view. Close only on explicit dismissal. Escape closes the top layer first.
+- [x] **G074 · 0.2.0-beta.51** Check every open action twice, including the minimap, menus, shopping, pack targets, sale list, ledger, guide, bag space and review. Preserve selection, unchecked items and parent view. Close only on explicit dismissal. Escape closes the top layer first.
 - [ ] **G075 · 0.2.0-beta.51** Test all four illustrated style cards under Settings, Apply to All, each individual module, mixed selection and separate color controls. Compare previews with real frame art, borders, buttons and textures across reloads.
 - [x] **G076 · 0.2.0-beta.51** Review a clean installation and an upgrade with no personal setup. Remove obsolete shortcuts, bindings, migration helpers and commands without losing history. Retest public defaults across classes, specs and characters. Check for residual targeting, attack buttons, protected combat bindings and external addon changes. Preserve manual combat and mechanic warnings.
 - [ ] **G077 · 0.2.0-beta.52** Review repository, issue and release permissions and scan public files and package for secrets and personal information. Separate untrusted reports from builds, publishing privileges and private infrastructure.
