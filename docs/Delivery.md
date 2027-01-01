@@ -2,6 +2,10 @@
 
 [Request review](Request-review.md) · [Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
 
+G034 / G105 / G115 / G117. Put dungeon and world farms in one searchable Journal with level bands, personal then community rates and sourced fallback ranges, min/max GPH, continent, zone and type filters. Open an overview before Select farm. Persist the plan, guide from the current position via fastest available travel and check patch viability, competition and layer effects against other farms.
+
+G034 and G115 beta verification. The first page now combines six cards. Check selection, rates, travel and filtering in [the Felwood guide](Felwood.md). Live visual inspection, wider travel coverage and measured earnings remain open.
+
 [Felwood beta guide](Felwood.md) covers the G115 priority pilot. Wider profitability comparisons remain open. Beta builds include read-only dungeon previews for Lashers, Tribute, LBRS and Maraudon. Preview availability is separate from route approval.
 
 Developer acceptance on this build covers [G007 filmed terrace replay](Route-audit.md#terrace-passage), [G009 directions and G013 detours](Detour-audit.md), [G016 item pricing](Auction.md), [G056 ledger reconciliation](Ledger-audit.md) and [G074 repeated opens](Window-audit.md). These are regression checks. Full player runs, live layout review and rare patrol verification remain separate. See [reset tests](Reset-audit.md), [community validation](Community-validation.md) and [rare sightings](Rare-evidence.md) for partial evidence.
@@ -257,7 +261,7 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 - [x] **G031 · Baseline** Inspect the illustrated ZF card, supplies, earnings, settings and alert preview in WoW. Verify the minimap shortcut, five green diamonds, five Ready rows on hover and removal of both redundant labels.
 - [ ] **G032 · 0.2.0-beta.50** Verify spent and near-expiry shapes, rolling countdowns and uncertainty live. Simulations cover the five-minute boundary. Keep server limits distinct from the local estimate.
 - [ ] **G033 · 0.2.0-beta.51** Replace repeated prose with icons, status and hover details. Improve artwork and contrast. Simplify the floating shortage panel. Apply the same warm styling to ledgers, settings, sales, navigation and dialogs.
-- [ ] **G034 · 0.2.0-beta.53** Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Hide research-only entries. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
+- [ ] **G034 · 0.2.0-beta.53** Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. ZF and Felwood have selectable guides. Hide research-only entries. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
 - [x] **G035 · Baseline** Test Report a bug selection, copy/paste, Escape, Done and reopen with ledger visible. No issue submitted.
 - [x] **G036 · Baseline** Reproduce and fix the Shopping → Set pack targets overlap. Test narrow paired layout in simulation.
 - [ ] **G037 · 0.2.0-beta.51** Test every button, focus, Escape, saved positions, display scales, overlaps and a first-time user without coaching. Check clean install, missing dependencies, migrations, grouped state, errors and performance. Record live before and after results per control and style. Include ultrawide and small screens, light and dark locations, keyboard focus, empty data, long text and tooltip collisions. Ask a fresh tester to identify the next action.

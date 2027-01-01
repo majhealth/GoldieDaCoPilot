@@ -907,7 +907,8 @@ do
  function ZFV.benchmark(id,now,private)
   local method=ZFV.methods[id]
   local r=not private and ZFV.reports[id]
-  if method and r and r.version==method.version and r.loops>=30 and r.batches>=5
+  local version=method and method.version or id=="Felwood/Toxic Horrors" and 1
+  if version and r and r.version==version and r.loops>=30 and r.batches>=5
    and r.seconds>0 and now and now>=r.asof and now-r.asof<=90*86400 then
    return r.net*.36/r.seconds,"Community",r.loops
   end
@@ -1306,6 +1307,17 @@ do
    if d then add("baseline",d.Baseline,id) end
   end
   return low,high,stale
+ end
+ function ZFV.waterPrice()
+  local low,_,stale=market(7080,"item:7080")
+  if low and not stale then return low*.95/10000,true end
+  return 2.85,false
+ end
+ function ZFV.finishFelwood(seconds,units)
+  if seconds<600 or units<0 then return end
+  local d=data()
+  local s=d.waterSample or {seconds=0,units=0}
+  s.seconds=s.seconds+seconds s.units=s.units+units d.waterSample=s
  end
  local function compare(id,link,price,quickCount,details)
   local low,high,stale=market(id,link)
@@ -2772,20 +2784,87 @@ do
   {50,27.1,"South bank"},{50.77,27.03,"Southeast bank"},{51.06,23.42,"East bank"}}
  local map=1448
  local card,index,arrived,at,base
+ local entrance={38.7,19.5,"Portal"}
  local function pos()
-  if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetPlayerMapPosition then return end
-  if C_Map.GetBestMapForUnit("player")~=map then return end
-  local p=C_Map.GetPlayerMapPosition(map,"player")
-  if not p or not p.GetXY then return end
+  if not C_Map or not C_Map.GetBestMapForUnit then return end
+  local zone=C_Map.GetBestMapForUnit("player")
+  if not zone or not C_Map.GetPlayerMapPosition then return nil,nil,zone end
+  local p=C_Map.GetPlayerMapPosition(zone,"player")
+  if not p or not p.GetXY then return nil,nil,zone end
   local x,y=p:GetXY()
-  if x and y and x>0 and y>0 then return 100*x,100*y end
+  if x and y and x>0 and y>0 then return 100*x,100*y,zone end
+  return nil,nil,zone
+ end
+ local function compass(x,y,t)
+  local dx,dy=t[1]-x,t[2]-y
+  local ns=math.abs(dy)>.28 and (dy>0 and "S" or "N") or ""
+  local ew=math.abs(dx)>.22 and (dx>0 and "E" or "W") or ""
+  return string.format("You  %.1f, %.1f     /     %s",x,y,ns..ew=="" and "At destination" or "Head "..ns..ew)
+ end
+ local function travel(zone,zf,x,y)
+  local horde=UnitFactionGroup and UnitFactionGroup("player")=="Horde"
+  local flight=zf and "Gadgetzan" or horde and "Bloodvenom Post" or "Talonbranch Glade"
+  local goal=zf and "Tanaris" or "northern Felwood"
+  local label="Travel to "..goal
+  if IsInInstance and IsInInstance() then
+   return "Leave the instance first","Exit through the portal. Travel to "..goal..". Your route updates outside."
+  end
+  if UnitOnTaxi and UnitOnTaxi("player") then
+   return "Flight in progress","On landing, follow the next leg toward "..goal.."."
+  end
+  if zf and zone==1446 then
+   return x and compass(x,y,entrance) or "Northwest Tanaris",
+    "Follow the north edge of the desert west of Gadgetzan. Ride up the sandstone canyon and enter the swirling portal solo."
+  end
+  if not zf and zone==1448 then
+   return "Irontree Woods","Follow the road to the green pools in northern Felwood. Look for level 53-54 Toxic Horrors."
+  end
+  if not zf and (zone==1450 or zone==1452) then
+   return "Cross Timbermaw Hold","Fly to "..flight.." if unlocked. Otherwise take the southwest road to the tunnel and follow signs for Felwood. Watch for hostile furbolgs."
+  end
+  if not zf and zone==1440 and x and x>45 and x<67 and y<45 then
+   return "North through Ashenvale","Ride north through the pass at 55, 31. Keep following the road to northern Felwood."
+  end
+  if zf and zone==1441 and x and x>68 then
+   return "South from the Shimmering Flats","Take the southern pass to Gadgetzan. Turn west at the desert edge toward the canyon."
+  end
+  if not zf and ((IsSpellKnown and IsSpellKnown(18960)) or (IsPlayerSpell and IsPlayerSpell(18960))) then
+   return "Teleport to Moonglade","Use Teleport: Moonglade. Fly to "..flight.." if unlocked, or ride southwest through Timbermaw Hold to Felwood."
+  end
+  local continent=zone
+  if C_Map and C_Map.GetMapInfo then
+   for _=1,5 do
+    if not continent or continent==1415 or continent==1414 then break end
+    local info=C_Map.GetMapInfo(continent)
+    continent=info and info.parentMapID
+    if continent==0 then break end
+   end
+  end
+  if continent==1415 or (zone and zone>=1416 and zone<=1437) or zone==1453 or zone==1455 or zone==1458 then
+   if zone==1434 or zone==1435 or zone==1431 then
+    return "Booty Bay to Ratchet","Board the ship in Booty Bay. From Ratchet take a connecting flight to "..flight.." if unlocked."
+   end
+   if horde then return "Zeppelin to Orgrimmar","Travel to the zeppelin outside Undercity. Take the Orgrimmar line and fly to "..flight.." if unlocked." end
+   return "Menethil Harbor to Kalimdor","Take the ship to "..(zf and "Theramore" or "Auberdine")..", then fly to "..flight.." if unlocked."
+  end
+  return label,"Take a flight to "..flight.." if unlocked. "..(zf and "Otherwise ride south from Thousand Needles through the pass to Tanaris." or "Otherwise enter Felwood from northern Ashenvale and follow the road north.")
  end
  local function count()
   local get=C_Item and C_Item.GetItemCount or GetItemCount
   return get and get(7080,false) or 0
  end
  local function refresh()
-  local x,y=pos()
+  local x,y,zone=pos()
+  local zf=db.plannedFarm=="zf"
+  local label,detail=travel(zone,zf,x,y)
+  if zf then
+   card.destination:SetText("Tanaris   /   38.7, 19.5")
+   card.direction:SetText(label)
+   card.detail:SetText(detail)
+   card.total:SetText("Bring the Mallet of Zul'Farrak")
+   return
+  end
+  if zone~=1448 or (UnitOnTaxi and UnitOnTaxi("player")) or (IsInInstance and IsInInstance()) then x,y=nil,nil end
   if x and not arrived then
    local best=math.huge
    for i,p in ipairs(stops) do
@@ -2798,16 +2877,8 @@ do
   if x and arrived and (x-t[1])^2+((y-t[2])*2/3)^2<.15 then
    index=index%#stops+1 t=stops[index]
   end
-  local label="Travel to northern Felwood"
-  local detail="Take a flight to Talonbranch Glade (Alliance) or Bloodvenom Post (Horde). Follow the road to Irontree Woods."
-  if IsInInstance and IsInInstance() then
-   label="Leave the instance first"
-   detail="Exit through the portal. Travel to northern Felwood. From Moonglade, check the flight master for a Felwood flight."
-  elseif x then
-   local dx,dy=t[1]-x,t[2]-y
-   local ns=math.abs(dy)>.28 and (dy>0 and "S" or "N") or ""
-   local ew=math.abs(dx)>.22 and (dx>0 and "E" or "W") or ""
-   label=string.format("You  %.1f, %.1f     /     Head %s",x,y,ns..ew)
+  if x then
+   label=compass(x,y,t)
    detail=arrived and "Follow the green shoreline. Pull one Toxic Horror at a time. Skip contested spawns and circle back on the opposite bank." or "Follow the road to Irontree Woods. Look for green pools and level 53-54 Toxic Horrors. Follow the shore around rocks."
   end
   card.destination:SetText(string.format("%s   /   %.1f, %.1f",t[3],t[1],t[2]))
@@ -2819,16 +2890,32 @@ do
  local function pin()
   if not (C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) or
     (C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(map)) then
-   card.direction:SetText("Use the coordinates on your Felwood map") return
+   print("Goldie  /  Use the coordinates on the guide.") return
   end
-  local t=stops[index]
+  local t=map==1446 and entrance or stops[index]
   local ok=pcall(function()
    C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(map,t[1]/100,t[2]/100))
    if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
   end)
-  if not ok then print("Goldie  /  Use Felwood coordinates on the guide.") end
+  if not ok then print("Goldie  /  Use the coordinates on the guide.") end
  end
- function ZFV.felwood()
+ function ZFV.felwood() ZFV.plan("felwood") end
+ function ZFV.plan(id,restore)
+  if not db or (id~="zf" and id~="felwood") then return end
+  local zf=id=="zf"
+  if db.plannedFarm~=id then
+   if db.plannedFarm=="felwood" and at and base then ZFV.finishFelwood(time()-at,count()-base) end
+   at=nil arrived=nil base=nil index=nil
+  end
+  db.plannedFarm=id
+  db.felwoodActive=not zf or nil
+  map=zf and 1446 or 1448
+  if preview and panel then panel:Hide() panel.restore:Hide() preview=nil end
+  if zf and select(8,GetInstanceInfo())==209 and not IsInGroup() then
+   if card then card:Hide() card.restore:Hide() end
+   if not restore then SlashCmdList.SGA("guide") end
+   return
+  end
   if not card then
    card=CreateFrame("Frame","GoldieFelwood",UIParent)
    Theme.parts[card]="Guide"
@@ -2841,23 +2928,24 @@ do
     if value then l:SetText(value) end
     return l
    end
-   text(15,"GameFontNormalLarge","Felwood   /   Toxic Horrors")
+   card.head=text(15,"GameFontNormalLarge")
    card.destination=text(51,"GameFontNormalLarge")
    card.direction=text(77)
    card.detail=text(105)
    card.total=text(176,"GameFontNormal")
-   text(202,"GameFontHighlightSmall","Auction Essence of Water. Check local prices. No auto-sales on this route.")
+   card.help=text(202,"GameFontHighlightSmall")
    local function button(x,w,name,fn)
     local b=CreateFrame("Button",nil,card)
     b:SetPoint("TOPLEFT",x,-242) b:SetSize(w,31)
-    brass(b,w) b:SetNormalFontObject("GameFontHighlight") b:SetText(name) b:SetScript("OnClick",fn)
+    brass(b,w) b:SetNormalFontObject("GameFontHighlight") b:SetText(name) b:SetScript("OnClick",fn) return b
    end
    button(16,118,"Set waypoint",pin)
-   button(144,84,"Back",function() index=(index-2)%#stops+1 refresh() end)
-   button(237,93,"Next spot",function() index=index%#stops+1 refresh() end)
-   Theme.symbol(card,"minimize",-36,9,"Minimize",Theme.fold(card,"Felwood",function() end))
-   Theme.symbol(card,"close",-8,9,"End Felwood guide",function()
-    db.felwoodActive=nil card:Hide() at=nil arrived=nil base=nil index=nil
+   card.back=button(144,84,"Back",function() index=(index-2)%#stops+1 refresh() end)
+   card.nextSpot=button(237,93,"Next spot",function() index=index%#stops+1 refresh() end)
+   Theme.symbol(card,"minimize",-36,9,"Minimize",Theme.fold(card,"Farm travel",function() end))
+   Theme.symbol(card,"close",-8,9,"End planned farm",function()
+    if db.plannedFarm=="felwood" and at and base then ZFV.finishFelwood(time()-at,count()-base) end
+    db.plannedFarm=nil db.felwoodActive=nil card:Hide() at=nil arrived=nil base=nil index=nil
    end)
    local elapsed=0
    card:SetScript("OnUpdate",function(_,dt)
@@ -2865,8 +2953,11 @@ do
     if elapsed>=.4 then elapsed=0 refresh() end
    end)
   end
-  db.felwoodActive=true
+  card.head:SetText(zf and "Zul'Farrak   /   Travel" or "Felwood   /   Toxic Horrors")
+  card.help:SetText(zf and "The dungeon guide starts automatically when you enter solo." or "Auction Essence of Water. Check local prices. No auto-sales on this route.")
+  card.back:SetShown(not zf) card.nextSpot:SetShown(not zf)
   index=index or 1
+  if restore and card.restore:IsShown() then return end
   card.restore:Hide() card:Show() refresh()
  end
 end
@@ -4546,7 +4637,9 @@ frame:SetScript("OnEvent",function(_,ev,initialLogin,isReload)
   paused=nil
  elseif ev=="PLAYER_ENTERING_WORLD" then
   db=data()
-  if db.felwoodActive and ZFV.felwood then C_Timer.After(1,function() if db.felwoodActive then ZFV.felwood() end end) end
+  if db.plannedFarm or db.felwoodActive then
+   C_Timer.After(1,function() ZFV.plan(db.plannedFarm or (db.felwoodActive and "felwood"),true) end)
+  end
   resumingUI=isReload==true and not initialLogin and inside() and not live
   C_Timer.After(1,sync)
  else sync() end
@@ -5157,11 +5250,11 @@ do
    rail:SetShown(index~=9)
    h.active=index
    if tabs[10] then tabs[10].selected:SetShown(index==10) end
-   if tabs[8] then tabs[8].selected:SetShown(index==8 or index==7 and h.reportFrom==8) end
+
    for i,v in ipairs(pages) do
     v:SetShown(i==index)
     if i<=5 then
-     local active=i==index or (i==4 and index==6) or (i==1 and index==7 and h.reportFrom~=8)
+     local active=i==index or (i==4 and index==6) or (i==1 and (index==7 or index==8 or index==11))
      tabs[i].stripe:SetShown(active) tabs[i].selected:SetShown(active)
     end
    end
@@ -5170,7 +5263,7 @@ do
   for i,label in ipairs({"Farm Journal","Supplies & loot","Earnings","Settings","Alert options"}) do
    local index=i
    pages[i]=block(h,180,54,504,375,.174,.121,.071)
-   local b=control(rail,8,10+(i-1)*42,140,36,label,function()pick(index)end)
+   local b=control(rail,8,10+(i-1)*42,140,36,label,function()pick(index==1 and 8 or index)end)
    tabs[i]=b
    b.stripe=b:CreateTexture(nil,"OVERLAY") b.stripe:SetPoint("LEFT") b.stripe:SetSize(3,36)
    Theme.tint(b.stripe,5)
@@ -5185,80 +5278,186 @@ do
   do
    local directory=block(h,180,54,504,375,.174,.121,.071)
    pages[8]=directory
-   local browse=control(rail,8,220,140,36,"Dungeon list",function() pick(8) end)
-   tabs[8]=browse
    local metadata=C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
    local entries=ZFV.browserEntries(metadata and metadata("SoloGoldAtlas","Version"))
-   browse:SetShown(#entries>1)
-   local page,buttons,lines=1,{},{}
-   title(directory,16,14,250,"Dungeon farms")
-   local pageText=caption(directory,363,19,54,true)
-   local back,forward
-   local selected,prevStep,nextStep,body
+   table.insert(entries,2,{"Felwood","Toxic Horrors",world=true,farm={id="Felwood/Toxic Horrors"}})
+   local info={
+    ["Zul'Farrak"]={"Tanaris","42-50","INV_Misc_Idol_01",43.28,54.10},
+    Felwood={"Felwood","52-54","Spell_Frost_SummonWaterElemental"},
+    ["Dire Maul East"]={"Feralas","54-60","INV_Misc_Herb_02",22.69,42.47},
+    ["Dire Maul North"]={"Feralas","54-60","INV_Crown_01",55,66},
+    ["Lower Blackrock Spire"]={"Burning Steppes","55-60","INV_Misc_Head_Dragon_Black",14.76,18.46,"Eastern Kingdoms"},
+    Maraudon={"Desolace","45-52","INV_Misc_Gem_Amethyst_02",14,17.5}
+   }
+   local paintings={["Zul'Farrak"]=608230,["Dire Maul East"]=608200,["Dire Maul North"]=608200,
+    ["Lower Blackrock Spire"]=608197,Maraudon=608209,Felwood="Interface\\Icons\\Achievement_Zone_Felwood"}
+   local detail=block(h,180,54,504,375,.174,.121,.071)
+   pages[11]=detail
+   local buttons,fields={},{}
+   local kind,land,sort=1,1,false
+   local kinds={"All farms","Open world","Dungeon"}
+   local lands={"All continents","Kalimdor","Eastern Kingdoms"}
+   local function quotes(r)
+    local d=data()
+    local lo,hi=r.meta[4],r.meta[5]
+    if r.world then
+     local price,localPrice=ZFV.waterPrice()
+     r.localPrice=localPrice
+     lo,hi=60*.16*price,100*.16*price
+     local s=d.waterSample
+     if s and s.seconds>=600 then
+      local g=s.units*price*3600/s.seconds
+      return g,g,"Your loot",g
+     end
+    else
+     local count,sum,seconds,l,u=0,0,0
+     for _,v in ipairs(d.history) do
+      if ZFV.sameRoute(v,r.farm.id) and ZFV.finished(v) and elapsedTime(v)>0 then
+       local rate=earned(v)*.36/elapsedTime(v)
+       count=count+1 sum=sum+earned(v) seconds=seconds+elapsedTime(v)
+       l=math.min(l or rate,rate) u=math.max(u or rate,rate)
+      end
+     end
+     if count>0 then return l,u,"Yours",sum*.36/seconds end
+    end
+    local g,source=ZFV.benchmark(r.farm.id,time(),not d.shareRuns)
+    if source=="Community" then
+     local report=ZFV.reports[r.farm.id]
+     return report.low or g,report.high or g,"Community",g
+    end
+    if lo then return lo,hi,r.world and (r.localPrice and "Local AH" or "Est. AH") or "Est.",g or (lo+hi)/2 end
+    return g,g,"Est.",g
+   end
+   local function describe(r)
+    if not r.avg then return "Awaiting data" end
+    local range=r.lo~=r.hi and string.format("%.0f-%.0f",r.lo,r.hi) or string.format("%.1f",r.avg)
+    if r.source=="Yours" or r.source=="Community" then range=string.format("%.1f",r.avg) end
+    return range.." g/h   "..r.source
+   end
+   local dtitle=title(detail,16,18,339,"")
+   local sub=caption(detail,16,55,472,true)
+   local intro=caption(detail,16,88,470,true) intro:SetWordWrap(true)
+   local head=title(detail,16,149,470,"")
+   local body=caption(detail,16,182,470,true) body:SetWordWrap(true)
+   local note=caption(detail,16,272,470,false) note:SetWordWrap(true)
+   control(detail,371,10,118,30,"All farms",function()pick(8)end)
+   local current,prev,nextStep,choose,spec
    local function review(delta)
-    local r=entries[selected]
-    local stages=r and r.preview
-    body:SetShown(stages~=nil)
-    lines[3]:SetShown(not stages) lines[4]:SetShown(not stages)
-    prevStep:Hide() nextStep:Hide()
-    if not stages then return end
-    r.index=math.max(1,math.min(#stages,(r.index or 1)+delta))
-    local step=stages[r.index]
-    lines[1]:SetText(string.format("Preview   %d / %d     %s",r.index,#stages,step[2]))
-    lines[2]:SetText(r[4])
-    body:SetText(step[3])
-    prevStep:SetShown(r.index>1) nextStep:SetShown(r.index<#stages)
+    local r=current
+    dtitle:SetText(r[1])
+    sub:SetText(r[2].."    /    "..r.meta[1].."    /    "..describe(r))
+    choose:SetShown(r.world==true) spec:SetShown(not r.world)
+    prev:Hide() nextStep:Hide()
+    if r.world then
+     local unit,live=ZFV.waterPrice()
+     intro:SetText("Irontree Woods   /   Northern Felwood, Kalimdor\nStart at the green pools near 49.6, 23.0. No profession needed.")
+     head:SetText("Circle the shoreline")
+     body:SetText("Pull one Toxic Horror at a time. Work west and south, then return along the east bank. If the pools are crowded, try a quieter layer. Auction Essence of Water.")
+     note:SetText(string.format("16%% drop model at 60-100 kills/h. %.2fg each after fees (%s). End with X after 10+ minutes to use your own bag gains. Loot value assumes sales.",unit,live and "local quote" or "3g example"))
+    else
+     local stages=r.preview
+     r.index=math.max(1,math.min(#stages,(r.index or 1)+delta))
+     local step=stages[r.index]
+     intro:SetText(r[4])
+     head:SetText(string.format("%d / %d   %s",r.index,#stages,step[2]))
+     body:SetText(step[3])
+     note:SetText(r[1]=="Lower Blackrock Spire" and "Preview only. Estimate covers Zigris and Wyrmthalak only. No trinket buyer assumed." or "Route preview only. Live guidance is still in testing.")
+     prev:SetShown(r.index>1) nextStep:SetShown(r.index<#stages)
+    end
    end
-   local mapOpen=control(directory,361,336,127,28,"Map & loot",function()
-    local row=entries[selected]
-    if row and not row.preview and row.farm.profile~=nil and row.farm.profile==ZFV.activeGuide then h.openFarmMap(8) end
+   prev=control(detail,16,324,118,34,"Previous step",function()review(-1)end)
+   nextStep=control(detail,141,324,110,34,"Next step",function()review(1)end)
+   spec=control(detail,332,324,156,34,"Class reports",function() h.showSpecs(11,current.farm.place,current.farm.method) end)
+   choose=control(detail,16,320,472,40,"Select farm",function() ZFV.plan("felwood") h:Hide() end)
+   choose.selected:Show()
+   local function open(b)
+    current=b.row
+    if not current then return end
+    if not current.world and not current.preview then h.openFarmMap(8) return end
+    review(0) pick(11)
+   end
+   local redraw
+   local function input(x,w,label,key,numeric)
+    local holder=block(directory,x,43,w,27,.075,.05,.03)
+    caption(holder,7,7,40,false):SetText(label)
+    local e=CreateFrame("EditBox",nil,holder)
+    fields[key]=e
+    e:SetPoint("TOPLEFT",42,0) e:SetSize(w-47,27) e:SetFontObject("GameFontHighlight")
+    e:SetAutoFocus(false) e:SetMaxLetters(numeric and 5 or 26)
+    if numeric then e:SetNumeric(true) end
+    e:SetScript("OnEscapePressed",function(self)self:ClearFocus()end)
+    e:SetScript("OnEnterPressed",function(self)self:ClearFocus()end)
+    e:SetScript("OnTextChanged",function()if redraw then redraw() end end)
+   end
+   input(12,193,"Find","query") input(211,86,"Min","low",true) input(303,86,"Max","high",true)
+   local function field(key) local e=fields[key] return e.GetText and e:GetText() or "" end
+   local typeButton=control(directory,12,9,119,29,kinds[1],function(b)kind=kind%3+1 b:SetText(kinds[kind]) redraw()end)
+   local landButton=control(directory,137,9,156,29,lands[1],function(b)land=land%3+1 b:SetText(lands[land]) redraw()end)
+   local sorting=control(directory,299,9,91,29,"Top GPH",function(b)sort=not sort b.selected:SetShown(sort) redraw()end)
+   control(directory,397,9,94,29,"Reset",function()
+    kind,land,sort=1,1,false typeButton:SetText(kinds[1]) landButton:SetText(lands[1]) sorting.selected:Hide()
+    for _,e in pairs(fields) do e:SetText("") e:ClearFocus() end redraw()
    end)
-   local function selectEntry(i)
-    selected=(page-1)*6+i
-    local row=entries[selected]
-    mapOpen:SetShown(row~=nil and not row.preview and row.farm.profile~=nil and row.farm.profile==ZFV.activeGuide)
-    for k,b in ipairs(buttons) do b.selected:SetShown(row~=nil and k==i) end
-    if not row then return end
-    lines[1]:SetText(row[1].."  /  "..row[2])
-    for n=2,4 do lines[n]:SetText(row[n+2] or "") end
-    review(0)
+   caption(directory,398,51,94,false):SetText("Gold / hour")
+   local empty=caption(directory,40,157,421,true)
+   empty:SetText("No matching farms. Reset the filters to see all routes.")
+   for i=1,6 do
+    local b=control(directory,12+243*((i-1)%2),78+91*math.floor((i-1)/2),236,85,"",open)
+    buttons[i]=b
+    b.banner=b:CreateTexture(nil,"ARTWORK",nil,-1)
+    b.banner:SetPoint("TOPLEFT",3,-3) b.banner:SetSize(230,79)
+    local function shade(y,height,alpha)
+     local t=b:CreateTexture(nil,"ARTWORK")
+     t:SetPoint("TOPLEFT",3,-y) t:SetSize(230,height) t:SetColorTexture(.028,.016,.008,alpha)
+    end
+    shade(3,20,.58) shade(23,14,.11) shade(37,9,.32) shade(46,36,.75)
+    b.place=caption(b,10,48,213,true)
+    b.method=caption(b,10,66,217,false)
+    b.level=caption(b,10,6,78,false)
+    b.status=caption(b,84,6,141,true) b.status:SetJustifyH("RIGHT") Theme.tint(b.status,5,nil,"text")
+    for _,v in ipairs({b.place,b.method,b.level,b.status}) do v:SetShadowColor(0,0,0,1) v:SetShadowOffset(1,-1) end
+    b:SetScript("OnEnter",function(self)
+     local r=self.row if not r then return end
+     GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetText(r[1].." / "..r[2])
+     GameTooltip:AddLine(r.meta[1].."  -  "..(r.meta[6] or "Kalimdor"))
+     if r.avg then GameTooltip:AddLine(string.format("%.1f g/h average  (%.1f - %.1f)",r.avg,r.lo,r.hi)) end
+     GameTooltip:AddLine(r.world and "Essence auction value after fees" or r.preview and "Preview only. Modeled loot." or "Seven bosses. Vendor gear model before costs.")
+     GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave",function() GameTooltip:Hide() end)
    end
-   local function show(n)
-    page=math.max(1,math.min(n,math.ceil(#entries/6)))
-    pageText:SetText(page.." / "..math.ceil(#entries/6))
-    back:SetShown(page>1) forward:SetShown(page*6<#entries)
+   local footer=caption(directory,14,355,478,false)
+   h.farmCards=buttons h.filters=fields
+   redraw=function()
+    local found={}
+    local q=string.lower(field("query"))
+    local low,high=tonumber(field("low")),tonumber(field("high"))
+    for _,r in ipairs(entries) do
+     r.meta=info[r[1]] or {"Unknown","?", "INV_Misc_QuestionMark"}
+     r.lo,r.hi,r.source,r.avg=quotes(r)
+     if (kind==1 or kind==(r.world and 2 or 3)) and (land==1 or lands[land]==(r.meta[6] or "Kalimdor"))
+      and string.lower(r[1].." "..r[2].." "..r.meta[1].." "..(r.world and "Irontree Woods" or "")):find(q,1,true)
+      and (not low or r.avg and r.avg>=low) and (not high or r.avg and r.avg<=high) then found[#found+1]=r end
+    end
+    if sort then table.sort(found,function(a,b)return (a.avg or -1)>(b.avg or -1)end) end
+    empty:SetShown(#found==0)
     for i,b in ipairs(buttons) do
-     local r=entries[(page-1)*6+i]
-     b:SetShown(r~=nil)
+     local r=found[i] b.row=r b:SetShown(r~=nil)
      if r then
-      b.place:SetText(r[1]) b.method:SetText(r[2])
-      local shade=({Guide="76efae",Reported="8ad6fe",Changed="ffa878"})[r[3]] or "ebcc95"
-      local g,source=ZFV.benchmark(r.farm.id,time(),not data().shareRuns)
-      b.status:SetText("|cff"..shade..(r.preview and "Preview" or g and string.format("%s %.1f g/h",source=="Estimate" and "Est." or "Avg.",g) or r[3]).."|r")
+      local icon="Interface\\Icons\\"..r.meta[3]
+      b.banner:SetTexture(paintings[r[1]] or icon)
+      if r.world then b.banner:SetTexCoord(.08,.92,.31,.61) else b.banner:SetTexCoord(.045,.635,.14,.59) end
+      local planned=data().plannedFarm==(r.world and "felwood" or not r.preview and "zf" or "none")
+      b.place:SetText((planned and "|cff84efae> |r" or "")..r[1]..(r.preview and "   |cffebc380Preview|r" or ""))
+      b.method:SetText(r[2].."   /   "..(r.world and "Open world" or r.meta[1]))
+      b.level:SetText("Lv "..r.meta[2])
+      b.status:SetText(describe(r))
+      b.selected:SetShown(planned)
      end
     end
-    selectEntry(1)
+    footer:SetText("Find by farm or zone. Levels show enemies. Filters use average gold per hour.")
    end
-   back=control(directory,278,10,72,28,"Previous",function() show(page-1) end)
-   forward=control(directory,416,10,72,28,"Next",function() show(page+1) end)
-   for i=1,6 do
-    local k=i
-    local b=control(directory,14,48+(i-1)*32,476,31,"",function() selectEntry(k) end)
-    buttons[k]=b
-    b.place=caption(b,8,9,193,true)
-    b.method=caption(b,208,10,154,false)
-    b.status=caption(b,375,10,94,false)
-   end
-   for i=1,4 do lines[i]=caption(directory,16,249+(i-1)*21,475,i==1) end
-   body=caption(directory,16,291,470,false)
-   body:SetWordWrap(true)
-   prevStep=control(directory,16,336,86,28,"Previous step",function() review(-1) end)
-   nextStep=control(directory,108,336,94,28,"Next step",function() review(1) end)
-   control(directory,218,336,130,28,"Class reports",function()
-    local row=entries[selected]
-    if row then h.showSpecs(8,row.farm.place,row.farm.method) end
-   end)
-   if #entries>0 then show(1) end
+   h.drawFarms=redraw
   end
   local card=block(farm,16,12,472,108,.08,.05,.03)
   local art=card:CreateTexture(nil,"BORDER")
@@ -5282,7 +5481,7 @@ do
   local reference,refLabel=metric(farm,338,128,"Est. vendor g/h")
   local basis=caption(farm,16,202,472,false)
   local fit=caption(farm,16,220,346,false)
-  caption(farm,16,238,346,false):SetText(tabs[8]:IsShown() and "Open Dungeon list to browse other routes." or "Check solo clears for this boss loop.")
+  caption(farm,16,238,346,false):SetText("Check solo clears for this boss loop.")
   control(farm,365,220,123,30,"Class reports",function() h.showSpecs(1,"Zul'Farrak","Boss loop") end)
   do
    local reports=block(h,180,54,504,375,.174,.121,.071)
@@ -5398,11 +5597,13 @@ do
    local backTo=1
    local function openMap(from) backTo=from pick(9) end
    h.openFarmMap=openMap
-   control(farm,365,291,123,23,"Felwood",function() ZFV.felwood() end)
+   control(farm,365,291,123,23,"All farms",function()pick(8)end)
    control(farm,365,259,123,30,"Map & loot",function() openMap(1) end)
    local cardHit=CreateFrame("Button",nil,card)
    cardHit:SetAllPoints() cardHit:SetScript("OnClick",function() openMap(1) end)
-   title(atlas,15,13,350,"Zul'Farrak   /   Boss loop")
+   title(atlas,15,13,280,"Zul'Farrak   /   Boss loop")
+   control(atlas,303,8,113,28,"Overview",function()pick(1)end)
+   control(atlas,423,8,139,28,"Select farm",function()ZFV.plan("zf") h:Hide()end).selected:Show()
    control(atlas,570,8,88,28,"Return",function()pick(backTo)end)
    local map=block(atlas,14,45,348,232)
    -- Only minimap tiles share the verified scale of the route projection.
@@ -5587,7 +5788,7 @@ do
     exitHint:SetText(#tiles>0 and "Pool to portal  /  Follow the cyan arrows." or "Exit  /  Take the south ravine to the portal.")
    end
 
-   caption(atlas,16,338,348,false):SetText("Vendor by default. AH estimates include a 5% cut.")
+   caption(atlas,16,338,348,false):SetText("Skip the pyramid. Bring the Mallet. Vendor gear.")
    control(atlas,374,332,134,30,"Previous boss",function()choose(chosen-1)end)
    control(atlas,524,332,134,30,"Next boss",function()choose(chosen+1)end)
    atlas:RegisterEvent("GET_ITEM_INFO_RECEIVED")
@@ -5793,6 +5994,7 @@ do
   end)
   h.refresh=function()
    local d=data()
+   if h.active==8 then h.drawFarms() end
    if h.active==9 then h.refreshMap() end
    refreshStyles()
    for key,b in pairs(themeButtons) do b.selected:SetShown(key==Theme.name) end
@@ -5831,7 +6033,7 @@ do
    refreshLights()
   end
   h:SetScript("OnShow",function() h.refresh() end)
-  pick(1) attachOpen()
+  pick(8) attachOpen()
   do
    local page=block(h,180,54,504,375,.174,.121,.071)
    pages[10]=page

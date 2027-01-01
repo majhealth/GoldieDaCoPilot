@@ -79,7 +79,7 @@ local rail=find(nil,"Farm Journal").parent
 local supplies=find(nil,"Shopping list").parent
 local stats=find(nil,"Run ledger").parent
 local farm=find(nil,"Check supplies").parent
-assert(hub.visible and hub.active==1)
+assert(hub.visible and hub.active==8)
 repeatClick(rail,"Supplies & loot")
 twice(function() press("RightButton") end)
 twice(function() cmd("menu") end)
@@ -144,6 +144,9 @@ twice(function() cmd("stats") end)
 escape(ledger) escape(nil)
 twice(function() cmd("menu") end)
 repeatClick(rail,"Farm Journal")
+local card=hub.farmCards[1]
+card.scripts.OnClick(card)
+click(find(nil,"Overview").parent,"Overview")
 click(farm,"Preview guide")
 local guide=SoloGoldAtlasGuide
 click(guide,"Next")

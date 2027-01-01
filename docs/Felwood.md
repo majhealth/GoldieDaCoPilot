@@ -1,6 +1,6 @@
 # Felwood · Toxic Horrors
 
-Open **Farm Journal > Felwood** or enter `/gdcfarm felwood`. Close with X to end the guide. Minimize to keep it active. Reloading restores an active card and restarts its counters.
+Open **Farm Journal > Felwood > Select farm** or enter `/gdcfarm felwood`. Close with X to end the guide. Minimize to keep it active. Reloading restores an active card and restarts its counters.
 
 1. Travel to northern Felwood. Use Talonbranch Glade for Alliance or Bloodvenom Post for Horde if unlocked. Ride toward the green pools at Irontree Woods.
 2. Approach the nearest bank. The card selects a starting point from your map position. Set waypoint uses the client waypoint feature when available. Use the displayed coordinates otherwise.
@@ -8,5 +8,15 @@ Open **Farm Journal > Felwood** or enter `/gdcfarm felwood`. Close with X to end
 4. Check local auction prices for Essence of Water. The timer and bag change begin near the pools. Moving or selling items affects the count. Goldie does not auto-sell this farm or record unsold loot as cash.
 
 The circuit goes north (49.6, 23.0), west (48.3, 24.3), southwest (49.1, 26.6), south (50.0, 27.1), southeast (50.8, 27.0), east (51.1, 23.4), then repeats. These are search areas adapted from [ForeverDB](https://foreverdb.net/npc/7132-toxic-horror) and the [NPC atlas](https://wowforever.gg/en/atlas/knowledge/npcs/toxic-horror-n7132/). See the [shoreline guide](https://www.magicgameworld.com/wow-forever-essence-of-water-and-air-farming-routes-in-felwood-and-silithus/) and [farm video](https://www.youtube.com/watch?v=7no2Zh4wbDo&t=38s). A creator's auction valuation is not a realized hourly rate.
+
+## Choosing a farm
+
+Find accepts a method, zone or location. Use Min and Max independently or together. The filter compares the average and Top GPH sorts descending. Cycle the type and continent buttons or Reset to clear. Levels describe the content, not a solo gear requirement. Preview cards cannot start an unapproved route.
+
+A completed personal ZF run takes precedence over a reviewed community snapshot. A Felwood session ends with X or a switch of plans. After ten minutes at the pools, the card uses cumulative bag gains per hour at the current after-fee price. Selling, banking or acquiring extra stock during the sample distorts this figure. Negative bag changes are excluded. Personal loot value is not realized cash. Private mode skips community data. Until qualifying reports exist, the fallback is a model.
+
+[GoldScout](https://wowgoldscout.com/item/7080) recorded a 16% Essence of Water drop rate across more than 8,600 kills. At 60 to 100 kills per hour and [3g per Essence](https://how2gold.com/forever/item/7080-essence-of-water/), the model yields 27.36 to 45.60 gold per hour after a 5% cut if all sell. Fresh local quotes replace that price. The card uses the midpoint of this scenario for filtering. No bonus is assumed for layer changes. At this price, 20 kills per ten minutes roughly match the ZF 54.1g/h gear forecast. The sample cannot rule out a later change to loot rates.
+
+Travel updates as the map changes. The guide suggests relevant flights, crossings, roads and a learned Moonglade teleport. It cannot verify every unlocked flight, transport wait or global fastest path.
 
 Beta checks cover the guide in simulation. Native waypoint support, exact spawn density, actual competition and sale proceeds still require observations.

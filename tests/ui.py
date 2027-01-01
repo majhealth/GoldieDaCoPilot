@@ -36,6 +36,7 @@ function m:RegisterEvent(e)self.events[e]=true end
 function m:HighlightText() self.selected=true end
 function m:ClearFocus() self.focus=false end
 function m:SetFocus() self.focus=true end
+function m:GetText()return self.text or "" end
 function m:SetText(s) self.text=s end
 function m:HookScript(k,f)self.scripts[k]=f end
 m.SetScript=m.HookScript
@@ -126,7 +127,7 @@ do
 local journal=SoloGoldAtlasHub
 local rail
 for _,f in ipairs(frames) do if f.text=="Farm Journal" then rail=f.parent end end
-assert(journal.active==1)
+assert(journal.active==8)
 do
  local old=_testAtlas.activeGuide
  cmd("felwood")
@@ -182,57 +183,74 @@ for _,v in ipairs(frames) do
  if v.parent==prefs then assert(v.text~="Wall jump" and v.text~="Pack targets") end
 end
 do
-local visibleGuides,previews,browse=0,{},nil
-for _,b in ipairs(frames) do
- if b.parent==rail then
-  assert(b.text~="All dungeons")
-  if b.text=="Dungeon list" then browse=b end
- elseif b.place and b.method and b.status and b.visible then
-  if b.status.text:find("Preview",1,true) then
-   previews[#previews+1]=b
-  else
-   visibleGuides=visibleGuides+1
-   assert(b.place.text=="Zul'Farrak" and b.method.text=="Boss loop")
-  end
- end
-end
-assert(visibleGuides==1 and browse and browse.visible==(cls=="DRUID"))
-assert(#previews==(cls=="DRUID" and 4 or 0))
+local cards=journal.farmCards
+click(rail,"Farm Journal")
+local directory=cards[1].parent
+assert(journal.active==8 and cards[1].row[1]=="Zul'Farrak" and cards[2].row.world)
+for _,b in ipairs(frames) do assert(b.text~="Dungeon list") end
 assert(#_testAtlas.browserEntries("1.0.0")==1)
+local function set(k,v)
+ local e=journal.filters[k] e:SetText(v) e.scripts.OnTextChanged(e)
+end
+set("query","IRONtree") assert(cards[1].row.world and not cards[2].visible)
+set("low","99") assert(not cards[1].visible)
+click(directory,"Reset") set("high","40") assert(cards[1].row.world)
+click(directory,"Reset") click(directory,"All farms") assert(cards[1].row.world and not cards[2].visible)
+click(directory,"Reset") click(directory,"All continents") click(directory,"Kalimdor")
+assert((cls=="DRUID" and cards[1].row[1]=="Lower Blackrock Spire") or not cards[1].visible)
+click(directory,"Reset")
+local function open(i) local b=cards[i] b.scripts.OnClick(b) end
+open(2)
+local detail=pageOf("Next step")
+assert(journal.active==11 and not SoloGoldAtlasLog.plannedFarm)
+IsSpellKnown=function(id)return id==18960 end
+click(detail,"Select farm")
+assert(SoloGoldAtlasLog.plannedFarm=="felwood" and GoldieFelwood.visible)
+assert(GoldieFelwood.direction.text=="Teleport to Moonglade")
+IsSpellKnown=nil
+click(GoldieFelwood,"close")
+cmd("menu") click(rail,"Farm Journal")
+local id="Felwood/Toxic Horrors"
+local d=SoloGoldAtlasLog
+local old=d.shareRuns d.shareRuns=true
+_testAtlas.reports[id]={version=1,loops=30,batches=5,seconds=3600,net=400000,asof=time()}
+journal.refresh() assert(cards[2].row.avg==40 and cards[2].row.source=="Community")
+_testAtlas.finishFelwood(600,2)
+journal.refresh() assert(cards[2].row.source=="Your loot" and math.abs(cards[2].row.avg-34.2)<.001)
+d.waterSample=nil d.shareRuns=old _testAtlas.reports[id]=nil journal.refresh()
 if cls=="DRUID" then
  local entries=_testAtlas.browserEntries("0.2.0-beta.46")
  local active=_testAtlas.activeGuide
- local expected={"Dire Maul East/Lasher packs","Dire Maul North/Tribute","Lower Blackrock Spire/Three bosses","Maraudon/Princess"}
- click(rail,"Dungeon list")
- local directory=pageOf("Next step")
- local function field(label)
-  for _,f in ipairs(frames) do if f.parent==directory and f.text==label then return f end end
-  error(label)
- end
- local prev,nextStep,map=field("Previous step"),field("Next step"),field("Map & loot")
- assert(journal.active==8 and map.visible and not prev.visible and not nextStep.visible)
- for i,b in ipairs(previews) do
-  local r=entries[i+1]
-  assert(b.place.text.."/"..b.method.text==expected[i])
-  assert(not r.farm.profile and r.preview and #r.preview>1)
-  b.scripts.OnClick(b)
+ for i=3,6 do
+  local r=entries[i-1]
+  assert(cards[i].row[1]==r[1] and r.preview and #r.preview>1)
+  open(i)
   local function verify(k)
-   assert(journal.active==8 and b.selected.visible and not map.visible)
-   assert(prev.visible==(k>1) and nextStep.visible==(k<#r.preview))
-   assert(field(r.preview[k][3]).visible)
-   assert(field(string.format("Preview   %d / %d     %s",k,#r.preview,r.preview[k][2])).visible)
-   assert(_testAtlas.activeGuide==active and not r.farm.profile)
+   assert(journal.active==11 and _testAtlas.activeGuide==active and not r.farm.profile)
+   local found=false
+   for _,b in ipairs(frames) do if b.parent==detail then
+    if b.text==r.preview[k][3] then found=true end
+    if b.text=="Select farm" then assert(not b.visible) end
+   end end
+   assert(found)
   end
   verify(1)
-  for k=2,#r.preview do click(directory,"Next step") verify(k) end
-  b.scripts.OnClick(b) verify(#r.preview)
-  click(directory,"Class reports") assert(journal.active==7)
+  for k=2,#r.preview do click(detail,"Next step") verify(k) end
+  click(detail,"Class reports") assert(journal.active==7)
   click(pageOf("Back"),"Back") verify(#r.preview)
-  for k=#r.preview-1,1,-1 do click(directory,"Previous step") verify(k) end
+  for k=#r.preview-1,1,-1 do click(detail,"Previous step") verify(k) end
+  click(detail,"All farms")
  end
 end
+open(1) assert(journal.active==9 and not rail.visible)
+local mapPage=pageOf("Next boss")
+C_Map={GetBestMapForUnit=function()return 1446 end,GetPlayerMapPosition=function()return {GetXY=function()return .51,.29 end}end}
+click(mapPage,"Select farm")
+assert(GoldieFelwood.visible and SoloGoldAtlasLog.plannedFarm=="zf" and GoldieFelwood.direction.text:find("Head NW"))
+click(GoldieFelwood,"close") C_Map=nil
+cmd("menu") click(rail,"Farm Journal") open(1)
+click(mapPage,"Overview") assert(journal.active==1)
 end
-click(rail,"Farm Journal")
 click(farm,"Map & loot") assert(journal.active==9 and not rail.visible)
 local atlas=pageOf("Next boss")
 local pins=0
@@ -363,7 +381,7 @@ end
 assert(restored==6 and exitText,"terrain did not recover on second visit")
 recovered=nil
 click(atlas,"Return") assert(journal.active==1)
-click(rail,"Farm Journal")
+click(rail,"Farm Journal") journal.farmCards[1].scripts.OnClick(journal.farmCards[1]) click(atlas,"Overview")
 click(farm,"Class reports") assert(journal.active==7)
 local reports=pageOf("Back")
 local count=0
@@ -436,7 +454,7 @@ click(appearance,"Settings")
 for _,choice in ipairs({"Off","Review first","Automatic","Any AH profit","ZF quick sales","Alerts off","Guide alerts"}) do
  click(prefs,choice) click(prefs,choice) assert(journal.visible and journal.active==4)
 end
-click(rail,"Farm Journal") click(farm,"Check supplies")
+click(rail,"Farm Journal") journal.farmCards[1].scripts.OnClick(journal.farmCards[1]) click(atlas,"Overview") click(farm,"Check supplies")
 assert(journal.active==2)
 local shop=SoloGoldAtlasShopping
 for _,v in ipairs({{"Shopping list","Shopping"},{"Sale list","Sale list"},{"Drop history","History"},{"Shopping list","Shopping"}}) do
@@ -525,7 +543,7 @@ GetTime=clock
 click(alertPage,"Red screen pulse   •   On")
 click(alertPage,"Sound   •   Off")
 click(rail,"Earnings") assert(journal.active==3)
-click(rail,"Farm Journal") assert(journal.active==1)
+click(rail,"Farm Journal") assert(journal.active==8)
 local history=SoloGoldAtlasLog.history
 local savedPrivacy=SoloGoldAtlasLog.shareRuns
 SoloGoldAtlasLog.shareRuns=false
