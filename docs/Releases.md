@@ -297,5 +297,5 @@ Each count represents methods. A video lead earns no confirmation. A beta guide 
 | Uldaman | 1 | 0 | 0 | 0 | 0 |
 | Upper Blackrock Spire | 0 | 1 | 0 | 0 | 0 |
 | Wailing Caverns | 2 | 0 | 0 | 0 | 0 |
-| Zul'Farrak | 2 | 0 | 0 | 1 | 0 |
-| **Total** | 48 | 3 | 0 | 1 | 0 |
+| Zul'Farrak | 2 | 0 | 1 | 1 | 0 |
+| **Total** | 48 | 3 | 1 | 1 | 0 |

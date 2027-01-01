@@ -906,7 +906,7 @@ for i=3,4 do
  end
 end
 do
- for i,word in pairs({[5]="ledge",[6]="chief",[7]="pool",[9]="Exit"}) do
+ for i,word in pairs({[5]="braziers",[6]="chief",[7]="pool",[9]="Exit"}) do
   stage(i)
   local prev=paths[i-1]
   local x,y=prev[#prev-1],prev[#prev]

@@ -111,6 +111,10 @@ G108 developer check. Synthetic accepted counts override both unknown and blocke
 
 G104 live check. After reload the Journal showed one nine-stage ZF boss loop with the pyramid skipped. Balance, Protection Paladin, Retribution, Enhancement and Affliction showed green checks. The remaining 22 specs showed question marks. The active guide stayed on Antu’sul.
 
+G001 / G007 / G104. [Warrior timeline](Video-review.md#warrior-boss-loop) confirms the ZF visual method from entry through loot. Use the arch and braziers in both directions. Protection Warrior earns the sixth video badge. No new rare patrol, precise geometry, cash or live-loop sign-off.
+
+G001 / G113 priority. Review each candidate from entry to last loot and implement its actual sequence. Track missing footage and separate video findings from route replay, economics and live validation.
+
 G113 follow-up. Reconcile each method with its actual objective, available footage and exit plan. Track discovery, video confirmation, playable implementation and earnings separately. Do not count a catalog record as a guide.
 
 G113 regression passed in simulation. With temporary test profiles and approvals, all 48 candidates appeared exactly once and three excluded placeholders stayed hidden. This does not verify a playable route. Record per-dungeon evidence and delivery counts in the release schedule.

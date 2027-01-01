@@ -17,6 +17,7 @@ Older [Dustwraith observations](https://www.wowhead.com/tbc/npc%3D10081/dustwrai
 
 | Class and spec | Evidence | Scope |
 | --- | --- | --- |
+| Protection Warrior | [Necromancer](https://www.youtube.com/watch?v=NBk53EO7ozQ) shows the jump, terrace pair and final loot at about 4:36. | Creator identifies Protection. Accelerated route, earnings unverified. |
 | Balance Druid | [Bulwark](https://www.youtube.com/watch?v=4SjrMPdpe7c) covers the Antu’sul death at 0:48, skip at 1:46, final pair of objectives at 2:25 and receipts at 2:55. | Two runs, about 25 minutes, 28.33g reported including 23.60g vendor value. Matches the wall sequence. Travel and net costs unresolved. |
 | Protection Paladin | [Nesua](https://www.youtube.com/watch?v=KmDl3lyW5NY) covers wards at 1:36, skip at 3:13, paired bosses at 3:39 and gong at 4:42. | One 12m35s attempt with 12.54g reported. Buff expenditure is separate. Supports a non-stealth approach. |
 | Feral Druid | [Feral solo account](https://www.youtube.com/watch?v=ABQKm9HmS3s) separates disenchanting from ordinary sales. | Same dungeon. Confirm the skip and the exact boss set. |

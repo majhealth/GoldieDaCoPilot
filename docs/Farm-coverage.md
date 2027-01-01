@@ -45,7 +45,7 @@ A local winner can still waste time. Compare against an accessible alternative o
 
 | Farm | Video evidence | Playable build | Live loop | Release |
 | --- | --- | --- | --- | --- |
-| Zul'Farrak / Boss loop | Partial | ZF beta | Pending | G065 · 0.2.0-beta.52 target |
+| Zul'Farrak / Boss loop | Video confirmed [Warrior](https://www.youtube.com/watch?v=NBk53EO7ozQ) | ZF beta | Pending | G065 · 0.2.0-beta.52 target |
 | Dire Maul East / Lasher packs | Pending | — | — | G093 · 0.2.0-beta.57 target |
 | Dire Maul North / Tribute with inner-door bypass | Pending | — | — | G092 · 0.2.0-beta.56 target |
 | Dire Maul North / Mol'dar key and reduced tribute | Pending | — | — | G092 · 0.2.0-beta.56 target |

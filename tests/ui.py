@@ -276,7 +276,7 @@ for _,v in ipairs(frames) do
   elseif v.text:sub(-1)=="?" then unknown=unknown+1 end
  end
 end
-assert(yes==5 and no==0 and unknown==22)
+assert(yes==6 and no==0 and unknown==21)
 assert(_testAtlas.specMark({video="attempt"})=="?")
 do
  local rejected={blocker="barrier",source="documented"}

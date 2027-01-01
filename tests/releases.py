@@ -130,6 +130,12 @@ def render(source, plan):
         reviewed.setdefault(name,set()).update(video_ids(method))
     comparisons=json.loads((docs/'route-comparisons.json').read_text(encoding='utf8'))
     targets=json.loads((docs/'farm-objectives.json').read_text(encoding='utf8'))
+    visual=json.loads((docs/'visual-routes.json').read_text(encoding='utf8'))
+    require(set(visual)==set(reviewed),'Missing timed visual route')
+    for name,runs in visual.items():
+        require({run['video'] for run in runs}==reviewed[name],'Video timeline mismatch for '+name)
+        for run in runs:
+            check_objective({'review':run},name,targets,reviewed)
     require(set(targets)<=set(methods),'Unknown farm objective')
     for name,row in methods.items():
         if not row[0].startswith('Excluded '):

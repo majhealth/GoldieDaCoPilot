@@ -1,0 +1,20 @@
+{
+  "Zul'Farrak / Boss loop": [
+    {
+      "video": "NBk53EO7ozQ",
+      "seconds": {
+        "entry": 0,
+        "cave": 23,
+        "scarab field": 52,
+        "graveyard": 81,
+        "carved slab": 122,
+        "seam": 128,
+        "terrace": 168,
+        "pool": 214,
+        "summon": 251,
+        "final loot": 276,
+        "finish": 280
+      }
+    }
+  ]
+}

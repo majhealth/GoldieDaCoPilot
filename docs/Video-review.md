@@ -9,7 +9,7 @@ For a full review, check the video row and append ` · Verified method = Dungeon
 ## Video queue
 - [ ] [Dire Maul North / Mol'dar key](https://www.youtube.com/watch?v=jFklwgfWpBQ) - Key graphic at 0:13, Mol'dar targeted at 0:51, loot explanation at 1:22 and guard still fighting in the recap at 1:37. Edited access demonstration only. No verified key receipt, door opening or Tribute chest in these samples.
 - [ ] [Zul’Farrak / Warrior, rare checks](https://www.youtube.com/watch?v=8U0P8taEJV4) · G006/G012. Partial visual samples. Entrance minimap at the opening, Antu’sul at 1m01, multiple servants and broodlings at 2m02, Zum’rah at 3m04, ledge at 4m05, Polymorph at 5m07, Chief at 6m08, passage at 7m10, Gahz’rilla at 8m11 and pool stairs at 9m12. No confirmed rare in samples. Keep patrols and continuous review open.
-- [ ] [Zul’Farrak / Protection Warrior, rare checks](https://www.youtube.com/watch?v=NBk53EO7ozQ) · G006/G012. Partial visual samples. Early wall and brazier, Earthgrab Totem in the cave at 0m30, scarab corridor at 1m01, graveyard at 1m32, stone ledge at 2m03, multiple Shadowhunters at 2m34, Chief at 3m05, mounted transit at 3m36, Blood Drinker at the pool at 4m06, Gahz’rilla at 4m37. No confirmed rare in samples. Keep patrols and continuous review open.
+- [x] [Zul'Farrak / Protection Warrior](https://www.youtube.com/watch?v=NBk53EO7ozQ) · Verified method = Zul'Farrak / Boss loop · 0:00 entry to 4:36 loot. See the [timed review](#warrior-boss-loop) for evidence limits.
 - [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Sampled solo Moonkin boss loop. Route at 1:48, Gahz’rilla at 2:49–50, departure at 2:55 and two-run summary at 3:00. Supports Balance feasibility. Edited footage cannot verify every transition.
 - [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Protection solo route at 1:09, wall at 3:29, Velratha receipt at 4:39, Gahz’rilla fight at 4:44–57, six objectives complete at 5:14. Partial review. [Pool departure and return](https://www.youtube.com/watch?v=KmDl3lyW5NY&t=309s) at 5m09s–5m16s. The minimap shows the southeast lane from the water, the northeast bend with the rocky outcrop on the right, then the south ravine. Use landmark cues. This confirms the sequence, not surveyed coordinates. The final portal segment uses the recorded entrance in reverse.
 - [ ] [Zul'Farrak / Feral Druid](https://www.youtube.com/watch?v=ABQKm9HmS3s) · Solo Feral title, cave around 9:30, transit near 13:19 and fighting at 15:13. Still fighting at 15:44 and outside by 16:04. Confirm final objective before awarding a check.
@@ -133,6 +133,26 @@ Check only after linking reviewed evidence, recording gaps and independently val
 - [ ] Dire Maul North / Mage ledge pull
 
 ## Timestamp notes
+
+### Warrior boss loop
+
+[Protection Warrior, Necromancer](https://www.youtube.com/watch?v=NBk53EO7ozQ). Reviewed in Chrome across the full player timeline, with a replay near the wall and frame stepping at the seam. Video time only. The footage is accelerated, the creator identifies Protection and Forever, and the exact build and talent allocation are not shown. No party is apparent. The player starts inside the entrance. The compact view obscured parts of the early fights. The player was reopened at 1:55 during review. The transition times below are approximate. They document a route rather than coordinates, a sale or a reproducible hourly yield.
+
+| Player time | Landmark and observed action | Guide implication |
+| --- | --- | --- |
+| 0:00 to 0:22 | Entry arch, ravine, central ruins, second arch, then the rocky branch to the cave | Pass the patrols before approaching the cave |
+| 0:23 to 0:45 | Cave cauldron, broodlings, servants, loot and departure | Clear survivors before leaving |
+| 0:46 to 1:18 | Ride back, fight amid scarabs near the arch and loot | Use the scarab field to identify the turn |
+| 1:19 to 1:52 | Graveyard recess, adds remain after the main fight, then loot | Finish stragglers before mounting |
+| 1:53 to 2:18 | Barred gate and pot, masonry beside hillside, narrow gap, then upper wall | Takeoff detail cross-checked with the Balance reference. Exact input and landing coordinates remain unverified |
+| 2:19 to 2:45 | Braziers, arch, Shadowhunters in the yard | Clear guards before the terrace pair |
+| 2:48 to 3:22 | Terrace pair, later adds, loot notifications | Loot both after the area is clear. Do not require a fixed kill order |
+| 3:25 to 3:44 | Back through the arch, lit ledge, drop to pool, Velratha and loot | Follow the braziers back before dropping |
+| 3:46 to 4:10 | Blood Drinker and Witch Doctor beside water, then gong | Clear the rim before summoning |
+| 4:11 to 4:40 | Gahz'rilla emerges, knockback, corpse and blue loot toast around 4:36, rider departs | Final pickup observed. Item text and value were not reliably legible |
+| 4:40 to 5:08 | Between braziers, along the wall past huts and down the ravine, then loading | Consistent with the existing exit landmarks. No reset or vendor receipts |
+
+No rare was identified. The reviewed video passes the visual method check only. The independent method sign-off stays open.
 
 ### Zul'Farrak / Balance reference · partial inspection
 

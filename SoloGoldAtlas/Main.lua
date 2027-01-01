@@ -1495,10 +1495,10 @@ local steps={
  {"Theka",7272,"Loot the cave and return to the fork.\nHead northwest toward the scarabs.\nIsolate Theka from the nearby patrol.\nCheck for surviving scarabs before moving."},
  {"Zum'rah",7271,"Follow the path into the graveyard.\nLeave graves closed on this boss route.\nClear space around the witch doctor.\nFinish surviving zombies before looting."},
  {"Wall jump",0,"Ride past scarabs to the barred gate.\nPass the right pot. Climb the carved slab.\nJump from the high block into the seam.\nDismount, then hop onto the wall."},
- {"Ruuzlu",7797,"Stay on the ledge past the pyramid.\nApproach the terrace without starting it.\nMake room for the paired bosses.\nFocus Ruuzlu, then switch to the chief."},
+ {"Ruuzlu",7797,"Follow the wall to the two braziers.\nPass through the arch. Skip the pyramid.\nClear Shadowhunters in the yard first.\nThen approach Ruuzlu and the chief."},
  {"Chief Ukorz",7267,"Stay on the terrace with Chief Ukorz.\nWatch for more adds as he gets low.\nClear survivors before stopping to loot.\nCheck both bosses for drops."},
- {"Velratha",7795,"Drop toward the pool and find Velratha.\nWait for her patrol to separate.\nClear a safe path to the gong.\nCheck for the mallet before continuing."},
- {"Gahz'rilla",7273,"Clear the shoreline beside the gong.\nUse the Mallet of Zul'Farrak to summon.\nKeep a wall behind you for knockbacks.\nLoot, then head back toward the ravine."},
+ {"Velratha",7795,"Ride back through the same arch.\nAt the braziers, drop toward the pool.\nWatch for Velratha along the water.\nClear her patrol before using the gong."},
+ {"Gahz'rilla",7273,"Clear Blood Drinkers near the gong.\nUse the Mallet of Zul'Farrak to summon.\nKeep a wall behind you for knockbacks.\nLoot, then head back toward the ravine."},
  {"Exit",0,"Ride southeast past the huts.\nBend northeast, then south under arches.\nExit before resetting. Check green slots.\nSell in Gadgetzan when full, then return."}
 }
 -- Navigation stages include the wall jump and exit. Only encounters own a pin number.
@@ -2917,7 +2917,7 @@ local function landmarkCue(gap,k)
  if step==1 and k and k<=3 and gap>12 and gap<=25 then return "Enter the ravine  /  Follow the bend" end
  if step>=5 and step<=7 then
   if gap<5 then return "Boss area  /  Check your level" end
-  if step==5 then return "Follow the ledge to the terrace" end
+  if step==5 then return "Pass between the braziers to the arch" end
   if step==6 then return "Find the chief on the terrace" end
   return "Find Velratha by the pool"
  end
@@ -4153,9 +4153,10 @@ do
     {"Rogue","Assassination","Combat","Subtlety"},
     {"Shaman","Elemental","Enhancement","Restoration","Enhancement  •  Pool clear at 17:23. Exit time excluded."},
     {"Warlock","Affliction","Demonology","Destruction","Affliction  •  Gahz'rilla loot at 9:38. Exit via the huts."},
-    {"Warrior","Arms","Fury","Protection"}
+    {"Warrior","Arms","Fury","Protection","Protection  /  Wall skip and final loot at 4:36."}
    }
    local confirmed={["Zul'Farrak/Boss loop"]={
+    ["Warrior/Protection"]={video="NBk53EO7ozQ",clear=276},
     ["Warlock/Affliction"]={video="F6W_lkjLMyw",clear=578},
     ["Shaman/Enhancement"]={video="zQUZ6Ckw3Wc",clear=1043},
     ["Druid/Balance"]={video="4SjrMPdpe7c",clear=180},
