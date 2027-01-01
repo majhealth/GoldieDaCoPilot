@@ -72,6 +72,16 @@ Use one emphasized action per view. Secondary actions stay quiet. Use words and 
 
 - [ ] Define a complete session from starting travel through the final vendor return, including resets, deaths, idle time and travel once. Distinguish individual dungeon splits from full-session results. Keep partial sessions visible locally and label exclusions. Attribute later sales once. Show cash and confirmed proceeds less tracked costs separately from unsold potential.
 - [ ] Compare the same route, version and timing basis. Divide total realized net gold by total elapsed hours. Label this a time-weighted rate across submitted loops. Show sample count, freshness and optional class/spec filters. Difference = (personal / community − 1) × 100. Hide percentages for missing or nonpositive baselines. Show insufficient data instead of invented rates. Explain voluntary sampling.
+### Community Upload menu
+
+Place **Community Upload** in the main menu. Keep all three steps visible together. Emphasize one action at a time. Returning from the browser must preserve the prepared batch and position. Show no personal identifiers.
+
+1. **Open the form** · Select link → Ctrl+C. Paste into the browser address bar and press Enter. Keep the form open. If already open, go straight to step 2.
+2. **Copy your runs** · Return to Goldie. Select run data → Ctrl+C. Show the number of eligible runs and a preview of the fields. The player never types or calculates values.
+3. **Paste and submit** · Switch to the form. Click its single field, press Ctrl+V and choose Submit. Check the confirmation in the browser.
+
+Keep link and batch controls separate. Do not change focus on its own when the player returns. Display “Selected • Press Ctrl+C” after selection. Do not claim automatic copying, launch a browser, simulate keys or mark a run submitted on selection. Explain sharing off, no complete runs and form unavailable without creating dead links or empty submissions. Preserve local tracking and allow the player to close and resume.
+
 ### Hosted form proposal
 
 This replaces the earlier file-export and custom upload page proposal. No form is live.

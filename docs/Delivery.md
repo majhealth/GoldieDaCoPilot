@@ -92,6 +92,7 @@ Record each new product request here before implementation. Separate research, s
 
 ## Sharing and distribution
 - [ ] Compare personal and community rates and signed difference per versioned farm. Include sample size, freshness, optional class/spec filters and no-data states. Keep external examples separate.
+- [ ] Add [Community Upload](Farm-Journal-Plan.md#community-upload-menu) to the menu. Verify the three numbered steps with two independent select-and-copy controls, browser switching, bookmarking, preserved focus and batch, disabled sharing, missing form and empty history. Never imply a click copied or submitted data.
 - [ ] Export runs with one automatically calculated, preselected batch. Verify Ctrl+C in WoW, Ctrl+V into one Google Forms paragraph and Submit. No per-run entry, data in URLs, file upload, companion or self-hosting. Keep a bookmarkable link separate from the batch.
 - [ ] Test the form with synthetic records. Disable email collection and public results. Restrict the linked Sheet to maintainers. Validate duplicates, invalid fields, excessive submissions and outliers before publishing any aggregates.
 - [ ] Verify public issue link copy and reporting from Settings and CurseForge, wiki, command list, migration notes, dependency labels and independent tester handoff. Check release permissions, privacy, secrets, ZIP contents and clean upgrade. Hold CurseForge publication for live sign-off.
