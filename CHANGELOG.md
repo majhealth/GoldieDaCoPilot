@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.19
+# GoldieDaCoPilot 0.2.0-beta.20
+
+- Preserve first-boss drops while correcting legacy timers after looting. Leave older or undated drops untouched.
+
+## 0.2.0-beta.19
 
 - Recognize Antu'sul's Healing Ward (11899) and Flash Heal (17843) from live Forever encounters.
 

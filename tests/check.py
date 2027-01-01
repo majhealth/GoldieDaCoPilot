@@ -469,6 +469,11 @@ local old={id=1,started=1,time=50000,seconds=1330,baseTime=1000,splitAt=1000,bas
 local fixture={history={old},openRun=1}
 assert(newEntry(fixture,50340,500)==old and old.baseTime==330 and old.priorSeconds==1000 and old.baseCash==15)
 assert(newEntry(fixture,50345,500).baseTime==330)
+for _,first in ipairs({49999,50100}) do
+ local v={id=2,started=1,time=50000,seconds=1600,baseTime=1000,splitAt=1580,baseCash=0,stage=2,last=50600,raw=60,finds={{first=first}}}
+ newEntry({history={v},openRun=2},50602,560)
+ assert(v.baseTime==(first<50000 and 1600 or 600) and v.splitAt==v.baseTime-20 and v.raw==60)
+end
 print("Run continuity, unrelated tracker entries, reset-only slots and rolling expiry passed")
 """)
 

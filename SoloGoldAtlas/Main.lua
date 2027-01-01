@@ -53,10 +53,18 @@ local function newEntry(db,at,gold)
  -- the latest entry. Preserve the discarded duration for audit.
  if not r.sessionVersion and r.time and r.started and r.baseTime and r.baseTime>0
     and r.time-r.started-r.baseTime>=7200 and r.baseCash==0 and (r.sold or 0)==0
-    and not r.settled and not r.expenses and r.stage==1 and not r.splits
-    and r.splitAt==r.baseTime and not r.finds and r.seconds>=r.baseTime then
-  r.priorSeconds,r.priorStart=r.baseTime,r.started
-  r.started,r.seconds,r.splitAt,r.partial=r.time,r.seconds-r.baseTime,0,nil
+    and not r.settled and not r.expenses and not r.splits and not r.skipped
+    and r.splitAt and r.seconds>=r.splitAt and ((r.stage==1 and r.splitAt==r.baseTime)
+     or (r.stage==2 and r.splitAt>r.baseTime and r.finds)) then
+  -- Loot from the current entry may already be in the ledger at reload.
+  local recent=true
+  for _,item in pairs(r.finds or {}) do
+   if not item.first or item.first<r.time then recent=false break end
+  end
+  if recent then
+   r.priorSeconds,r.priorStart=r.baseTime,r.started
+   r.started,r.seconds,r.splitAt,r.partial=r.time,r.seconds-r.baseTime,r.splitAt-r.baseTime,nil
+  end
  end
  r.sessionVersion=1
  r.copy=zone or r.copy
