@@ -2691,7 +2691,7 @@ do
   -- Save long cooldowns for the healing cast, even if a bolt can be stopped.
   if id==12739 or id==15659 then return end
   local name,mode=chooseStop()
-  if mode==2 and id==15245 then return end
+  if mode==2 and (id==15245 or id==4971 or id==11899 or id==11086) then return end
   if not name then return end
   local key=finish
   if key~=activeCast or activeAbility~=name then
@@ -2728,11 +2728,12 @@ do
   local ok,on=pcall(cue)
   if not ok or not on then clearCue() end
  end)
- local function notify(unit,text)
+ local function notify(unit,text,priority)
   local panel=SoloGoldAtlasGuide
   if not text or not compact() or not UnitCanAttack("player",unit) or UnitIsDeadOrGhost(unit) then return end
   local now=GetTime()
-  if text:find("^Interrupt") then interruptUntil=now+2.5
+  if activeAbility and now<interruptUntil then return end
+  if priority or text:find("^Interrupt") then interruptUntil=now+2.5
   elseif now<interruptUntil then return end
   if shownAt[text] and now-shownAt[text]<2 then return end
   shownAt[text]=now
@@ -2763,11 +2764,9 @@ do
     local ok,on=pcall(cue)
     if ok and on then return end
     end
-   if UnitCastingInfo and msg and msg:find("^Interrupt") then
-    msg=msg:sub(11).." incoming"
-    interruptUntil=GetTime()+2.5
-   end
-   notify(unit,msg)
+   local priority=msg and msg:find("^Interrupt")
+   if UnitCastingInfo and priority then msg=msg:sub(11).." incoming" end
+   notify(unit,msg,priority)
   end
  end
  alerts:RegisterEvent("UNIT_SPELLCAST_START")

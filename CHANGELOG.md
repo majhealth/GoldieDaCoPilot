@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.29
+# GoldieDaCoPilot 0.2.0-beta.30
+
+- Show incoming heals even when the target is out of interrupt range. Keep the active skill cue above nearby alerts and reserve stuns for higher priority casts.
+
+## 0.2.0-beta.29
 
 - Resume automatic wall detection on remount after saving a manual takeoff. Preserve the manual calibration on retries.
 

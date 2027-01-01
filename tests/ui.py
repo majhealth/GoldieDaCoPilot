@@ -182,6 +182,11 @@ do
  local function pulse()timer.scripts.OnUpdate(timer,.2) end
  known=false pulse() assert(#signals==6)
  known=true range=false pulse() assert(#signals==6)
+ event("UNIT_SPELLCAST_START","target","cast",17843)
+ assert(#signals==7 and signals[7]=="Flash Heal incoming" and not outline:IsShown())
+ event("UNIT_SPELLCAST_SUCCEEDED","target","cast",11086)
+ assert(#signals==7 and SoloGoldAtlasGuide.mechanic:find("Flash Heal incoming"))
+ signals[7]=nil
  range=true cd=150 pulse() assert(#signals==6)
  cd=0 immune=true pulse() assert(#signals==6)
  immune=false
@@ -192,6 +197,8 @@ do
  assert(#signals==7 and signals[7]:find("Test"..id) and outline:IsShown(),cls)
  assert(SoloGoldAtlasGuide.mechanic==signals[7] and SoloGoldAtlasGuide.mechanicUntil==127)
  if cls=="DRUID" then assert(signals[7]:find("Try control")) end
+ event("UNIT_SPELLCAST_START","target","cast",12491)
+ assert(#signals==7 and SoloGoldAtlasGuide.mechanic==signals[7])
  UnitCastingInfo=nil pulse() assert(not outline:IsShown() and not SoloGoldAtlasGuide.mechanicUntil)
  EABButton6=nil signals[7]=nil C_Spell=nil
 end

@@ -14,7 +14,7 @@
 | Description | Description.md |
 | Change notes | CHANGELOG.md |
 | Optional dependencies | Dungeon Maps Navigation (DungeonNav), TradeSkillMaster, Auctioneer (Auc-Advanced), Naowh Forever Dungeon Journal |
-| Game file | GoldieDaCoPilot-0.2.0-beta.29.zip |
+| Game file | GoldieDaCoPilot-0.2.0-beta.30.zip |
 
 1. Complete the live checks in docs/Validation.md. Confirm the name and slug remain available in the author portal.
 2. Confirm ownership and select a license. All Rights Reserved is suggested pending the owner's decision.
