@@ -53,9 +53,9 @@ local function newEntry(db,at,gold)
  -- the latest entry. Preserve the discarded duration for audit.
  if not r.sessionVersion and r.time and r.started and r.baseTime and r.baseTime>0
     and r.time-r.started-r.baseTime>=7200 and r.baseCash==0 and (r.sold or 0)==0
-    and not r.settled and not r.expenses and not r.splits and not r.skipped
+    and not r.settled and not r.expenses and not (r.splits and r.splits[1]) and not r.skipped
     and r.splitAt and r.seconds>=r.splitAt and ((r.stage==1 and r.splitAt==r.baseTime)
-     or (r.stage==2 and r.splitAt>r.baseTime and r.finds)) then
+     or (r.stage and r.stage>=2 and r.splitAt>r.baseTime and r.finds)) then
   -- Loot from the current entry may already be in the ledger at reload.
   local recent=true
   for _,item in pairs(r.finds or {}) do
@@ -1600,8 +1600,22 @@ watcher:SetScript("OnEvent",function(_,_,id,name,_,_,success)
  if issecretvalue and (issecretvalue(id) or issecretvalue(success) or issecretvalue(name)) then return end
  if success==1 and step and step<9 and step~=4 and (encounterStage[id]==step or name==steps[step][1]) then completed=step end
 end)
+local encounterHints={
+ [1]="Destroy healing wards. Interrupt Flash Heal.\nWatch for two late servants.",
+ [2]="Watch for scarabs when Theka transforms.",
+ [3]="Watch the graves and destroy wards."
+}
 local function guide(p)
+ if InCombatLockdown() then
+  if encounterHints[step] then
+   note:SetText(encounterHints[step])
+   panel.hintActive=true
+  end
+  nav:SetText(type(panel.mechanicUntil)=="number" and GetTime()<panel.mechanicUntil and panel.mechanic or "Route paused  /  Last known position")
+  return
+ end
 
+ if panel.hintActive then panel.hintActive=nil routeNote() end
  if p.err>3 or p.age>.55 then clearMap() nav:SetText("Waiting for a stronger position fix") return end
  local x,y,gap,k,ax,ay=nearest(paths[step],p.x,p.y)
  local j=step==4 and db.jump
@@ -1669,10 +1683,6 @@ local function guide(p)
   wall.landing=nil panel.wallText=nil routeNote()
  end
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
- if step~=4 and InCombatLockdown() then
-  nav:SetText(panel.mechanicUntil and GetTime()<panel.mechanicUntil and panel.mechanic or "Route paused during combat")
-  return
- end
  local dx,dy=(x-p.x)/2,(y-p.y)/2
  local d=math.sqrt(dx*dx+dy*dy)
  local turn=wrap(math.atan2(-dx,-dy)-p.f)
@@ -1904,7 +1914,11 @@ local function update(_,dt)
   local l=DungeonNavLocator
   if l and l.IsRunning and l.Available and l.Start and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
  end
- if InCombatLockdown() and step==4 then return end
+ if InCombatLockdown() then
+  if step==4 then abandon() wall.ride=nil end
+  if elapsed>=.1 then elapsed=0 guide(nil) end
+  return
+ end
  if elapsed<(step==4 and .025 or .065) then return end
  elapsed=0
  local p=pos()
@@ -2521,7 +2535,7 @@ do
  }
  local instant={
   [11899]="Destroy the healing ward", [11894]="Switch to the summoned adds", [11086]="Destroy the ward",
-  [11902]="Slam • Watch your landing", [11089]="Theka transformed",
+  [11902]="Slam • Watch your landing", [11089]="Theka transformed • Watch scarabs",
   [8269]="Enrage active"
  }
  local shownAt={}

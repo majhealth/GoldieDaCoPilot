@@ -1,4 +1,9 @@
-# GoldieDaCoPilot 0.2.0-beta.20
+# GoldieDaCoPilot 0.2.0-beta.21
+
+- Pause the map at its last known position during combat so missing position data cannot obscure an alert.
+- Recognize delayed upgrades after later checkpoints when the first split was missing and every drop belongs to this visit.
+
+## 0.2.0-beta.20
 
 - Preserve first-boss drops while correcting legacy timers after looting. Leave older or undated drops untouched.
 

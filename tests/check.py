@@ -310,6 +310,13 @@ do
  run,time=oldRun,oldTime
 end
 function InCombatLockdown() return false end
+stage(2)
+function InCombatLockdown()return true end
+guide(nil) assert(nav.txt:find("Last known position") and note.txt:find("scarabs"))
+panel.mechanicUntil=GetTime()+5 panel.mechanic="Ward"
+guide(nil) assert(nav.txt=="Ward")
+panel.mechanicUntil=nil
+function InCombatLockdown()return false end
 print("Checkpoints, reload continuity and leg splits passed")
 for pass=1,2 do db.zfWide=pass==2 for s,path in ipairs(paths) do stage(s) demo() for i=1,#path,2 do guide({x=path[i],y=path[i+1],err=.2,age=.1,f=0,at=100}) end end end
 stage(4)
