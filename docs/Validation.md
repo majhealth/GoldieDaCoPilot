@@ -7,7 +7,8 @@ Install the Python dependencies with `python -m pip install -r tests/requirement
 - Live, stationary at the ZF entrance. The guide minimized to a compact control and reopened at Antu'sul. Position reacquired after restoring. The gear opened Journal. The camera cycled from close to wide to north-up overview and back. The timer continued. No Bag Space control remained on the guide.
 - Live, same session. Check supplies opened Supplies & Loot with Bag space available. Shopping stayed open alongside the guide. Its minus left a compact restore button. Closing the Journal left both independent controls available. Supplies reopened at the same location.
 - Simulated only. Zoning with supplies open and minimized, restoring after combat, and the newer shared terrain implementation. The Journal overlay test checks every segment endpoint against the overview projection, exit styling, absence of extra connectors and the selected name for each of seven intended stops. Complete and incomplete minimap tile sets are covered. Alternate world art must never suppress the route.
-- Still open. Real entry and exit, stocked panel across reload, fresh Journal render on the new build, accurate marker placement and detour rejoin, movement and standalone-client checks. Other addons were active during the entrance observations.
+- Live after the shared projection update. Shopping with a shortage stayed open at its existing position across reload inside ZF. Map & loot displayed native terrain, gold segments, cyan exit, all seven farm pins, four skip markers and three rare markers. Antu'sul was first in both views. The cyan exit obscures some gold along the ravine. Verify improved contrast under G006.
+- Still open. Real entry and exit, stocked panel across reload, accurate marker placement and detour rejoin, movement and standalone-client checks. Other addons were active during the entrance observations.
 
 ## Map accuracy
 
