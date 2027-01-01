@@ -93,6 +93,20 @@ G097 portrait detail. Overlay route numbers on boss portraits and an R on rare p
 
 G007 regression. On isolated landmarks or an unmapped connector, never direct the player to rejoin a nonexistent line. Preserve the objective and present terrain-aware landmark instructions.
 
+G068 developer pass. The nine-stage forward and reverse preview has no calibration buttons. Mark, Save and the gate control appear only at the live jump stage when data is available. No global wall shortcut. See tests/check.py and tests/ui.py.
+
+G104 developer pass. All 27 ZF markers rendered in WoW. Three checks, zero crosses and 24 unknowns. All 36 directory rows and strategy switches were tested in simulation. New evidence stays under G045.
+
+G080 simulation. A clean profile auto-sold the eligible drop on first opening and retained the pre-excluded item. Off and Review survived reinitialization. Tests also cover manual overrides, interrupted opens, per-item receipts and a five-unit stack split across two runs. Actual merchant checks remain under G055.
+
+G079 simulation. Of five historical records, only the intact matching receipt was eligible. A missing stack stayed absent, a merged stack was held then lost its invalid receipt on world entry, an explicit exclusion stayed protected and a previously sold item had no active receipt. The merchant received one stack worth 30 copper exactly once across two openings. G080 covers default and override tests. G055 retains the live merchant check.
+
+G092 / G093 release regression. The former check could accept one variant for an entire wing. The release validator now requires both route assignments and both playable evidence records before sign-off.
+
+G012 regression. A dead targeted rare must not mask a different living rare on a nearby nameplate. Suppress corpses without losing the recorded death or changing the objective.
+
+G007 route replay. Interpolate between mapped vertices in both zooms and position modes. Require a persistent marker, no false rejoin on the centerline and no boss progress changes. Keep geometry and real movement distinct from this replay.
+
 G006 rare search areas. The [Forever dungeon walkthrough](https://wowforever.be/guides/dungeons/zul-farrak/guide/) describes Dustwraith by the pool, Sandarr along the exit and Zerillis before the Theka turn. Use these as search hints only. Test all three labels and selection without changing the live guide. In WoW, all three revised pins opened matching loot and left the active boss unchanged. Exact patrols still need visual confirmation.
 
 G006 rare locations. Check search-area labels and non-overlapping marker access. Keep hover text clear of the route and adjacent pins. Keep reported areas separate from confirmed sightings and route stops. Validate against Forever footage before certifying patrols.
@@ -161,6 +175,9 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 ## Research and routing
 - [x] **G043 · Baseline** Add [creator reports and chapter references](Route-evidence.md) for ZF and initial research leads for four more farms. Keep unrelated routes separate.
 - [x] **G044 · Baseline** Search by class and spec for ZF. Display functional reports, limited attempts and unknowns for every spec. The ZF report review is complete. Further farm research belongs to G045.
+- [x] **G104 · 1.1** Test the ZF evidence display for all 27 specs. Default to ?, green check only after a reviewed solo completion video identifies the spec and method, red X only for demonstrated impossibility under stated conditions. A failed attempt stays unknown. Apply this rule through G045 to every future method.
+- [ ] **G105 · 1.1** Let players inspect alternate strategies per farm with separate class, profession, access, objective, loot and evidence requirements. Never block browsing because of current build.
+- [ ] **G106 · 1.8** After developer verification, record optional player and guild playtesting across classes separately. No player run or manual coordinate gathering required for development. Use online footage, replay and automated tests before handoff.
 - [ ] **G045 · 1.1** Repeat the class and spec search before enabling each new farm. Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
 - [ ] **G046 · 1.7** Compare ZF, Dire Maul East Lashers, North Tribute, Maraudon variants, LBRS and further candidates. Include prerequisites, alternatives, per-route loot rules, timing and realistic income.
 - [ ] **G047 · 1.2** Compute feasible travel from current location to the correct entrance, including faction, transport, cooldowns, diversions and unavailable map data.
@@ -198,7 +215,7 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 - [ ] **G067 · 0.2.0-beta.47** Verify a movable, resizable, collapsible guide with a continuous racing line, readable turns, arrow, distance, next landmark, pause, resume, back and next. Show uncertainty if precise position is unavailable. Walk all nine ZF stages in order, skipping the pyramid. Verify turns, recovery, rare detours and missing navigation data.
 - [ ] **G100 · 1.1** Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
 
-- [ ] **G068 · 0.2.0-beta.47** Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
+- [x] **G068 · 0.2.0-beta.47** Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
 - [ ] **G069 · 0.2.0-beta.50** Distinguish encounter evade/reset from manual instance reset. Confirm actual rolling limits, existing lockouts, re-entry and unknown history. Track each expiration and never infer a fresh instance from death.
 - [ ] **G070 · 0.2.0-beta.48** Test Healing Wave, healing and slowing wards, late double spawns, surviving adds after boss death, loot timing and safe departure. Never let a stage change erase a continuing hazard.
 - [ ] **G071 · 0.2.0-beta.48** For each supported encounter store triggers, negative cases, priorities and recovery tests. Check death, missed casts, duplicates and overlapping warnings. Keep warnings class-neutral and player actions manual.
@@ -213,8 +230,8 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 
 ### Money, supplies and community
 - [ ] **G078 · 0.2.0-beta.51** Verify shopping outside the instance, hide and reopen, quiet per-item shortages, distinct consumable ranks, item goals and mallet ownership versus quest status. No automatic consumption. Verify zero mutes a reminder, distinguish stored and unfinished mallets, and show quest hints. Repeat with another player.
-- [ ] **G079 · 0.2.0-beta.49** Reproduce historical drop recovery with a synthetic five-drop case. Explain eligibility per stack before and after reload. Verify missing, merged, protected or previously sold items cannot sell again.
-- [ ] **G080 · 0.2.0-beta.49** Verify the default for new users is automatic eligible sales on merchant open. Preserve existing Off and Review choices. Check exclusions before first drop, manual overrides, stack totals, per-item receipts and interrupted transactions.
+- [x] **G079 · 0.2.0-beta.49** Reproduce historical drop recovery with a synthetic five-drop case. Explain eligibility per stack before and after reload. Verify missing, merged, protected or previously sold items cannot sell again.
+- [x] **G080 · 0.2.0-beta.49** Verify the default for new users is automatic eligible sales on merchant open. Preserve existing Off and Review choices. Check exclusions before first drop, manual overrides, stack totals, per-item receipts and interrupted transactions.
 - [ ] **G081 · 1.2** Offer bag-space comparisons without deleting items. Rank low-value items by actual space freed and retained earnings. Avoid suggesting equipped, protected or uncertain gear.
 - [ ] **G082 · 1.6** Show personal and broad community net gold per hour side by side for the same method, version and complete timing basis. Test percentage, filters, sample size, stale data, empty and zero baselines. Show signed differences, freshness and optional class and spec filters. Keep creator figures separate.
 - [ ] **G083 · 1.5** Verify that opting out stops new sharing records and hides comparisons without gaps. Keep personal history, never backfill private runs and allow clearing pending records. Verify copy, paste, cancel and repeat sharing.
@@ -244,9 +261,9 @@ G090 audit. The [request review](Request-review.md) maps current outcomes to rel
 
 - [ ] **G091 · 1.8** Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
 
-- [ ] **G092 · 1.3.1** Deliver a validated Dire Maul North Tribute guide with preserved guards, tribute collection, exit and reset.
-- [ ] **G093 · 1.3.2** Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit.
-- [ ] **G094 · 1.4.1** Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics.
+- [ ] **G092 · 1.3.1** Deliver a validated Dire Maul North Tribute guide with guard-preserving door bypass and guard-kill key fallback. Verify rogue, blacksmith and engineer access, skipped and required kills, chest differences, collection, exit and reset for each.
+- [ ] **G093 · 1.3.2** Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit. Separate pack-only and Herbalism routes with distinct eligibility and earnings.
+- [ ] **G094 · 1.4.1** Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics. Compare class and spec dependent boss subsets, access and skips before assigning routes.
 - [ ] **G095 · 1.3.3** Deliver validated Maraudon solo variants with separate paths, requirements and returns.
 
 - [ ] **G096 · 1.7** Continue the [34-entry discovery pass](Dungeons.md#discovery-pass--january-1-2027). Research every current dungeon and wing beyond the named farms. Search for alternate objectives, boss subsets, profession routes and rare farms. Record sources and negative findings per dungeon. Repeat on new patches. Add every new lead to the coverage and video registers, then schedule every qualified method for playable delivery under G091.

@@ -45,8 +45,17 @@ def render(source, plan):
     require(names and sorted(names)==sorted(methods), 'Method register and visual queue differ')
     def verified(row):
         return row[0].startswith('Qualified') and all('](' in x for x in row)
-    for key,prefix in [('G092','Dire Maul North / Tribute'),('G093','Dire Maul East / Lasher packs'),
-                       ('G094','Lower Blackrock Spire / '),('G095','Maraudon / Princess loop')]:
+    required_routes = {
+        'G092': ("Dire Maul North / Tribute with inner-door bypass", "Dire Maul North / Mol'dar key and reduced tribute"),
+        'G093': ("Dire Maul East / Lasher packs", "Dire Maul East / Lasher packs with Herbalism"),
+    }
+    for key, routes in required_routes.items():
+        require(key in seen, 'Missing delivery commitment '+key)
+        for name in routes:
+            require(name in methods and key in methods[name][3], 'Missing route assignment '+name)
+            if key in done_ids:
+                require(verified(methods[name]), 'Missing playable release evidence for '+name)
+    for key,prefix in [('G094','Lower Blackrock Spire / '),('G095','Maraudon / Princess loop')]:
         require(key in seen, 'Missing delivery commitment '+key)
         if key in done_ids:
             require(any(name.startswith(prefix) and verified(row) for name,row in methods.items()), 'Missing playable release evidence for '+key)
@@ -117,6 +126,17 @@ def render(source, plan):
     return '\n'.join(out+details).rstrip()+'\n'
 
 def regression(source):
+    for key in ('G092','G093'):
+        line_start = '- [ ] **'+key+' '
+        if line_start not in source:
+            continue
+        try:
+            render(source.replace(line_start, '- [x] **'+key+' '),plan)
+        except ValueError as exc:
+            require('Missing playable release evidence' in str(exc), str(exc))
+        else:
+            # A complete evidence set may legitimately precede the checkbox.
+            require('Pending' not in '\n'.join(r for r in (docs/'Farm-coverage.md').read_text(encoding='utf8').splitlines() if r.startswith('| ') and key in r), 'Premature variant sign-off')
     line = next(x for x in source.splitlines() if x.startswith('- [ ]') and ' · '+next(p['version'] for p in plan['phases'] if p['state']=='Active')+'**' in x)
     for bad in (source.replace('G100 ·','G999 ·'), source+'\n'+line, source+'\n- [ ] Unassigned',
                 source.replace(line, line+' Extra scope'), source.replace(line, ''),

@@ -2,6 +2,8 @@
 
 [Delivery checklist](Delivery.md) · Implementation in progress • First release gate: one complete Zul’Farrak loop
 
+The directory opens class reports for the selected method. Use the [evidence rules](Route-evidence.md#evidence-policy) and preserve the selected variant on return. Verify by replay and video before optional cross-class player testing. No player needs to gather route points.
+
 A first-time solo player should be able to choose a suitable farm, reach it, run it without a video, exit, sell and understand the return on their time. A repeat player should be able to resume in one click. Keep combat manual. No personal client settings, character names, class-specific bindings or combat automation in Goldie.
 
 ## Product decisions · supersede previous suppression and build recommendations

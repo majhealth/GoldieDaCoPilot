@@ -7,26 +7,26 @@ Watch each run from entry to finish. Log the player clock, cuts, speed changes, 
 ## Video queue
 - [ ] [Zul’Farrak / Warrior, rare checks](https://www.youtube.com/watch?v=8U0P8taEJV4) · G006/G012. Partial visual samples. Entrance minimap at the opening, Antu’sul at 1m01, multiple servants and broodlings at 2m02, Zum’rah at 3m04, ledge at 4m05, Polymorph at 5m07, Chief at 6m08, passage at 7m10, Gahz’rilla at 8m11 and pool stairs at 9m12. No confirmed rare in samples. Keep patrols and continuous review open.
 - [ ] [Zul’Farrak / Protection Warrior, rare checks](https://www.youtube.com/watch?v=NBk53EO7ozQ) · G006/G012. Partial visual samples. Early wall and brazier, Earthgrab Totem in the cave at 0m30, scarab corridor at 1m01, graveyard at 1m32, stone ledge at 2m03, multiple Shadowhunters at 2m34, Chief at 3m05, mounted transit at 3m36, Blood Drinker at the pool at 4m06, Gahz’rilla at 4m37. No confirmed rare in samples. Keep patrols and continuous review open.
-- [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Pending visual review
-- [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Partial review. [Pool departure and return](https://www.youtube.com/watch?v=KmDl3lyW5NY&t=309s) at 5m09s–5m16s. The minimap shows the southeast lane from the water, the northeast bend with the rocky outcrop on the right, then the south ravine. Use landmark cues. This confirms the sequence, not surveyed coordinates. The final portal segment uses the recorded entrance in reverse.
-- [ ] [Zul'Farrak / Feral Druid](https://www.youtube.com/watch?v=ABQKm9HmS3s) · Pending visual review
+- [ ] [Zul'Farrak / Balance Druid](https://www.youtube.com/watch?v=4SjrMPdpe7c) · Sampled solo Moonkin boss loop. Route at 1:48, Gahz’rilla at 2:49–50, departure at 2:55 and two-run summary at 3:00. Supports Balance feasibility. Edited footage cannot verify every transition.
+- [ ] [Zul'Farrak / Protection Paladin](https://www.youtube.com/watch?v=KmDl3lyW5NY) · Protection solo route at 1:09, wall at 3:29, Velratha receipt at 4:39, Gahz’rilla fight at 4:44–57, six objectives complete at 5:14. Partial review. [Pool departure and return](https://www.youtube.com/watch?v=KmDl3lyW5NY&t=309s) at 5m09s–5m16s. The minimap shows the southeast lane from the water, the northeast bend with the rocky outcrop on the right, then the south ravine. Use landmark cues. This confirms the sequence, not surveyed coordinates. The final portal segment uses the recorded entrance in reverse.
+- [ ] [Zul'Farrak / Feral Druid](https://www.youtube.com/watch?v=ABQKm9HmS3s) · Solo Feral title, cave around 9:30, transit near 13:19 and fighting at 15:13. Still fighting at 15:44 and outside by 16:04. Confirm final objective before awarding a check.
 - [ ] [Zul'Farrak / Shadow Priest](https://www.youtube.com/watch?v=rYm7zI8tEMs) · Pending visual review
 - [ ] [Zul'Farrak / Rogue](https://www.youtube.com/watch?v=l7UG-ZnkFI0) · Pending visual review
 - [ ] [Zul'Farrak / Beast Mastery and Survival](https://www.youtube.com/watch?v=FU7sllpbLgQ) · Pending visual review
 - [ ] [Zul'Farrak / Beast Mastery and Survival](https://www.youtube.com/watch?v=WA2TT9d4Yt8) · Pending visual review
-- [ ] [Zul'Farrak / Retribution](https://www.youtube.com/watch?v=mmtnEH0kiac) · Pending visual review
+- [ ] [Zul'Farrak / Retribution](https://www.youtube.com/watch?v=mmtnEH0kiac) · Retribution solo loop. Mounted transit at 5:08, Gahz’rilla at 10:16–21, finishing damage and loot at 10:46–52, departure at 10:59. Further loops pending.
 - [ ] [Zul'Farrak / Combat and Subtlety](https://www.youtube.com/watch?v=b3uKi5Pc_i4) · Pending visual review
 - [ ] [Zul'Farrak / Enhancement](https://www.youtube.com/watch?v=zQUZ6Ckw3Wc) · Pending visual review
 - [ ] [Zul'Farrak / Affliction](https://www.youtube.com/watch?v=F6W_lkjLMyw) · Pending visual review
 - [ ] [Zul'Farrak / Balance reference](https://www.youtube.com/watch?v=oU_XcqlYT1o) · Partial, see timestamp notes
 - [ ] [Zul'Farrak / Ramp skip](https://www.youtube.com/watch?v=6y6impGHBYo) · Pending visual review
-- [ ] [Dire Maul East](https://www.youtube.com/watch?v=Kt9bLgK7MPA) · Pending visual review
+- [ ] [Dire Maul East](https://www.youtube.com/watch?v=Kt9bLgK7MPA) · Sampled Priest pack damage at 0:06–18, vendor haul graphic at 0:31 and Holy Nova at 0:56. Skill alone does not identify spec. Neither complete circuit nor net earnings established.
 - [ ] [Dire Maul North](https://www.youtube.com/watch?v=sletPgcaZv0) · Pending visual review
 - [ ] [Maraudon](https://www.youtube.com/watch?v=AWeJLbwq6KA) · Pending visual review
 - [ ] [Lower Blackrock Spire](https://www.youtube.com/watch?v=W1KJl9I-kFE) · Pending visual review
 - [ ] [Dire Maul North / Tribute](https://www.youtube.com/watch?v=yU4u788jDMg) · Pending visual review
 - [ ] [Maraudon / Princess loop](https://www.youtube.com/watch?v=2MgbkS3BX70) · Pending visual review
-- [ ] [Lower Blackrock Spire / Two bosses](https://www.youtube.com/watch?v=EEcmo3spbMA) · Pending visual review
+- [ ] [Lower Blackrock Spire / Two bosses](https://www.youtube.com/watch?v=EEcmo3spbMA) · Sampled Bear run. Target frames show Quartermaster Zigris at 6:33–9:10, Overlord Wyrmthalak at 13:07–14:48 and Mother Smolderweb around 19:40. Establish reset boundaries and actual loot before combining these into a route.
 - [ ] [Sunken Temple / Area pulls](https://www.youtube.com/watch?v=62lpMrcXJB8) · Pending visual review
 - [ ] [Ruins of Lordaeron / Blueprint](https://www.youtube.com/watch?v=-bWd4oIH7FM) · Pending visual review
 - [ ] [Gnomeregan / Pummeler](https://www.youtube.com/watch?v=EZkiHrm2F2s) · Pending visual review
@@ -62,7 +62,9 @@ Watch each run from entry to finish. Log the player clock, cuts, speed changes, 
 Check only after linking reviewed evidence, recording gaps and independently validating the guide. Multiple methods in one dungeon require separate checks.
 - [ ] Zul'Farrak / Boss loop
 - [ ] Dire Maul East / Lasher packs
-- [ ] Dire Maul North / Tribute
+- [ ] Dire Maul North / Tribute with inner-door bypass
+- [ ] Dire Maul North / Mol'dar key and reduced tribute
+- [ ] Dire Maul East / Lasher packs with Herbalism
 - [ ] Maraudon / Princess loop
 - [ ] Lower Blackrock Spire / Two bosses
 - [ ] Blackrock Depths / Boss circuit

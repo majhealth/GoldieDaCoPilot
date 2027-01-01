@@ -4,6 +4,12 @@
 
 The target is a released, working guide for every visually validated solo dungeon gold farm on the reviewed Forever build. Count methods separately. Two classes taking the same path count once. A different objective, skip or profit loop may warrant its own method.
 
+## Method choices
+
+- North. [Door and guard reference](https://www.icy-veins.com/wow-forever/dire-maul-north-guide/). The courtyard key near Fengus and the inner lock are separate. Compare lockpicking, engineering charges or blacksmith keys with killing Mol'dar for his key. Verify final chest differences without promising a fixed number of items.
+- East. [Priest sample](https://www.youtube.com/watch?v=Kt9bLgK7MPA). Treat pack loot and the optional herb circuit separately. Gathering needs Herbalism. Check ability immunities, skill requirements, detour time and realized proceeds.
+- LBRS. [Bear footage](https://www.youtube.com/watch?v=EEcmo3spbMA&t=393s). See the video register for three distinct targets. Keep route boundaries open. Identify actual boss kills, shortcuts and the reset before attributing a method to a spec.
+
 ## Acceptance
 
 1. Check the roster, current build and known footage. Record pending, qualified or excluded with dated evidence for every row. Exclusions need a documented reason such as a patched farm, a duplicate method or no solo evidence after review. Keep gaps visible. Missing footage never proves impossibility.
@@ -25,7 +31,9 @@ The target is a released, working guide for every visually validated solo dungeo
 | --- | --- | --- | --- | --- |
 | Zul'Farrak / Boss loop | Partial | ZF beta | Pending | G065 · 1.0 target |
 | Dire Maul East / Lasher packs | Pending | — | — | G093 · 1.3.2 target |
-| Dire Maul North / Tribute | Pending | — | — | G092 · 1.3.1 target |
+| Dire Maul North / Tribute with inner-door bypass | Pending | — | — | G092 · 1.3.1 target |
+| Dire Maul North / Mol'dar key and reduced tribute | Pending | — | — | G092 · 1.3.1 target |
+| Dire Maul East / Lasher packs with Herbalism | Pending | — | — | G093 · 1.3.2 target |
 | Maraudon / Princess loop | Pending | — | — | G095 · 1.3.3 target |
 | Lower Blackrock Spire / Two bosses | Pending | — | — | G094 · 1.4.1 candidate |
 | Blackrock Depths / Boss circuit | Pending | — | — | G096 · 1.7 review → G091 delivery if qualified |

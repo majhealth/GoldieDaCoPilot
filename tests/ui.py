@@ -153,6 +153,33 @@ for p=1,6 do
    count=count+1 b.scripts.OnClick(b) assert(b.selected.visible)
    local key=b.place.text.."/"..b.method.text
    assert(not seen[key]) seen[key]=true
+   local function verifyReport()
+    click(directory,"Class reports") assert(journal.active==7)
+    local report=pageOf("Back")
+    local marked,total=0,0
+    for _,v in ipairs(frames) do
+     if v.parent and v.parent.parent==report and type(v.text)=="string" then
+      if v.text:find("ReadyCheck-Ready",1,true) then marked=marked+1
+      elseif v.text:sub(-1)=="?" then total=total+1 end
+     end
+    end
+    assert(marked==(key=="Zul'Farrak/Boss loop" and 3 or 0) and marked+total==27,key)
+    click(report,"Back") assert(journal.active==8 and b.selected.visible)
+   end
+   verifyReport()
+   local variants=({["Dire Maul North/Tribute"]={"Spare the guard","Take the key"},["Dire Maul East/Lasher packs"]={"Lasher packs","Lashers + herbs"},["Lower Blackrock Spire/Two bosses"]={"Two bosses","Wyrmthalak only","Three bosses"}})[key]
+   if variants then
+    for j=1,#variants+1 do
+     b.scripts.OnClick(b)
+     local found=false
+     for _,f in ipairs(frames) do
+      if f.parent==directory and type(f.text)=="string" and f.text:find(variants[(j-1)%#variants+1],1,true) then found=true end
+     end
+     assert(found,key)
+     verifyReport()
+     click(directory,"Next strategy")
+    end
+   end
   end
  end
  assert(count==6)
@@ -275,15 +302,19 @@ for _,b in ipairs(frames) do
  end
 end
 assert(count==9)
-local yes,maybe,unknown=0,0,0
+local yes,no,unknown=0,0,0
 for _,v in ipairs(frames) do
  if v.parent and v.parent.parent==reports and type(v.text)=="string" then
-  if v.text:find("|cff76efae+|r",1,true) then yes=yes+1
-  elseif v.text:find("|cffffd084~|r",1,true) then maybe=maybe+1
+  if v.text:find("ReadyCheck-Ready",1,true) then yes=yes+1
+  elseif v.text:find("ReadyCheck-NotReady",1,true) then no=no+1
   elseif v.text:sub(-1)=="?" then unknown=unknown+1 end
  end
 end
-assert(yes==12 and maybe==2 and unknown==13,yes.."/"..maybe.."/"..unknown)
+assert(yes==3 and no==0 and unknown==24)
+assert(_testAtlas.specMark({video="attempt"})=="?")
+assert(_testAtlas.specMark({blocker="immune"})=="?")
+assert(_testAtlas.specMark({blocker="immune",source="proof"}):find("NotReady"))
+assert(_testAtlas.specMark({blocker="conflict",source="proof",video="test",clear=1})=="?")
 click(reports,"Back") assert(journal.active==1)
 click(rail,"Settings")
 click(prefs,"Appearance")

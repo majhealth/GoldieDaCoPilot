@@ -2,11 +2,15 @@
 
 This first pass uses public creator descriptions and chapter markers. No independent playback, patch validation or replicated result is implied. Chapter times locate footage and do not measure elapsed gameplay. Unknowns stay open to all classes. No example feeds a personal or community average.
 
+## Evidence policy
+
+G104 replaces description-based positive badges. Each dungeon and strategy starts with unknowns for all specs. Green requires reviewed footage showing the identified spec completing that solo method. Red requires a documented hard barrier specific to the method. A slow run, failed attempt, different farm or unavailable profession alone does not disqualify a spec. The [video register](Video-review.md) records the sampled evidence separately from full navigation review.
+
 ## Zul’Farrak
 
 ### Rare search areas
 
-[Forever Briefing’s dungeon map](https://foreverbriefing.com/dungeons/zul-farrak) places Dustwraith near Zum’rah and puts Zerillis and Sandarr near the central fork, with Sandarr farther south. The Journal labels these search areas using the graveyard and ravine landmarks. The small callouts sit away from the route to keep them clickable. They are not measured spawn coordinates. The game must independently detect a sighting.
+[Forever Briefing’s dungeon map](https://foreverbriefing.com/dungeons/zul-farrak) places Dustwraith near Zum’rah and puts Zerillis and Sandarr near the central fork, with Sandarr farther south. The Journal follows the [Forever walkthrough](https://wowforever.be/guides/dungeons/zul-farrak/guide/) for pool, exit and pre-Theka searches. The conflicting report needs footage. The small callouts sit away from the route to keep them clickable. They are not measured spawn coordinates. The game must independently detect a sighting.
 
 Older [Dustwraith observations](https://www.wowhead.com/tbc/npc%3D10081/dustwraith) describe multiple possible areas including the pool. [Zerillis observations](https://www.wowhead.com/tbc/npc%3D10082/zerillis) describe movement near the fountain. These are leads from another version. No fixed timers, guaranteed spawn or patrol bounds are inferred. Confirm each against Forever footage before routing a detour.
 

@@ -2,15 +2,21 @@
 
 Install the Python dependencies with `python -m pip install -r tests/requirements.txt`, then run `python tests/build.py`. The build checks the two archived files against source, scans for forbidden API and secret patterns, and runs simulated game and UI tests.
 
+## Solo evidence and navigation
+
+- G104. Verified the ZF evidence legend and 27 spec cells in WoW. The final directory entry point and strategy cycling passed in simulation. All 36 entries, seven variant choices, returns, unknowns, contradictory data and the red blocker state are covered. No blocker is currently supported by evidence.
+- G007. The interpolated replay checks 1,460 rendered guide updates including the exit. It changes heading and covers both zooms and input modes. This tests rendering and route math with supplied fixes. It cannot independently prove map geometry or raw camera acquisition while moving.
+- G012. A dead target plus a separate living rare nameplate now records the corpse and selects the living sighting without changing the objective.
+
 ## Duplicate equipment regression
 
 G016 and G053, simulated merchant. Equipping a tracked pair removed its receipt. A second, separately looted pair sold when a fully equipped set used a distinct copy. A second inactive set, an unknown set state, a matching item identity and a manual all-copy exclusion each blocked the sale. Login outside ZF with a tracked pair equipped removed its sale record before a gear swap. History reported a worn pair plus one bag match. A real duplicate sale remains unverified.
 
 ## Phase one control and route review
 
-- G010, simulation. Each of the nine UI scenarios runs in separate Lua environments with and without simulated boss, timer, map and journal addons during instance events. Group suppression, returning to solo, warnings and repeated layout calls passed both ways. No price provider is required for the standalone pass. Live testing used an existing addon configuration, so a fresh client with only Goldie installed remains outstanding.
+- G010, simulation. Each of the nine UI scenarios runs in separate Lua environments with and without simulated boss, timer, map and journal addons during instance events. Group suppression, returning to solo, warnings and repeated layout calls passed both ways. No price provider is required for the standalone pass. The subsequent isolated live pass used only Goldie and the native UI. Inactive addon files stayed on disk.
 
-- G006, live at the entrance. Clicking Dustwraith, Sandarr and Zerillis showed graveyard, south of fork and fountain patrol respectively. Each changed the loot pane while Antu'sul remained active in the separate guide. Escape dismissed the Journal and tooltip while Shopping and the guide stayed open. The first hover placement obscured nearby markers. After the fix and reload, opening the illustrated card and selecting Zerillis displayed the tooltip above the map. All stops, the return route and loot remained visible. The tooltip temporarily covers the map subtitle. Search areas remain leads, with no rare sighting confirmed.
+- G006, live at the entrance. The first pass used graveyard, fork and fountain leads. The later live pass confirmed the revised pool, exit and pre-Theka search areas for Dustwraith, Sandarr and Zerillis respectively. Each changed the loot pane while Antu'sul remained active in the separate guide. Escape dismissed the Journal and tooltip while Shopping and the guide stayed open. The first hover placement obscured nearby markers. After the fix and reload, opening the illustrated card and selecting Zerillis displayed the tooltip above the map. All stops, the return route and loot remained visible. The tooltip temporarily covers the map subtitle. Search areas remain leads, with no rare sighting confirmed.
 - G006, simulation. Fourteen hit boxes fit inside the map without intersecting. The three rare tooltips distinguish a search suggestion from a sighting.
 
 - Live, stationary at the ZF entrance. The guide minimized to a compact control and reopened at Antu'sul. Position reacquired after restoring. The gear opened Journal. The camera cycled from close to wide to north-up overview and back. The timer continued. No Bag Space control remained on the guide.

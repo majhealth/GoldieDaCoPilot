@@ -7,13 +7,13 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | Version | Target | Deliverable | Scope | Checked |
 | --- | --- | --- | --- | --- |
 | 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 5/7 |
-| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 0/5 |
+| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 1/5 |
 | 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 0/8 |
-| 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 0/8 |
+| 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 2/8 |
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 0/5 |
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
 | 1.0 | 2027-04-08 | Zul’Farrak public release | Frozen | 0/3 |
-| 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/11 |
+| 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 1/13 |
 | 1.2 | 2027-05-06 | Travel and bag planning | Planned | 0/3 |
 | 1.3 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
 | 1.3.1 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
@@ -24,7 +24,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 1.5 | 2027-08-12 | Community submission pilot | Planned | 0/6 |
 | 1.6 | 2027-08-26 | Community comparisons and optional support | Planned | 0/3 |
 | 1.7 | 2027-09-09 | Remaining farm evidence and comparison | Planned | 0/3 |
-| 1.8 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/1 |
+| 1.8 | 2027-09-23 | Playable farm coverage sign-off | Planned | 0/2 |
 
 **Current priority** · 0.2.0-beta.46
 
@@ -50,7 +50,7 @@ Follow the nine stages. Compare a missed jump with a successful replay after rel
 - **G048** · Open · Observe a failed jump and successful automatic takeoff, facing, approach and landing capture. Reload and replay the improved path. Verify manual fallback and undo.
 - **G066** · Open · Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
 - **G067** · Open · Verify a movable, resizable, collapsible guide with a continuous racing line, readable turns, arrow, distance, next landmark, pause, resume, back and next. Show uncertainty if precise position is unavailable. Walk all nine ZF stages in order, skipping the pyramid. Verify turns, recovery, rare detours and missing navigation data.
-- **G068** · Open · Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
+- **G068** · Checked · Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
 
 ## 0.2.0-beta.48 · Encounters and rare detours
 
@@ -75,8 +75,8 @@ Compare bag, review and merchant states. Test synthetic sales first. Authorize r
 - **G053** · Open · Complete the drop catalog and exclusion UI. Check history against current bags, distinguish existing, mixed, equipped, set, locked, quest and missing items. Validate cloth profession thresholds, materials, BoEs, bound gear and greys.
 - **G054** · Open · Verify auction candidates against vendor net, stale, conflicting and missing quotes from supported providers. Keep a separate sale list. Review provider setup and future AH options. Document optional TSM, Auctioneer and other supported price sources. Only recommend AH when proceeds exceed vendor after fees and farm-specific margins. No automated posting.
 - **G055** · Open · Exercise auto, review, deselect, cancel, skip and off at a merchant. Match actual itemized receipts and wallet changes, including another seller removing stacks first.
-- **G079** · Open · Reproduce historical drop recovery with a synthetic five-drop case. Explain eligibility per stack before and after reload. Verify missing, merged, protected or previously sold items cannot sell again.
-- **G080** · Open · Verify the default for new users is automatic eligible sales on merchant open. Preserve existing Off and Review choices. Check exclusions before first drop, manual overrides, stack totals, per-item receipts and interrupted transactions.
+- **G079** · Checked · Reproduce historical drop recovery with a synthetic five-drop case. Explain eligibility per stack before and after reload. Verify missing, merged, protected or previously sold items cannot sell again.
+- **G080** · Checked · Verify the default for new users is automatic eligible sales on merchant open. Preserve existing Off and Review choices. Check exclusions before first drop, manual overrides, stack totals, per-item receipts and interrupted transactions.
 
 ## 0.2.0-beta.50 · Complete loop and earnings
 
@@ -120,6 +120,8 @@ Test search, return state, version changes, shared class evidence and map availa
 - **G097** · Open · Replace G008 number and letter pins on every farm map with recognizable boss and rare portraits or icons. Show the full encounter name on hover, retain a distinct rare frame and red slash for skips, and show route order in details. Verify hover, click-to-loot, missing artwork, tight clusters and small UI scales in WoW without other addons.
 - **G098** · Open · Build a standalone interactive 3D map of the actual dungeon for each supported method, starting with Zul'Farrak. Use verified geometry and elevation with pan, zoom, orbit and reset. Trace entrance, traversable turns, height changes, wall jump, each farm boss, optional rares and the exit from the same route data as G007. Integrate G097 hover and loot selection. Validate against footage and live movement including stacked floors, occlusion and the return trip. A schematic or flat image cannot pass. Use DungeonNav only as a visual reference. Compare the two views in WoW at matching scales using the [map review](Validation.md#interactive-map-review). Pass the [independent accuracy check](Validation.md#map-accuracy) for each route revision before marking it verified.
 - **G034** · Open · Add the searchable two-column catalog, sorting, persistent selection, preview, start, resume, missing requirements and recovery. Only ZF has a guide today. Separate playable farms from research. Preserve search, sort, scroll and route on return. Explain how to meet prerequisites and resume without resetting.
+- **G104** · Checked · Test the ZF evidence display for all 27 specs. Default to ?, green check only after a reviewed solo completion video identifies the spec and method, red X only for demonstrated impossibility under stated conditions. A failed attempt stays unknown. Apply this rule through G045 to every future method.
+- **G105** · Open · Let players inspect alternate strategies per farm with separate class, profession, access, objective, loot and evidence requirements. Never block browsing because of current build.
 - **G045** · Open · Repeat the class and spec search before enabling each new farm. Collect timestamped Forever clears, failures and timed evidence by route. Show all supported classes and specs equally with conditions and unknowns. Establish whether stealth is necessary. Avoid personal build prescriptions.
 - **G100** · Open · Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
 - **G101** · Open · Inspect later stages while a run is active. Show the current reliable position relative to the selected section, return to live follow and verify no changes to splits, navigation, learned route or objective.
@@ -145,13 +147,13 @@ Review full Lasher, Tribute and Princess footage. Deliver evidence and eligibili
 
 Guide the guard skips, door requirements, King Gordok, spared NPCs, tribute chest, loot, exit, reset and vendor return. Test recovery after a missed skip. Compare measured net results against the 100 g/h claim. Require full visual evidence, a playable release and a successful live repeat loop.
 
-- **G092** · Open · Deliver a validated Dire Maul North Tribute guide with preserved guards, tribute collection, exit and reset.
+- **G092** · Open · Deliver a validated Dire Maul North Tribute guide with guard-preserving door bypass and guard-kill key fallback. Verify rogue, blacksmith and engineer access, skipped and required kills, chest differences, collection, exit and reset for each.
 
 ## 1.3.2 · Dire Maul East · Lashers
 
 Show the garden approach, pack order, safe pull areas, elite avoidance, optional herbs and no-boss exit. Verify Nature immunity and applicable damage types. Do not assume Hurricane works or rule out all Druid methods. Require full visual evidence, a playable release and a successful live repeat loop.
 
-- **G093** · Open · Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit.
+- **G093** · Open · Deliver a validated Dire Maul East Lasher guide with garden pulls, damage immunities, viable classes and a no-boss exit. Separate pack-only and Herbalism routes with distinct eligibility and earnings.
 
 ## 1.3.3 · Maraudon · Princess loop
 
@@ -172,7 +174,7 @@ Validate the boss subset, binding and permitted trades. Compare vendor-only econ
 
 Verify the profitable boss subset and skip markings. Compare the two-boss, proposed three-boss and Wyrmthalak-only approaches. Deliver the first validated route and separately schedule other qualified variants. Verify Heart of Wyrmthalak eligibility, buyer conditions, vendor-only fallback and receipts. Keep price per drop separate from gold per hour. Require full visual evidence, a playable release and a successful live repeat loop.
 
-- **G094** · Open · Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics.
+- **G094** · Open · Deliver validated LBRS target routes with skipped bosses, trinket eligibility, ordinary vendor returns and optional buyer economics. Compare class and spec dependent boss subsets, access and skips before assigning routes.
 
 ## 1.5 · Community submission pilot
 
@@ -205,6 +207,7 @@ Reconcile all method records and video gaps. Keep unproven opportunities open. S
 
 Before freezing this release, schedule each outstanding video-qualified method in a separate preceding delivery sprint. Reforecast this planned checkpoint explicitly. No credit for listing a farm without a playable, tested release.
 
+- **G106** · Open · After developer verification, record optional player and guild playtesting across classes separately. No player run or manual coordinate gathering required for development. Use online footage, replay and automated tests before handoff.
 - **G091** · Open · Reconcile the [farm coverage register](Farm-coverage.md) against the current Forever roster and reviewed videos. For every qualifying solo method require a playable guide, independent in-game validation and a released version. Research alone cannot complete this requirement. Track newly discovered methods in subsequent versions.
 
 ## Baseline regression assignments

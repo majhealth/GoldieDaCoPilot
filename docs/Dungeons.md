@@ -43,6 +43,10 @@ The first pass covers 34 entries and 36 methods or research slots. Reported mean
 | City of Dalaran | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://www.icy-veins.com/wow-forever/city-of-dalaran-guide) |
 | Upper Blackrock Spire | Solo research | Unknown | No reliable repeatable solo method found yet. | [1](https://mmonster.co/wow-forever/guides/dungeons/upper-blackrock-spire) |
 
+## Strategy selection
+
+The 36 entries describe leads. Use Next strategy for East pack-only versus herb gathering, North bypass versus guard key and LBRS target subsets. [Per-method evidence](Farm-coverage.md) controls delivery. Class reports start unknown for each option. An example class in the discovery table does not certify the spec.
+
 ## Discovery pass · January 1, 2027
 
 Search results and published descriptions only. These findings do not certify footage, feasibility or earnings. See the [visual review queue](Video-review.md) and [method register](Farm-coverage.md). Missing evidence is an open research question.

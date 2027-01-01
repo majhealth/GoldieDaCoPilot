@@ -231,7 +231,70 @@ for _,row in ipairs(ZFV.history()) do
  assert(row.id~=7778)
 end
 assert(matches==1)
--- New character with one live receipt and three recoverable drops.
+-- Five historical finds. Only the original intact unprotected receipt may sell.
+do
+ local oldItems,oldGold,oldDB,info=items,gold,SoloGoldAtlasLog.zfVendor,C_Item.GetItemInfo
+ local byLink={}
+ items={}
+ SoloGoldAtlasLog.zfVendor=nil
+ handler(nil,"PLAYER_ENTERING_WORLD")
+ local db=SoloGoldAtlasLog.zfVendor
+ assert(not db.pause and not db.reviewOnly)
+ SlashCmdList.SGAV("keep 504")
+ put(1,501,3,4,1) receipt(501)
+ put(4,504,3,4,1) receipt(504)
+ delayed=nil
+ handler(nil,"MERCHANT_SHOW")
+ assert(delayed and gold==oldGold)
+ delayed()
+ handler(nil,"MERCHANT_CLOSED")
+ assert(gold==oldGold+30 and not items[1] and items[4])
+ assert(#db.sales==1 and db.sales[1].id==501 and db.sales[1].copper==30)
+ gold=oldGold items={}
+ db.items={} db.sales={}
+ handler(nil,"PLAYER_ENTERING_WORLD")
+ db.archive={}
+ for n=1,5 do
+  local id=500+n
+  local link="|Hitem:"..id..":0|h[History]|h"
+  db.archive[n]={id=id,n=1,link=link,at=1}
+  if n~=2 then
+   put(n,id,3,4,1,n==3 and 2 or 1)
+   items[n].hyperlink=link byLink[link]=n
+  end
+  if n~=5 then db.items["guid"..n]={id=id,n=1,at=1,map=209,link=link} end
+ end
+ db.sales={{id=505,n=1,copper=30,at=1}}
+ C_Item.GetItemInfo=function(l)return info(byLink[l])end
+ local function audit()
+  assert(#ZFV.history()==5)
+  assert(ZFV.category(501,0,1)=="vendor")
+  local merged=ZFV.category(503,0,3)
+  assert(not items[2] and (merged==nil or merged=="hold"))
+  assert(ZFV.category(504,0,4)=="hold" and not ZFV.category(505,0,5))
+ end
+ audit()
+ for _,choice in ipairs({"off","review"}) do
+  SlashCmdList.SGAV(choice)
+  handler(nil,"PLAYER_ENTERING_WORLD")
+  audit()
+  assert(choice=="off" and db.pause or choice=="review" and db.reviewOnly)
+  handler(nil,"MERCHANT_SHOW") handler(nil,"MERCHANT_CLOSED")
+  assert(gold==oldGold)
+ end
+ SlashCmdList.SGAV("on")
+ handler(nil,"PLAYER_ENTERING_WORLD")
+ audit()
+ handler(nil,"MERCHANT_SHOW") delayed() handler(nil,"MERCHANT_CLOSED")
+ assert(gold==oldGold+30 and not items[1] and items[3] and items[4] and items[5])
+ assert(#db.sales==2 and db.sales[1].id==501 and db.sales[1].n==1 and db.sales[1].copper==30)
+ handler(nil,"PLAYER_ENTERING_WORLD")
+ handler(nil,"MERCHANT_SHOW") delayed() handler(nil,"MERCHANT_CLOSED")
+ assert(gold==oldGold+30 and #db.sales==2 and #ZFV.history()==5)
+ items,gold,SoloGoldAtlasLog.zfVendor,C_Item.GetItemInfo=oldItems,oldGold,oldDB,info
+ print("Five historical receipts, vendor modes and repeat sale protection passed")
+end
+-- New character with one live receipt and unrelated external records.
 items={}
 local state=SoloGoldAtlasLog
 state.zfVendor={items={},sales={}}
@@ -601,7 +664,11 @@ for i=2,9 do
  if i==4 then assert(nextBtn.txt=="Next") end
 end
 assert(not nextBtn.visible)
-for i=8,1,-1 do panel.back.handlers.OnClick() assert(panel.routeStage==i) end
+for i=8,1,-1 do
+ panel.back.handlers.OnClick()
+ assert(panel.routeStage==i and not mark.visible and not save.visible and not panel.space.visible)
+ assert(nextBtn.visible and nextBtn.txt=="Next" and options.visible)
+end
 for _,theme in ipairs(Theme.names) do Theme.apply(theme) assert(panel.routeStage==1) end
 live=true preview=false
 stage(4) assert(mark.visible and save.visible and options.visible and panel.space.visible and nextBtn.txt=="Landed")
@@ -669,6 +736,17 @@ do
  stage(1)
  UnitIsDeadOrGhost=function() return true end
  rare.check() assert(not rare.id and run.rares[10082].dead)
+ do
+  local exists,name,combat=UnitExists,UnitName,InCombatLockdown
+  UnitExists=function(u) return u=="target" or u=="nameplate2" end
+  UnitName=function(u) return u=="target" and "Zerillis" or "Dustwraith" end
+  UnitIsDeadOrGhost=function(u) return u=="target" end
+  InCombatLockdown=function()return false end
+  rare.check()
+  assert(rare.id==10081 and run.rares[10082].dead and not run.rares[10081].dead and step==1)
+  rare.check() assert(rare.id==10081)
+  UnitExists,UnitName,InCombatLockdown=exists,name,combat
+ end
  enemy=nil
  RARESCANNER_BUTTON={entityID=10082,IsShown=function() return true end}
  rare.check() assert(not rare.id)
@@ -841,7 +919,33 @@ for _,spec in ipairs({{.082,151,12,322,139},{.136,168,24,348,232}}) do
   end
  end
 end
-for pass=1,2 do db.zfWide=pass==2 for s,path in ipairs(paths) do stage(s) demo() for i=1,#path,2 do guide({x=path[i],y=path[i+1],err=.2,age=.1,f=0,at=100}) end end end
+do
+ local checked=0
+ for pass=1,2 do
+  db.zfWide=pass==2
+  for s,path in ipairs(paths) do
+   stage(s) demo()
+   assert(mark.visible==(s==4) and save.visible==(s==4) and panel.space.visible==(s==4))
+   for i=1,#path,2 do
+    local n=i<#path-1 and 4 or 1
+    for j=0,n-1 do
+     local x,y=path[i],path[i+1]
+     if n>1 then x,y=x+(path[i+2]-x)*j/n,y+(path[i+3]-y)*j/n end
+     local f=math.sin(checked/8)*math.pi
+     guide({x=x,y=y,err=.2,age=.1,f=f,at=100})
+     assert(step==s and dot:IsShown() and not nav.txt:find("Rejoin"),s.." native "..nav.txt)
+     locator.visual=nil
+     locator.fix={map=209,at=GetTime(),w=(3200-x)/2,n=(16000/3-y)/2,yaw=f}
+     waiting()
+     assert(step==s and dot:IsShown() and not nav.txt:find("Rejoin"),s.." camera "..nav.txt)
+     checked=checked+2
+    end
+   end
+  end
+ end
+ locator.stop()
+ print("Mapped route replay passed",checked)
+end
 stage(4)
 candidate={x=912,y=1662,f=0,err=1,at=98}
 nextBtn.handlers.OnClick()

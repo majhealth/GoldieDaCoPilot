@@ -2325,10 +2325,17 @@ end
 function rare.check()
  if not live or not run then return end
  local id,dead=rare.unit("target")
+ if id and dead then
+  run.rares=run.rares or {}
+  local r=run.rares[id] or {stage=step,at=time()}
+  r.dead=true
+  run.rares[id]=r
+  id,dead=nil,nil
+ end
  if not id and not InCombatLockdown() then
   for i=1,40 do
    local ok,n,d=pcall(rare.unit,"nameplate"..i)
-   if ok and n and not d then id=n break end
+   if ok and n and not d and not (run.rares and run.rares[n] and run.rares[n].dead) then id=n break end
   end
  end
  local source="Seen"
@@ -2337,7 +2344,6 @@ function rare.check()
   run.rares=run.rares or {}
   local r=run.rares[id] or {stage=step,at=time()}
   run.rares[id]=r
-  if dead then r.dead=true end
   if r.dead then id=nil end
  end
  if rare.id~=id or rare.source~=source then
@@ -3757,11 +3763,11 @@ do
    end
    rail:SetShown(index~=9)
    h.active=index
-   if tabs[8] then tabs[8].selected:SetShown(index==8) end
+   if tabs[8] then tabs[8].selected:SetShown(index==8 or index==7 and h.reportFrom==8) end
    for i,v in ipairs(pages) do
     v:SetShown(i==index)
     if i<=5 then
-     local active=i==index or (i==4 and index==6) or (i==1 and index==7)
+     local active=i==index or (i==4 and index==6) or (i==1 and index==7 and h.reportFrom~=8)
      tabs[i].stripe:SetShown(active) tabs[i].selected:SetShown(active)
     end
    end
@@ -3830,15 +3836,40 @@ do
    local pageText=caption(directory,363,19,54,true)
    local back,forward
    local mapOpen=control(directory,361,336,127,28,"Map & loot",function() h.openFarmMap(8) end)
-   local function selectEntry(i)
-    mapOpen:SetShown(page==1 and i==1)
-    local row=entries[(page-1)*6+i]
+   local variants={
+    [2]={
+     {"Lasher packs","Clear garden packs and avoid elites. No gathering required.","Check damage types against Nature immunity.","Count coin and vendor drops separately from herbs."},
+     {"Lashers + herbs","Add herb nodes between garden pulls.","Requires Herbalism for gathering. Check node skill first.","Compare extra gathering time and herb proceeds separately."}},
+    [3]={
+     {"Spare the guard","Skip Mol'dar. Loot the courtyard chest near Fengus.","Inner door: Pick Lock 300, Large Seaforium Charge","or Truesilver Skeleton Key. Spare guards for tribute."},
+     {"Take the key","Kill Guard Mol'dar for the Gordok Inner Door Key.","Still collect the separate courtyard key near Fengus.","Spare other guards. Expect less tribute. Check the chest."}},
+    [5]={
+     {"Two bosses","Compare the reported short loop and its skipped packs.","Bear footage shows Zigris and Wyrmthalak. Order under review.","Track vendor proceeds without assuming a trinket buyer."},
+     {"Wyrmthalak only","Target the trinket. Check buyer eligibility before entry.","Heart of Wyrmthalak binds on pickup. No auction sale.","Count only completed sales. Verify access and skips."},
+     {"Three bosses","Candidate route. Check class-specific access and skips.","Check Mother Smolderweb as a separate stop on the same run.","Compare vendor income against the shorter route."}}
+   }
+   local selected,variant,cycle
+   local function selectEntry(i,advance)
+    local key=(page-1)*6+i
+    local options=variants[key]
+    if selected~=key then selected,variant=key,1 end
+    if advance and options then variant=variant%#options+1 end
+    cycle:SetShown(options~=nil)
+    mapOpen:SetShown(key==1)
+    local row=entries[key]
     for k,b in ipairs(buttons) do b.selected:SetShown(k==i) end
-    lines[1]:SetText(row[1].."  •  "..row[2])
-    lines[2]:SetText(row[4])
-    lines[3]:SetText(row[5] or "Solo feasibility and returns unverified.")
-    lines[4]:SetText(row[6] or "No reliable hourly estimate.")
+    if options then
+     local v=options[variant]
+     lines[1]:SetText(row[1].."  •  "..v[1].."   ("..variant.."/"..#options..")")
+     for n=2,4 do lines[n]:SetText(v[n]) end
+    else
+     lines[1]:SetText(row[1].."  •  "..row[2])
+     lines[2]:SetText(row[4])
+     lines[3]:SetText(row[5] or "Solo feasibility and returns unverified.")
+     lines[4]:SetText(row[6] or "No reliable hourly estimate.")
+    end
    end
+   cycle=control(directory,361,336,127,28,"Next strategy",function() selectEntry((selected-1)%6+1,true) end)
    local function show(n)
     page=math.max(1,math.min(n,math.ceil(#entries/6)))
     pageText:SetText(page.." / "..math.ceil(#entries/6))
@@ -3865,7 +3896,12 @@ do
     b.status=caption(b,375,10,94,false)
    end
    for i=1,4 do lines[i]=caption(directory,16,249+(i-1)*21,475,i==1) end
-   caption(directory,16,346,338,false):SetText("Only the ZF boss loop is guided.")
+   caption(directory,16,346,194,false):SetText("Only ZF bosses are guided.")
+   control(directory,218,336,130,28,"Class reports",function()
+    local row=entries[selected]
+    local method=variants[selected] and variants[selected][variant][1] or row[2]
+    h.showSpecs(8,row[1],method)
+   end)
    show(1)
   end
   local card=block(farm,16,12,472,108,.08,.05,.03)
@@ -3890,30 +3926,44 @@ do
   local count=metric(farm,338,128,"Finished runs")
   caption(farm,16,202,472,false):SetText("Exit + reset required. Includes logged costs and extra time.")
   local fit=caption(farm,16,220,346,false)
-  caption(farm,16,238,346,false):SetText("Compare specs, boss runs and graveyard farms.")
-  control(farm,365,220,123,30,"Class reports",function() pick(7) end)
+  caption(farm,16,238,346,false):SetText("Check solo clears for this boss loop.")
+  control(farm,365,220,123,30,"Class reports",function() h.showSpecs(1,"Zul'Farrak","Boss loop") end)
   do
    local reports=block(h,180,54,504,375,.174,.121,.071)
    pages[7]=reports
-   title(reports,16,15,356,"Zul'Farrak   /   Class reports")
-   control(reports,383,10,104,28,"Back",function() pick(1) end)
-   caption(reports,16,48,470,false):SetText("+  Functional farm reported       ~  Partial or slow attempt       ?  Unknown")
+   local heading=title(reports,16,15,356,"Class reports")
+   control(reports,383,10,104,28,"Back",function() pick(h.reportFrom or 1) end)
+   local check="|TInterface\\RaidFrame\\ReadyCheck-Ready:15:15|t"
+   local cross="|TInterface\\RaidFrame\\ReadyCheck-NotReady:15:15|t"
+   caption(reports,16,46,470,false):SetText(check.." Solo clear on video     "..cross.." Blocked by mechanic     ?  Unverified")
    local rows={
-    {"Druid","Balance","Feral","Restoration","+","+","?", "Balance • Pyramid skip. Feral • Solo farm, path unclear."},
-    {"Hunter","Beast Mastery","Marksmanship","Survival","~","?","~","Beast Mastery • Partial boss run. Survival • Slow attempt."},
-    {"Mage","Arcane","Fire","Frost","+","?","+","Arcane • Solo farm. Frost • Graveyard packs for gold."},
-    {"Paladin","Holy","Protection","Retribution","?","+","+","Protection and Retribution • Pyramid skip and gong."},
-    {"Priest","Discipline","Holy","Shadow","?","?","+","Shadow • Nine bosses including the pyramid event."},
-    {"Rogue","Assassination","Combat","Subtlety","?","+","+","Combat and Subtlety • Both described in a farming guide."},
-    {"Shaman","Elemental","Enhancement","Restoration","?","+","?","Enhancement • Solo gold route with a jump skip."},
-    {"Warlock","Affliction","Demonology","Destruction","+","?","?","Affliction • Six bosses plus rare spawns."},
-    {"Warrior","Arms","Fury","Protection","?","+","?","Fury • Dual wield solo farm in PvP gear."}
+    {"Druid","Balance","Feral","Restoration","Balance  •  Moonkin at the pool. Run totals at 3:00."},
+    {"Hunter","Beast Mastery","Marksmanship","Survival","Partial runs alone cannot rule out a clear."},
+    {"Mage","Arcane","Fire","Frost","Graveyard farming is separate from this boss loop."},
+    {"Paladin","Holy","Protection","Retribution","Protection  •  All six objectives at 5:14. Retribution  •  Loot at 10:52."},
+    {"Priest","Discipline","Holy","Shadow"},
+    {"Rogue","Assassination","Combat","Subtlety"},
+    {"Shaman","Elemental","Enhancement","Restoration"},
+    {"Warlock","Affliction","Demonology","Destruction"},
+    {"Warrior","Arms","Fury","Protection"}
    }
+   local confirmed={["Zul'Farrak/Boss loop"]={
+    ["Druid/Balance"]={video="4SjrMPdpe7c",clear=180},
+    ["Paladin/Protection"]={video="KmDl3lyW5NY",clear=314},
+    ["Paladin/Retribution"]={video="mmtnEH0kiac",clear=652}
+   }}
+   local evidence,labels={},{}
+   function ZFV.specMark(record)
+    if not record then return "?" end
+    if record.video and record.clear and not record.blocker then return check end
+    if record.blocker and record.source and not record.clear then return cross end
+    return "?"
+   end
    local detail=caption(reports,16,322,472,true)
    local picks={}
    local function choose(i)
     for k,b in ipairs(picks) do b.selected:SetShown(k==i) end
-    detail:SetText(rows[i][8] or (rows[i][1].." • No solo report yet."))
+    detail:SetText((evidence==confirmed["Zul'Farrak/Boss loop"] and rows[i][5]) or (rows[i][1].."  •  No verified solo clear for this loop yet."))
    end
    for i,r in ipairs(rows) do
     local k=i
@@ -3921,13 +3971,21 @@ do
     picks[i]=b
     caption(b,7,7,65,false):SetText(r[1])
     for j=1,3 do
-     local state=r[j+4] or "?"
-     local t=caption(b,76+133*(j-1),7,131,false)
-     t:SetText(r[j+1].."  "..(state=="+" and "|cff76efae+|r" or state=="~" and "|cffffd084~|r" or "?"))
+     labels[#labels+1]={caption(b,76+133*(j-1),6,131,false),r[1],r[j+1]}
     end
    end
-   caption(reports,16,350,470,false):SetText("Reports cover different routes. A farm may skip bosses.")
-   choose(1)
+   local methodLabel=caption(reports,16,350,470,false)
+   function h.showSpecs(from,dungeon,method)
+    h.reportFrom=from
+    Theme.text(heading,dungeon.."   /   Specs")
+    methodLabel:SetText(method.."   •   Choose a class for details.")
+    evidence=confirmed[dungeon.."/"..method] or {}
+    for _,v in ipairs(labels) do
+     v[1]:SetText(v[3].."  "..ZFV.specMark(evidence[v[2].."/"..v[3]]))
+    end
+    choose(1)
+    pick(7)
+   end
   end
   do
    -- Numbering follows the guided farm. Optional spawns are search areas.
