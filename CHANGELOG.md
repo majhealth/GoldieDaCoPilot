@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.30
+# GoldieDaCoPilot 0.2.0-beta.31
+
+- Aim at the active manual pin while calibrating instead of directing the player back to an older saved launch point.
+
+## 0.2.0-beta.30
 
 - Show incoming heals even when the target is out of interrupt range. Keep the active skill cue above nearby alerts and reserve stuns for higher priority casts.
 

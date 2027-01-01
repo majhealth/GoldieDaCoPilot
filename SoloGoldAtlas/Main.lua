@@ -1661,6 +1661,8 @@ local function guide(p)
   if candidate and GetTime()-candidate.at>=120 then
    candidate=nil wall.markedPath=nil wall.crossing=nil save:SetText("Save")
   end
+  -- Preview the active pin instead of steering to a superseded takeoff.
+  if candidate and candidate.manual then j=candidate gate=nil end
   if wall.crossing or wall.confirmed then
    wallHint("seam")
    if wall.confirmed or not wall.attempt then note:SetText("Already on top? Click Landed.\nIf below the wall, remount and retry.") end
@@ -1680,6 +1682,7 @@ local function guide(p)
   if wall.passed then approach=true end
   local dest=j or block
   local path=db.jumpApproach
+  if j and j==candidate then path=nil end
   if j and path and not gate and not wall.passed and not wall.gate then
    local _,_,off=nearest(path,p.x,p.y)
    if off<=8 then wall.passed=true approach=true
@@ -1734,6 +1737,10 @@ local function guide(p)
    text=string.format("%s  /  Blocks ~%.0f yd",direction,d)
   elseif d<15 then
    if not precise(p) or math.abs((p.z or 0)-(j.z or 0))>5 then nav:SetText("Check height or wait for a better fix.") return end
+   if j==candidate and d<=math.max(.35,p.err+j.err) and math.abs(wrap(j.f-p.f))<.08 then
+    nav:SetText("Marked   /   Jump along the seam")
+    return
+   end
    turn=wrap(j.f-p.f)
    local along=-dx*math.sin(p.f)-dy*math.cos(p.f)
    local side=dx*math.cos(p.f)-dy*math.sin(p.f)
