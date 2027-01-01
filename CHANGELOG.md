@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.27
+# GoldieDaCoPilot 0.2.0-beta.28
+
+- Route local notifications into the visible guide and record warning counts against the active run.
+
+## 0.2.0-beta.27
 
 - Draw the return through the scarab passage after a wipe on the graveyard or wall stages.
 

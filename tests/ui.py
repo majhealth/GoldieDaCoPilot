@@ -152,6 +152,7 @@ assert(#signals==4 and signals[4]=="Interrupt Flash Heal")
 event("UNIT_SPELLCAST_START","target","cast",12491)
 event("UNIT_SPELLCAST_SUCCEEDED","target","cast",11086)
 assert(#signals==5 and signals[5]=="Interrupt Healing Wave")
+assert(SoloGoldAtlasGuide.mechanic:find("Healing Wave"))
 function UnitName()return "Ward of Zum'rah" end
 function GetTime()return 125 end
 function UnitCanAttack(_,u)return u=="nameplate1" end
@@ -189,8 +190,9 @@ do
  pulse() assert(#signals==6 and not outline:IsShown())
  UnitCastingInfo=heal pulse() pulse()
  assert(#signals==7 and signals[7]:find("Test"..id) and outline:IsShown(),cls)
+ assert(SoloGoldAtlasGuide.mechanic==signals[7] and SoloGoldAtlasGuide.mechanicUntil==127)
  if cls=="DRUID" then assert(signals[7]:find("Try control")) end
- UnitCastingInfo=nil pulse() assert(not outline:IsShown())
+ UnitCastingInfo=nil pulse() assert(not outline:IsShown() and not SoloGoldAtlasGuide.mechanicUntil)
  EABButton6=nil signals[7]=nil C_Spell=nil
 end
 combat=true group=true SoloGoldAtlasLayout()

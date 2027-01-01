@@ -956,6 +956,7 @@ do
  end
 end
 
+local live,run
 do
 -- Map-space landmarks and a simplified entrance run. Single points are bearings.
 local entrance={1516,2908,1532,2842,1540,2768,1547,2695,1554,2621,1580,2555,1585,2479,1561,2407,1536,2338,1532,2266,1494,2215,1458,2150,1436,2081,1427,2013,1465,1967,1536,1973,1608,1968,1581,1906,1539,1849,1493,1794,1530,1734,1586,1723,1657,1729,1711,1708,1786,1708,1850,1706}
@@ -980,7 +981,7 @@ local clockText,options,rateText
 local dashboard
 local frame=CreateFrame("Frame")
 local panel,title,note,nav,mark,save,nextBtn,plot,dot
-local db,step,live,preview,owned,run,baseline,delta,paused
+local db,step,preview,owned,baseline,delta,paused
 local last,candidate,air,elapsed,slow=nil,nil,false,0,0
 local function label(x,y,w,font)
  local t=panel:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
@@ -2678,6 +2679,7 @@ do
  end
  local activeCast,activeAbility,lastAnnounce
  local function cue()
+  local panel=SoloGoldAtlasGuide
   if not compact() or not InCombatLockdown() or not UnitCastingInfo or not UnitCanAttack("player","target") or UnitIsDeadOrGhost("target") or UnitIsDeadOrGhost("player") then return end
   local cast,_,_,_,finish,_,guid,locked,id=UnitCastingInfo("target")
   if not cast or locked~=false or not finish or finish<=GetTime()*1000 then return end
@@ -2703,6 +2705,7 @@ do
   return true
  end
  local function clearCue()
+  local panel=SoloGoldAtlasGuide
   if activeAbility then
    if panel and panel.mechanicUntil==interruptUntil then panel.mechanicUntil=nil end
    activeCast,activeAbility,interruptUntil=nil,nil,0
@@ -2721,6 +2724,7 @@ do
   if not ok or not on then clearCue() end
  end)
  local function notify(unit,text)
+  local panel=SoloGoldAtlasGuide
   if not text or not compact() or not UnitCanAttack("player",unit) or UnitIsDeadOrGhost(unit) then return end
   local now=GetTime()
   if text:find("^Interrupt") then interruptUntil=now+2.5
