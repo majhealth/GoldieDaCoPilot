@@ -90,7 +90,7 @@ local function earned(r)
  return (r.raw or 0)+(r.sold or 0)+(r.settled or 0)-(r.expenses or 0)
 end
 local function elapsedTime(r)
- return (r.seconds or 0)+(r.overhead or 0)
+ return math.max(1,(r.seconds or 0)-(r.excludedSeconds or 0))+(r.overhead or 0)
 end
 local function zfMoney(c)
  return string.format("%dg %02ds %02dc", math.floor(c/10000),math.floor(c/100)%100,c%100)
@@ -1924,7 +1924,7 @@ local function update(_,dt)
    local _,r,g,b=slotTime(i,now)
    for _,t in ipairs(dot) do t:SetColorTexture(r,g,b,1) end
   end
-  clockText:SetText(string.format("%02d:%02d",math.floor(run.seconds/60),run.seconds%60))
+  clockText:SetText(string.format("%02d:%02d",math.floor((run.seconds-(run.excludedSeconds or 0))/60),(run.seconds-(run.excludedSeconds or 0))%60))
   local val,seconds=earned(run),elapsedTime(run)
   rateText:SetText(string.format("|cff98b4c9Net  %.2fg     %s|r",val/10000,seconds>=60 and string.format("%.1fg/h",val*.36/seconds) or ""))
 
@@ -2035,7 +2035,7 @@ local function averages(history)
  local sum,count,totals,counts=0,0,{},{}
  for _,r in ipairs(history) do
   if r.resetAt and not r.skipped and r.stage==9 and r.seconds and r.seconds>0 then
-   sum=sum+r.seconds count=count+1
+   sum=sum+r.seconds-(r.excludedSeconds or 0) count=count+1
   end
   for i,v in pairs(r.splits or {}) do
    totals[i]=(totals[i] or 0)+v counts[i]=(counts[i] or 0)+1
@@ -2149,7 +2149,22 @@ SLASH_SGA2="/goldatlas"
 SlashCmdList.SGA=function(msg)
  if not db then return end
  msg=strtrim(msg or ""):lower()
- if msg:match("^account") then
+ if msg:match("^trim") then
+  local id,value=msg:match("^trim (%d+) (%d+)$")
+  local seconds=tonumber(value)
+  for _,v in ipairs(db.history) do
+   if v.id==tonumber(id) and seconds and seconds<(v.seconds or 0) then
+    local measured=0
+    for _,n in pairs(v.splits or {}) do measured=measured+n end
+    if seconds==0 or (not v.priorSeconds and seconds+measured<v.seconds) then
+     v.excludedSeconds=seconds>0 and seconds or nil
+     print("Goldie  •  Run #"..id.." excludes "..seconds.." seconds. Original time retained.")
+     return
+    end
+   end
+  end
+  print("Use /gdcfarm trim RUN SECONDS. Only unmeasured time can be excluded. Set 0 to undo.")
+ elseif msg:match("^account") then
   local id,cost,sales,extra=msg:match("^account (%d+) (%d+) (%d+) (%d+)$")
   if id and #cost<=10 and #sales<=10 and tonumber(extra)<=604800 then
    for _,v in ipairs(db.history) do

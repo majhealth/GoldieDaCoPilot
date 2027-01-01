@@ -88,6 +88,10 @@ state.history={{id=12,seconds=1800,raw=10000,sold=10000}}
 cmd("account 12 5000 15000 1800")
 cmd("account 12 5000 15000 1800")
 cmd("account 12 -1 12 1")
+state.history[1].splits={[2]=300}
+cmd("trim 12 400") cmd("trim 12 400") cmd("trim 12 1600") cmd("trim 13 30")
+assert(state.history[1].excludedSeconds==400 and state.history[1].seconds==1800)
+cmd("trim 12 0") assert(not state.history[1].excludedSeconds)
 cmd("stats") assert(SoloGoldAtlasLedger.visible)
 assert(SoloGoldAtlasLedger.head.text:find("3.00g",1,true) and SoloGoldAtlasLedger.head.text:find("3.0g/h",1,true))
 assert(state.history[1].expenses==5000)

@@ -1,4 +1,8 @@
-# GoldieDaCoPilot 0.2.0-beta.25
+# GoldieDaCoPilot 0.2.0-beta.26
+
+- Correct stale run timers with /gdcfarm trim RUN SECONDS. The original time, splits and amounts stay intact. Use zero to undo.
+
+## 0.2.0-beta.25
 
 - Warn about surviving undead after Zum'rah dies. Save control cooldowns for heals and avoid prompting an unavailable interrupt on another enemy.
 

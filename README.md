@@ -30,3 +30,5 @@ With the solo guide open in quiet mode, target a casting enemy. A teal outline m
 ## Pricing and history prerequisites
 
 Use **TradeSkillMaster** with realm data or **Auctioneer (Auc-Advanced)** with a scan for AH comparisons. Naowh Forever can supply fallback prices. Only one price source is needed. The route and bound vendor checks work independently. **Naowh Forever Dungeon Journal** enables historical recovery. Unique recent soulbound gear from that journal can now sell automatically. Check **/gdcfarm loot** before visiting a merchant.
+
+If a legacy timer included time from another session, use `/gdcfarm trim RUN SECONDS` with the run number and verified extra seconds. This replaces the adjustment and preserves measured splits, money and raw time. Set seconds to zero to undo.
