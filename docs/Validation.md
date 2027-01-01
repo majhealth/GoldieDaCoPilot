@@ -82,3 +82,11 @@ After a second in-instance reload the Sandstalker Ankleguards still showed Keep 
 G006 and G007. The client rendered native minimap tiles under both the entrance route and the full Journal map. The entrance corridor follows the ravine visually. Returned to the Journal and separately to the directory with the selection intact. This is a north-up 2D overview. Dashes mark incomplete connections. Fixed marker offsets for skipped encounters and rares are schematic and still need survey. No live arrow or jump validation inferred.
 
 Terrain references use native TanarisInstance file IDs from the [WoW community listfile](https://github.com/wowdev/wow-listfile). No game texture files are packaged. Tests simulate six visible tiles and failure of one required tile.
+
+## Beta 46 native marker test
+
+Forever 1.60.1, ZF entrance, instance 209. UnitPosition supplied the instance but no coordinates. GetPlayerFacing and navigation distance were unavailable. Of 16 native marker observations, 12 passed edge filtering. Replay estimated approximately north 1216, west 842. Angular residual is not positional accuracy in yards. Measuring the actual edge inset fixed a failed solve on the wide display. Turning the camera changed the live guide from right 19 degrees to left 26 and back to right 19. This checks camera response only.
+
+The standalone development build uses its own bearing solver and a rounded selection of game TaxiNodes facts (1.60.1.71091, cross-checked against the ForeverDungeonRoutes export). DungeonNav served as a behavior reference. No original maps, source files or runtime provider are required from it. Try `/gdcfarm locate` while stationary outside combat in a party instance. Existing map pins take priority. The preview is the fallback when observations are insufficient.
+
+Automated checks include synthetic positions, recorded observations, stale and wrong-instance rejection, existing pins and quest restoration. Still open: measured translation, character facing, vertical and floor accuracy, jump calibration, other instances, and testing with only Goldie loaded. Estimates are excluded from saved jump and route calibration.

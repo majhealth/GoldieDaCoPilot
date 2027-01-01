@@ -14,7 +14,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 0/10 |
 | 1.0 | 2027-04-08 | Zul’Farrak public release | Frozen | 0/3 |
 | 1.1 | 2027-04-22 | Farm browser and route versions | Planned | 0/7 |
-| 1.2 | 2027-05-06 | Travel and bag planning | Planned | 0/2 |
+| 1.2 | 2027-05-06 | Travel and bag planning | Planned | 0/3 |
 | 1.3 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/1 |
 | 1.3.1 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/1 |
 | 1.3.2 | 2027-06-17 | Dire Maul East · Lashers | Planned | 0/1 |
@@ -127,6 +127,7 @@ Test search, return state, version changes, shared class evidence and map availa
 
 Test travel from different locations, unavailable transport, vendor return and bag pressure without automatic movement or deletion.
 
+- **G099** · Open · Use independently written positioning math and sourced game facts. Keep third-party code and proprietary datasets out of the package. Extend the G007 standalone locator to every dungeon and wing. Verify position, facing, floor, accuracy, transitions and recovery per dungeon in WoW. Respect existing tracking and other addons, never show a stale fix, and separate location availability from route support.
 - **G047** · Open · Compute feasible travel from current location to the correct entrance, including faction, transport, cooldowns, diversions and unavailable map data.
 - **G081** · Open · Offer bag-space comparisons without deleting items. Rank low-value items by actual space freed and retained earnings. Avoid suggesting equipped, protected or uncertain gear.
 
