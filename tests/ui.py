@@ -6,7 +6,7 @@ for cls in "DRUID MAGE HUNTER WARLOCK ROGUE PRIEST WARRIOR SHAMAN PALADIN".split
     L.globals().cls=cls
     L.execute("""
 local m={}
-local frames={}
+frames={}
 function CreateFrame(kind,name,parent,template)
  assert(not template or not template:find("Secure"))
  local o=setmetatable({scripts={},events={},visible=true,parent=parent},{__index=function(_,k)
@@ -35,8 +35,8 @@ function m:StopMovingOrSizing() self.drag=false end
 function m:GetCenter() return 1440,540 end
 function m:GetWidth()return 1920 end
 function m:GetFrameLevel()return 1 end
-function event(e)
- for _,o in ipairs(frames) do if o.events[e] then o.scripts.OnEvent(o,e) end end
+function event(e,...)
+ for _,o in ipairs(frames) do if o.events[e] then o.scripts.OnEvent(o,e,...) end end
 end
 function click(parent,s)
  for _,o in ipairs(frames) do if o.parent==parent and o.text==s and o.scripts.OnClick then o.scripts.OnClick(o) return end end
@@ -110,9 +110,42 @@ function GetInstanceInfo()return nil,nil,nil,nil,nil,nil,nil,map end
 DBM={on=true,Disable=function(self,force)assert(force==false)self.on=false end,Enable=function(self)self.on=true end,IsEnabled=function(self)return self.on end}
 SoloGoldAtlasGuide=CreateFrame()
 cmd("clean") assert(DBM.on)
-map=209 SoloGoldAtlasLayout() assert(not DBM.on)
-combat=true group=true SoloGoldAtlasLayout() assert(not DBM.on)
-combat=false event("PLAYER_REGEN_ENABLED") assert(DBM.on)
+local journalOpen,jrun=true,{}
+NaowhForever={Journal={Runs={Open=function()return jrun end,On=function()return true end,Inside=function()return true end},RunPanel={IsShown=function()return journalOpen end}}}
+function NaowhForever_ToggleRunPanel() journalOpen=not journalOpen end
+map=209 SoloGoldAtlasLayout() assert(not DBM.on and not journalOpen)
+combat=true
+local signals={}
+function UnitCanAttack(_,u)return u=="target" end
+function UnitIsDeadOrGhost()return false end
+function UnitName()return "Greater Healing Ward" end
+ChatTypeInfo={RAID_WARNING={}} RaidWarningFrame={}
+function RaidNotice_AddMessage(_,msg)signals[#signals+1]=msg end
+event("UNIT_SPELLCAST_START","target","cast",4971)
+event("PLAYER_TARGET_CHANGED")
+event("UNIT_SPELLCAST_SUCCEEDED","target","cast",11894)
+event("UNIT_SPELLCAST_START","player","cast",12491)
+assert(#signals==2 and signals[1]=="Destroy the healing ward")
+local savedClock=GetTime
+function GetTime() return 106 end
+function UnitExists(u)return u=="nameplate1" end
+function UnitCanAttack(_,u)return u=="nameplate1" end
+function UnitIsDeadOrGhost()return true end
+local function tick()
+ for _,o in ipairs(frames) do
+  if o.events.NAME_PLATE_UNIT_ADDED and o.scripts.OnUpdate then o.scripts.OnUpdate(o,1) end
+ end
+end
+tick() assert(#signals==2)
+function UnitIsDeadOrGhost()return false end
+tick() tick() assert(#signals==3 and signals[3]==signals[1])
+GetTime=savedClock
+function UnitCanAttack(_,u)return u=="target" end
+combat=true group=true SoloGoldAtlasLayout()
+event("UNIT_SPELLCAST_START","target","cast",12491)
+assert(#signals==3)
+SoloGoldAtlasLayout() assert(not DBM.on)
+combat=false event("PLAYER_REGEN_ENABLED") assert(DBM.on and journalOpen)
 group=false DBM.on=false SoloGoldAtlasLayout() cmd("full") assert(not DBM.on)
 DBM.on=true cmd("clean") assert(not DBM.on)
 event("PLAYER_LEAVING_WORLD") assert(DBM.on)

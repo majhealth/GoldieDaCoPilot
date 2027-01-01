@@ -455,6 +455,20 @@ now=9000 assert(newEntry(d,now,1000)==first and capacity()==0)
 confirmReset(d,now)
 assert(first.resetAt==now and capacity()==1)
 assert(newEntry(d,now+5,1000)~=first and capacity()==1)
+local prior=d.history[1]
+local fresh=newEntry(d,now+7205,3000)
+assert(prior.closedForInactivity and fresh~=prior and fresh.seconds==0 and fresh.baseTime==0)
+assert(fresh.start==3000 and fresh.raw==0 and #d.resets==1 and not prior.resetAt)
+DungeonNavCharDB={run={map=209,zone="a"}}
+assert(newEntry(d,now+7206,3000)==fresh)
+assert(newEntry(d,now+17206,3000)==fresh)
+DungeonNavCharDB.run.zone="b"
+assert(newEntry(d,now+17210,3000)~=fresh and fresh.changedCopy and #d.resets==1)
+DungeonNavCharDB=nil
+local old={id=1,started=1,time=50000,seconds=1330,baseTime=1000,splitAt=1000,baseCash=0,stage=1,last=50330,raw=15}
+local fixture={history={old},openRun=1}
+assert(newEntry(fixture,50340,500)==old and old.baseTime==330 and old.priorSeconds==1000 and old.baseCash==15)
+assert(newEntry(fixture,50345,500).baseTime==330)
 print("Run continuity, unrelated tracker entries, reset-only slots and rolling expiry passed")
 """)
 

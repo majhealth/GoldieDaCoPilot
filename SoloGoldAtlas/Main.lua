@@ -30,6 +30,16 @@ local function slotTime(i,now)
 end
 local function newEntry(db,at,gold)
  local r=db.history[1]
+ -- Separate accounting after a long absence without inventing a reset.
+ local dn=DungeonNavCharDB and DungeonNavCharDB.run
+ local zone=dn and dn.map==209 and dn.zone or nil
+ local changed=r and zone and r.copy and r.copy~=zone
+ local stale=r and r.last and at-r.last>=7200 and not (zone and zone==r.copy)
+ if r and r.id==db.openRun and (changed or stale) then
+  r.closedForInactivity=stale or nil
+  r.changedCopy=changed or nil
+  db.openRun=nil
+ end
  if not r or not db.openRun or r.id~=db.openRun then
   db.serial=(db.serial or 0)+1
   r={id=db.serial,started=at,raw=0,sold=0,vendor=0,seconds=0,trace={}}
@@ -39,6 +49,17 @@ local function newEntry(db,at,gold)
   db.history[51]=nil
   if db.history[4] then db.history[4].trace=nil end
  end
+ -- Repair an old zero-income prefix only if the first stage began on
+ -- the latest entry. Preserve the discarded duration for audit.
+ if not r.sessionVersion and r.time and r.started and r.baseTime and r.baseTime>0
+    and r.time-r.started-r.baseTime>=7200 and r.baseCash==0 and (r.sold or 0)==0
+    and not r.settled and not r.expenses and r.stage==1 and not r.splits
+    and r.splitAt==r.baseTime and not r.finds and r.seconds>=r.baseTime then
+  r.priorSeconds,r.priorStart=r.baseTime,r.started
+  r.started,r.seconds,r.splitAt,r.partial=r.time,r.seconds-r.baseTime,0,nil
+ end
+ r.sessionVersion=1
+ r.copy=zone or r.copy
  r.trace=r.trace or {}
  r.baseCash=r.raw r.baseTime=r.seconds r.time=at r.start=gold r.last=at
  return r
@@ -617,7 +638,7 @@ do
   local gold,sec=0,0
   for i=1,5 do
    local v=data().history[i]
-   if v then gold=gold+earned(v) sec=sec+v.seconds end
+   if v then gold=gold+earned(v) sec=sec+elapsedTime(v) end
   end
   desk.slots:SetText((free<=3 and "|cffffae57" or "|cff61e5cb")..free.." free|r    /    "..left.." ZF resets left"..(left==0 and ("   •   ~"..math.ceil(wait/60).." min") or ""))
   desk.raw:SetText(zfMoney(r and r.raw or 0))
@@ -1641,7 +1662,7 @@ local function guide(p)
  end
  ribbon(p,x,y,gap,k,ax,ay,approach or not k)
  if step~=4 and InCombatLockdown() then
-  nav:SetText("Route paused during combat")
+  nav:SetText(panel.mechanicUntil and GetTime()<panel.mechanicUntil and panel.mechanic or "Route paused during combat")
   return
  end
  local dx,dy=(x-p.x)/2,(y-p.y)/2
@@ -1856,6 +1877,7 @@ local function update(_,dt)
    end
    local kills=DungeonNavCharDB and DungeonNavCharDB.run
    if kills and kills.map==209 and kills.killed then
+    run.copy=run.copy or kills.zone
     while step<9 and step~=4 and kills.killed[steps[step][2]] do stage(step+1) end
    end
   end
@@ -1868,8 +1890,8 @@ local function update(_,dt)
    for _,t in ipairs(dot) do t:SetColorTexture(r,g,b,1) end
   end
   clockText:SetText(string.format("%02d:%02d",math.floor(run.seconds/60),run.seconds%60))
-  local val=earned(run)
-  rateText:SetText(string.format("|cff98b4c9Cash  %.2fg     %s|r",val/10000,run.seconds>=60 and string.format("%.1fg/h",val*.36/run.seconds) or ""))
+  local val,seconds=earned(run),elapsedTime(run)
+  rateText:SetText(string.format("|cff98b4c9Net  %.2fg     %s|r",val/10000,seconds>=60 and string.format("%.1fg/h",val*.36/seconds) or ""))
 
   local l=DungeonNavLocator
   if l and l.IsRunning and l.Available and l.Start and not l.IsRunning() and l.Available() and not InCombatLockdown() and not WorldMapFrame:IsShown() then owned=l.Start(209) or owned end
@@ -2447,8 +2469,8 @@ do
   end
   caption(h,16,326,282,true):SetText("Optional solo spec   •   "..ZFV.suggestion())
   caption(h,16,349,282,false):SetText("Any build can follow this route.")
-  control(h,14,371,137,28,"Quiet ZF + DBM",function() SlashCmdList.SGA("clean") h:Hide() end)
-  control(h,158,371,137,28,"Restore alerts",function() SlashCmdList.SGA("full") h:Hide() end)
+  control(h,14,371,137,28,"Guide alerts",function() SlashCmdList.SGA("clean") h:Hide() end)
+  control(h,158,371,137,28,"Full UI + DBM",function() SlashCmdList.SGA("full") h:Hide() end)
  end
 
  SlashCmdList.SGASHOP=showShop
@@ -2480,9 +2502,100 @@ do
  local function compact()
   return not leaving and SoloGoldAtlasGuide and SoloGoldAtlasGuide:IsShown() and SoloGoldAtlasLog and SoloGoldAtlasLog.fullUI==false and select(8,GetInstanceInfo())==209 and not IsInGroup()
  end
+ -- Local notices only. Never change a target, binding or action.
+ local alerts=CreateFrame("Frame")
+ local casts={
+  [11895]="Interrupt Healing Wave", [15982]="Interrupt Healing Wave",
+  [12491]="Interrupt Healing Wave", [4971]="Destroy the healing ward",
+  [8376]="Earthgrab totem incoming", [15245]="Interrupt Shadow Bolt Volley",
+  [11836]="Freeze Solid incoming", [12039]="Interrupt the heal", [8362]="Interrupt Renew"
+ }
+ local instant={
+  [11894]="Switch to the summoned adds", [11086]="Destroy the ward",
+  [11902]="Slam • Watch your landing", [11089]="Theka transformed",
+  [8269]="Enrage active"
+ }
+ local shownAt={}
+ local function notify(unit,text)
+  if not text or not compact() or not UnitCanAttack("player",unit) or UnitIsDeadOrGhost(unit) then return end
+  local now=GetTime()
+  if shownAt[text] and now-shownAt[text]<2 then return end
+  shownAt[text]=now
+  if panel then
+   panel.mechanic="|cffffcc66"..text.."|r"
+   panel.mechanicUntil=now+3
+  end
+  if not (RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING
+    and pcall(RaidNotice_AddMessage,RaidWarningFrame,text,ChatTypeInfo.RAID_WARNING)) then
+   if UIErrorsFrame then UIErrorsFrame:AddMessage(text,1,.75,.2) else print("Goldie  •  "..text) end
+  end
+  if live and run then
+   run.notices=run.notices or {}
+   run.notices[text]=(run.notices[text] or 0)+1
+  end
+ end
+ local function watch(_,event,unit,_,spell)
+  if not unit or not compact() or not InCombatLockdown() then return end
+  if event=="NAME_PLATE_UNIT_ADDED" or event=="PLAYER_TARGET_CHANGED" then
+   local n=UnitName(unit)
+   if n=="Greater Healing Ward" or n=="Greater Healing Totem" or n=="Healing Ward" then
+    notify(unit,"Destroy the healing ward")
+   elseif n=="Earthgrab Totem" then notify(unit,"Earthgrab totem active")
+   elseif n=="Servant of Antu'sul" then notify(unit,"Switch to the summoned adds") end
+  elseif spell then
+   notify(unit,(event=="UNIT_SPELLCAST_START" and casts or instant)[spell])
+  end
+ end
+ alerts:RegisterEvent("UNIT_SPELLCAST_START")
+ alerts:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+ alerts:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+ alerts:RegisterEvent("PLAYER_TARGET_CHANGED")
+ alerts:SetScript("OnEvent",function(self,event,unit,...)
+  if event=="PLAYER_TARGET_CHANGED" then unit="target" end
+  if not SoloGoldAtlasLog or SoloGoldAtlasLog.fullUI~=false then return end
+  pcall(watch,self,event,unit,...)
+ end)
+ -- A ward can outlive its cast notice. Recheck only the visible live plates.
+ local nextCheck=0
+ alerts:SetScript("OnUpdate",function(_,dt)
+  nextCheck=nextCheck-dt
+  if nextCheck>0 then return end
+  nextCheck=.6
+  if not InCombatLockdown() or not compact() then return end
+  local key="Destroy the healing ward"
+  if shownAt[key] and GetTime()-shownAt[key]<5 then return end
+  for i=1,40 do
+   local unit="nameplate"..i
+   if UnitExists(unit) then
+    local n=UnitName(unit)
+    if not (issecretvalue and issecretvalue(n)) and (n=="Greater Healing Ward" or n=="Greater Healing Totem" or n=="Healing Ward") then
+     pcall(notify,unit,key)
+     if shownAt[key] and GetTime()-shownAt[key]<5 then break end
+    end
+   end
+  end
+ end)
  local pausedDBM
+ -- Use the Journal's own close action so its background recording continues.
+ local hiddenRun,handledRun
+ local function journalPanel(hide)
+  local j=NaowhForever and NaowhForever.Journal
+  if not j or not j.RunPanel or not j.Runs or not NaowhForever_ToggleRunPanel then return end
+  local active=j.Runs.Open()
+  if not active or not j.Runs.Inside() or not j.Runs.On() then hiddenRun=nil return end
+  if hide then
+   if active~=handledRun and j.RunPanel.IsShown() then
+    NaowhForever_ToggleRunPanel()
+    hiddenRun,handledRun=active,active
+   end
+  else
+   if not leaving and hiddenRun==active and not j.RunPanel.IsShown() then NaowhForever_ToggleRunPanel() end
+   hiddenRun,handledRun=nil,nil
+  end
+ end
  local function restore()
   if InCombatLockdown() then due=true return end
+  pcall(journalPanel,false)
   if pausedDBM then
    if DBM==pausedDBM and not DBM:IsEnabled() then pcall(DBM.Enable,DBM) end
    pausedDBM=nil
@@ -2512,8 +2625,9 @@ do
  end
  local function layout()
   if not compact() then restore() return end
+  pcall(journalPanel,true)
   if not pausedDBM and DBM and DBM.Enable and DBM.Disable and DBM.IsEnabled and DBM:IsEnabled() then
-   if pcall(DBM.Disable,DBM,false) then pausedDBM=DBM print("Goldie  •  DBM paused for solo ZF. /gdcfarm full restores alerts.") end
+   if pcall(DBM.Disable,DBM,false) then pausedDBM=DBM print("Goldie  •  Guide alerts active. /gdcfarm full restores DBM.") end
   end
   for _,name in ipairs(names) do pcall(manage,name) end
  end
@@ -2541,7 +2655,7 @@ do
  w:SetScript("OnEvent",function(_,ev,name)
   if ev=="PLAYER_LEAVING_WORLD" then leaving=true restore() return end
   if ev=="ADDON_LOADED" then
-   if not IsLoggedIn() or (name~="ForeverAIO" and name~="DBM-Core") then return end
+   if not IsLoggedIn() or (name~="ForeverAIO" and name~="DBM-Core" and name~="NaowhForever_DungeonJournal") then return end
   elseif ev=="PLAYER_ENTERING_WORLD" or ev=="PLAYER_LOGIN" then
    leaving=false
    C_Timer.After(2.5,maintain)

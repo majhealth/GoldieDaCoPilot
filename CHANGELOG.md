@@ -1,4 +1,11 @@
-# GoldieDaCoPilot 0.2.0-beta.17
+# GoldieDaCoPilot 0.2.0-beta.18
+
+- Guide alerts flag selected ZF mechanics and repeat for a visible living healing ward. Full UI returns alerts to DBM.
+- Quiet mode uses the Naowh Journal toggle to close its duplicate run panel. Recording continues.
+- Separate stale sessions from reset counts. Include recorded overhead consistently in net rates.
+- Repair a legacy empty first-stage time carryover when the saved split and entry times match. Retain the old duration for review.
+
+## 0.2.0-beta.17
 
 - The run ledger opens higher on taller screens. Drag it out of combat to save its position per character. Use /gdcfarm resetui to recenter the ledger and reset the guide layout.
 

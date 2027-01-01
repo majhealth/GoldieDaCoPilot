@@ -10,7 +10,7 @@ Open **/gdcfarm menu** or use the minimap icon. Set supply targets by item rank 
 
 Follow the route through the graveyard and over the wall to skip the pyramid. Install **Dungeon Maps Navigation (DungeonNav)** separately for position guidance and recording successful jumps. You can correct a missed landing manually.
 
-The menu offers one optional solo spec for your class. All routes work with any build. GoldieDaCoPilot records checkpoints, wall crossings and rare sightings. Full mode keeps boss alerts. Quiet mode pauses DBM only while the solo ZF guide is visible. Use /gdcfarm full to restore alerts.
+The menu offers one optional solo spec for your class. All routes work with any build. GoldieDaCoPilot records checkpoints, wall crossings and rare sightings. Full mode keeps boss alerts. Guide alerts show local warnings for selected ZF casts, adds and visible healing wards. They depend on readable enemy events and nameplates. Quiet mode pauses DBM only while the solo ZF guide is visible. Use /gdcfarm full to restore alerts.
 
 ## After a run
 
