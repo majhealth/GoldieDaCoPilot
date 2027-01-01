@@ -1396,6 +1396,31 @@ do
   end
   return row
  end
+ -- Resolve horizontal camera rotation from one fresh screen bearing
+ -- while the multi-point position solver catches up with a turn.
+ function locator.heading(row,p,zoom)
+  if not row or not p or not p.pitch then return end
+  local n,w=row[2]-p.n,row[3]-p.w
+  local distance=sqrt(n*n+w*w)
+  if distance<250 then return end
+  local a,b=sin(p.pitch),cos(p.pitch)
+  if row.back then a,b=-b,a end
+  local offset=(b*(row[4]-p.z)-(row.back and zoom or 0))/distance
+  local norm=sqrt(row.y^2+(row.x*a)^2)
+  if norm<.1 then return end
+  local ratio=row.x*offset/norm
+  if abs(ratio)>.98 then return end
+  local phi=math.atan2(row.x*a,row.y)
+  local arc=math.asin(ratio)
+  local result
+  for _,theta in ipairs({phi+arc,phi+math.pi-arc}) do
+   if sin(theta)*row.x+(a*cos(theta)+offset)*row.y>.08 then
+    if result then return end
+    result=math.atan2(w,n)+theta
+   end
+  end
+  return result
+ end
  locator.nodes=landmarks
 end
 do
@@ -1419,6 +1444,7 @@ do
  end
  function locator.stop()
   pcall(release)
+  locator.turn,locator.moving=nil,nil
   rows,previous,locator.fix,zone,locator.visual=nil,nil,nil,nil,nil
  end
  local function sample(node)
@@ -1457,11 +1483,25 @@ do
   elseif now-started>1.65 or math.abs(GetCameraZoom()-zoom)>.05 then
    locator.stop() return
   end
-  moved=moved or GetUnitSpeed("player")>0
+  local walking=GetUnitSpeed("player")>0
+  if walking then locator.moving=true end
+  moved=moved or walking
   if own then
    hold=hold+1
    if hold<2 then return end
-   rows[#rows+1]=sample(locator.nodes[index])
+   local ray=sample(locator.nodes[index])
+   rows[#rows+1]=ray
+   local base=locator.fix
+   if base and base.map==map and (not locator.moving or now-base.at<.85) then
+    local yaw=locator.heading(ray,base,zoom)
+    if yaw then
+     local last=locator.turn or base
+     local delta=(yaw-last.yaw+math.pi)%(2*math.pi)-math.pi
+     if math.abs(delta)<.08+math.max(0,now-last.at)*8 then
+      locator.turn={yaw=last.yaw+delta,at=now}
+     end
+    end
+   end
    if index==9 or index==13 or index==#locator.nodes or (index>13 and index%4==1) then
     local fix=locator.solve(rows,zoom,previous)
     -- A turn can invalidate early bearings. Retry with recent rays only.
@@ -1475,6 +1515,7 @@ do
      release()
      if fix then
       fix.at,fix.map=moved and (started+now)/2 or now,map
+      locator.moving,locator.turn=moved,nil
       previous,locator.fix,locator.lastReason=fix,fix,nil
      else previous=nil locator.lastReason="Waiting for bearings ("..#rows..")" end
      delay=now+(moved and 0 or .025)
@@ -1497,16 +1538,25 @@ do
  -- Ease the display only. Never record a synthetic position.
  function locator.display(map)
   local p=locator.read(map)
-  if not p then locator.visual=nil return end
   local v,now=locator.visual,GetTime()
+  local turn=locator.turn
+  if turn and now-turn.at>.22 then turn=nil end
+  if not p and turn and not locator.moving and locator.fix and locator.fix.map==map then
+   p=locator.fix
+  end
+  if not p then locator.visual=nil return end
+  local heading=turn and turn.yaw or (locator.turn and v and v.yaw) or p.yaw
   if not v or v.map~=map or now-v.time>.35 or (p.w-v.w)^2+(p.n-v.n)^2>144 then
-   v={map=map,time=now,w=p.w,n=p.n,yaw=p.yaw}
+   v={map=map,time=now,w=p.w,n=p.n,yaw=heading}
    locator.visual=v
   else
    local gain=1-math.exp(-math.max(0,now-v.time)/.065)
+   if locator.moving or (p.w-v.w)^2+(p.n-v.n)^2>.35^2 then
+    v.w,v.n=v.w+gain*(p.w-v.w),v.n+gain*(p.n-v.n)
+   end
+   local angle=(heading-v.yaw+math.pi)%(2*math.pi)-math.pi
+   if math.abs(angle)>.002 then v.yaw=v.yaw+(1-math.exp(-math.max(0,now-v.time)/.038))*angle end
    v.time=now
-   v.w,v.n=v.w+gain*(p.w-v.w),v.n+gain*(p.n-v.n)
-   v.yaw=v.yaw+gain*((p.yaw-v.yaw+math.pi)%(2*math.pi)-math.pi)
   end
   return v
  end
@@ -1844,6 +1894,7 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
    at=at+interval
   end
  end
+ plot.rejoinDots=0
  if not free then
   local _,_,_,leg,sx,sy=nearest(path,p.x,p.y)
   for i=1,#path-2,2 do
@@ -1852,6 +1903,21 @@ local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
     road(x,y,sx,sy,true)
     road(sx,sy,u,v,false)
    else road(x,y,u,v,i<leg) end
+  end
+  -- Connect to the road itself, never the forward steering target.
+  -- Keep the arrow clear and bound the draw cost even far off route.
+  local x,y=px(sx,sy)
+  local cx,cy=W*.5,H*.72
+  local dx,dy=x-cx,y-cy
+  local len=math.sqrt(dx*dx+dy*dy)
+  if gap>3 and len>12 then
+   for dist=11,math.min(len-1,W),7 do
+    local u,v=cx+dx*dist/len,cy+dy*dist/len
+    if u<3 or u>W-3 or v<3 or v>H-3 then break end
+    joint(u,v,5,"OVERLAY",.04,.08,.1)
+    joint(u,v,3,"OVERLAY",.55,.97,1)
+    plot.rejoinDots=plot.rejoinDots+1
+   end
   end
  end
  local gx,gy=px(path[#path-1],path[#path])
@@ -2330,7 +2396,9 @@ local function waiting()
    return
   end
  end
- dot:Hide()
+ -- The center marker is the camera anchor. Suspend steering while
+ -- bearings settle, without clearing the marker between frames.
+ if panel.zoom:IsShown() then dot:Show() else dot:Hide() end
  plot.goal:Hide()
  nav:SetText(panel.zoom:IsShown() and "Checking position" or "Route preview  /  "..steps[step][1])
 end
@@ -2692,8 +2760,8 @@ local function update(_,dt)
   if elapsed>=.1 then elapsed=0 guide(nil) end
   return
  end
- if elapsed<(step==4 and .025 or .03) then return end
- elapsed=0
+ if elapsed<1/60 then return end
+ elapsed=elapsed%(1/60)
  local p=pos()
  if panel.overview then
   if p then trackWall(p) end

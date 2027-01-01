@@ -28,6 +28,8 @@ G010 regression. Run the UI suite twice, with and without companion mocks during
 
 G007 live guidance. Verify the pool exit against full-run footage and terrain before enabling precise steering. Keep confidence notes in development records. Show actionable landmarks in the player UI without estimate or assumption labels.
 
+G007 sustained turns. Keep the follow marker visible during long left and right turns, rapid reversals and brief bearing loss. Test sustained right-button free look, combined yaw and pitch changes, missing bearings, release and recovery. Check smooth camera motion, avoid stale steering, and draw a dotted connector to the nearest path projection while off course at either zoom. Verify during actual movement before closing.
+
 G007 movement bug. Position lags and jumps during travel. Test camera turns away from the path, rapid reversals, marker drift, timing of reacquisition and continuity at both zooms against a smooth reference. Reject stale heading and location.
 
 G006 / G007 exit bug. Start the return at Gahz'rilla’s pool, follow walkable bends to the fork and retrace the entrance ravine to the portal. The Sandarr search area is never the route origin. Check the Journal, preview and both moving views against footage.

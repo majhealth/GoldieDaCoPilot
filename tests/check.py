@@ -370,6 +370,10 @@ do
  """+p[p.index('local locator={}'):p.index('local function nativePosition()')]+"""
  for i=1,27 do t=t+.01 locator.poll(209) if locator.read(209) then break end end
  local first=assert(locator.display(209))
+ for _,ray in ipairs(rays) do
+  local yaw=locator.heading(ray,locator.fix,GetCameraZoom())
+  if yaw then assert(math.abs((yaw-locator.fix.yaw+math.pi)%(2*math.pi)-math.pi)<.02) end
+ end
  local raw=locator.fix
  first.yaw=math.pi-.05
  raw.yaw=-math.pi+.05
@@ -384,6 +388,32 @@ do
  assert(quest==123 and not pin)
  t=t+1
  assert(not locator.read(209))
+ for i=1,360 do
+  t=t+1/60
+  local a=math.rad((i<=180 and i or 360-i)*3)
+  local ray={1,raw.n-1500*math.cos(a),raw.w-1500*math.sin(a),raw.z,back=true,x=0,y=1}
+  local yaw=assert(locator.heading(ray,raw,26))
+  -- Camera pitch changes during mouse drag. A distant rear bearing
+  -- still resolves a continuous heading across the wrap boundary.
+  local delta=.35
+  local pitch=raw.pitch+.08*math.sin(i/25)
+  local a2=a+math.pi-delta
+  local dx=-math.sin(delta)*1500
+  local dy=math.cos(pitch)*math.cos(delta)*1500-26
+  local mouseRay={1,raw.n+1500*math.cos(a2),raw.w+1500*math.sin(a2),raw.z,back=true,x=dx/math.sqrt(dx^2+dy^2),y=dy/math.sqrt(dx^2+dy^2)}
+  local mouseYaw=assert(locator.heading(mouseRay,raw,26))
+  assert(math.abs((mouseYaw-a+math.pi)%(2*math.pi)-math.pi)<.08)
+  locator.turn={yaw=mouseYaw,at=t}
+  local screen=assert(locator.display(209))
+  assert(not locator.read(209))
+  assert(math.abs((screen.yaw-a+math.pi)%(2*math.pi)-math.pi)<.22)
+  assert(math.abs((yaw-a+math.pi)%(2*math.pi)-math.pi)<.001)
+ end
+ locator.moving=true
+ assert(not locator.display(209))
+ locator.moving=false
+ t=t+.3
+ assert(not locator.display(209))
  locator.poll(209)
  assert(pin)
  pin=999
@@ -551,6 +581,14 @@ guide({err=5,age=.8})
 assert(nav.txt:find("Route preview") and panel.waitStage==2)
 guide({x=914,y=1663,err=1,age=.1,f=0,at=100})
 assert(not nav.txt:find("Route preview"))
+stage(1)
+for _,wide in ipairs({true,false}) do
+ db.zfWide=wide
+ ribbon({x=1460,y=2842,f=0},1532,2842,36,1,1532,2842,false)
+ assert(plot.rejoinDots>0)
+ ribbon({x=1532,y=2842,f=0},1532,2842,0,1,1532,2842,false)
+ assert(plot.rejoinDots==0)
+end
 stage(4)
 local function fixAt(x,y)
  locator.fix={map=209,at=GetTime(),w=(3200-x)/2,n=(16000/3-y)/2,yaw=0}
@@ -560,7 +598,14 @@ fixAt(1166,1551)
 assert(nav.txt:find("scarabs") and panel.zoom:IsShown())
 locator.fix=nil
 waiting()
-assert(nav.txt=="Checking position" and not dot:IsShown() and panel.zoom:IsShown())
+assert(nav.txt=="Checking position" and dot:IsShown() and panel.zoom:IsShown())
+-- Free look with no usable bearings for several seconds. No held
+-- position may be used to infer progress or a jump.
+for i=1,240 do
+ waiting()
+ assert(dot:IsShown() and hud:IsShown() and panel.zoom:IsShown() and step==4)
+ assert(not plot.goal:IsShown() and nav.txt=="Checking position")
+end
 fixAt(1150,1574)
 assert(nav.txt:find("scarabs") and dot:IsShown())
 fixAt(1091,1626)
