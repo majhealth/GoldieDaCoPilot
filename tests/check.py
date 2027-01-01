@@ -886,6 +886,23 @@ end
 stage(1)
 fixAt(1500,2842)
 assert(nav.txt:find("ravine") and plot.rejoinDots>0)
+-- Expired anchors can rotate the camera, never steer with stale dots.
+locator.fix.at=GetTime()-1
+locator.turn={at=GetTime(),yaw=.5}
+locator.moving=false
+assert(locator.display(209) and not locator.read(209,true))
+waiting()
+assert(nav.txt=="Checking position" and dot:IsShown() and not plot.goal:IsShown())
+assert(plot.rejoinDots==0 and used==0 and jcount==0)
+locator.turn=nil
+fixAt(1500,2842)
+assert(plot.rejoinDots>0)
+locator.fix=nil
+waiting()
+assert(nav.txt=="Checking position" and dot:IsShown() and not plot.goal:IsShown())
+assert(plot.rejoinDots==0 and used==0 and jcount==0)
+fixAt(1500,2842)
+assert(plot.rejoinDots>0)
 assert(not landmarkCue(16,5) and not landmarkCue(26,1))
 guide({x=1500,y=2842,err=.2,age=.1,f=0,at=100})
 assert(nav.txt:find("ravine") and plot.rejoinDots>0)

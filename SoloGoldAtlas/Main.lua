@@ -570,11 +570,14 @@ do
     for _,event in ipairs(events or {}) do
      local group=required[plan.step]
      if not group then break end
-     if event=="observer-dead" or (not guard and event=="kill:14326") then
+     if event=="reset-confirmed" and group[part]~="reset-confirmed" then
+      plan.step,part=1,1
+     elseif event=="entry" and plan.step>1 then
+      plan.step,part=2,1
+     elseif event=="observer-dead" or (not guard and event=="kill:14326") then
       plan.blocked="This attempt no longer matches the chosen Tribute route."
       return plan
-     end
-     if event==group[part] then
+     elseif event==group[part] then
       part=part+1
       if part>#group then part=1 plan.step=plan.step+1 end
      end
@@ -584,6 +587,7 @@ do
     plan.next=required[plan.step][part]
     plan.title=stage[2]
     plan.text=plan.step==6 and tool.text or stage[3]
+    if plan.next=="inner-open" then plan.text="Wait for the wooden doors to open before continuing. Check the lock before spending another tool." end
     if plan.next=="loot:18268" then plan.text="Check Mol'dar's loot for the Gordok Inner Door Key before continuing." end
     if plan.next=="reset-confirmed" then plan.text="Reset from outside. Wait for the reset confirmation before entering again." end
     return plan
@@ -2703,15 +2707,19 @@ function locator.terrain(p,z,px)
   if complete and i<=count then t:Show() else t:Hide() end
  end
 end
-local function clearMap()
- for _,tile in ipairs(locator.tiles or {}) do tile:Hide() end
- plot.compass:Show()
-
+function locator.clearSteering()
+ plot.rejoinDots=0
+ plot.goal:Hide()
  for i=1,jcount do joins[i]:Hide() end
  jcount=0
 
  for i=1,used do ink[i].active:Hide() end
  used=0
+end
+local function clearMap()
+ for _,tile in ipairs(locator.tiles or {}) do tile:Hide() end
+ plot.compass:Show()
+ locator.clearSteering()
  hud:Hide()
 end
 local function ribbon(p,tx,ty,gap,k,ax,ay,free,recorded)
@@ -3586,6 +3594,18 @@ local function waiting()
   local x,y=3200-2*estimate.w,16000/3-2*estimate.n
   if x>=400 and x<=2200 and y>=1100 and y<=3100 then
    local p={x=x,y=y,f=estimate.yaw}
+   -- A turn can keep terrain rotating around the last camera anchor.
+   -- Do not turn an expired bearing into a new steering instruction.
+   if not locator.read(209,true) then
+    if panel.zoom:IsShown() then
+     ribbon(p,x,y,0,nil,nil,nil,true)
+     plot.goal:Hide()
+     nav:SetText("Checking position")
+    else
+     nav:SetText("Route preview  /  "..steps[step][1])
+    end
+    return
+   end
    local returning=locator.recovery(step,x,y)
    local path=returning or paths[step]
    local tx,ty,gap,k,ax,ay=nearest(path,x,y)
@@ -3614,7 +3634,7 @@ local function waiting()
  end
  -- The center marker is the camera anchor. Suspend steering while
  -- bearings settle, without clearing the marker between frames.
- if panel.zoom:IsShown() then dot:Show() else dot:Hide() end
+ if panel.zoom:IsShown() then locator.clearSteering() dot:Show() else dot:Hide() end
  plot.goal:Hide()
  nav:SetText(panel.zoom:IsShown() and "Checking position" or "Route preview  /  "..steps[step][1])
 end
@@ -4010,7 +4030,7 @@ local function update(_,dt)
  local p=pos()
  locator.observeRoute(p)
  if panel.overview then
-  local est=locator.display(209)
+  local est=locator.read(209,true) and locator.display(209)
   local x,y,f
   if p then x,y,f=p.x,p.y,p.f
   elseif est then x,y,f=3200-2*est.w,16000/3-2*est.n,est.yaw end
@@ -5000,7 +5020,12 @@ do
     row:SetScript("OnLeave",function()GameTooltip:Hide()end)
    end
    -- Small original silhouettes keep the route readable without portrait files.
-   -- Seven rows per icon, leaving its lower-right corner for the stop badge.
+   -- Each seven-row silhouette gets the whole pin. Badges expand away
+   -- from the paired bosses and stay outside the artwork.
+   local badgeOffset={
+    [1]={0,17},[2]={0,-17},[3]={16,0},[4]={0,-17},[5]={16,0},
+    [6]={0,17},[7]={0,17},[12]={16,0},[13]={-16,0},[14]={0,17}
+   }
    local symbols={
     [1]={"..##...","..####.",".#####.","..#..#.","..#....","..#....","..#...."}, -- mallet
     [2]={"..#.#..",".#####.","#.#.#.#",".##.##.","#.#.#.#",".###...","#......"}, -- scarab
@@ -5020,29 +5045,33 @@ do
     local r,g,b=1,.82,.42
     if optional then r,g,b=.39,.92,1 end
     pin.selected:ClearAllPoints()
-    pin.selected:SetPoint("TOPLEFT",-1,1)
-    pin.selected:SetPoint("BOTTOMRIGHT",1,-1)
+    pin.selected:SetPoint("TOPLEFT",-2,2)
+    pin.selected:SetPoint("BOTTOMRIGHT",2,-2)
     pin.selected:SetDrawLayer("ARTWORK",0)
-    pin.selected:SetColorTexture(1,.97,.82,1)
+    pin.selected:SetColorTexture(1,1,1,1)
     local function rect(x,y,w,h,order)
      local t=pin:CreateTexture(nil,"ARTWORK",nil,order)
      t:SetPoint("TOPLEFT",x,-y) t:SetSize(w,h)
      if order==2 or order==4 then t:SetColorTexture(r,g,b,1)
-     else t:SetColorTexture(.04,.03,.03,.98) end
+     elseif optional then t:SetColorTexture(.01,.09,.14,1)
+     else t:SetColorTexture(.04,.03,.03,1) end
     end
-    rect(1,1,14,14,1)
+    rect(0,0,16,16,1)
     if optional then
      rect(0,0,16,1,4) rect(0,15,16,1,4)
      rect(0,1,1,14,4) rect(15,1,1,14,4)
     end
     for row,bits in ipairs(mask) do
      for start,span in bits:gmatch("()(#+)") do
-      rect(2+(start-1)*1.6,2+(row-1)*1.6,#span*1.6,1.65,2)
+       rect(1+(start-1)*2,1+(row-1)*2,#span*2,2,2)
      end
     end
-    rect(8,6,7,9,3)
-    local tag=pin:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
-    tag:SetPoint("BOTTOMRIGHT",-1,1) tag:SetTextColor(r,g,b)
+    local dx,dy=unpack(badgeOffset[k])
+    rect(1+dx,dy,14,16,3)
+    local tag=pin:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+    tag:SetPoint("CENTER",dx,-dy) tag:SetTextColor(r,g,b)
+    -- Clicks on the attached number select the same encounter.
+    pin:SetHitRectInsets(math.min(0,dx+1),math.min(0,1-dx),math.min(0,dy),math.min(0,-dy))
     tag:SetShadowOffset(1,-1) tag:SetShadowColor(0,0,0,1)
     tag:SetText(optional and "R" or tostring(k))
     pin.badge=tag

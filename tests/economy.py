@@ -6,9 +6,37 @@ from pathlib import Path
 from lupa.lua51 import LuaRuntime
 
 
+def zf_crosscheck(forecast):
+    # Independent live-client NPC samples, separate from the existing seed.
+    # Denominator, then item ID, observed count and vendor copper.
+    samples = {
+        8127: (8701, [(9641, 2329, 11217), (9640, 2156, 9870), (9639, 2501, 28042), (9379, 933, 28042)]),
+        7272: (14087, [(274639, 4155, 13193), (274638, 4138, 9901), (274641, 4448, 8862)]),
+        7271: (9291, [(18082, 2834, 30616), (18083, 2629, 4898), (274642, 2514, 9607)]),
+        7797: (9983, [(274654, 3243, 26962), (274655, 2811, 17537), (9479, 3174, 9854)]),
+        7267: (9672, [(9477, 2624, 35053), (9478, 2795, 28042), (9476, 2415, 14694), (11086, 1076, 28042)]),
+        7795: (11968, [(274651, 3538, 17834), (274652, 3458, 16362), (274653, 3513, 7697)]),
+        7273: (8416, [(9467, 2620, 24493), (9469, 2465, 14696), (274657, 2527, 11782)]),
+    }
+    total = Q(0)
+    for i in range(1, len(forecast.loot)+1):
+        boss = forecast.loot[i]
+        denominator, records = samples[boss[1]]
+        by_item = {boss[j][1]: boss[j] for j in range(2, len(boss)+1)}
+        assert set(by_item) == {r[0] for r in records}, boss[1]
+        for item, count, copper in records:
+            row = by_item[item]
+            rate = Q(count, denominator)
+            assert row[3] == copper and (row[4] or 1) == 1, item
+            assert abs(row[2]/10000 - float(rate)) < .01, (boss[1], item)
+            total += copper*rate
+    print(f"ZF published sample cross-check: {float(total/2000):.4f}g/h across 23 equipment records")
+
+
 def audit():
     src = (Path(__file__).resolve().parents[1] / "SoloGoldAtlas/Main.lua").read_text(encoding="utf8")
     z = LuaRuntime().execute(src[src.index("local ZFV={}"):src.index("-- Optional numeric reporting")] + "return ZFV")
+    zf_crosscheck(z.forecasts["Zul'Farrak/Boss loop"])
     # Frozen, independently summed weighted copper per NPC. Keep the source
     # counts and valuation policy in docs/Earnings.md when rebasing.
     zf = {

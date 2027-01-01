@@ -2,6 +2,10 @@
 
 ## Combined regression
 
+G006 / G097 follow-up. Reload in WoW restored the entrance guide, terrain and Shopping. Clicking Sandarr showed Pool exit route, Bloodsand Belt, Sandarr's shoulder item and Troll Temper in the loot pane. The active guide remained on Antu'sul. Gold numbers and cyan R badges now sit alongside silhouettes. Check the tight grouping at the pool on small screens separately. No patrol observed.
+
+G007 follow-up. Simulated camera motion with expired bearings clears direction and rejoin dots while retaining the camera marker. New readings restore the connector. This test does not establish live movement accuracy.
+
 After reload at the entrance, the guide and shopping panel returned. The Journal displayed seven gold stops, four red skips and three cyan rare areas. Selecting Zerillis left the guide on the cave. This was a stationary check with other addons enabled. The 576 projection cases and 1,460 movement checks exercise rendering and guidance, not independent floor measurements.
 
 In WoW at the entrance, the first Journal open after reload showed the farm card alone. Community Upload opened separately with sharing off, no eligible records and no configured destination. Shopping remained visible. The gear estimate was 54.1 gold per hour before costs. Personal fields remained empty.

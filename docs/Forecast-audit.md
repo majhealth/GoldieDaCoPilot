@@ -29,3 +29,23 @@ Only the North rows subtract a cost allowance. The other rows exclude operating 
 - **Lower Spire.** Zigris adds 0.6066g per cycle in the vendor model. Against Wyrmthalak alone at the entry cap, the longer loop must finish within roughly 14m22s to match that rate. Moving both potion stacks from the assumed midpoint of three to one or five changes the two-boss result to 18.08 or 18.83g/h. Verify stack distributions, alternate sales and skip times. A buyer payment for the Heart must replace its vendor credit, never add to it.
 
 Before comparing routes for release, collect complete entry-to-loot evidence and measured net receipts including exit, reset, selling and return time. Separate methods and versions, record unsuccessful attempts, and retain creator claims as separate context. No draft earns guide approval from these checks.
+
+## Zul'Farrak item cross-check
+
+The separate published sample calculation gives **54.20g/h** from the same equipment set at five loops per hour. The existing seed is 54.10g/h. The difference is 0.10g/h, around 0.19%. The sample windows can overlap. These observations do not justify replacing the seed or treating the difference as a confidence interval.
+
+The table uses Forever NPC records, excluding PTR. Each denominator applies to the whole row. The test stores the exact item IDs, counts and vendor copper for all 23 items. See [item records](Earnings.md#zulfarrak) for the pricing inputs.
+
+| NPC | Recorded kills | Modeled items | Equipment gold per kill |
+| --- | ---: | ---: | ---: |
+| [Antu'sul](https://www.wowhead.com/forever/npc=8127/antusul) | 8,701 | 4 | 1.6515 |
+| [Theka](https://www.wowhead.com/forever/npc=7272/theka-the-martyr) | 14,087 | 3 | 0.9598 |
+| [Zum'rah](https://www.wowhead.com/forever/npc=7271/witch-doctor-zumrah) | 9,291 | 3 | 1.3324 |
+| [Ruuzlu](https://www.wowhead.com/forever/npc=7797/ruuzlu) | 9,983 | 3 | 1.6830 |
+| [Chief Ukorz](https://www.wowhead.com/forever/npc=7267/chief-ukorz-sandscalp) | 9,672 | 4 | 2.4402 |
+| Velratha, from [plate](https://www.wowhead.com/forever/item=274651), [shield](https://www.wowhead.com/forever/item=274652) and [girdle](https://www.wowhead.com/forever/item=274653) | 11,968 | 3 | 1.2259 |
+| [Gahz'rilla](https://www.wowhead.com/forever/npc=7273/gahzrilla) | 8,416 | 3 | 1.5467 |
+
+The largest gap is Sang'thraze. The NPC sample shows 933 drops in 8,701 kills, or 10.72%, against 10.13% in the seed. The [item listing](https://www.wowhead.com/forever/item=9379/sangthraze-the-deflector) also reports 10.72%. Several item pages differ slightly from NPC snapshots. The test flags drift of one percentage point or more per item for review. This is an engineering check, not a statistical claim.
+
+The [second Zum'rah record](https://www.wowhead.com/forever/npc=220076/witch-doctor-zumrah) has only 13 observations and is excluded. Confirm the NPC identity on future captures. Keep quest rewards and rare world drops outside this calculation. [WoWCensus](https://wowcensus.io/forever/item/18082) truncates some values to silver. Retain copper-resolution values from the item records pending an in-client vendor check. This pass used public records, not observed transactions.

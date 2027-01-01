@@ -24,10 +24,18 @@ An obscured interaction cannot establish a profession. The draft uses explicit e
 5. At the arena pillar, defeat King Gordok while keeping Cho'Rush alive. Loot the King, speak to Mizzle and collect the chest. Record actual contents separately from expected drops.
 6. Proposed return via the inner doorway, ramp, Knot, courtyard gate and entrance. Confirm the reset after zoning out. Check this return against walkable terrain before enabling navigation.
 
-The [Hunter walkthrough](https://conquestcapped.com/guides/wow-forever/hunter-tribute-run/) describes the courtyard and patrols. The [sampled Hunter run](https://www.youtube.com/watch?v=yU4u788jDMg&t=299s) obscures the lock interaction. The [Mol'dar clip](https://www.youtube.com/watch?v=jFklwgfWpBQ) covers only part of the detour. Neither proves all branches.
+The [Hunter walkthrough](https://conquestcapped.com/guides/wow-forever/hunter-tribute-run/) describes the courtyard and patrols. The [sampled Hunter run](https://www.youtube.com/watch?v=yU4u788jDMg&t=299s) shows the charge cast and passage. The [Mol'dar clip](https://www.youtube.com/watch?v=jFklwgfWpBQ) covers only part of the detour. Neither proves all branches.
+
+## Hunter footage
+
+The [closed door at 4:59.74](https://www.youtube.com/watch?v=yU4u788jDMg&t=299s) has a Large Seaforium Charge cast bar. At 5:04.74 the Hunter is through the open doors. A cast start alone cannot establish success. After spending the tool, wait for passage before advancing or using another. This supports the charge variant only.
+
+In the [chest sequence](https://www.youtube.com/watch?v=yU4u788jDMg&t=956s), 15:56.60 shows Morning Glory Dew (18), Major Healing Potion (5), Ogre Toothpick Shooter and Carrion Scorpid Helm. At 15:57.91 the chest is open beside Mizzle and Counterattack Lodestone is visible. This is a partial list across frames, not a complete receipt. Do not add the listed items again to the session summary.
+
+The visible session panel near the chest reports 2h 28m 21s, 76s 95c cash and 226g 49s 05c in item value. Together that is 227g 26s, about 91.92g/h gross at displayed precision. The tracker displays 91g 91s 50c per hour. No verified sale, consumable deduction, or evidence that all earlier resets used this route. Keep these numbers out of the initial estimate and community aggregate.
 
 ## Comparison and test scope
 
 Use the [earnings assumptions](Earnings.md#north-access-decision). At 15 minutes for bypass and 17 minutes via Mol'dar, a consumable costing less than about 3.09g favors bypass. The modeled rates are 67g/h for picking, 66g/h at 25s per charge and 54.65g/h for the key detour. The result changes with the actual tool cost and elapsed times. Guard access assumes a successful key pickup and no additional losses.
 
-Run `python tests/dmn.py` with the project Lua test environment. This replays synthetic observations, including incomplete and out-of-order receipts. It checks that the guide stays private, tests a five-run cap and compares tool costs on either side of break-even. No class, skill or inventory is modified. Live capability detection, the actual door interaction, patrol timing, chest contents, full videos, alternate floors, observed gold per hour and return navigation remain open.
+Run `python tests/dmn.py` with the project Lua test environment. This replays synthetic observations, including incomplete and out-of-order receipts. It checks that the guide stays private, tests a five-run cap and compares tool costs on either side of break-even. No class, skill or inventory is modified. Live capability detection, other door interactions, patrol timing, complete chest contents, full videos, alternate floors, observed gold per hour and return navigation remain open.

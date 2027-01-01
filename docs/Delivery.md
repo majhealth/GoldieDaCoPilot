@@ -15,6 +15,12 @@ G096 / G091. Review Dire Maul East caster footage separately from the garden. Re
 
 G006 / G007 / G097. [Marker retest](Rare-evidence.md) and [turn checks](Route-audit.md) passed for the eastern rare selection and simulated path. Check icon legibility at smaller sizes, patrols and physical terrain separately.
 
+G006 / G007 continuation. Check moving rare evidence and route recovery against independent sources. Keep incomplete crossings out of steering. G001 and G096 continue alongside these checks.
+
+G092 / G116. [Hunter charge evidence](Tribute.md#hunter-footage) confirms the tool. Test a spent charge before the doors open, repeat attempts and out-of-order resets. Keep creator item valuations separate from revenue.
+
+G006 / G007 / G097 / G117. Parallel review covers steering across gaps, small icon readability, loot probabilities and current footage. Run the combined regression before installation.
+
 Parallel follow-up on the 87 remaining checks. Prioritize G006 and G007, review complete entry-to-loot footage, and build method-specific routes under G092 through G095 and G113. Preserve the release gates and exclude incomplete routes from the Journal.
 
 Regression pass across all open phases. Develop independent work in parallel, integrate into a single candidate and run the full suite. Reopen the client and verify the installed build in place. Keep release gates separate from draft implementation and record outstanding live evidence.

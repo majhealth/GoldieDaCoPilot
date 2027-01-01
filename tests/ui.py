@@ -171,7 +171,7 @@ for _,b in ipairs(frames) do
 end
 assert(pins==14)
 do
- local pos={}
+ local pos,badges={},{}
  for _,b in ipairs(frames) do
   if b.bossIndex then
    local x,y=b.point[2]+8,8-b.point[3]
@@ -181,10 +181,11 @@ do
    assert(b.width==16 and b.height==16)
    if b.bossIndex<=7 or b.bossIndex>11 then
     assert(b.badge and b.badge.text==(b.bossIndex<=7 and tostring(b.bossIndex) or "R"))
-    assert(b.badge.point[1]=="BOTTOMRIGHT")
+    assert(b.badge.point[1]=="CENTER")
+    badges[b.bossIndex]={x+b.badge.point[2],y-b.badge.point[3]}
     local pieces=0
     for _,part in ipairs(frames) do
-     if part.parent==b and part.point and part.point[1]=="TOPLEFT" and part.height==1.65 then
+     if part.parent==b and part.point and part.point[1]=="TOPLEFT" and part.height==2 then
       assert(part.point[2]>=0 and part.point[2]+part.width<=16)
       assert(part.point[3]<=0 and part.height-part.point[3]<=16)
       pieces=pieces+1
@@ -208,6 +209,15 @@ do
   end
  end
  assert(pos[13][1]<pos[7][1] and math.abs(pos[13][2]-pos[7][2])<32)
+ for i,p in pairs(badges) do
+  assert(p[1]>=7 and p[1]<=341 and p[2]>=8 and p[2]<=224)
+  for j,q in pairs(pos) do
+   assert(math.abs(p[1]-q[1])>=15 or math.abs(p[2]-q[2])>=16,"badge overlaps icon "..i.."/"..j)
+  end
+  for j,q in pairs(badges) do
+   assert(i==j or math.abs(p[1]-q[1])>=14 or math.abs(p[2]-q[2])>=16,"overlapping badges "..i.."/"..j)
+  end
+ end
  assert(pos[12][2]>pos[14][2] and pos[14][1]>pos[2][1])
  GameTooltip=nil
 end

@@ -16,7 +16,7 @@ Use [farm objectives](farm-objectives.json) as review questions, not proof of an
 
 ## Method choices
 
-For North, compare the [door demonstration](https://www.youtube.com/watch?v=jFklwgfWpBQ&t=51s) with the [Tribute run](https://www.youtube.com/watch?v=yU4u788jDMg&t=299s). A separate kill clip does not establish which door strategy the full run used. Record guard aggression as well as deaths when comparing chest outcomes. Check both routes through the ramp, inner door, arena and chest. Keep the chest payout separate from any guard loot and account for every consumed tool.
+For North, compare the [door demonstration](https://www.youtube.com/watch?v=jFklwgfWpBQ&t=51s) with the [Tribute run](https://www.youtube.com/watch?v=yU4u788jDMg&t=299s). The Hunter cast bar confirms a [Large Seaforium Charge](Tribute.md#hunter-footage). The separate guard kill clip cannot establish a key pickup. Record guard aggression as well as deaths when comparing chest outcomes. Check both routes through the ramp, inner door, arena and chest. Keep the chest payout separate from any guard loot and account for every consumed tool.
 
 - North. [Door and guard reference](https://www.icy-veins.com/wow-forever/dire-maul-north-guide/). The courtyard key near Fengus and the inner lock are separate. Compare lockpicking, engineering charges or blacksmith keys with killing Mol'dar for his key. Verify final chest differences without promising a fixed number of items.
 - East. [Priest sample](https://www.youtube.com/watch?v=Kt9bLgK7MPA). Treat pack loot and the optional herb circuit separately. Gathering needs Herbalism. Check ability immunities, skill requirements, detour time and realized proceeds.
