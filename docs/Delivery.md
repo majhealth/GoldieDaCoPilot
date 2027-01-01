@@ -34,6 +34,12 @@ For every task in every phase, define the observable result, comparison or pass 
 
 G053 / G016 Regression with Sandstalker Ankleguards. Protect the worn copy after swapping or reloading. Evaluate a separately tracked duplicate for sale without inheriting protection from the first pair. Distinguish explicit exclusions from legacy flags in the Journal and history.
 
+G010 isolation result. Passed with only Goldie enabled and loaded among third-party addons. Other addons remained installed on disk. Live tests covered startup, camera-only turns, route, terrain, rare loot, ledger, history, missing quotes, warning preview and Shopping. Actual rare sightings, combat and merchant transactions have their own checks. See Validation.md.
+
+G010 standalone defects. Stock action buttons covered the saved shopping header. At default UI scale, a stationary camera change produced a false off-route location. Test ordinary and scaled layouts separately and prevent false rejoin prompts.
+
+G010 live isolation. Capture current per-character enable states, disable other third-party addons only for the test character, reload, verify loaded modules and inspect guide, map, ledger, shopping and alerts. Restore the snapshot, reload and check every enabled state against the original. Keep this procedure out of the distributed addon.
+
 G010 regression. Run the UI suite twice, with and without companion mocks during encounters and zone transitions. Keep a separate real clean-client gate. Check the installation, player guide, safety notes, ledger and distribution drafts against actual optional price providers. Remove retired tracking, history and bag protection claims.
 
 G007 live guidance. Verify the pool exit against full-run footage and terrain before enabling precise steering. Keep confidence notes in development records. Show actionable landmarks in the player UI without estimate or assumption labels.
@@ -99,7 +105,7 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 - [ ] **G099 · 1.2** Use independently written positioning math and sourced game facts. Keep third-party code and proprietary datasets out of the package. Extend the G007 standalone locator to every dungeon and wing. Verify position, facing, floor, accuracy, transitions and recovery per dungeon in WoW. Respect existing tracking and other addons, never show a stale fix, and separate location availability from route support.
 - [ ] **G098 · 1.1** Build a standalone interactive 3D map of the actual dungeon for each supported method, starting with Zul'Farrak. Use verified geometry and elevation with pan, zoom, orbit and reset. Trace entrance, traversable turns, height changes, wall jump, each farm boss, optional rares and the exit from the same route data as G007. Integrate G097 hover and loot selection. Validate against footage and live movement including stacked floors, occlusion and the return trip. A schematic or flat image cannot pass. Use DungeonNav only as a visual reference. Compare the two views in WoW at matching scales using the [map review](Validation.md#interactive-map-review). Pass the [independent accuracy check](Validation.md#map-accuracy) for each route revision before marking it verified.
 - [ ] **G009 · 0.2.0-beta.47** Verify ZF route instructions for patrol timing, stealth bypass or clearing blockers, graveyard, pyramid skip, final loot, exit, resets, Gadgetzan vendor and return.
-- [ ] **G010 · 0.2.0-beta.46** Test without any other addon installed. Use only native game data and Goldie for navigation, sightings, alerts, history, bag protections and tracking. Only auction quotes may use external addons.
+- [x] **G010 · 0.2.0-beta.46** Test without any other addon installed. Use only native game data and Goldie for navigation, sightings, alerts, history, bag protections and tracking. Only auction quotes may use external addons.
 - [x] **G011 · 0.2.0-beta.46** Verify that older records and exclusions survive migration without re-enabling sale of uncertain items.
 
 ## Optional encounters and farm economics

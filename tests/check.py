@@ -386,6 +386,14 @@ do
  assert(locator.confirm(spike,209,t+.5,true))
  assert(locator.confirm(spike,1,t+.6,false))
  assert(locator.confirm(spike,209,t+3,false))
+ local bad={n=raw.n-30,w=raw.w+149}
+ local rays={{back=true},{back=true},{back=false}}
+ assert(not locator.confirm(bad,209,t+.5,false,rays))
+ assert(not locator.confirm(bad,209,t+3,false,rays))
+ assert(locator.confirm(bad,209,t+.5,true,rays))
+ rays[4]={back=false}
+ assert(not locator.confirm(bad,209,t+.5,false,rays))
+ assert(locator.confirm(bad,209,t+.65,false,rays))
  local selected={}
  for i=1,24 do
   local a={yaw=i*math.pi/12}
@@ -510,6 +518,20 @@ local p=assert(locator.acquire(rays,25.423666,nil,209))
 assert(p.apron and math.abs(p.n-1237.23)<.1 and math.abs(p.w-826.25)<.1)
 for _,a in ipairs(rays) do a[3]=a[3]+40 end
 assert(not locator.acquire(rays,25.423666,nil,209))
+end
+-- Standalone shallow view at the entrance shoulder, no other addons loaded.
+do
+ local angles={[37]=-0.73631647,[22]=0.01309539,[66]=1.13964975,[10]=-1.06343280,[13]=0.63778704,[38]=-0.98435986,[29]=-1.00808764,[72]=-0.30153303,[43]=0.94677440,[2]=-0.26524741,[32]=0.51366390,[18]=-0.27911220,[77]=0.34270127,[20]=-0.24966094,[8]=0.21390719,[12]=-0.12359356}
+ local rays={}
+ for _,pool in ipairs({locator.nodes,locator.plan({n=1254,w=818,z=16,pitch=.034,yaw=.298},nil,false,0)}) do
+  for _,a in ipairs(pool) do
+   local t=angles[a[1]]
+   if t then angles[a[1]]=nil rays[#rays+1]={a[1],a[2],a[3],a[4],x=math.sin(t),y=math.cos(t),angle=t,back=true} end
+  end
+ end
+ assert(#rays>=12)
+ local p=assert(locator.acquire(rays,25.42367,nil,209))
+ assert(p.apron and math.abs(p.n-1254.37)<.5 and math.abs(p.w-818.15)<.5)
 end
 -- Cold acquisition around the entrance, including the portal-facing view.
 do

@@ -143,3 +143,9 @@ Live check after tuning showed the close follow map and marker at the entrance a
 In ZF, temporarily simulate one missing tile on the first Journal open. The fallback showed the route and cyan return, with the south ravine hint. Selected Gahz'rilla, returned, then clicked the farm illustration. The full terrain and pool-to-portal hint returned with stop seven and its loot selected. Escape left the guide on Antu'sul. Removed the fault injection, installed the release build and reloaded.
 
 A stationary camera reverse sweep caused a transient rejoin prompt. The updated build requests a second consistent reading for large stationary changes. Repeated the sweep in WoW after reload. The arrow remained on the path in the outward, return and settled samples. No movement, right drag or patrol coverage inferred.
+
+### G010 standalone client and restoration
+
+Live in Zul'Farrak with only Goldie enabled and loaded among third-party addons. A private test wrapper counted the active modules and restored their prior character-specific states. No other addons were uninstalled. Checked terrain, timer, the guide gear, map selection and Return, Zerillis loot, vendor values, run ledger, drop history, the Healing Wave alert preview, and Shopping. Without pricing providers the sale list displayed Check for missing estimates. No sales made.
+
+Stock bars obscured the default Shopping header and repeated observations of the same forward reference produced an impossible stationary jump. Retested with the new default offset and bearing confirmation. The header was clear on the stock layout and the marker stayed beside the entrance for the sampled left and reverse turns. On restoration, the in-game state comparison reported zero changes. Removed the private wrapper from the live install. Retain the separate moving, rare encounter and merchant checks.

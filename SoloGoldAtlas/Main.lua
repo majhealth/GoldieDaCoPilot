@@ -1399,8 +1399,12 @@ do
    -- lateral movement. Never snap the measured position onto that segment.
    if not apron or math.abs(apron.pitch)>=.38 or apron.residual>.0004 then return end
    local dn,dw=apron.n-1216,apron.w-842
+   -- The next entrance segment continues north past the first bend.
+   -- Its lateral bound includes the observed shoulder at the stone blocks.
    local t=math.max(0,math.min(1,(dn*30-dw*8)/(30^2+8^2)))
-   if (dn-t*30)^2+(dw+t*8)^2<144 then
+   local d2=math.max(0,math.min(33,dn-30))
+   if (dn-t*30)^2+(dw+t*8)^2<144 or
+      (dn-30-d2)^2+(dw+8+d2*4/33)^2<18^2 then
     apron.apron=true
     p=apron
    end
@@ -1685,10 +1689,18 @@ do
  end
  -- A camera sweep can mix incompatible bearings in one scan. Confirm
  -- abrupt changes only when the player has stayed still since the last fix.
- function locator.confirm(fix,map,now,walking)
+ function locator.confirm(fix,map,now,walking,rays)
   local previousFix,candidate=locator.fix,locator.pending
   locator.pending=nil
-  if not previousFix or previousFix.map~=map or walking or now-previousFix.at>2 then return true end
+  if not previousFix or previousFix.map~=map or walking then return true end
+  -- Repeating the same front ray cannot independently corroborate a
+  -- stationary teleport. Rear rays alone cannot resolve depth.
+  if rays and (fix.n-previousFix.n)^2+(fix.w-previousFix.w)^2>30^2 then
+   local fronts=0
+   for _,r in ipairs(rays) do if not r.back then fronts=fronts+1 end end
+   if fronts<2 then return false,true end
+  end
+  if now-previousFix.at>2 then return true end
   if (fix.n-previousFix.n)^2+(fix.w-previousFix.w)^2<=9 then return true end
   if candidate and now-candidate.at<1 and candidate.map==map and
      (fix.n-candidate.n)^2+(fix.w-candidate.w)^2<=4 then return true end
@@ -1747,6 +1759,7 @@ do
     end
    end
    if index==9 or index==13 or index==#locator.nodes or (index>13 and index%4==1) then
+    local used=rows
     local fix=locator.acquire(rows,zoom,previous,map)
     if not fix and not locator.slowSample and index==9 and plan==locator.nodes and map==209 then
      local probe=locator.probe(rows)
@@ -1765,15 +1778,20 @@ do
      local recent={}
      for i=#rows-8,#rows do recent[#recent+1]=rows[i] end
      fix=locator.acquire(recent,zoom,previous,map)
-     if fix then started=now-(now-started)*9/index end
+     if fix then used=recent started=now-(now-started)*9/index end
+    end
+    if fix then
+     local accept,needMore=locator.confirm(fix,map,now,moved or locator.moving,used)
+     if needMore then fix=nil
+     elseif not accept then
+      release()
+      rows=nil delay=now
+      return
+     end
     end
     if fix or index==#locator.nodes then
      release()
      if fix then
-      if not locator.confirm(fix,map,now,moved or locator.moving) then
-       rows=nil delay=now
-       return
-      end
       fix.at,fix.map=moved and (started+now)/2 or now,map
       locator.moving,locator.turn,locator.slowSample=moved,nil,nil
       previous,locator.fix,locator.lastReason=fix,fix,nil
@@ -3508,7 +3526,8 @@ do
   s:EnableMouse(true) s:SetMovable(true) s:RegisterForDrag("LeftButton")
   local point=data().shopPoint
   if point then s:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",point[1]*UIParent:GetWidth(),point[2]*UIParent:GetHeight())
-  else s:SetPoint("TOPLEFT",UIParent,"TOPLEFT",26,-124) end
+  -- Allow space for the two upper-left rows of stock action buttons.
+  else s:SetPoint("TOPLEFT",UIParent,"TOPLEFT",26,-164) end
   s:SetScript("OnHide",function(self) self.manual=nil end)
   s:SetScript("OnDragStart",function(self) self:StartMoving() end)
   s:SetScript("OnDragStop",function(self)
