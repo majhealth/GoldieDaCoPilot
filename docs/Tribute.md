@@ -30,6 +30,12 @@ The [Forever Tribute rules](https://www.icy-veins.com/wow-forever/dire-maul-nort
 
 The [Hunter walkthrough](https://conquestcapped.com/guides/wow-forever/hunter-tribute-run/) describes the courtyard and patrols. The [sampled Hunter run](https://www.youtube.com/watch?v=yU4u788jDMg&t=299s) shows the charge cast and passage. The [Mol'dar clip](https://www.youtube.com/watch?v=jFklwgfWpBQ) covers only part of the detour. Neither proves all branches.
 
+## Balance footage
+
+The [first door](https://www.youtube.com/watch?v=8lZNAKZF9CI&t=359s) shows a Gordok Courtyard Door tooltip and an opening bar at 5:59.22. The hall is visible through it at 6:04.52. That interaction gives no evidence of how the inner lock opened.
+
+At 7:20 the ramp rises toward a group on the landing. The Warlock appears at 7:44 and a Reaver is in combat at 8:55. At [9:10.14](https://www.youtube.com/watch?v=8lZNAKZF9CI&t=550s) a dead Reaver is targeted beside the wooden doors with a torch on the right. At 9:12.16 the character has crossed the threshold. The chat receipt visible at 9:38 names a Large Seaforium Charge and the Gordok Inner Door. This supports the engineering branch. It gives no receipt for Mol'dar's key, chest contents or net profit.
+
 ## Hunter footage
 
 The [closed door at 4:59.74](https://www.youtube.com/watch?v=yU4u788jDMg&t=299s) has a Large Seaforium Charge cast bar. At 5:04.74 the Hunter is through the open doors. A cast start alone cannot establish success. After spending the tool, wait for passage before advancing or using another. This supports the charge variant only.

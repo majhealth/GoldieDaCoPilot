@@ -44,7 +44,7 @@ For a fully inspected video that fails to demonstrate the method, use a separate
 - [ ] [Ruins of Lordaeron / Blueprint](https://www.youtube.com/watch?v=-bWd4oIH7FM) · 1:00 outdoor stone wall and combat. Blueprint not confirmed.
 - [ ] [Gnomeregan / Pummeler](https://www.youtube.com/watch?v=EZkiHrm2F2s) · 2:00 dark passage. Beta personal gear guide, no repeatable gold result.
 - [ ] [Lower Blackrock Spire / Wyrmthalak](https://www.youtube.com/watch?v=mIpG0Vy2Go8) · 1:00 melee combat. No solo trinket receipt or trade verified.
-- [ ] [Dire Maul North / Balance Tribute](https://www.youtube.com/watch?v=8lZNAKZF9CI) · 1:00 Tauren introduction. Extract full loop and access conditions.
+- [ ] [Dire Maul North / Balance Tribute](https://www.youtube.com/watch?v=8lZNAKZF9CI) · 1:00 Tauren introduction. Courtyard door closed at 5:59 and open at 6:04. Ramp at 7:20, camp at 7:44, Reaver at 8:55, wooden door at 9:10 and passage at 9:12. Chat shows Large Seaforium Charge used on Gordok Inner Door. See [access frames](Tribute.md#balance-footage). Check each attempt through chest collection before assigning a success or rate.
 - [ ] [Hall of Thanes](https://www.youtube.com/watch?v=CRIjAl3EmZk) · 0:09 warning concerns experience and quests. It establishes no gold rate.
 - [ ] [Razorfen Kraul and Gnomeregan](https://www.youtube.com/watch?v=7DoSEzJKX2o) · 2:00 spectral target, 10:05 transit past machinery. Identify wing boundaries before use.
 - [ ] [Shadowfang Keep](https://www.youtube.com/watch?v=hsLY7hNbBXM) · 2:00 Bear combat in a stone passage. Check actual cloth drops and exit.

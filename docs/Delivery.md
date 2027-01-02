@@ -8,6 +8,8 @@ G115. Twenty minutes paused through logout added no history or active time in si
 
 G003. [Roster audit](Dungeons.md) accepted by independent GPT-6 reviewer verify at 5363795 plus Dungeons.md blob 3f58c32. All 34 entries, 51 register matches and 13 multi-method comparisons checked. Farm viability remains separate.
 
+G092 / G116. Independent GPT-6 reviewer verify accepted Main c551f118 over ac6cef2 after comparing both previews and running the North and release tests. The [guard clip](https://www.youtube.com/watch?v=jFklwgfWpBQ&t=102s) still shows combat at 1:42.78 without a key receipt. [Balance footage](Tribute.md#balance-footage) distinguishes the courtyard gate from the torch-lit inner lock. Verify both previews point to the same lock. Keep key receipt and chest outcomes separate.
+
 G012 / G062 / G083. Independent GPT-6 reviewer verify accepted Main.lua 1b4f5b9, encounters 5b0930a and UI 0cb951c over 2a7f0dd after retesting unavailable and truncated GUIDs, player-controlled pets, localized names and populated sharing without a form. Live patrol, clipboard and browser checks remain open.
 
 G012. Reject player and pet namesakes, malformed creature IDs and unavailable identity before recording a rare detour. Check localized creature names by NPC ID.

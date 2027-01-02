@@ -558,7 +558,7 @@ do
            or {"key","Outer court","In the first courtyard, defeat Mol'dar. Loot the Gordok Inner Door Key. Pulling him costs one chest rare. Avoid Kreeg."},
     {"courtyard","Fengus patrol","Go west. When Fengus leaves the middle, loot his chest for the Gordok Courtyard Key. Open the northwest gate."},
     {"trap","Knot's trap","Watch for the Eye in the hall. Wait for Slip'kik to pass Knot. Repair the trap with Frost Oil and a Thorium Widget or cross when clear."},
-    {"ramp","Warlock camp","Pass the camp and climb the gold-edged ramp to the wooden door."},
+    {"ramp","Warlock camp","Climb past the warlock camp. Watch for Reavers at the top. Find the wooden door with a torch on its right."},
     bypass and {"unlock","Inner door","Pick the lock or use the skeleton key or seaforium charge. Save the suit for Kromcrush."}
            or {"open","Inner door","Open the wooden door with Mol'dar's Inner Door Key."},
     {"captain","Captain Kromcrush","Put on the Gordok Ogre Suit. Talk to the captain and wait for him to move away."},
