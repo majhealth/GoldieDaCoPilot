@@ -13,7 +13,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 1/5 |
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 2/10 |
 | 0.2.0-beta.52 | 2027-04-08 | Package and support readiness | Frozen | 0/3 |
-| 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 5/18 |
+| 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 6/18 |
 | 0.2.0-beta.54 | 2027-05-06 | Travel and bag planning | Planned | 1/3 |
 | 0.2.0-beta.55 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/2 |
 | 0.2.0-beta.56 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/2 |
@@ -130,7 +130,7 @@ Test search, return state, version changes, shared class evidence and map availa
 - **G114** · Open · Filter Journal listings by playable method and documented value for the time, effort, costs and access required. Keep weak and unconfirmed farms in research only. Check mixed strategies and empty pages.
 - **G111** · Checked · Present GoldieDaCoPilot as a solo gold farming companion across GitHub, player docs, in-game metadata and distribution materials. Distinguish playable farms from the roadmap.
 - **G110** · Checked · Retire the obsolete Goldie repository and rename the active repository to GoldieDaCoPilot. Verify repository identity, branches, remote, issue links and distribution links after migration.
-- **G100** · Open · Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
+- **G100** · Checked · Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
 - **G101** · Checked · Inspect later stages while a run is active. Show the current reliable position relative to the selected section, return to live follow and verify no changes to splits, navigation, learned route or objective.
 - **G102** · Open · Verify Supplies & Loot stays where placed across entry, exit, reload and combat. Repeat expanded, minimized and deliberately hidden, including a manually opened fully stocked list. Live shortage reload passed. Actual zoning remains open.
 - **G103** · Open · Recheck installed guide controls across themes and scales. Verify the header gear, reversible minus, upper-left camera, navigation-only footer, stage-specific jump controls and Bag space confined to Supplies & Loot in menus. Check close or minimize icons and tooltips on every secondary window. Entrance spot checks passed.

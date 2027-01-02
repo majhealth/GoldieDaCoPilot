@@ -2,6 +2,8 @@
 
 [Request review](Request-review.md) · [Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
 
+G100. [In-game preview and recorded approach](Validation.md#g100-wall-illustration) verified the illustration, dismissal, return and cleanup. G048 remains open for physical jump checks.
+
 G006. Live retest after the combined build confirmed the [revised Dustwraith control](Rare-evidence.md#visual-checks), both drops and Escape. The Felwood guide and paused timer survived reload. No new patrol was observed.
 
 G092 / G116. Retain access after consuming the last charge, restart on fresh entry and track guard outcomes independently of door access.
@@ -387,7 +389,7 @@ The [Farm Journal plan](Farm-Journal-Plan.md) supplies the detailed acceptance c
 ### Guide and encounter behavior
 - [x] **G066 · 0.2.0-beta.47** Automatically sample the approach and path without clicks, learn only from confirmed landings, persist per route and offer undo. Reject deaths, resets, failed jumps, gaps, stale coordinates and wrong-instance data.
 - [ ] **G067 · 0.2.0-beta.47** Verify a movable, resizable, collapsible guide with a continuous racing line, readable turns, arrow, distance, next landmark, pause, resume, back and next. Show uncertainty if precise position is unavailable. Walk all nine ZF stages in order, skipping the pyramid. Verify turns, recovery, rare detours and missing navigation data.
-- [ ] **G100 · 0.2.0-beta.53** Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
+- [x] **G100 · 0.2.0-beta.53** Evaluate the wall-step visual and test the selected teaching aid against footage. At the high block, show a compact original perspective diagram with a marked start, an arc into the seam, a dismount cue and a second arrow up onto the flat wall. Distinguish the intermediate gap from the final landing. Keep the route accessible. Evaluate a short replay only with suitable rights and client support. Verify legibility, dismissal and cleanup on stage changes.
 
 - [x] **G068 · 0.2.0-beta.47** Test preview versus live controls. Only show manual jump calibration during the relevant live stage. No global stage shortcuts or combat buttons.
 - [ ] **G069 · 0.2.0-beta.50** Distinguish encounter evade/reset from manual instance reset. Confirm actual rolling limits, existing lockouts, re-entry and unknown history. Track each expiration and never infer a fresh instance from death.

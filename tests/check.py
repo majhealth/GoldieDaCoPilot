@@ -1375,6 +1375,33 @@ do
  assert(not wall.attempt and not wall.crossing and not wall.ride and #run.trace==2)
  panel.overview=view run.trace=prior
 end
+do
+ local aid=panel.wallAid
+ local track={{894,1611},{886,1618},{888,1628},{894,1637},{898,1646},{901,1656},{908,1664},{918,1666}}
+ local function approach(i)
+  guide({x=track[i][1],y=track[i][2],err=.25,age=.05,at=GetTime(),f=0,mount=true,z=5})
+ end
+ stage(4)
+ for i=1,#track do
+  approach(i)
+  assert(aid.image:IsShown()==(i>=7),"Wall aid timing "..i)
+ end
+ aid.toggle.handlers.OnClick()
+ approach(7)
+ assert(not aid.image:IsShown() and aid.toggle.txt=="Jump aid")
+ aid.toggle.handlers.OnClick()
+ assert(aid.image:IsShown())
+ stage(5)
+ assert(not aid.layer:IsShown() and not aid.image:IsShown())
+ stage(4)
+ approach(1)
+ assert(not aid.image:IsShown() and aid.choice==nil)
+ approach(8)
+ assert(aid.image:IsShown())
+ approach(2)
+ assert(not aid.image:IsShown())
+ print("Recorded block approach, diagram, dismissal, retreat and stage cleanup passed")
+end
 stage(4)
 candidate={x=912,y=1662,f=0,err=1,at=98}
 nextBtn.handlers.OnClick()
