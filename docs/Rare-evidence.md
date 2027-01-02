@@ -25,6 +25,10 @@ The first damage event for NPC 10082 in the recorded encounter places the mob ne
 
 ## Further evidence for G006
 
+[Protection Warrior pool review](https://www.youtube.com/watch?v=NBk53EO7ozQ&t=218s). At 3:38.64 Velratha is visible. The 3:46 and 3:51 samples show Blood Drinkers and Shadowhunters. At 4:09.80 the totem and pool edge are visible. The 4:15.95 and 4:24.15 samples show Gahz'rilla. The opening rare macro does not establish a Dustwraith sighting, and these frames cannot rule out a spawn.
+
+[ForeverDB](https://foreverdb.net/rare/10081) listed 17 player reports of Dustwraith kills at review. The count supports current presence without locating a patrol.
+
 [Forever combat records](https://wowbocho.com/forever/dungeon/zulfarrak/?ui=ko) include Dustwraith, Sandarr and Zerillis. [The NPC map](https://www.wowforeverfriends.org/npcs/10081/) identifies its positions as historical. Neither source demonstrates a current patrol. Preserve the search hints and require a sighting before announcing a diversion.
 
 The [Forever farm walkthrough](https://conquestcapped.com/guides/wow-forever/zul-farrak-gold-farm/) reports Dustwraith with four other mobs near the pyramid. It places both other rares on the entrance dunes, a less specific and conflicting description. [The Outfit's map notes](https://www.theoutfitguild.com/dungeons/zul-farrak.html) explain why the leads may differ. Its underlying Classic data includes four possible Dustwraith sites, including the pool, steps and graveyard, plus two Sandarr sites. The notes also put Zerillis by the Shadowpriests before Theka. These are useful search areas during footage review. Do not connect those sites as a patrol or use Classic coordinates as confirmed Forever locations.

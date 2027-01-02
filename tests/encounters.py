@@ -76,6 +76,30 @@ function UnitGUID()return guid end
 function UnitIsDeadOrGhost(u)return u=="nameplate1" and corpse end
 function UnitAffectingCombat()return not reset end
 local function health()watcher:OnEvent("UNIT_HEALTH","nameplate1")end
+do
+ local original=guid
+ for _,bad in ipairs({"Player-1-1234","Pet-0-1-209-1-10082-002","Creature-invalid","Creature-0-1-209-1-10082-","Creature-0-1-209-1-8127-002"}) do
+  guid=bad
+  assert(not rare.observe("nameplate1") and not run.rares)
+ end
+ guid=nil
+ assert(not rare.observe("nameplate1") and not run.rares)
+ local api=UnitGUID
+ UnitGUID=nil
+ UnitPlayerControlled=function() return true end
+ assert(not rare.observe("nameplate1") and not run.rares)
+ UnitPlayerControlled=nil
+ UnitIsPlayer=function() return true end
+ assert(not rare.observe("nameplate1") and not run.rares)
+ UnitIsPlayer=nil
+ assert(rare.unit("nameplate1")==10082)
+ UnitGUID=api
+ plates.nameplate1="Karaburan"
+ guid="Creature-0-1-209-1-10081-002"
+ assert(rare.unit("nameplate1")==10081)
+ guid=original
+ plates.nameplate1="Zerillis"
+end
 party=true health() assert(not run.rares)
 party=false health() assert(run.rares[10082].engagedAt==clock)
 clock=clock+6 reset=true health() assert(not run.rares[10082].engagedAt)

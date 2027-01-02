@@ -3677,9 +3677,17 @@ function rare.unit(u)
  if UnitGUID then
   local g=UnitGUID(u)
   if issecretvalue and issecretvalue(g) then return end
-  if type(g)=="string" then id=tonumber(g:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")) end
- end
- if not id then
+  if type(g)~="string" then return end
+  id=tonumber(g:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-%x+$"))
+ else
+  if UnitPlayerControlled then
+   local controlled=UnitPlayerControlled(u)
+   if (issecretvalue and issecretvalue(controlled)) or controlled then return end
+  end
+  if UnitIsPlayer then
+   local player=UnitIsPlayer(u)
+   if (issecretvalue and issecretvalue(player)) or player then return end
+  end
   local n=UnitName(u)
   if (issecretvalue and issecretvalue(n)) or not n then return end
   for npc,name in pairs(rare.names) do if n==name then id=npc break end end

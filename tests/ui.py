@@ -236,6 +236,53 @@ reportAccess()
 click(communityPage,"Sharing off") assert(SoloGoldAtlasLog.shareRuns)
 reportAccess()
 click(rail,"Community Upload") assert(journal.active==10)
+do
+ local d=SoloGoldAtlasLog
+ local old,form=d.history,_testAtlas.formURL
+ local link,batch
+ for _,box in ipairs(frames) do
+  if box.parent==communityPage and box.scripts.OnMouseUp and box.original then
+   if box.original=="Form unavailable during testing" then link=box else batch=box end
+  end
+ end
+ assert(link and batch and not link.ready and not batch.ready)
+ local function receipt(key)
+  return {id=key,method="Zul'Farrak/Boss loop",routeVersion=1,stage=9,seconds=700,resetAt=100,
+   share={key=key,class=1,spec=2},raw=1000,
+   killed={[8127]=true,[7272]=true,[7271]=true,[7797]=true,[7267]=true,[7795]=true,[7273]=true}}
+ end
+ local a,b=receipt(11000000000001),receipt(11000000000002)
+ d.history={a,b}
+ click(rail,"Community Upload")
+ assert(not link.ready and batch.ready and batch.text==_testAtlas.shareText(d))
+ _testAtlas.formURL="https://example.invalid/fixture"
+ click(rail,"Community Upload")
+ local export,n=_testAtlas.shareText(d)
+ assert(n==2 and link.ready and batch.ready and batch.text==export and export:find(";"))
+ for _,box in ipairs({link,batch,batch}) do
+  box.selected=false
+  box.scripts.OnMouseUp(box)
+  assert(box.selected and box.focus and box.text==box.original)
+  box:SetText("changed")
+  box.scripts.OnTextChanged(box,true)
+  assert(box.text==box.original)
+  box.scripts.OnEscapePressed(box)
+  assert(not box.focus and batch.text==export and link.text==_testAtlas.formURL)
+ end
+ click(communityPage,"Clear pending data")
+ assert(d.shareRuns and not a.share and not b.share and not batch.ready and batch.text~=export)
+ assert(d.history[1]==a and a.raw==1000 and d.history[2]==b)
+ d.history[3]=receipt(11000000000003)
+ click(rail,"Community Upload")
+ assert(batch.ready)
+ batch.scripts.OnMouseUp(batch)
+ click(communityPage,"Sharing on")
+ assert(not d.shareRuns and not link.ready and not batch.ready and not batch.focus)
+ assert(not d.history[3].share and #d.history==3 and d.history[3].seconds==700)
+ click(communityPage,"Sharing off")
+ assert(not batch.ready and link.ready and _testAtlas.shareText(d)=="")
+ d.history,_testAtlas.formURL=old,form
+end
 click(communityPage,"Sharing on") assert(not SoloGoldAtlasLog.shareRuns)
 click(rail,"Settings")
 local farm,supply,stats,prefs=pageOf("Check supplies"),pageOf("Shopping list"),pageOf("Run ledger"),pageOf("Automatic")

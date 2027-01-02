@@ -8,6 +8,12 @@ G115. Twenty minutes paused through logout added no history or active time in si
 
 G003. [Roster audit](Dungeons.md) accepted by independent GPT-6 reviewer verify at 5363795 plus Dungeons.md blob 3f58c32. All 34 entries, 51 register matches and 13 multi-method comparisons checked. Farm viability remains separate.
 
+G012 / G062 / G083. Independent GPT-6 reviewer verify accepted Main.lua 1b4f5b9, encounters 5b0930a and UI 0cb951c over 2a7f0dd after retesting unavailable and truncated GUIDs, player-controlled pets, localized names and populated sharing without a form. Live patrol, clipboard and browser checks remain open.
+
+G012. Reject player and pet namesakes, malformed creature IDs and unavailable identity before recording a rare detour. Check localized creature names by NPC ID.
+
+G062 / G083 / G084. Exercise the real sharing panel with local fixtures for two runs, copy selection, canceled edits, repeat selection, pending data removal and opt-out. No external submission.
+
 G077. GitHub confirmed public visibility and main as the default branch. The candidate has only the issue template under .github and no checked-in workflow. The build scans public files and ZIP contents. A full collaborator and release permissions audit is still open.
 
 G095 / G105 / G114 / G117. The [Warlock footage](Video-review.md) corrected the route order. Nine-class tests exercised all seven previews alongside two live beta farms, both corpse orders, rejected mixed routes and restored page selection. Stable fixtures hid beta content. Separate GPT-6 reviewer verify accepted beta code 804ec32 and tests bfb40fc / ce6dd78 against 5363795 after corrections. Final review accepted the portal and bridge updates at Main.lua ab7f0b4, Video-review 264f543 and Forecast-audit b6866ff. Physical route and live multi-page UI verification remain open.
