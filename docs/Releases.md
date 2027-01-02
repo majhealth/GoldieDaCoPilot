@@ -6,8 +6,8 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 
 | Version | Target | Deliverable | Scope | Checked |
 | --- | --- | --- | --- | --- |
-| 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Active | 6/7 |
-| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Frozen | 3/5 |
+| 0.2.0-beta.46 | 2027-01-14 | ZF map and standalone client | Released | 7/7 |
+| 0.2.0-beta.47 | 2027-01-28 | Navigation and wall jump | Active | 3/5 |
 | 0.2.0-beta.48 | 2027-02-11 | Encounters and rare detours | Frozen | 3/8 |
 | 0.2.0-beta.49 | 2027-02-25 | Loot and merchant safety | Frozen | 4/8 |
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 1/5 |
@@ -28,7 +28,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 1.0 | After dungeon review | Curated dungeon farms and public release | Planned | 0/1 |
 | 1.1 | After dungeon v1 | Open-world farm research | Planned | 0/1 |
 
-**Current priority** · 0.2.0-beta.46
+**Current priority** · 0.2.0-beta.47
 
 Already verified before scheduling · G002, G005, G023, G024, G025, G026, G027, G031, G035, G036, G038, G039, G040, G043, G044, G050, G051, G052, G057, G061, G090
 
@@ -36,7 +36,9 @@ Already verified before scheduling · G002, G005, G023, G024, G025, G026, G027, 
 
 Verify terrain, pins and fallback against the ZF reference. Check saved exclusions before approaching a vendor. Test without optional addons and after reload.
 
-- **G006** · Open · Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
+2027-01-01 · Internal development milestone. [Map areas](Rare-evidence.md#january-1-map-review), [live checks](Validation.md) and [route replay](Route-audit.md). No public package published. Full patrol paths are outside the map markers.
+
+- **G006** · Checked · Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
 - **G007** · Checked · Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
 - **G008** · Checked · Number only farm stops. Red circle and slash for skipped bosses, distinct optional rare markers. Keep all encounters inspectable. Never advance the guide for a skipped boss.
 - **G010** · Checked · Test without any other addon installed. Use only native game data and Goldie for navigation, sightings, alerts, history, bag protections and tracking. Only auction quotes may use external addons.

@@ -8,6 +8,56 @@ local plan=ZFV.tributePlan
 local compare=ZFV.tributeComparison
 local options={pick=true,[4398]=true,[15871]=true}
 local events={"entry","skip:14326","loot:18266","gate-open","past-slipkik","ramp"}
+-- Compare the actual beta cards to the proof state at each partial outcome.
+-- The Balance run shows a courtyard gate and a separate torch-lit inner lock.
+-- The Hunter run shows charge use before passage, then a chest by Mizzle.
+do
+ local cards={}
+ for _,r in ipairs(ZFV.browserEntries("0.2.0-beta.46")) do
+  if r[1]=="Dire Maul North" then
+   assert(r.preview and not cards[r.farm.id])
+   cards[r.farm.id]=r.preview
+  end
+ end
+ for _,mode in ipairs({"guard","charge","smith","pick"}) do
+  local guard=mode=="guard"
+  local stages=assert(cards[plan(mode,options,{}).id])
+  local checks={
+   {"entry","entry"},
+   guard and {"key","kill:14326","loot:18268"} or {"skip","skip:14326"},
+   {"courtyard","loot:18266","gate-open"},{"trap","past-slipkik"},{"ramp","ramp"},
+   {guard and "open" or "unlock","used:"..mode,"inner-open"},
+   {"captain","past-captain"},{"king","king-down","observer-alive"},
+   {"tribute","king-loot","mizzle","tribute-loot"},{"outside","outside","reset-confirmed"}
+  }
+  assert(#stages==#checks)
+  assert(stages[3][3]:find("Courtyard Key") and stages[3][3]:find("northwest"))
+  assert(stages[5][3]:find("torch") and stages[6][2]=="Inner door")
+  assert(stages[9][3]:find("Mizzle") and stages[9][3]:find("tribute chest"))
+  local log={}
+  for i,row in ipairs(checks) do
+   assert(stages[i][1]==row[1])
+   for j=2,#row do
+    local current=plan(mode,options,log)
+    assert(current.step==i and current.title==stages[i][2] and current.next==row[j],row[j])
+    log[#log+1]=row[j]
+   end
+  end
+  assert(plan(mode,options,log).complete)
+  -- A skipped receipt or an opening reported before its own key/tool must
+  -- not be rescued by later footage of the King, chest, exit and reset.
+  for i=1,#log do
+   local omitted={unpack(log)}
+   table.remove(omitted,i)
+   assert(not plan(mode,options,omitted).complete,"missing "..log[i])
+   if i<#log then
+    local swapped={unpack(log)}
+    swapped[i],swapped[i+1]=swapped[i+1],swapped[i]
+    assert(not plan(mode,options,swapped).complete,"reversed "..log[i].." and "..log[i+1])
+   end
+  end
+ end
+end
 assert(not plan("not-a-tool",options))
 assert(plan("charge",{[15871]=true}).blocked and plan("smith",{[4398]=true}).blocked)
 assert(plan("pick",{}).blocked and plan("charge",nil).blocked)

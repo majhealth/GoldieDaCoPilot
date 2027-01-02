@@ -1,6 +1,16 @@
 # Zul'Farrak rare search areas
 
-Sandarr and Zerillis have visual sightings. Full patrols and a current Dustwraith sighting remain open. The three markers are inspection controls for optional opportunities. A map callout never proves a live spawn and never advances the guide.
+All three search areas now have named sightings in Forever footage. These are areas where a player can look, not guaranteed spawns or complete patrol tracks.
+
+## January 1 map review
+
+- [Dustwraith, NPC 10081](https://www.youtube.com/watch?v=cGGgvvfq6YE&t=547s). Run three shows the rider leaving the pool at 9:07. At 9:11 the target is already selected. At 9:18 the nameplate appears across the low wall beside a brazier. At 9:27 the skull and Dustwraith name are visible in the gap between the hut and the carved wall, beyond the tall pots, among other Sandfury. This supports the huts marker. Do not mark the pool as a spawn based on the rider's position or infer a patrol from the subsequent pull.
+- [Zerillis, NPC 10082](https://www.youtube.com/watch?v=Y0MebuN3osk&t=74s). At 1:14.7 the full-health target is beyond the central stone feature. At 1:18.4 the nameplate is farther along the slope by the scarab. This corroborates the slope sightings below. Camera movement prevents a precise track.
+- [Sandarr, NPC 10080](https://www.youtube.com/watch?v=tQZ4oXSXZyM&t=1088s). The moving full-health nameplate in the tent lane supports the return bend.
+
+G006 covers the three search areas. G012 still needs live detection and G098 retains exact geometry checks.
+
+The three markers are inspection controls for optional opportunities. A map callout never proves a live spawn and never advances the guide.
 
 | NPC | Where to check | What changed |
 | --- | --- | --- |

@@ -6,7 +6,8 @@
       "version": "0.2.0-beta.46",
       "title": "ZF map and standalone client",
       "gate": "Verify terrain, pins and fallback against the ZF reference. Check saved exclusions before approaching a vendor. Test without optional addons and after reload.",
-      "state": "Active",
+      "state": "Released",
+      "evidence": "2027-01-01 · Internal development milestone. [Map areas](Rare-evidence.md#january-1-map-review), [live checks](Validation.md) and [route replay](Route-audit.md). No public package published. Full patrol paths are outside the map markers.",
       "lock": {
         "G006": "30f6227f59363bbabed2aa0387d5d8179bbcab1f123725c25ca76ea134fb389c",
         "G007": "6bc4e79af932d393ff8004040194c341520dc2dd871b34b638f35f85bc025f3d",
@@ -21,7 +22,7 @@
       "version": "0.2.0-beta.47",
       "title": "Navigation and wall jump",
       "gate": "Follow the nine stages. Compare a missed jump with a successful replay after reload. Recheck map alignment.",
-      "state": "Frozen",
+      "state": "Active",
       "lock": {
         "G009": "4e1ec94e15d014d36173b9f5c0190f83ba3faa5ade6e5a61c7831d0830b64eea",
         "G048": "e90dd359ae36614b743397c8646b20d7bc27807f9dd0214a244b90f7ee6cc34f",

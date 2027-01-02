@@ -10,6 +10,10 @@ For a fully inspected video that fails to demonstrate the method, use a separate
 
 ## Video queue
 
+- [ ] [Zul'Farrak / Dooki Gaming](https://www.youtube.com/watch?v=Y0MebuN3osk) · Zerillis visible at 1:14 and 1:18. [Search area](Rare-evidence.md#january-1-map-review) only. Review the remaining route.
+- [ ] [Zul'Farrak / OKKarnage](https://www.youtube.com/watch?v=cGGgvvfq6YE) · Accelerated third run. Pool loot at 9:03, Dustwraith at 9:18 and 9:27. Review the full first run independently.
+- [ ] [The Drowned City / pickpocket lead](https://www.youtube.com/watch?v=EpKfu4X7LF8) · Check source availability, client and solo objective before using any returns.
+
 - [ ] [Dire Maul East / Mage](https://www.youtube.com/watch?v=XoTo042jifU) - Sampled the ledge at 1m48-1m53, bent tree landing at 1m58, paving pull at 2m23, fallen column at 3m23, optional book area at 4m33, loot beside the lamp at 5m38, wall at 6m23, tree at 7m23 and pillar pull at 7m58. Narration ends Lashers at 8m08. The water crossing at 9m03 and upstairs mushroom at 10m13 extend the run. Exclude boss income, possible books and alt reset speed from garden earnings. Verify consecutive pulls, herb receipts and solo return before promotion.
 - [ ] [Zul'Farrak / Feral seven bosses](https://www.youtube.com/watch?v=tymwgCdd77E) - [Upper passage and descent](Route-audit.md#terrace-passage) and [exit review](Route-audit.md#filmed-pool-return). Entrance arch at 0:06, Shadowhunter at 5:42, Velratha at 9:07, pool fight at 10:10, return 10:15 to 11:20. Review intervening kills and receipts. The title alone cannot establish 100 g/h.
 - [ ] [Zul'Farrak / Sandarr](https://www.youtube.com/watch?v=tQZ4oXSXZyM) - [Sandarr by the campfire](Rare-evidence.md#visual-checks) at 18:08.51 through 18:09.68. Full patrol not established.

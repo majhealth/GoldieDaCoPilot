@@ -1,4 +1,4 @@
-"""G071. Replay actual encounter code in isolated Lua 5.1 sessions, no client input."""
+"""G042/G070/G071. Replay actual encounter code in isolated Lua 5.1 sessions, no client input."""
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 
@@ -70,6 +70,67 @@ end
 
 def replay(body):
     LuaRuntime().execute(environment + body)
+
+
+# Run the production one-second completion gate without UI rendering or position polling.
+completion = section('local function update(_,dt)\n if live and panel:IsShown()', '  run.last=time()')
+replay("""
+local function tally() end
+local function tick()
+""" + completion[completion.index('  pcall(rare.check)'):] + """
+end
+local function loot()
+ for _,e in ipairs({"LOOT_READY","LOOT_OPENED","LOOT_CLOSED"}) do
+  watcher:OnEvent(e)
+  tick()
+ end
+end
+-- A passing pack can interrupt the approach without becoming a boss or rare.
+assert(steps[1][3]:find("patrol") and steps[2][3]:find("patrol") and steps[7][3]:find("patrol"))
+units.target={id=1,name="Patrol caster",idle=true}
+combat=false
+watcher:OnEvent("PLAYER_TARGET_CHANGED")
+tick()
+assert(not rare.id and count()==0)
+combat=true units.target.idle=false
+alerts:OnEvent("UNIT_SPELLCAST_START","target","trash",8600)
+expect("Fevered Plague")
+units.target.dead=true health() loot()
+combat=false tick()
+assert(step==1 and not completed and not run.killed and not rare.id)
+
+-- Late adds and loot events must not advance the guide while combat continues.
+combat=true
+encounter(595)
+units.target={id=8127,name="Antu'sul",dead=true}
+units.nameplate1={id=1,name="Servant of Antu'sul"}
+units.nameplate2={id=2,name="Servant of Antu'sul"}
+advance(1) expect("Multiple servants")
+health() encounter(595,1)
+expect("Clear surviving servants")
+loot() guide()
+assert(step==1 and completed==1 and note.text==aftermath[1])
+units.nameplate2.name="Sul'lithuz Broodling"
+advance(1) expect("Servant and broodlings")
+stage(2)
+units.nameplate1.dead=true
+advance(1) expect("Clear the broodlings")
+tick() assert(step==2 and completed==1)
+units.nameplate2.dead=true combat=false
+tick() tick() loot()
+assert(step==2 and not completed)
+local before=count()
+advance(6) assert(count()==before)
+
+-- Final loot cannot move the guide to the exit during the pool fight.
+step=8 combat=true
+encounter(594) encounter(594,1)
+loot() guide()
+assert(step==8 and completed==8 and note.text:find("before looting"))
+combat=false tick() tick()
+assert(step==9 and not completed)
+""")
+print("G042/G070 replay passed: patrol, late add overlap, stage change, combat loot and safe exit")
 
 
 replay("""

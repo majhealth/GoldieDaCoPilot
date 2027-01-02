@@ -2,6 +2,12 @@
 
 [Request review](Request-review.md) · [Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
 
+G006. [All three map areas](Rare-evidence.md#january-1-map-review) have named Forever sightings. See [live map checks](Validation.md) for recovery, repeated selection, Escape, legibility and both returns. Keep unobserved patrol geometry out of the map.
+
+G120. Live reload and listing-price entry succeeded. The mailbox was empty on open and recheck. Keep paid totals separate until a seller invoice and matching wallet change arrive. Recheck with a real listing, return and receipt.
+
+G042 / G070 / G092. Repeat patrol, stage-change, loot and late-add regressions alongside the North access permutations. G096 includes the additional Drowned City lead.
+
 G100. [In-game preview and recorded approach](Validation.md#g100-wall-illustration) verified the illustration, dismissal, return and cleanup. G048 remains open for physical jump checks.
 
 G114 / G120. Independent GPT-6 reviewer verify accepted the player pages against d78fbbe. The beta catalog contains two guides and eight previews across ten cards. The sale instructions require a posting click.
@@ -204,7 +210,7 @@ For every task in every phase, define the observable result, comparison or pass 
 - [x] **G003 · 0.2.0-beta.53** Check all dungeons and wings against the current Forever roster. Track multiple methods per dungeon, viable specs, prerequisites, immunities and evidence gaps. Recheck after changes.
 - [ ] **G004 · 0.2.0-beta.53** Make every dungeon card open an illustrated map with the chosen method, encounter pins and a right-hand loot pane. No equipment ratings, BiS or spec filtering.
 - [x] **G005 · Baseline** Simulate opening the ZF map from the Journal and directory, all 14 pins, next and previous encounter and returning to the originating page.
-- [ ] **G006 · 0.2.0-beta.46** Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
+- [x] **G006 · 0.2.0-beta.46** Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.
 - [x] **G007 · 0.2.0-beta.46** Drive the highlighted path and live arrow from the same validated coordinates. Show direction, entrance, wall jump, detours and return path. The first overview is approximate.
 
 G053 / G016 Regression with Sandstalker Ankleguards. Protect the worn copy after swapping or reloading. Evaluate a separately tracked duplicate for sale without inheriting protection from the first pair. Distinguish explicit exclusions from legacy flags in the Journal and history.
