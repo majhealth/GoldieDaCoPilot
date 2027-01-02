@@ -8,7 +8,16 @@
 
 GoldieDaCoPilot helps solo players plan and repeat gold farms in WoW Forever. Check supplies, follow the route, manage drops and compare net gold per hour across runs.
 
-**Current beta guide** - Zul'Farrak boss loop. Version 1 will feature confirmed solo farms worth repeating after travel, supplies, selling and resets. High-yield open-world farms are planned for research after the dungeon release.
+**Playable beta guides** include the Zul'Farrak boss loop and Felwood Toxic Horrors. The Farm Journal also has eight route previews. Use **Next** for the second page or search for the farm name.
+
+| Dungeon | Routes to preview |
+| --- | --- |
+| Dire Maul East | Lasher packs, Lashers + herbs, Bosses + satyrs |
+| Dire Maul North | Tribute, Key Tribute |
+| Lower Blackrock Spire | Three bosses |
+| Maraudon | Princess, Bosses + herbs |
+
+Previews let you inspect the steps while live navigation and earnings are under review. Version 1 will feature confirmed solo farms worth repeating after travel, supplies, selling and resets.
 
 ## How a farm works
 

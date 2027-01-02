@@ -4,6 +4,8 @@
 
 G100. [In-game preview and recorded approach](Validation.md#g100-wall-illustration) verified the illustration, dismissal, return and cleanup. G048 remains open for physical jump checks.
 
+G114 / G120. Independent GPT-6 reviewer verify accepted the player pages against d78fbbe. The beta catalog contains two guides and eight previews across ten cards. The sale instructions require a posting click.
+
 G120. Independent GPT-6 reviewer verify accepted Main e2b8851 and UI 08f9c5b after correcting partial payouts. The auction tests 77896e1 and additional review covered delayed creation, explicit return approval, mismatched ownership, expired and canceled attachments. The full development build passed without real transactions.
 
 G120. [Queue and receipt safeguards](Auction.md#farm-auction-queue) cover price rechecks, click-to-post, expired returns, failed listings and sale mail. Verify in-client event timing, actual provider quotes and partial sales before closing.
