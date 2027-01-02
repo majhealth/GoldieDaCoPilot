@@ -41,6 +41,35 @@ def check_objective(group, name, targets, reviewed):
     require(times["entry"]<times["finish"] and min(times.values())==times["entry"]
             and max(times.values())==times["finish"], "Invalid footage bounds for "+name)
 
+def check_winner_review(group, name, targets, reviewed, visual):
+    check_objective(group, name, targets, reviewed)
+    run=group['review']
+    matches=[r for r in visual.get(name,[]) if r['video']==run['video']]
+    require(len(matches)==1 and all(matches[0]['seconds'].get(k)==v for k,v in run['seconds'].items()),
+            'Comparison differs from reviewed timeline for '+name)
+
+def video_queue(text, leads):
+    """An inspected mismatch cannot qualify a method or erase another pending film."""
+    ids=set()
+    for line in text.splitlines():
+        if not line.startswith('- ['):
+            continue
+        match=re.match(r'^- \[([ x-])\] \[[^]]+\]\(https://www.youtube.com/watch\?v=([A-Za-z0-9_-]{11})(?:&[^)]*)?\)',line)
+        require(match, 'Expected one video and review state per queue row')
+        state,video=match.groups()
+        ids.add(video)
+        if state=='-':
+            require(re.search(r'Inspected mismatch = \d+:[0-5]\d\s+\S.+',line) and 'Verified method' not in line,
+                    'Inspected mismatch requires timestamp and reason')
+    require(ids==leads,'Video queue and footage index differ')
+
+def check_video_gate(complete, queue, reviewed, pending_methods, signed):
+    require(signed<=set(reviewed), 'Method signed off without reviewed footage')
+    if complete:
+        require(not any(line.startswith('- [ ] ') for line in queue.splitlines()),
+                'G001 has pending video inspections')
+        require(pending_methods<=set(reviewed), 'G001 missing visual review for a non-excluded method')
+
 def efficient_methods(comparisons, methods):
     """Compare pooled realized income over the whole cycle within each access group."""
     winners = set()
@@ -128,7 +157,7 @@ def render(source, plan):
     require(sorted(footage_rows)==sorted(methods),'Missing method footage review row')
     def video_ids(text):
         return set(re.findall(r'youtube.com/watch[?]v=([A-Za-z0-9_-]{11})',text))
-    require(video_ids(footage)==video_ids(review.split('## Method sign-off')[0]),'Video queue and footage index differ')
+    video_queue(review.split('## Method sign-off')[0],video_ids(footage))
     require(names and sorted(names)==sorted(methods), 'Method register and visual queue differ')
     linked={r.split('|')[1].strip():video_ids(r) for r in footage.splitlines() if r.startswith('| ') and video_ids(r)}
     require(set(linked)==set(methods),'Method missing footage leads')
@@ -147,7 +176,8 @@ def render(source, plan):
     visual=json.loads((docs/'visual-routes.json').read_text(encoding='utf8'))
     require(set(visual)==set(reviewed),'Missing timed visual route')
     for name,runs in visual.items():
-        require({run['video'] for run in runs}==reviewed[name],'Video timeline mismatch for '+name)
+        require(len(runs)==len(reviewed[name]) and {run['video'] for run in runs}==reviewed[name],
+                'Video timeline mismatch for '+name)
         for run in runs:
             check_objective({'review':run},name,targets,reviewed)
     require(set(targets)<=set(methods),'Unknown farm objective')
@@ -165,7 +195,7 @@ def render(source, plan):
     winners=efficient_methods(comparisons,methods)
     for group in comparisons:
         if group['winner'] in efficient_methods([group],methods):
-            check_objective(group,group['winner'],targets,reviewed)
+            check_winner_review(group,group['winner'],targets,reviewed,visual)
     for name,row in methods.items():
         if row[0].startswith('Qualified'):
             check_film(name,row[0],reviewed,linked[name])
@@ -178,6 +208,9 @@ def render(source, plan):
     }
     def excluded(row):
         return row[0].startswith('Excluded ') and '](' in row[0] and bool(row[0][9:].split('[')[0].strip())
+    check_video_gate('G001' in done_ids, review.split('## Method sign-off')[0], reviewed,
+                     {name for name,row in methods.items() if not excluded(row)},
+                     {line[6:] for line in queue.splitlines() if line.startswith('- [x] ')})
     for key,routes in required_routes.items():
         require(key in seen, 'Missing delivery commitment '+key)
         for name in routes:
@@ -294,6 +327,32 @@ def regression(source):
     def review(times):
         check_objective(dict(review=dict(video=video,seconds=times)),a,{a:['chest']},{a:{video}})
     review(dict(entry=0,chest=920,finish=930))
+    approved=dict(video=video,seconds=dict(entry=0,chest=920,finish=930))
+    def compare(times, films):
+        check_winner_review(dict(review=dict(video=video,seconds=times)),a,{a:['chest']},{a:{video}},films)
+    compare(approved['seconds'],{a:[approved]})
+    for times, films in ((dict(approved['seconds'],chest=900),{a:[approved]}),
+                         (approved['seconds'],{b:[approved]}),(approved['seconds'],{a:[approved,approved]})):
+        try:
+            compare(times,films)
+        except ValueError:
+            continue
+        raise AssertionError('Incorrect winner footage accepted')
+    rejected=f'- [-] [Test](https://www.youtube.com/watch?v={video}) Inspected mismatch = 0:25 group enters'
+    video_queue(rejected,{video})
+    for row in (rejected.replace('0:25',''),rejected.replace('[-]','[?]'),rejected+' Verified method', 'notes '+rejected):
+        try:
+            video_queue(row,{video})
+        except ValueError:
+            continue
+        raise AssertionError('Invalid inspection accepted')
+    check_video_gate(True,'- [x] reviewed' ,{a:{video}},{a},{a})
+    for done,queue,methods,signed in ((True,'- [ ] pending',{a},set()),(True,'',{a,b},set()),(False,'',{a,b},{b})):
+        try:
+            check_video_gate(done,queue,{a:{video}},methods,signed)
+        except ValueError:
+            continue
+        raise AssertionError('Premature video or method approval')
     for bad in (dict(chest=1,finish=2),dict(entry=1,finish=2),dict(entry=1,chest=3,finish=2)):
         try:
             review(bad)
@@ -348,7 +407,9 @@ def regression(source):
         else:
             # A complete evidence set may legitimately precede the checkbox.
             require('Pending' not in '\n'.join(r for r in (docs/'Farm-coverage.md').read_text(encoding='utf8').splitlines() if r.startswith('| ') and key in r), 'Premature variant sign-off')
-    line = next(x for x in source.splitlines() if x.startswith('- [ ]') and ' · '+next(p['version'] for p in plan['phases'] if p['state']=='Active')+'**' in x)
+    active_version=next(p['version'] for p in plan['phases'] if p['state']=='Active')
+    active_rows=[x for x in source.splitlines() if x.startswith(('- [ ]','- [x]')) and ' · '+active_version+'**' in x]
+    line=next((x for x in active_rows if x.startswith('- [ ]')),active_rows[0])
     if '- [ ] **G112' in source and not all(p['state']=='Released' for p in plan['phases'][:next(i for i,p in enumerate(plan['phases']) if p['version']=='1.0')]):
         try:
             render(source.replace('- [ ] **G112','- [x] **G112'),plan)
@@ -364,8 +425,11 @@ def regression(source):
         except ValueError:
             continue
         raise AssertionError('Invalid intake accepted')
-    if 'G09' not in line:
-        render(source.replace(line,line.replace('[ ]','[x]')),plan)
+    if line.startswith('- [ ]') and 'G09' not in line and 'G001' not in line:
+        finished=source.replace(line,line.replace('[ ]','[x]'))
+        render(finished,plan)
+        if sum(x.startswith('- [ ]') for x in active_rows)==1:
+            regression(finished)
 
 if __name__ == '__main__':
     flags = argparse.ArgumentParser()

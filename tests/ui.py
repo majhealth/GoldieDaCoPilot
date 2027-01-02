@@ -399,6 +399,11 @@ do
  local short=log.waterHistory[1]
  assert(short.seconds==15 and short.elapsed==33 and short.cash==0 and short.units==0 and short.vendor==0)
  assert(#log.waterHistory==2 and log.waterSample.seconds==615 and log.waterSample.units==2)
+ w.scripts.OnUpdate(w,1)
+ time=function()return t+1233 end
+ w.scripts.OnEvent(w,"PLAYER_LOGOUT")
+ assert(#log.waterHistory==2 and log.waterSample.seconds==615 and log.waterSample.units==2)
+ time=function()return t+33 end
  UnitIsAFK=afk
  -- Mixed inventory: nine old waters, four acquired, three sold, one retained.
  local slots,slotInfo=C_Container.GetContainerNumSlots,C_Container.GetContainerItemInfo
@@ -432,6 +437,14 @@ _testAtlas.reports[id]={version=1,loops=30,batches=5,seconds=3600,net=400000,aso
 journal.refresh() assert(cards[2].row.avg==40 and cards[2].row.source=="Community")
 _testAtlas.finishFelwood(600,2)
 journal.refresh() assert(cards[2].row.source=="Your loot" and math.abs(cards[2].row.avg-34.2)<.001)
+do
+ local water=_testAtlas.waterPrice
+ _testAtlas.waterPrice=function()return 3.25,true end
+ journal.refresh()
+ assert(cards[2].row.avg==39 and cards[2].row.unitPrice==3.25 and cards[2].row.localPrice)
+ assert(d.waterSample.seconds==600 and d.waterSample.units==2)
+ _testAtlas.waterPrice=water
+end
 _testAtlas.finishFelwood(600,0,{cash=-2000,vendor=12000})
 journal.refresh() assert(math.abs(cards[2].row.avg-20.1)<.001)
 for i=1,25 do _testAtlas.finishFelwood(700,3,{partial=true,ended=i}) end
@@ -511,7 +524,7 @@ do
     b.scripts.OnEnter(b)
     assert(hints[3]:find(({[12]="tents",[13]="huts",[14]="slope"})[b.bossIndex]))
     assert(hints[1]:find("Search area") and hints[2]:find("Possible location"))
-    assert(hints[1]:find(({[12]="Pool exit route",[13]="Huts beyond graveyard",[14]="Before Theka turn"})[b.bossIndex]))
+    assert(hints[1]:find(({[12]="Pool exit route",[13]="Huts beyond graveyard",[14]="Slope west of fork"})[b.bossIndex]))
     b.scripts.OnLeave(b)
     assert(not GameTooltip.visible)
    end
@@ -555,8 +568,15 @@ local pool,back=routes[8],routes[9]
 assert(back[1]==pool[#pool-1] and back[2]==pool[#pool],"Exit must begin at the pool")
 assert(back[#back-1]==routes[1][1] and back[#back]==routes[1][2])
 for j=1,#back-2,2 do assert((back[j]-back[j+2])^2+(back[j+1]-back[j+3])^2<14^2,"Exit gap") end
+-- Compare the search leader with first combat contact, not the kill position.
+local contact=false
 local lines={}
 for _,line in ipairs(frames) do
+ if line.parent and line.parent.parent==atlas and line.layer=="OVERLAY" and line.order==5 and line.x1 and line.x1>210 then
+  local x,y=3200-2*898.69,16000/3-2*1707.17
+  assert(math.abs((line.x2-168)/.136+1300-x)<1 and math.abs((line.y2-24)/.136+1500-y)<1,"Zerillis leader misses slope")
+  contact=true
+ end
  if line.parent and line.parent.parent==atlas and line.layer=="OVERLAY" and (line.order==0 or line.order==2) then
   lines[#lines+1]=line
  end
@@ -576,6 +596,7 @@ for i,p in ipairs(routes) do
   assert(l.x1==p[j] and l.y1==p[j+1] and l.x2==p[j+2] and l.y2==p[j+3],"Journal path deviates from guide")
  end
 end
+assert(contact,"missing slope leader")
 assert(index>0 and index==#lines,"unexpected connector")
 for _,pin in ipairs(frames) do
  if pin.bossIndex and pin.bossIndex<=7 then

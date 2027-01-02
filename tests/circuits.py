@@ -44,6 +44,46 @@ assert(not check(h,log).complete)
 table.insert(log,6,"herb-loot")
 assert(check(h,log).complete and not check(e,log).gathered)
 assert(not check(e,log).complete)
+-- Pickup evidence alone cannot prove the player followed the garden route.
+local sparse={"entry","garden","pack","pack-loot","circuit","last-pack","loot"}
+assert(check(e,sparse).complete and not check(e,sparse).routeComplete)
+assert(not check(h,log).routeComplete and check(h,log).nextLandmark=="bent-tree")
+local filmedGarden={"entry","garden","bent-tree","pack","pack-loot","circuit","lamp","pack","pack-loot","pillar","last-pack","loot"}
+for _,id in ipairs({e,h}) do
+ local track={unpack(filmedGarden)}
+ if id==h then table.insert(track,7,"herb-loot") end
+ local full=check(id,track)
+ assert(full.routeComplete and full.checkedPacks==3 and full.packs==3 and not full.nextLandmark)
+ for i=1,#track do
+  local gap={unpack(track)}
+  table.remove(gap,i)
+  assert(not check(id,gap).routeComplete,id..i)
+  local split={unpack(track)}
+  table.insert(split,i,"reset-confirmed")
+  if i>1 then assert(not check(id,split).routeComplete) end
+ end
+ assert(not check(id,{"group",unpack(track)}).routeComplete)
+ assert(check(id,{"entry","garden","bent-tree","reset",unpack(track)}).routeComplete)
+end
+local sparseSites={"entry","garden","bent-tree","pack","pack-loot","circuit","lamp","pillar","last-pack","loot"}
+assert(not check(e,sparseSites).routeComplete)
+local reversed={unpack(filmedGarden)}
+reversed[7],reversed[10]=reversed[10],reversed[7]
+assert(not check(e,reversed).routeComplete)
+local empty={unpack(filmedGarden)}
+empty[5],empty[9],empty[12]="pack-empty","pack-empty","pack-empty"
+local cleared=check(e,empty)
+assert(cleared.routeComplete and cleared.checkedPacks==3 and cleared.packs==0)
+for i=1,5 do
+ table.insert(empty,7,"pack-loot")
+ table.insert(empty,7,"pack")
+ local varied=check(e,empty)
+ assert(varied.routeComplete and varied.checkedPacks==3+i and varied.packs==i)
+end
+table.insert(empty,5,"pack-loot")
+assert(not check(e,empty).routeComplete and check(e,empty).conflict)
+assert(check(e,{"entry","garden","bent-tree","pack","pack-empty","circuit"}).nextLandmark=="lamp")
+assert(check(e,{"entry","garden","bent-tree","pack","pack-empty","circuit","pack","lamp","pack-loot"}).nextLandmark=="pillar")
 local plain={unpack(log)}
 table.remove(plain,6)
 local early={unpack(plain)}

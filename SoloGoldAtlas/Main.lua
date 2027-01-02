@@ -784,13 +784,25 @@ do
   local waiting=false
   local mara=method==princess or method==herbs
   local grouped,inGroup,conflict=false,false,false
-  for _,event in ipairs(events) do
+  -- Pack checks prove outcomes. The filmed route separately needs the
+  -- landing, a checked pull by the lamp and the pillar before the last pull.
+  local site,checked,aligned="bent-tree",0,true
+  for _,event in ipairs(events or {}) do
+   local empty=not mara and event=="pack-empty"
+   if empty then event=n==7 and "loot" or "pack-loot" end
    if event=="reset" or event=="reset-confirmed" or event=="entry" then
     n,herb,packs,waiting=event=="entry" and 2 or 1,false,0,false
     grouped,conflict=inGroup,false
+    site,checked,aligned="bent-tree",0,true
    elseif event=="group" or event=="buyer-joined" then
     inGroup,grouped=true,true
    elseif event=="group-left" then inGroup=false
+   elseif not mara and n>1 and (event=="bent-tree" or event=="lamp" or event=="pillar") then
+    if event~=site then aligned=false
+    elseif event=="bent-tree" and n==3 then site="lamp"
+    elseif event=="lamp" and n==6 then site="lamp-check"
+    elseif event=="pillar" and n==6 and not waiting then site=nil
+    else aligned=false end
    elseif n>1 and event=="herb-loot" then
     if needsHerb and (mara or n>=3) and n<=#order then herb=true
     elseif not mara and not needsHerb then conflict=true end
@@ -798,20 +810,31 @@ do
           event=="pimgib" or event=="water-loot" or event=="satyr-loot" or event=="boss-loot") then
     conflict=true
    elseif event==order[n] and not waiting then
-    if event=="pack-loot" or event=="loot" and (method==east or method==garden) then packs=packs+1 end
+    if not mara and (event=="pack-loot" or event=="loot") then
+     checked=checked+1
+     if not empty then packs=packs+1 end
+    end
     n=n+1
    elseif mara and n>1 and (event=="princess" or event=="loot" or event=="rotgrip" or
           event=="rotgrip-loot" or event=="gizlock" or event=="final") then
     conflict=true
    elseif not mara and n>1 then
-    if n==6 and event=="pack" and not waiting then waiting=true
-    elseif n==6 and event=="pack-loot" and waiting then packs=packs+1 waiting=false
+    if n==6 and event=="pack" and not waiting then
+     if not site then aligned=false end
+     waiting=true
+    elseif n==6 and event=="pack-loot" and waiting then
+     checked=checked+1
+     if not empty then packs=packs+1 end
+     if site=="lamp-check" then site="pillar" end
+     waiting=false
     elseif event=="pack" or event=="pack-loot" or event=="last-pack" or event=="loot" then conflict=true end
    end
   end
   local nextStep=waiting and "pack-loot" or order[n]
   if not nextStep and needsHerb and not herb then nextStep="herb-loot" end
-  return {next=nextStep,complete=not nextStep and not grouped and not conflict,
+  local complete=not nextStep and not grouped and not conflict
+  return {next=nextStep,complete=complete,checkedPacks=checked,
+          nextLandmark=not mara and site or nil,routeComplete=not mara and complete and aligned and not site,
           grouped=grouped,conflict=conflict,packs=packs,gathered=herb}
  end
  function ZFV.replay(id,events)
@@ -5533,7 +5556,7 @@ do
     local lo,hi=r.meta[4],r.meta[5]
     if r.world then
      local price,localPrice=ZFV.waterPrice()
-     r.localPrice=localPrice
+     r.localPrice,r.unitPrice=localPrice,price
      lo,hi=60*.16*price,100*.16*price
      local s=d.waterSample
      if s and s.seconds>=600 then
@@ -5741,7 +5764,16 @@ do
      GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetText(r[1].." / "..r[2])
      GameTooltip:AddLine(r.meta[1].."  -  "..(r.meta[6] or "Kalimdor"))
      if r.avg then GameTooltip:AddLine(string.format("%.1f g/h average  (%.1f - %.1f)",r.avg,r.lo,r.hi)) end
-     GameTooltip:AddLine(r.world and "Essence auction value after fees" or r.preview and "Preview only. Modeled loot." or "Seven bosses. Vendor gear model before costs.")
+     if r.world and r.source~="Community" then
+      local s=data().waterSample
+      if r.source=="Your loot" and s then
+       GameTooltip:AddLine(string.format("%d:%02d active   /   %d Essence",math.floor(s.seconds/60),s.seconds%60,s.units))
+       GameTooltip:AddLine("Saved drops reprice when the market changes.")
+      end
+      GameTooltip:AddLine(string.format("%.2fg per Essence after fees (%s)",r.unitPrice,r.localPrice and "local AH" or "model"))
+     elseif r.source~="Community" and r.source~="Yours" then
+      GameTooltip:AddLine(r.preview and "Preview only. Modeled loot." or "Seven bosses. Vendor gear model before costs.")
+     end
      GameTooltip:Show()
     end)
     b:SetScript("OnLeave",function() GameTooltip:Hide() end)
@@ -5917,7 +5949,7 @@ do
     {"Shadowpriest Sezz'ziz",103,63,"Pyramid",9470,9473,9474,9475},
     {"Sandarr Dunereaver",97,118,"Pool exit route",274659,274660,9523},
     {"Dustwraith",183,14,"Huts beyond graveyard",12471,12469},
-    {"Zerillis",214,68,"Before Theka turn",12470,274658},
+    {"Zerillis",219,101,"Slope west of fork",12470,274658},
    }
    local atlas=block(h,12,54,672,375,.174,.121,.071)
    pages[9]=atlas
@@ -5941,7 +5973,8 @@ do
     l:SetThickness(w) l:SetColorTexture(r,g,b,1)
    end
    do
-    local routes,stops=ZFV.overview(.136,168,24)
+    local scale,ox,oy=.136,168,24
+    local routes,stops=ZFV.overview(scale,ox,oy)
     for i,stage in ipairs(ZFV.stopStages) do
      local p=stops[stage]
      local dx=({0,0,0,-10,10,10,-10})[i]
@@ -5971,11 +6004,11 @@ do
      end
     end
     -- Search-area callouts end beside the landmark, never on the route.
-    -- Anchor search areas to the pool's south bend, hut lane and Theka junction.
-    -- Offsets separate the callouts from the path. No patrol or spawn coordinates.
-    local south,huts,turn=routes[9],routes[4],routes[2]
+    -- Zerillis first combat contact, rounded to the nearest route unit.
+    -- This identifies a search area only. Never steer to the combat location.
+    local south,huts=routes[9],routes[4]
     for i,anchor in ipairs({{south[5]-5,south[6]+4},
-       {huts[23]+3,huts[24]-5},{turn[9]+5,turn[10]+2}}) do
+       {huts[23]+3,huts[24]-5},{ox+(1403-1300)*scale,oy+(1919-1500)*scale}}) do
      local pin=bosses[11+i]
      stroke(map,pin[2],pin[3],anchor[1],anchor[2],2,.05,.08,.09,"ARTWORK")
      stroke(map,pin[2],pin[3],anchor[1],anchor[2],1,.47,.89,.95,"OVERLAY",5)

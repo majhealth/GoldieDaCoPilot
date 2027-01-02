@@ -4,6 +4,16 @@
 
 G100. [In-game preview and recorded approach](Validation.md#g100-wall-illustration) verified the illustration, dismissal, return and cleanup. G048 remains open for physical jump checks.
 
+G115. Twenty minutes paused through logout added no history or active time in simulation. Repricing two saved Essences from 2.85g to 3.25g moved the ten-minute example from 34.2 to 39 g/h. Hover now separates active time and after-fee valuation. The original change lacks a prior quote for comparison.
+
+G006 live. The revised Zerillis pin displayed the slope west of the fork and both vendor values. The Felwood guide remained paused.
+
+G006 / G001 release checks. A fully checked active sprint must still validate before publication. Keep rejected footage distinct from successful route evidence and require an explicit review outcome per link.
+
+G006. The Zerillis leader ended roughly 84 yards from the first recorded hit. Anchor the search cue to the observed slope, keep the label clear of the exit, and never promote combat motion into a patrol.
+
+G006 / G001 / G093. Compare named rare sightings with recorded encounters. Require the reviewed video timestamps to match the selected method. Reject pending inspections at sign-off. Two pack receipts alone cannot establish a garden circuit. Check landing, lamp pull and last pillar pull, including empty loot checks.
+
 G006. Live retest after the combined build confirmed the [revised Dustwraith control](Rare-evidence.md#visual-checks), both drops and Escape. The Felwood guide and paused timer survived reload. No new patrol was observed.
 
 G092 / G116. Retain access after consuming the last charge, restart on fresh entry and track guard outcomes independently of door access.
