@@ -317,6 +317,12 @@ local function set(k,v)
  local e=journal.filters[k] e:SetText(v) e.scripts.OnTextChanged(e)
 end
 set("query","IRONtree") assert(cards[1].row.world and not cards[2].visible)
+set("query","Caster route")
+assert(cards[1].row and cards[1].row.farm.id=="Dire Maul East/Caster route" and not cards[2].visible)
+assert(cards[1].status.text=="Awaiting data" and not cards[1].row.avg)
+set("query","Bosses + satyrs") assert(cards[1].row and cards[1].row.preview and not cards[2].visible)
+set("query","Lasher packs") assert(cards[1].row and cards[2].row and not cards[3].visible)
+set("query","IRONtree")
 set("low","99") assert(not cards[1].visible)
 click(directory,"Reset") set("high","40") assert(cards[1].row.world)
 click(directory,"Reset")
@@ -427,6 +433,13 @@ do
   assert(w.earn.text=="Wallet +0.50g    Loot 2.88g",w.earn.text)
   assert(w.help.text:find("101.4 GPH"),w.help.text)
   GetMoney,C_Item.GetItemInfo,C_Item.GetItemCount,time=money,info,get,clock
+ end
+ for _,event in ipairs({"MAIL_SHOW","AUCTION_HOUSE_SHOW"}) do
+  visit(1446,.51,.30)
+  w.scripts.OnEvent(w,event)
+  visit(1446,.51,.30)
+  assert(w.destination.text and not w.earn.text:find("Wallet"))
+  visit(1448,.514,.2342)
  end
  local guid,dead=UnitGUID,UnitIsDeadOrGhost
  UnitGUID=function(u) return u=="mouseover" and "Creature-0-1-2-3-7132-ABC" or "Creature-0-1-2-3-71320-ABC" end
@@ -564,6 +577,35 @@ do
  assert(d.waterSample.seconds==600 and d.waterSample.units==2)
  _testAtlas.waterPrice=water
 end
+do
+ local wallet,info=GetMoney,C_Item.GetItemInfo
+ local funds=1000
+ GetMoney=function() return funds end
+ C_Item.GetItemInfo=function(item) if item==7080 then return "Essence of Water" end return info(item) end
+ local kind="seller"
+ GetInboxInvoiceInfo=function()return kind,"Essence of Water",nil,nil,nil,75,nil,nil,nil,nil,1 end
+ GetInboxHeaderInfo=function()return nil,nil,nil,nil,35075 end
+ local s=d.waterSample
+ _testAtlas.waterMail(1) _testAtlas.waterPaid("MAIL_FAILED")
+ funds=funds+35075 _testAtlas.waterPaid("PLAYER_MONEY") assert(not s.mailCount)
+ kind="buyer" _testAtlas.waterMail(1) funds=funds+35075 _testAtlas.waterPaid("PLAYER_MONEY") assert(not s.mailCount)
+ kind="seller" _testAtlas.waterMail(1) funds=funds+1 _testAtlas.waterPaid("PLAYER_MONEY") assert(not s.mailCount)
+ _testAtlas.waterMail(1) funds=funds+35075 _testAtlas.waterPaid("PLAYER_MONEY") _testAtlas.waterPaid("PLAYER_MONEY")
+ assert(s.mailCount==1 and s.mailNet==35000 and not s.sold)
+ GetInboxHeaderInfo,GetInboxInvoiceInfo=nil,nil
+ GetMoney,C_Item.GetItemInfo=wallet,info
+ click(rail,"Earnings")
+ click(stats,"Save sale totals") click(stats,"Save sale totals")
+ assert(s.sold==1 and s.net==35000 and not s.mailCount)
+ assert(_testAtlas.waterValue(s,3)==6.5)
+ assert(not _testAtlas.waterSettle(s,"3","12") and not _testAtlas.waterSettle(s,"1","-2"))
+ assert(not _testAtlas.waterSettle(s,"1","2.00001") and s.net==35000)
+ assert(_testAtlas.waterSettle(s,"2","7.1234"))
+ assert(_testAtlas.waterValue(s,99)==7.1234)
+ click(rail,"Farm Journal")
+ assert(math.abs(cards[2].row.avg-7.1234*6)<.00001)
+ assert(_testAtlas.waterSettle(s,"0","0"))
+end
 _testAtlas.finishFelwood(600,0,{cash=-2000,vendor=12000})
 journal.refresh() assert(math.abs(cards[2].row.avg-20.1)<.001)
 for i=1,25 do _testAtlas.finishFelwood(700,3,{partial=true,ended=i}) end
@@ -573,7 +615,10 @@ d.waterSample=nil d.shareRuns=old _testAtlas.reports[id]=nil journal.refresh()
 if cls=="DRUID" then
  local entries=_testAtlas.browserEntries("0.2.0-beta.46")
  local active=_testAtlas.activeGuide
- assert(#entries==9)
+ assert(#entries==10)
+ local seen={}
+ for _,r in ipairs(entries) do assert(not seen[r.farm.id]) seen[r.farm.id]=true end
+ assert(seen["Dire Maul East/Caster route"] and not seen["Lower Blackrock Spire/Two bosses"] and not seen["Lower Blackrock Spire/Wyrmthalak only"])
  for j=3,#entries do
   if j==7 then click(directory,"Next") end
   local i=(j-1)%6+1

@@ -925,6 +925,7 @@ do
   preview("Maraudon","Three bosses and herbs","Bosses + herbs","Herbalism. Filmed on a Warlock with water walking. The rate covers bosses only.")
   preview("Dire Maul North","Mol'dar key and reduced tribute","Key Tribute","Loot the key from Mol'dar. Killing him reduces the Tribute reward.")
   preview("Dire Maul East","Lasher packs with Herbalism","Lashers + herbs","Herbalism. Check the garden for herbs between packs. Lashers resist Nature damage.")
+  preview("Dire Maul East","Caster route","Bosses + satyrs","Follow the pool and upper chambers for Hydrospawn, Zevrim and the satyrs. Loot and timing still need verification.")
   return entries
  end
  function ZFV.profile(map,id)
@@ -1446,9 +1447,64 @@ do
   end
   if seconds<600 or units<0 or (receipt and receipt.partial) then return end
   local s=d.waterSample or {seconds=0,units=0}
+  if s.seconds>0 and s.cash==nil then s.incompleteCash=true end
   s.seconds=s.seconds+seconds s.units=s.units+units
-  if receipt then s.otherCopper=(s.otherCopper or 0)+receipt.cash+receipt.vendor end
+  if receipt then
+   s.cash=(s.cash or 0)+receipt.cash
+   s.otherCopper=(s.otherCopper or 0)+receipt.cash+receipt.vendor
+  end
   d.waterSample=s
+ end
+ -- A mail payout identifies the item, but cannot identify its farm.
+ -- Stage collected receipts until the player confirms the Felwood allocation.
+ function ZFV.waterSettle(s,q,gold)
+  if not s or not q:match("^%d+$") or not (gold:match("^%d+$") or gold:match("^%d+%.%d%d?%d?%d?$")) then return false end
+  local units,amount=tonumber(q),tonumber(gold)
+  if units>s.units or amount>10000000 or (units==0)~=(amount==0) then return false end
+  s.sold=units s.net=math.floor(amount*10000+.5)
+  s.mailCount=nil s.mailNet=nil
+  return true
+ end
+ function ZFV.waterValue(s,price)
+  return (s.units-(s.sold or 0))*price+((s.net or 0)+(s.otherCopper or 0))/10000
+ end
+ do
+  local pending
+  local function readMail(index)
+   local kind,name,_,_,_,deposit,_,_,_,_,quantity=GetInboxInvoiceInfo(index)
+   local money=select(5,GetInboxHeaderInfo(index))
+   if issecretvalue and (issecretvalue(kind) or issecretvalue(name) or issecretvalue(money) or issecretvalue(deposit) or issecretvalue(quantity)) then return end
+   if kind~="seller" or not name or name~=(C_Item.GetItemInfo(7080) or "Essence of Water") then return end
+   if not quantity or quantity<1 or not deposit or deposit<0 or not money or money<=deposit then return end
+   return {count=quantity,net=money-deposit,expected=GetMoney()+money,at=time()}
+  end
+  function ZFV.waterMail(index)
+   pending=nil
+   local s=data().waterSample
+   if not s or s.units<=(s.sold or 0) then return end
+   local ok,v=pcall(readMail,index)
+   if ok then pending=v end
+  end
+  function ZFV.waterPaid(event)
+   local p=pending
+   if not p then return end
+   pending=nil
+   if event~="PLAYER_MONEY" or time()-p.at>10 or GetMoney()~=p.expected then return end
+   local s=data().waterSample
+   if not s then return end
+   s.mailCount=(s.mailCount or 0)+p.count
+   s.mailNet=(s.mailNet or 0)+p.net
+   print("Goldie  /  Confirm Essence of Water proceeds in Earnings.")
+   if SoloGoldAtlasHub and SoloGoldAtlasHub:IsShown() then SoloGoldAtlasHub.refresh() end
+  end
+  if hooksecurefunc and TakeInboxMoney and GetInboxInvoiceInfo and GetInboxHeaderInfo then
+   hooksecurefunc("TakeInboxMoney",ZFV.waterMail)
+   local listener=CreateFrame("Frame")
+   listener:RegisterEvent("PLAYER_MONEY")
+   listener:RegisterEvent("MAIL_CLOSED")
+   listener:RegisterEvent("MAIL_FAILED")
+   listener:SetScript("OnEvent",function(_,event) ZFV.waterPaid(event) end)
+  end
  end
  local function compare(id,link,price,quickCount,details)
   local low,high,stale=market(id,link)
@@ -3177,9 +3233,19 @@ do
    card.help=text(206,"GameFontHighlightSmall")
    card:RegisterEvent("CHAT_MSG_LOOT")
    card:RegisterEvent("PLAYER_LOGOUT")
+   card:RegisterEvent("MAIL_SHOW")
+   card:RegisterEvent("AUCTION_HOUSE_SHOW")
    card:RegisterEvent("PLAYER_FLAGS_CHANGED")
    card:SetScript("OnEvent",function(_,event,msg)
     if event=="PLAYER_LOGOUT" then finish() return end
+    if event=="MAIL_SHOW" or event=="AUCTION_HOUSE_SHOW" then
+     if arrived then
+      finish()
+      index=1 manual=nil
+      card.help:SetText("Session saved. Check Earnings for sale totals.")
+     end
+     return
+    end
     if not arrived or not db or db.plannedFarm~="felwood" then return end
     if event=="PLAYER_FLAGS_CHANGED" then if msg=="player" then activeSeconds() end return end
     local x,y,zone=pos()
@@ -5610,7 +5676,7 @@ do
      lo,hi=60*.16*price,100*.16*price
      local s=d.waterSample
      if s and s.seconds>=600 then
-      local g=(s.units*price+(s.otherCopper or 0)/10000)*3600/s.seconds
+      local g=ZFV.waterValue(s,price)*3600/s.seconds
       return g,g,"Your loot",g
      end
     else
@@ -5822,7 +5888,7 @@ do
       local s=data().waterSample
       if r.source=="Your loot" and s then
        GameTooltip:AddLine(string.format("%d:%02d active   /   %d Essence",math.floor(s.seconds/60),s.seconds%60,s.units))
-       GameTooltip:AddLine("Saved drops reprice when the market changes.")
+       GameTooltip:AddLine(string.format("%d sold for %.2fg. Only unsold drops reprice.",s.sold or 0,(s.net or 0)/10000))
       end
       GameTooltip:AddLine(string.format("%.2fg per Essence after fees (%s)",r.unitPrice,r.localPrice and "local AH" or "model"))
      elseif r.source~="Community" and r.source~="Yours" then
@@ -5846,7 +5912,7 @@ do
      r.meta=info[r[1]] or {"Unknown","?", "INV_Misc_QuestionMark"}
      r.lo,r.hi,r.source,r.avg=quotes(r)
      if accepts("kind",r.world and "Open world" or "Dungeon") and accepts("land",r.meta.continent or "Kalimdor") and accepts("zone",r.meta[1])
-      and string.lower(r[1].." "..r[2].." "..r.meta[1].." "..(r.world and "Irontree Woods" or "")):find(q,1,true)
+      and string.lower(r[1].." "..r[2].." "..r.meta[1].." "..(r.world and "Irontree Woods" or r.farm.method or "")):find(q,1,true)
       and (not low or r.avg and r.avg>=low) and (not high or r.avg and r.avg<=high) then found[#found+1]=r end
     end
     if sort~="Default" then
@@ -6240,13 +6306,60 @@ do
   control(supply,256,226,232,36,"Selling settings",function()pick(4)end)
   local sell=caption(supply,16,302,233,true)
   control(supply,256,288,232,36,"Preview vendor list",ZFV.previewStock)
-  title(stats,16,20,464,"Earnings")
+  title(stats,16,20,464,"Earnings   /   Finished dungeon runs")
   local total=metric(stats,16,69,"Net gold")
   local spent=metric(stats,177,69,"Logged hours")
   local runs=metric(stats,338,69,"Finished runs")
-  caption(stats,16,161,470,true):SetText("Cash and recorded sales less logged costs.")
-  caption(stats,16,189,470,true):SetText("Unsold loot is excluded. The ledger shows its potential.")
-  caption(stats,16,218,470,false):SetText("Only finished, reset routes count toward Journal averages.")
+  do
+   local summary=caption(stats,16,145,470,true)
+   local projected=caption(stats,16,168,470,false)
+   local help=caption(stats,16,193,470,false)
+   local function field(x,w,label)
+    local heading=caption(stats,x,217,w,false) heading:SetText(label)
+    local box=CreateFrame("EditBox",nil,stats)
+    box.heading=heading
+    box:SetPoint("TOPLEFT",x,-236) box:SetSize(w,28) paint(box)
+    box:SetAutoFocus(false) box:SetFontObject("GameFontHighlight") box:SetMaxLetters(14)
+    box:SetScript("OnEscapePressed",function(self) self:ClearFocus() h.refreshWater(true) end)
+    return box
+   end
+   local qty=field(16,100,"Total sold")
+   local gold=field(130,142,"Total net gold")
+   local status=caption(stats,16,276,472,false)
+   function h.refreshWater(reset)
+    local s=data().waterSample
+    local show=s and s.units>0 or false
+    qty:SetShown(show) gold:SetShown(show) h.saveWater:SetShown(show)
+    qty.heading:SetShown(show) gold.heading:SetShown(show)
+    if not s then
+     summary:SetText("Felwood   /   No saved sessions")
+     projected:SetText("Finish a 10+ minute farm to record your drops.")
+     help:SetText("") status:SetText("") return
+    end
+    summary:SetText(string.format("Felwood   /   %d Essence   /   %d sold for %.2fg",s.units,s.sold or 0,(s.net or 0)/10000))
+    local value=ZFV.waterValue(s,ZFV.waterPrice())
+    local cash=s.cash and not s.incompleteCash and string.format("Cash + sales %.2fg",(s.cash+(s.net or 0))/10000) or "Past cash unavailable"
+    projected:SetText(string.format("%s   /   With loot %.2fg est.   /   %.1f g/h",cash,value,value*3600/s.seconds))
+    help:SetText(show and "Confirm lifetime Felwood totals after fees. Exclude returned deposits." or "")
+    if reset or not h.waterEditing then
+     qty:SetText(tostring((s.sold or 0)+(s.mailCount or 0)))
+     gold:SetText(string.format("%.4f",((s.net or 0)+(s.mailNet or 0))/10000))
+     status:SetText(s.mailCount and string.format("Review mail: %d Essence, %.2fg net. Adjust totals before saving.",s.mailCount,s.mailNet/10000) or "Saving replaces prior totals. Use 0 and 0 to clear.")
+     h.waterEditing=nil
+    end
+   end
+   for _,b in ipairs({qty,gold}) do
+    b:SetScript("OnTextChanged",function(_,user) if user then h.waterEditing=true end end)
+   end
+   h.saveWater=control(stats,286,236,202,28,"Save sale totals",function()
+    if not ZFV.waterSettle(data().waterSample,qty:GetText(),gold:GetText()) then
+     status:SetText("Check the drop count and enter net gold with up to 4 decimals.") return
+    end
+    qty:ClearFocus() gold:ClearFocus() h.refreshWater(true)
+    status:SetText("Felwood totals saved. Only unsold drops use market prices.")
+   end)
+   stats:SetScript("OnHide",function() qty:ClearFocus() gold:ClearFocus() h.waterEditing=nil end)
+  end
   control(stats,16,315,228,40,"Run ledger",go("stats"))
   control(stats,256,315,232,40,"Drop history",go("history"))
   title(prefs,16,20,464,"Settings")
@@ -6417,6 +6530,7 @@ do
   end)
   h.refresh=function()
    local d=data()
+   if h.active==3 then h.refreshWater() end
    if h.active==8 then h.drawFarms() end
    if h.active==9 then h.refreshMap() end
    refreshStyles()

@@ -4,6 +4,12 @@
 
 G100. [In-game preview and recorded approach](Validation.md#g100-wall-illustration) verified the illustration, dismissal, return and cleanup. G048 remains open for physical jump checks.
 
+G054 / G115. Replace the old posting exclusion with auction staging on open, competitive pricing, confirmation where required, tracking payments and returned unsold items, and repeat listing until sold or manually removed. Keep unrelated inventory out.
+
+G115 / G113 / G114. Independent GPT-6 reviewer verify accepted Main 19c7af3 and UI d2198e6 on 0ad283f. Confirmed both town transitions, return controls and incomplete legacy wallets, plus the eleven-step East caster preview. The full beta build passed. Live mailbox timing remains unverified.
+
+G115 / G113 / G114. Investigate missing realized Essence of Water earnings and reconcile eligible dungeon visibility across the installed Journal and release catalog. Keep actual proceeds separate from forecast value.
+
 G115. Twenty minutes paused through logout added no history or active time in simulation. Repricing two saved Essences from 2.85g to 3.25g moved the ten-minute example from 34.2 to 39 g/h. Hover now separates active time and after-fee valuation. The original change lacks a prior quote for comparison.
 
 G003. [Roster audit](Dungeons.md) accepted by independent GPT-6 reviewer verify at 5363795 plus Dungeons.md blob 3f58c32. All 34 entries, 51 register matches and 13 multi-method comparisons checked. Farm viability remains separate.
@@ -396,6 +402,7 @@ G007 regressions to verify visually: steady guidance through marker refreshes, r
 - [ ] **G113 · 0.2.0-beta.53** Load qualifying guides from a shared method catalog. Link each method to video review, access and route data. Reuse the same navigation, encounter and sale interfaces without applying another dungeon’s rules.
 - [ ] **G112 · 1.0** Review the entire dungeon roster. Release only worthwhile, confirmed solo gold farms. Require a tested guide for each qualifying method and log exclusions for missing evidence or poor returns.
 - [ ] **G114 · 0.2.0-beta.53** Filter Journal listings by playable method and documented value for the time, effort, costs and access required. Keep weak and unconfirmed farms in research only. Check mixed strategies and empty pages.
+- [ ] **G120 · 0.2.0-beta.61** Prepare eligible farm auctions on AH open and refresh competitive prices before posting. Require hardware input for each post. Verify seller invoices, failed posts, partial sales, expired returns, automatic requeue, manual overrides, no duplicate attribution and realized Felwood earnings. Supersede the G054 posting exclusion for this follow-up.
 - [ ] **G115 · 1.1** After the dungeon farms ship, research high net gold per hour open-world routes. Compare travel, competition, respawns and realized sales before recommending any.
 
 G114 live check, 2027-01-01. After reload in Zul'Farrak, opening the Journal from the guide showed the boss loop with no research directory or redundant single-farm tab. The active guide and supply panel remained visible. Multiple qualified farms still need a live check.
