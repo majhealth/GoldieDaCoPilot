@@ -15,6 +15,10 @@ Arrange access through the outer gate with the Crescent Key. Bring the Gordok Og
 
 An obscured interaction cannot establish a profession. The draft uses explicit evidence of usability. Owning a reagent or having the profession alone cannot select the route.
 
+The draft checks tool availability until the selected method is used at the inner door. Using the last charge or key changes the instruction to wait for the opening. An empty bag after that use cannot cancel the route. Mixing tools before the opening leaves the access method unverified. At the next entry after a confirmed reset, check supplies again.
+
+The [Forever Tribute rules](https://www.icy-veins.com/wow-forever/dire-maul-north-guide/) describe a chest penalty on aggro. Record an unexpected pull of Kreeg, Fengus, Slip'kik or Kromcrush separately from the modeled run. The same applies to Mol'dar on bypass. The guard variant expects his pull but still requires both the kill and key pickup. A repeated zone-in or evade cannot clear an earlier penalty. Only a confirmed instance reset starts fresh. These checks classify the attempt for comparison and do not predict the exact contents of any chest.
+
 ## Route
 
 1. In the first courtyard, leave Mol'dar alone if using a bypass. Otherwise defeat him and check for item 18268 before proceeding. Avoid Stomper Kreeg. Pulling Mol'dar can reduce the chest by one rare even if the fight resets.
@@ -38,4 +42,4 @@ The visible session panel near the chest reports 2h 28m 21s, 76s 95c cash and 22
 
 Use the [earnings assumptions](Earnings.md#north-access-decision). At 15 minutes for bypass and 17 minutes via Mol'dar, a consumable costing less than about 3.09g favors bypass. The modeled rates are 67g/h for picking, 66g/h at 25s per charge and 54.65g/h for the key detour. The result changes with the actual tool cost and elapsed times. Guard access assumes a successful key pickup and no additional losses.
 
-Run `python tests/dmn.py` with the project Lua test environment. This replays synthetic observations, including incomplete and out-of-order receipts. It checks that the guide stays private, tests a five-run cap and compares tool costs on either side of break-even. No class, skill or inventory is modified. Live capability detection, other door interactions, patrol timing, complete chest contents, full videos, alternate floors, observed gold per hour and return navigation remain open.
+Run `python tests/dmn.py` with the project Lua test environment. This replays synthetic observations, including incomplete and out-of-order receipts, depleted tools, mixed methods, unexpected pulls and consecutive attempts. It checks that the guide stays private, tests a five-run cap and compares tool costs on either side of break-even. No class, skill or inventory is modified. Live capability detection, other door interactions, patrol timing, complete chest contents, full videos, alternate floors, observed gold per hour and return navigation remain open.

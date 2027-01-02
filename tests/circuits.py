@@ -27,6 +27,13 @@ local path={"entry","bridge","princess","loot","lake","rotgrip","rotgrip-loot","
 assert(check(m,path).next=="herb-loot")
 table.insert(path,5,"herb-loot")
 assert(check(m,path).complete)
+local short={"entry","bridge","princess","loot"}
+assert(check(p,path).conflict and not check(p,path).complete)
+local wrongOrder={"entry","gizlock","final","bridge","princess","loot","herb-loot","lake","rotgrip","rotgrip-loot","gizlock","final"}
+assert(not check(m,wrongOrder).complete and check(m,wrongOrder).conflict)
+assert(not check(m,{"entry","bridge","princess","loot","lake","rotgrip","rotgrip-loot","gizlock","final","herb-loot"}).complete)
+assert(ZFV.methods[p].stages[4][3]:find("Skip the lake"))
+assert(ZFV.methods[m].stages[4][3]:find("dark rock"))
 table.insert(path,6,"reset")
 assert(not check(m,path).complete and not check(m,path).gathered)
 local log={"entry","garden","pack","pack-loot","circuit","pack","last-pack","loot"}
@@ -36,6 +43,33 @@ assert(check(e,log).complete and check(e,log).packs==3)
 assert(not check(h,log).complete)
 table.insert(log,6,"herb-loot")
 assert(check(h,log).complete and not check(e,log).gathered)
+assert(not check(e,log).complete)
+local plain={unpack(log)}
+table.remove(plain,6)
+local early={unpack(plain)}
+table.insert(early,2,"herb-loot")
+assert(not check(h,early).complete)
+for _,bad in ipairs({"pack","last-pack","boss-loot","hydrospawn","zevrim","water-loot","satyr-loot"}) do
+ local mixed={unpack(log)}
+ table.insert(mixed,8,bad)
+ assert(check(h,mixed).conflict and not check(h,mixed).complete)
+ assert(check(h,{"entry",bad,"reset",unpack(log)}).complete)
+end
+table.remove(path,6)
+for id,route in pairs({[p]=short,[m]=path,[e]=plain,[h]=log}) do
+ assert(check(id,route).complete)
+ for i=2,#route do
+  for _,boundary in ipairs({"entry","reset","reset-confirmed","group"}) do
+   local partial={unpack(route)}
+   table.insert(partial,i,boundary)
+   if boundary=="group" then table.insert(partial,i+1,"group-left") end
+   if boundary~="entry" or i>2 then assert(not check(id,partial).complete,id..boundary..i) end
+  end
+ end
+ assert(check(id,{"group","reset",unpack(route)}).grouped)
+ assert(not check(id,{"group","reset",unpack(route)}).complete)
+ assert(check(id,{"group","reset-confirmed","group-left",unpack(route)}).complete)
+end
 for _,key in ipairs({p,m,e,h}) do assert(not ZFV.listings[key]) end
 print("Circuit replay passed for two garden and two Maraudon drafts")
 local proof=ZFV.spireProof
@@ -53,6 +87,26 @@ local routes={
  [two]={"entry","skip:10596","kill:9736","loot:9736","kill:9568","loot:9568"},
  [three]={"entry","kill:10596","loot:10596","kill:9736","loot:9736","kill:9568","loot:9568"}
 }
+local landmarks={
+ [one]={"entry","spider","skip:10596","skip","skip:9736","pillar","kill:9568","loot","loot:9568"},
+ [two]={"entry","spider","skip:10596","zigris","kill:9736","potions","loot:9736","pillar","kill:9568","loot","loot:9568"},
+ [three]={"entry","mother","kill:10596","mother-loot","loot:10596","ramp","zigris","kill:9736","potions","loot:9736","city","pillar","kill:9568","loot","loot:9568"}
+}
+for id,track in pairs(landmarks) do
+ assert(proof(id,track).routeComplete and not proof(id,track).nextLandmark)
+ assert(not proof(id,routes[id]).routeComplete)
+ for i=1,#track do
+  local partial={unpack(track)}
+  table.remove(partial,i)
+  assert(not proof(id,partial).routeComplete,id..i)
+ end
+ local late={unpack(track)}
+ late[2],late[3]=late[3],late[2]
+ assert(proof(id,late).complete and not proof(id,late).routeComplete)
+ assert(proof(id,{"entry","group","group-left","reset-confirmed",unpack(track)}).routeComplete)
+ assert(not proof(id,{"buyer-joined",unpack(track)}).routeComplete)
+end
+assert(proof(three,{"entry","mother","kill:10596","mother-loot","loot:10596"}).nextLandmark=="ramp")
 assert(not proof("unknown",{}))
 for id,events in pairs(routes) do
  assert(not ZFV.listings[id] and proof(id,events).complete)

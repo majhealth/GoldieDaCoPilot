@@ -10,6 +10,20 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
+def check_variants(methods, done_ids, resolved):
+    # A named boss subset must not disappear from the catalog or silently
+    # inherit another variant's evidence, even if assigned a later sprint.
+    for key, dungeon, expected in (
+        ('G094', 'Lower Blackrock Spire', ('Two bosses', 'Three-boss proposal', 'Wyrmthalak only')),
+        ('G095', 'Maraudon', ('Princess loop', 'Three bosses and herbs')),
+    ):
+        prefix = dungeon + ' / '
+        variants = {name for name in methods if name.startswith(prefix)}
+        require({prefix + name for name in expected} <= variants, 'Missing route assignment '+key)
+        if key in done_ids:
+            for name in sorted(variants):
+                require(resolved(name), 'Missing playable release evidence or exclusion for '+key+' '+name)
+
 def check_film(method, evidence, reviewed, linked):
     # One film can cover multiple routes only with a separate review for each.
     ids = set(re.findall(r'youtube.com/watch[?]v=([A-Za-z0-9_-]{11})',evidence))
@@ -170,13 +184,12 @@ def render(source, plan):
             require(name in methods and key in methods[name][3], 'Missing route assignment '+name)
             if key in done_ids:
                 require(verified(methods[name]) or excluded(methods[name]), 'Missing playable release evidence or exclusion for '+key)
-    for key,prefix in [('G094','Lower Blackrock Spire / '),('G095','Maraudon / Princess loop')]:
+    for key in ('G094','G095'):
         require(key in seen, 'Missing delivery commitment '+key)
-        if key in done_ids:
-            results=[row for name,row in methods.items() if name.startswith(prefix)]
-            require(results and all(verified(row) or excluded(row) for row in results), 'Missing playable release evidence or exclusion for '+key)
     listed={name.replace('/',' / ',1):state for name,state in
             re.findall(r'\["([^"]+)"\]="([^"]+)"',addon.split(' ZFV.listings={',1)[1].split(' }',1)[0])}
+    check_variants(methods, done_ids, lambda name: excluded(methods[name]) or
+                   (verified(methods[name]) and listed.get(name)=='approved'))
     for name,state in listed.items():
         if state=='beta' and name=="Zul'Farrak / Boss loop" and 'G112' not in done_ids:
             continue
@@ -311,7 +324,20 @@ def regression(source):
         raise AssertionError('Invalid route promotion')
     better=dict(group,winner=b,access='gathering',loops=[sample(a,100,0,100),sample(b,201,0,200)])
     require(efficient_methods([group,better],{a,b})=={a,b},'Access-specific comparison failed')
-    for key in ('G092','G093'):
+    variants = {"Lower Blackrock Spire / Two bosses", "Lower Blackrock Spire / Three-boss proposal",
+                "Lower Blackrock Spire / Wyrmthalak only", "Maraudon / Princess loop",
+                "Maraudon / Three bosses and herbs"}
+    check_variants(variants, {'G094','G095'}, variants.__contains__)
+    for missing in variants:
+        key = 'G095' if missing.startswith('Maraudon / ') else 'G094'
+        for catalog in (variants, variants - {missing}):
+            try:
+                check_variants(catalog, {key}, lambda name: name!=missing)
+            except ValueError as exc:
+                require(key in str(exc), str(exc))
+            else:
+                raise AssertionError('Missing variant accepted '+missing)
+    for key in ('G092','G093','G094','G095'):
         line_start = '- [ ] **'+key+' '
         if line_start not in source:
             continue

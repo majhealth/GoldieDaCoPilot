@@ -7,6 +7,8 @@ Watch from entry through the final farm objective and loot. Exit footage is opti
 For a full review, check the video row and append ` · Verified method = Dungeon / Method · timed notes` using the exact register name. Link the same YouTube video in the Qualified row. A sample, title, or different objective cannot pass. Record distinct reviews for distinct methods.
 
 ## Video queue
+
+- [ ] [Dire Maul East / Mage](https://www.youtube.com/watch?v=XoTo042jifU) - Sampled the ledge at 1m48-1m53, bent tree landing at 1m58, paving pull at 2m23, fallen column at 3m23, optional book area at 4m33, loot beside the lamp at 5m38, wall at 6m23, tree at 7m23 and pillar pull at 7m58. Narration ends Lashers at 8m08. The water crossing at 9m03 and upstairs mushroom at 10m13 extend the run. Exclude boss income, possible books and alt reset speed from garden earnings. Verify consecutive pulls, herb receipts and solo return before promotion.
 - [ ] [Zul'Farrak / Feral seven bosses](https://www.youtube.com/watch?v=tymwgCdd77E) - [Upper passage and descent](Route-audit.md#terrace-passage) and [exit review](Route-audit.md#filmed-pool-return). Entrance arch at 0:06, Shadowhunter at 5:42, Velratha at 9:07, pool fight at 10:10, return 10:15 to 11:20. Review intervening kills and receipts. The title alone cannot establish 100 g/h.
 - [ ] [Zul'Farrak / Sandarr](https://www.youtube.com/watch?v=tQZ4oXSXZyM) - [Sandarr by the campfire](Rare-evidence.md#visual-checks) at 18:08.51 through 18:09.68. Full patrol not established.
 - [ ] [Zul'Farrak / Zerillis](https://www.youtube.com/watch?v=zrVn9hdC_zU) - [Zerillis on the slope](Rare-evidence.md#visual-checks) at 1:55, 10:03 and 19:14. Combat begins too soon to establish a full patrol. No separate kill count inferred.

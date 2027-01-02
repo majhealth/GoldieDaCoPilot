@@ -2,6 +2,20 @@
 
 [Request review](Request-review.md) · [Release schedule](Releases.md) · [Design and acceptance criteria](Farm-Journal-Plan.md) · [Live checks](Validation.md) · [Loot safeguards](Safety.md)
 
+G006. Live retest after the combined build confirmed the [revised Dustwraith control](Rare-evidence.md#visual-checks), both drops and Escape. The Felwood guide and paused timer survived reload. No new patrol was observed.
+
+G092 / G116. Retain access after consuming the last charge, restart on fresh entry and track guard outcomes independently of door access.
+
+G094 / G095. Review both Maraudon variants under beta.58 and all three Lower Spire subsets under beta.60. Release tests reject missing variants and require approved listings or documented exclusions.
+
+G095. Do not stitch receipts across re-entry or confirmed resets, count groups as solo, or credit longer circuits as Princess-only.
+
+G093. Reject herbs collected before reaching the garden, mixed boss receipts and repeated packs without loot checks. Distinguish an empty loot check from a sale.
+
+G093. Review the garden portion independently of the optional boss extension. Separate confirmed pickups, possible spawns and reset requirements.
+
+G006 / G001 / G092-G095. Prioritize phase-one evidence and full video review alongside dungeon route implementation and regression checks across all open releases. Preserve eligibility gates.
+
 G006 / G066 / G108 / G115 follow-up. Check rare patrol footage, saved route isolation, promotion of spec evidence and mixed Felwood receipts in parallel. Keep live verification separate from simulation.
 
 G034 / G105 / G115 / G117. Put dungeon and world farms in one searchable Journal with level bands, personal then community rates and sourced fallback ranges, min/max GPH, continent, zone and type filters. Open an overview before Select farm. Persist the plan, guide from the current position via fastest available travel and check patch viability, competition and layer effects against other farms.

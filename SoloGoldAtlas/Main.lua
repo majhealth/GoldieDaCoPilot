@@ -586,10 +586,6 @@ do
     local id=guard and reduced or bypass
     local steps=ZFV.methods[id].stages
     local plan={id=id,mode=mode,item=tool.item,step=1}
-    if not guard and (not usable or usable[tool.item or "pick"]~=true) then
-     plan.blocked="Confirm the selected lock skill or usable tool before skipping Mol'dar."
-     return plan
-    end
     -- Evidence tokens represent actual outcomes, not button presses.
     local required={
      {"entry"},guard and {"kill:14326","loot:18268"} or {"skip:14326"},
@@ -600,18 +596,32 @@ do
     local part=1
     for _,event in ipairs(events or {}) do
      local group=required[plan.step]
-     if not group then break end
-     if event=="reset-confirmed" and group[part]~="reset-confirmed" then
-      plan.step,part=1,1
-     elseif event=="entry" and plan.step>1 then
+     -- A repeated zone-in does not restore chest eligibility. Only a
+     -- confirmed reset clears a spoiled attempt or a spent door tool.
+     if not group and event=="entry" then
       plan.step,part=2,1
-     elseif event=="observer-dead" or (not guard and event=="kill:14326") then
-      plan.blocked="This attempt no longer matches the chosen Tribute route."
-      return plan
-     elseif event==group[part] then
+     elseif plan.step==10 and event=="entry" then
+      -- Back inside before reset. The earlier exit cannot finish this loop.
+      part=1
+     elseif group and event=="reset-confirmed" and (plan.blocked or group[part]~="reset-confirmed") then
+      plan.step,part,plan.blocked=1,1,nil
+     elseif group and plan.step>1 and plan.step<10 and not plan.blocked and
+      (event=="observer-dead" or event=="aggro:kreeg" or event=="aggro:fengus" or
+       event=="aggro:slipkik" or event=="aggro:kromcrush" or
+       (not guard and (event=="kill:14326" or event=="aggro:14326"))) then
+      plan.blocked="Tribute changed. Record the actual chest separately from the planned route."
+     elseif plan.step==6 and type(event)=="string" and event~="used:"..mode and tools[event:match("^used:(%a+)$")] then
+      plan.blocked=plan.blocked or "A different door method was used. Check the opening before crediting this route."
+     elseif group and not plan.blocked and event==group[part] then
       part=part+1
       if part>#group then part=1 plan.step=plan.step+1 end
      end
+    end
+    if plan.blocked then return plan end
+    if not guard and (plan.step<6 or (plan.step==6 and part==1)) and
+       (type(usable)~="table" or usable[tool.item or "pick"]~=true) then
+     plan.blocked="Confirm the selected lock skill or usable tool before skipping Mol'dar."
+     return plan
     end
     local stage=steps[plan.step]
     if not stage then plan.complete=true return plan end
@@ -620,6 +630,10 @@ do
     plan.text=plan.step==6 and tool.text or stage[3]
     if plan.next=="inner-open" then plan.text="Wait for the wooden doors to open before continuing. Check the lock before spending another tool." end
     if plan.next=="loot:18268" then plan.text="Check Mol'dar's loot for the Gordok Inner Door Key before continuing." end
+    if plan.next=="gate-open" then plan.text="Use the courtyard key at the northwest gate. Keep the inner door key or tool for the ramp." end
+    if plan.next=="observer-alive" then plan.text="Check that Cho'Rush survived the King's defeat." end
+    if plan.next=="mizzle" then plan.text="Speak to Mizzle to claim the tribute." end
+    if plan.next=="tribute-loot" then plan.text="Open the tribute chest and collect the loot before leaving the arena." end
     if plan.next=="reset-confirmed" then plan.text="Reset from outside. Wait for the reset confirmation before entering again." end
     return plan
    end
@@ -630,7 +644,8 @@ do
     if mode=="pick" then cost=0 end
     if type(cost)~="number" or not (cost>=0 and cost<math.huge) then return end
     local a,b=ZFV.forecasts[bypass],ZFV.forecasts[reduced]
-    seconds,guardSeconds=seconds or a.seconds,guardSeconds or b.seconds
+    if seconds==nil then seconds=a.seconds end
+    if guardSeconds==nil then guardSeconds=b.seconds end
     if type(seconds)~="number" or type(guardSeconds)~="number" or
        not (seconds>0 and seconds<math.huge and guardSeconds>0 and guardSeconds<math.huge) then return end
     local cycle=math.max(720,seconds)
@@ -641,26 +656,26 @@ do
   end
   for _,herbs in ipairs({true,false}) do
    draft("Dire Maul East",herbs and "Lasher packs with Herbalism" or "Lasher packs",{
-    {"entry","East entrance","Check the patrols below the ledge. Find the gap left of the first plant."},
-    {"garden","Garden floor","Drop into the gap when the patrols separate. Stay clear of the elite trees."},
-    {"pack","Whip Lashers","Take one tight group at a time. Avoid Nature damage. Loot before crossing to the next pack."},
-    {"circuit","Garden circuit",herbs and "Gather accessible herbs between pulls. Skip guarded nodes and track herb value separately." or "Continue between clearings as patrols pass. Skip herbs and boss corridors."},
-    {"loot","Last pack","Check for missed loot and stop after the last safe pack. No boss kill is required."},
+    {"entry","East entrance","Follow the paved corridor to the leafy ledge on the left. Wait for the tree patrol to pass below."},
+    {"garden","Garden floor","Drop onto the grass by the bent tree. Look between the white rocks on the left and the square pillar on the right."},
+    {"pack","Whip Lashers","Bring a small group onto the paving. Avoid Nature damage. Loot before passing the fallen column."},
+    {"circuit","Garden circuit",herbs and "Check for herbs by the tree and the lamp on the ramp. Stay along the wall. Skip guarded nodes and watch for a hidden satyr." or "Follow the wall past the lamp on the ramp. Watch for a hidden satyr. Stay clear of the tree patrol."},
+    {"loot","Last pack","Wait for the tree to pass. Pull back beside the pillar and check the last pack for loot. Stop before the water crossing."},
    })
   end
   local function spire(only)
    local steps={
-    {"entry","Lower Spire","Take the right descent into the lower wing. Check the landing before dropping."},
-    {"spider","Spider passage","Pass left of Mother Smolderweb when clear. Follow the right wall up the ramp."}
+    {"entry","Lower Spire","Take the right descent into the lower wing. Check below for patrols before dropping toward the spider chamber."},
+    {"spider","Spider passage","Pass left of Mother Smolderweb when clear. Follow the right wall up the ramp toward the stacked crates."}
    }
    if only then
     steps[#steps+1]={"skip","Quartermaster camp","Avoid the crates and Zigris. Confirm loot eligibility before the Overlord pull if bringing a buyer."}
    else
     steps[#steps+1]={"zigris","Quartermaster Zigris","Wait behind the crates for Zigris to leave the rear camp. Draw him away from the group."}
-    steps[#steps+1]={"potions","Quartermaster loot","Loot Zigris before moving on. Count the potions separately from vendor gear."}
+    steps[#steps+1]={"potions","Quartermaster loot","Loot Zigris by the crates. Check for potions and gear before leaving for the wooden ramp."}
    end
-   steps[#steps+1]={"pillar","Overlord Wyrmthalak","Find the metal pillar. Keep your back against the wall to avoid knockback into nearby enemies."}
-   steps[#steps+1]={"loot","Overlord loot","Check the Heart before looting. It binds on pickup. Record only payment actually received."}
+   steps[#steps+1]={"pillar","Overlord Wyrmthalak","If bringing a buyer, check loot eligibility before pulling. Fight by the metal pillar with your back to the wall to avoid knockback."}
+   steps[#steps+1]={"loot","Overlord loot","Heart of Wyrmthalak binds on pickup. Check the recipient first. Vendor ordinary drops and count buyer gold only after payment."}
    draft("Lower Blackrock Spire",only and "Wyrmthalak only" or "Two bosses",steps)
   end
   spire(true)
@@ -670,10 +685,10 @@ do
   ZFV.methods[key("Lower Blackrock Spire","Three-boss proposal")].reviewSteps={
    pair[1],
    {"mother","Mother Smolderweb","Stay near the chamber wall. Watch for spiderlings and move out of the green cloud."},
-   {"mother-loot","Spider chamber loot","Clear remaining spiderlings. Check the boss separately from the smaller corpses."},
+   {"mother-loot","Spider chamber loot","Clear the spiderlings before looting. Check Mother Smolderweb first, then the smaller corpses. Leave when the cloud clears."},
    {"ramp","Stone passage","Follow the stone passage past the scarabs toward the stacked crates."},
    pair[3],pair[4],
-   {"city","Hordemar City","Check the bottom of the wooden ramp for patrols before descending."},
+   {"city","Hordemar City","Leave the crates and find the wooden ramp into Hordemar City. Check the bottom for patrols before descending."},
    pair[5],pair[6]
   }
   -- Offline evidence only. A target frame, path stage or price is never a receipt.
@@ -683,19 +698,33 @@ do
    [key("Lower Blackrock Spire","Two bosses")]={"skip:10596","kill:9736","loot:9736","kill:9568","loot:9568"},
    [key("Lower Blackrock Spire","Three-boss proposal")]={"kill:10596","loot:10596","kill:9736","loot:9736","kill:9568","loot:9568"}
   }
+  -- Align each kill, skip and pickup with the landmark shown at that instant.
+  -- A loot log alone can establish the boss subset but cannot prove the path.
+  local spireSites={
+   ["skip:10596"]="spider",["skip:9736"]="skip",["kill:10596"]="mother",["loot:10596"]="mother-loot",
+   ["kill:9736"]="zigris",["loot:9736"]="potions",["kill:9568"]="pillar",["loot:9568"]="loot"
+  }
   function ZFV.spireProof(method,events)
    local order=spireChecks[method]
    if not order then return end
-   local i,conflict,grouped,inGroup=0,false,false,false
+   local route=ZFV.methods[method]
+   local steps=route.stages or route.reviewSteps
+   local i,conflict,grouped,inGroup,landmark=0,false,false,false,1
+   local aligned=true
    for _,event in ipairs(events or {}) do
     if event=="entry" or event=="reset" or event=="reset-confirmed" then
      i,conflict,grouped=event=="entry" and 1 or 0,false,inGroup
+     landmark=event=="entry" and 2 or 1
+     aligned=true
     elseif event=="group" or event=="buyer-joined" then
      inGroup,grouped=true,true
     elseif event=="group-left" then
      inGroup=false
     elseif i>0 then
-     if event==order[i] then i=i+1
+     if steps[landmark] and steps[landmark][1]==event then landmark=landmark+1 end
+     if event==order[i] then
+      if steps[landmark-1][1]~=spireSites[event] then aligned=false end
+      i=i+1
      elseif type(event)=="string" and (event:match("^kill:") or event:match("^skip:") or event:match("^loot:")) then
       conflict=true
      end
@@ -703,6 +732,7 @@ do
    end
    local matched=i>#order and not conflict
    return {complete=matched and not grouped,groupComplete=matched and grouped,conflict=conflict,
+           nextLandmark=steps[landmark] and steps[landmark][1],routeComplete=matched and not grouped and aligned and landmark>#steps,
            next=i==0 and "entry" or order[i],buyerIncome=0}
   end
   -- Partial visual sequence only. Repeated pool visits are different objectives.
@@ -721,14 +751,14 @@ do
   }
   for _,gather in ipairs({true,false}) do
    local steps={
-    {"entry","Earth Song Falls","Use the Scepter of Celebras portal. Follow the wall from the landing and let the rock patrol pass."},
-    {"bridge","First bridge","Cross and turn left. Follow the wall past the dinosaurs, then turn right onto the rising bridge."},
-    {"princess","Princess Theradras","Stay on the broad grass away from the drop. Fear can send you toward the water. Leave the bridge approach clear."},
-    {"loot","Princess loot","Check the body for loot before leaving. If you fall early, return to the arena and check the kill before moving on."}
+    {"entry","Earth Song Falls","Use the Scepter of Celebras portal. From the landing, follow the wall to the first bridge. Wait for the rock patrol to pass."},
+    {"bridge","First bridge","Cross and turn left. Stay along the wall past the dinosaurs, then turn right up the rising bridge to the grassy arena."},
+    {"princess","Princess Theradras","Keep the path back to the bridge clear. Fight on the broad grass away from the drop. Fear can send you into the water."},
+    {"loot","Princess loot",gather and "Loot Princess before approaching the dark rock above the lake. Keep boss drops separate from gathered herbs." or "Loot Princess before leaving the arena. If you fall, return to check the body. This loop ends here. Skip the lake bosses."}
    }
    if gather then
-    steps[#steps+1]={"lake","Lake overlook","Check the landing for a Behemoth before descending. Gather only along the cleared path."}
-    steps[#steps+1]={"rotgrip","Rotgrip","Look across the water toward the falls. Wait until Rotgrip separates from the hydras. Loot before climbing the ramp."}
+    steps[#steps+1]={"lake","Lake overlook","Follow the slope toward the dark rock. Check for a Behemoth below before descending. Gather only along the cleared path."}
+    steps[#steps+1]={"rotgrip","Rotgrip","Look toward the falls. Wait for Rotgrip to separate from the hydras. Loot Rotgrip in the water before climbing the ramp."}
     steps[#steps+1]={"gizlock","Tinkerer Gizlock","Pass the burrowers and keep right inside the chamber. Leave room for knockback."}
     steps[#steps+1]={"final","Gizlock loot","Collect the last drops. Track harvested herbs separately from boss loot."}
    end
@@ -752,20 +782,37 @@ do
   else return end
   local n,herb,packs=1,false,0
   local waiting=false
+  local mara=method==princess or method==herbs
+  local grouped,inGroup,conflict=false,false,false
   for _,event in ipairs(events) do
-   if event=="reset" then n,herb,packs,waiting=1,false,0,false
-   elseif n>1 and event=="herb-loot" and needsHerb and n<=#order then herb=true
+   if event=="reset" or event=="reset-confirmed" or event=="entry" then
+    n,herb,packs,waiting=event=="entry" and 2 or 1,false,0,false
+    grouped,conflict=inGroup,false
+   elseif event=="group" or event=="buyer-joined" then
+    inGroup,grouped=true,true
+   elseif event=="group-left" then inGroup=false
+   elseif n>1 and event=="herb-loot" then
+    if needsHerb and (mara or n>=3) and n<=#order then herb=true
+    elseif not mara and not needsHerb then conflict=true end
+   elseif not mara and n>1 and (event=="hydrospawn" or event=="zevrim" or event=="lethtendris" or
+          event=="pimgib" or event=="water-loot" or event=="satyr-loot" or event=="boss-loot") then
+    conflict=true
    elseif event==order[n] and not waiting then
     if event=="pack-loot" or event=="loot" and (method==east or method==garden) then packs=packs+1 end
     n=n+1
-   elseif n==6 and (method==east or method==garden) then
-    if event=="pack" then waiting=true
-    elseif event=="pack-loot" and waiting then packs=packs+1 waiting=false end
+   elseif mara and n>1 and (event=="princess" or event=="loot" or event=="rotgrip" or
+          event=="rotgrip-loot" or event=="gizlock" or event=="final") then
+    conflict=true
+   elseif not mara and n>1 then
+    if n==6 and event=="pack" and not waiting then waiting=true
+    elseif n==6 and event=="pack-loot" and waiting then packs=packs+1 waiting=false
+    elseif event=="pack" or event=="pack-loot" or event=="last-pack" or event=="loot" then conflict=true end
    end
   end
   local nextStep=waiting and "pack-loot" or order[n]
   if not nextStep and needsHerb and not herb then nextStep="herb-loot" end
-  return {next=nextStep,complete=not nextStep,packs=packs,gathered=herb}
+  return {next=nextStep,complete=not nextStep and not grouped and not conflict,
+          grouped=grouped,conflict=conflict,packs=packs,gathered=herb}
  end
  function ZFV.replay(id,events)
   local method=ZFV.methods[id]

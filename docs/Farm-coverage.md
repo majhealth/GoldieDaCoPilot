@@ -87,7 +87,7 @@ A local winner can still waste time. Compare against an accessible alternative o
 | Lower Blackrock Spire / Three-boss proposal | Pending | — | — | G094 · 0.2.0-beta.60 candidate |
 | Razorfen Kraul / Early bosses | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
 | Blackrock Depths / Pickpocket and Relic Coffers | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
-| Maraudon / Three bosses and herbs | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
+| Maraudon / Three bosses and herbs | Pending | — | — | G095 · 0.2.0-beta.58 candidate |
 | Gnomeregan / Rogue boss subset | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
 | Wailing Caverns / Rogue gear route | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
 | Krol'dok Stronghold / Paladin pack route | Pending | — | — | G096 · 0.2.0-beta.63 review → G091 delivery if qualified |
