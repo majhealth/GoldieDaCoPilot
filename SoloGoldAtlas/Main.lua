@@ -1461,12 +1461,25 @@ do
   if not s or not q:match("^%d+$") or not (gold:match("^%d+$") or gold:match("^%d+%.%d%d?%d?%d?$")) then return false end
   local units,amount=tonumber(q),tonumber(gold)
   if units>s.units or amount>10000000 or (units==0)~=(amount==0) then return false end
+  local remaining=math.min(s.units-units,(s.reported or 0)-math.max(0,units-(s.sold or 0)))
+  if units==0 or remaining<=0 then s.reported=nil s.listPrice=nil
+  else s.reported=remaining end
   s.sold=units s.net=math.floor(amount*10000+.5)
   s.mailCount=nil s.mailNet=nil
   return true
  end
+ function ZFV.reportWater(s,q,price)
+  if not s or not q or not price or not q:match("^%d+$") or
+     not (price:match("^%d+$") or price:match("^%d+%.%d%d?%d?%d?$")) then return false end
+  local n,g=tonumber(q),tonumber(price)
+  if n<1 or n>s.units-(s.sold or 0) or g<=0 or g>10000000 then return false end
+  s.reported=n s.listPrice=math.floor(g*10000+.5)
+  return true
+ end
  function ZFV.waterValue(s,price)
-  return (s.units-(s.sold or 0))*price+((s.net or 0)+(s.otherCopper or 0))/10000
+  local pending=math.min(s.reported or 0,s.units-(s.sold or 0))
+  local expected=math.floor(pending*(s.listPrice or 0)*95/100)
+  return (s.units-(s.sold or 0)-pending)*price+((s.net or 0)+(s.otherCopper or 0)+expected)/10000
  end
  do
   local pending
@@ -1586,8 +1599,8 @@ do
   end
   return name,"Vendor",zfMoney(price)
  end
- local function assess(g,i,b,s,details)
-  local r=db and db.items[g]
+ local function assess(g,i,b,s,details,returned)
+  local r=returned or (db and db.items[g])
   if not r or not i or r.id~=i.itemID or r.n~=i.stackCount then return end
   local id,link=i.itemID,i.hyperlink
   if r.recovered and (i.isBound~=true or signature(link)~=r.recovered) then return "hold" end
@@ -1776,6 +1789,244 @@ do
   end
   table.sort(rows,function(a,b) if a.value~=b.value then return a.value>b.value end return a.slot<b.slot end)
   return rows
+ end
+ -- Auction staging. Only the visible Post button may submit a listing.
+ do
+  local api=C_AuctionHouse
+  local frame,shown,pending,selected,confirm,returns
+  local skipped,created={},{}
+  local function book()
+   local d=data()
+   d.farmAuctions=d.farmAuctions or {ready={},posted={}}
+   return d.farmAuctions
+  end
+  function ZFV.trackWater(n)
+   if n<=0 or not api then return end
+   local a=book()
+   scan(function(g,i)
+    if i.itemID==7080 and i.stackCount<=n and not a.ready[g] then
+     a.ready[g]={id=7080,n=i.stackCount,at=time(),link=i.hyperlink}
+     n=n-i.stackCount
+    end
+   end)
+  end
+  local function candidate(g,i,b,s)
+   if skipped[g] or not db or not i.hyperlink or i.isLocked or i.isBound~=false or reserve(i.itemID) then return end
+   local r=db.items[g] or book().ready[g]
+   if not r or (r.returned and time()-r.returned>7*86400) or r.manualReview or r.protectedByBags or r.mixed or r.id~=i.itemID or r.n~=i.stackCount or
+    not r.link or not signature(r.link) or signature(r.link)~=signature(i.hyperlink) then return end
+   if db.items[g] and assess(g,i,b,s)~="AH" then return end
+   local loc=ItemLocation:CreateFromBagAndSlot(b,s)
+   local kind=api.GetItemCommodityStatus(loc)
+   local kinds=Enum.ItemCommodityStatus
+   if kind~=kinds.Commodity and kind~=kinds.Item then return end
+   local commodity=kind==kinds.Commodity
+   if not commodity and r.n~=1 then return end
+   if commodity and C_Item.GetItemCount(i.itemID,false)~=r.n then return end
+   if not db.items[g] and i.itemID~=7080 then
+    -- Recheck every safeguard on a returned item without adding it to the vendor queue.
+    local ok,k=pcall(assess,g,i,b,s,nil,r)
+    if not ok or k~="AH" then return end
+   end
+   local name,_,_,_,_,_,_,_,_,_,vendor=C_Item.GetItemInfo(i.hyperlink)
+   local low,high,stale=market(i.itemID,i.hyperlink)
+   if not name or not vendor or stale or not low or not high or low<100 or high>low*1.20 then return end
+   local unit=math.floor(low/100)*100
+   if unit*.95<=vendor then return end
+   return {guid=g,id=i.itemID,n=r.n,link=i.hyperlink,name=name,loc=loc,commodity=commodity,unit=unit,returned=r.returned}
+  end
+  local function nextRow()
+   if not shown or not db or InCombatLockdown() then return end
+   local best
+   scan(function(g,i,b,s)
+    local ok,row=pcall(candidate,g,i,b,s)
+    if ok and row and (not best or row.unit*row.n>best.unit*best.n) then best=row end
+   end)
+   return best
+  end
+  local function refresh()
+   if not frame or not shown or pending then return end
+   confirm=nil
+   selected=nextRow()
+   if not selected then frame:Hide() return end
+   frame.heading:SetText(selected.returned and "Goldie   /   Verify possible return" or "Goldie   /   Farm auctions")
+   frame.label:SetText(selected.name.."  x"..selected.n)
+   frame.price:SetText(zfMoney(selected.unit).." each   /   12 hours")
+   frame.post:SetText("Post  "..zfMoney(selected.unit*selected.n))
+   frame:Show()
+  end
+  ZFV.refreshAuction=refresh
+  local function submit()
+   if pending or not selected or not shown or InCombatLockdown() then return end
+   local row=nextRow()
+   if not row or row.guid~=selected.guid or row.link~=selected.link or row.n~=selected.n or
+    row.unit~=selected.unit or row.commodity~=selected.commodity then refresh() return end
+   if row.returned and not selected.accepted then
+    selected.accepted=true frame.post:SetText("Approve return and post")
+    frame.price:SetText(zfMoney(row.unit).." each / Verify farm origin")
+    return
+   end
+   local fn
+   if confirm and not (row.commodity and api.ConfirmPostCommodity or not row.commodity and api.ConfirmPostItem) then return end
+   if row.commodity then fn=confirm and api.ConfirmPostCommodity or api.PostCommodity
+   else fn=confirm and api.ConfirmPostItem or api.PostItem end
+   pending=row row.at=time()
+   if C_Timer and C_Timer.After then
+    C_Timer.After(12,function()
+     if pending==row then pending=nil skipped[row.guid]=true refresh() end
+    end)
+   end
+   frame.post:SetText("Posting...")
+   local ok,again
+   if row.commodity then ok,again=pcall(fn,row.loc,1,row.n,row.unit)
+   else ok,again=pcall(fn,row.loc,1,1,row.unit,row.unit) end
+   if not ok then pending=nil refresh() frame.price:SetText("Post failed. Check auction access.") return end
+   if again and pending then
+    pending=nil confirm=true frame.post:SetText("Confirm price")
+   end
+  end
+  local function panel()
+   if frame then return end
+   frame=CreateFrame("Frame",nil,UIParent)
+   frame:SetSize(342,141) frame:SetPoint("BOTTOM",UIParent,"BOTTOM",0,145)
+   frame:SetFrameStrata("DIALOG") frame:SetClampedToScreen(true) frame:SetMovable(true)
+   frame:EnableMouse(true) frame:RegisterForDrag("LeftButton")
+   frame:SetScript("OnDragStart",function(self) self:StartMoving() end)
+   frame:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
+   paint(frame)
+   Theme.symbol(frame,"close",-8,8,"Dismiss until next auction visit",function() shown=false frame:Hide() end)
+   local function text(y)
+    local t=frame:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+    t:SetPoint("TOPLEFT",12,-y) t:SetWidth(290) t:SetJustifyH("LEFT") t:SetWordWrap(false)
+    return t
+   end
+   frame.heading=text(12)
+   frame.label=text(38) frame.price=text(61)
+   local function button(x,w,title,fn)
+    local b=CreateFrame("Button",nil,frame)
+    b:SetSize(w,32) b:SetPoint("TOPLEFT",x,-95) brass(b,w)
+    b:SetNormalFontObject("GameFontHighlight") b:SetText(title) b:SetScript("OnClick",fn)
+    return b
+   end
+   frame.post=button(12,214,"Post",submit)
+   button(236,94,"Skip",function() if not pending and selected then skipped[selected.guid]=true refresh() end end)
+  end
+  local function verifyListings()
+   if not data().farmAuctions or not api.GetNumOwnedAuctions or not api.GetOwnedAuctionInfo then return end
+   for i=1,api.GetNumOwnedAuctions() do
+    local v=api.GetOwnedAuctionInfo(i)
+    local r=v and created[v.auctionID]
+    if r and v.itemKey and v.itemKey.itemID==r.id and v.quantity==r.n and
+       (not v.itemLink or signature(v.itemLink)==signature(r.link)) and
+       (v.buyoutAmount==r.unit*r.n or v.unitPrice==r.unit) then
+     local found=false
+     scan(function(g) if g==r.guid then found=true end end)
+     if not found and time()-r.at<90 then
+      book().posted[v.auctionID]={id=r.id,n=r.n,link=r.link,unit=r.unit,at=r.at,verified=true}
+      book().ready[r.guid]=nil
+      created[v.auctionID]=nil
+     end
+    end
+   end
+  end
+  local lastSummary
+  local function inbox()
+   local a=data().farmAuctions
+   if not a and not data().waterSample then return end
+   local names={}
+   if data().waterSample then names[C_Item.GetItemInfo(7080) or "Essence of Water"]=true end
+   for _,row in pairs(a and a.posted or {}) do
+    local name=C_Item.GetItemInfo(row.link)
+    if name then names[name]=true end
+   end
+   local paid,expired,cancelled=0,0,0
+   for j=1,GetInboxNumItems() do
+    local kind,name,_,_,_,_,_,_,_,_,n=GetInboxInvoiceInfo(j)
+    local _,_,_,subject,money,cod,_,items,_,_,_,reply=GetInboxHeaderInfo(j)
+    if not reply and cod==0 then
+     if kind=="seller" and names[name] and money and money>0 then paid=paid+(n or 0)
+     elseif items and items>0 and money==0 then
+      local item,_,_,count=GetInboxItem(j,1)
+      if item and names[item] and count then
+       if AUCTION_EXPIRED_MAIL_SUBJECT and subject==string.format(AUCTION_EXPIRED_MAIL_SUBJECT,item) then expired=expired+count
+       elseif AUCTION_REMOVED_MAIL_SUBJECT and subject==string.format(AUCTION_REMOVED_MAIL_SUBJECT,item) then cancelled=cancelled+count end
+      end
+     end
+    end
+   end
+   local msg=string.format("Goldie  /  Matching auction mail: %d sold, %d expired, %d cancelled.",paid,expired,cancelled)
+   if paid+expired+cancelled>0 and lastSummary~=msg then print(msg) end
+   lastSummary=msg
+  end
+  local function event(_,ev,id)
+   if ev=="MAIL_INBOX_UPDATE" then pcall(inbox)
+   elseif ev=="OWNED_AUCTIONS_UPDATED" then pcall(verifyListings)
+   elseif ev=="AUCTION_HOUSE_SHOW" then
+    for k,r in pairs(created) do if time()-r.at>=90 then created[k]=nil end end
+    for k,r in pairs(book().posted) do if time()-r.at>32*86400 then book().posted[k]=nil end end
+    for k,r in pairs(book().ready) do if time()-(r.returned or r.at)>7*86400 then book().ready[k]=nil end end
+    skipped={} shown=true panel() refresh()
+   elseif ev=="AUCTION_HOUSE_CLOSED" then
+    shown=false selected=nil pending=nil confirm=nil
+    if frame then frame:Hide() end
+   elseif ev=="AUCTION_HOUSE_AUCTION_CREATED" and pending then
+    local r=pending
+    pending=nil skipped[r.guid]=true
+    if type(id)=="number" and id>0 and time()-r.at<=12 then
+     created[id]=r
+     pcall(verifyListings)
+    end
+    refresh()
+   elseif ev=="AUCTION_HOUSE_POST_ERROR" or ev=="AUCTION_MULTISELL_FAILURE" then
+    pending=nil refresh()
+   elseif ev=="BAG_UPDATE_DELAYED" then
+    if next(created) then pcall(verifyListings) end
+    if returns then
+     local row=returns
+     if time()-row.at>10 then returns=nil
+     else
+      local match,many
+      scan(function(g,i)
+       if not row.before[g] and i.itemID==row.id and i.stackCount==row.n and signature(i.hyperlink)==row.sig then
+        if match then many=true end
+        match=g
+       end
+      end)
+      if match then
+       if not many then
+        row.post.returned=time()
+        book().ready[match]=row.post
+        book().posted[row.key]=nil
+       end
+       returns=nil
+      end
+     end
+    end
+    if not confirm then refresh() end
+   elseif ev=="MAIL_FAILED" or ev=="MAIL_CLOSED" then returns=nil lastSummary=nil end
+  end
+  local function take(index,slot)
+   returns=nil
+   if not data().farmAuctions or not AUCTION_EXPIRED_MAIL_SUBJECT then return end
+   local _,_,_,subject,money,cod,_,_,_,_,_,reply=GetInboxHeaderInfo(index)
+   local name,id,_,n=GetInboxItem(index,slot or 1)
+   local sig=signature(GetInboxItemLink(index,slot or 1))
+   if not name or not sig or money~=0 or cod~=0 or reply or subject~=string.format(AUCTION_EXPIRED_MAIL_SUBJECT,name) then return end
+   for key,r in pairs(book().posted) do
+    if r.verified and r.id==id and n==r.n and signature(r.link)==sig and time()-r.at<32*86400 then
+     if returns then returns=nil return end
+     returns={key=key,post=r,at=time(),id=id,n=n,sig=sig,before={}}
+    end
+   end
+   if returns then scan(function(g) returns.before[g]=true end) end
+  end
+  if api and api.GetItemCommodityStatus and api.PostItem and api.PostCommodity then
+   local listener=CreateFrame("Frame")
+   for _,ev in ipairs({"MAIL_INBOX_UPDATE","OWNED_AUCTIONS_UPDATED","AUCTION_HOUSE_SHOW","AUCTION_HOUSE_CLOSED","AUCTION_HOUSE_AUCTION_CREATED","AUCTION_HOUSE_POST_ERROR",
+    "AUCTION_MULTISELL_FAILURE","BAG_UPDATE_DELAYED","MAIL_FAILED","MAIL_CLOSED"}) do listener:RegisterEvent(ev) end
+   listener:SetScript("OnEvent",event)
+   if hooksecurefunc and TakeInboxItem then hooksecurefunc("TakeInboxItem",function(...) pcall(take,...) end) end
+  end
  end
  local function portion(r,origin)
   if r.parts then return (r.parts[origin] or 0)/(r.n-(r.mixed or 0)) end
@@ -3105,6 +3356,7 @@ do
   if not at or not session or not db or db.plannedFarm~="felwood" then return end
   local seconds,units=activeSeconds(),count()-base
   local cash,vendor,partial=earnings(seconds,units)
+  if base==0 and units>0 and session.essence==units then ZFV.trackWater(units) end
   ZFV.finishFelwood(seconds,units,{ended=time(),elapsed=time()-at,cash=cash,vendor=vendor,partial=partial,
    items=session.items,price=quote.price,auction=quote.live})
   at,base,session,arrived,index=nil,nil,nil,nil,nil
@@ -3242,6 +3494,7 @@ do
      if arrived then
       finish()
       index=1 manual=nil
+      if event=="AUCTION_HOUSE_SHOW" and ZFV.refreshAuction then ZFV.refreshAuction() end
       card.help:SetText("Session saved. Check Earnings for sale totals.")
      end
      return
@@ -3251,6 +3504,7 @@ do
     local x,y,zone=pos()
     if zone~=1448 or not x or x<47 or x>52 or y<21 or y>29 or (IsInInstance and IsInInstance()) then return end
     local id,n=ZFV.personalDrop(msg)
+    if id==7080 then session.essence=(session.essence or 0)+n end
     if id and id~=7080 then session.items[id]=(session.items[id] or 0)+n end
    end)
    local function button(x,w,name,fn)
@@ -5137,6 +5391,16 @@ SlashCmdList.SGA=function(msg)
  if not db then return end
  msg=strtrim(msg or ""):lower()
  if msg=="felwood" then ZFV.felwood() return end
+ if msg:match("^waterprice") then
+  local q,price=msg:match("^waterprice (%d+) ([%d%.]+)$")
+  if not ZFV.reportWater(data().waterSample,q,price) then
+   print("Goldie  /  /gdcfarm waterprice <unpaid count> <gold each>. Check the recorded quantity.")
+   return
+  end
+  print("Goldie  /  Reported "..q.." sold at "..price.."g each. Confirm payment in Earnings.")
+  if SoloGoldAtlasHub and SoloGoldAtlasHub:IsShown() then SoloGoldAtlasHub.refresh() end
+  return
+ end
  if msg:match("^trim") then
   local id,value=msg:match("^trim (%d+) (%d+)$")
   local seconds=tonumber(value)
@@ -5888,7 +6152,8 @@ do
       local s=data().waterSample
       if r.source=="Your loot" and s then
        GameTooltip:AddLine(string.format("%d:%02d active   /   %d Essence",math.floor(s.seconds/60),s.seconds%60,s.units))
-       GameTooltip:AddLine(string.format("%d sold for %.2fg. Only unsold drops reprice.",s.sold or 0,(s.net or 0)/10000))
+       GameTooltip:AddLine(string.format("%d paid   /   %.2fg net",s.sold or 0,(s.net or 0)/10000))
+       if s.reported then GameTooltip:AddLine(string.format("%d reported sold at %.2fg each. Payout unverified.",s.reported,s.listPrice/10000)) end
       end
       GameTooltip:AddLine(string.format("%.2fg per Essence after fees (%s)",r.unitPrice,r.localPrice and "local AH" or "model"))
      elseif r.source~="Community" and r.source~="Yours" then
@@ -6336,7 +6601,7 @@ do
      projected:SetText("Finish a 10+ minute farm to record your drops.")
      help:SetText("") status:SetText("") return
     end
-    summary:SetText(string.format("Felwood   /   %d Essence   /   %d sold for %.2fg",s.units,s.sold or 0,(s.net or 0)/10000))
+    summary:SetText(string.format("Felwood   /   %d Essence   /   %d paid   /   %.2fg net",s.units,s.sold or 0,(s.net or 0)/10000))
     local value=ZFV.waterValue(s,ZFV.waterPrice())
     local cash=s.cash and not s.incompleteCash and string.format("Cash + sales %.2fg",(s.cash+(s.net or 0))/10000) or "Past cash unavailable"
     projected:SetText(string.format("%s   /   With loot %.2fg est.   /   %.1f g/h",cash,value,value*3600/s.seconds))
@@ -6344,7 +6609,7 @@ do
     if reset or not h.waterEditing then
      qty:SetText(tostring((s.sold or 0)+(s.mailCount or 0)))
      gold:SetText(string.format("%.4f",((s.net or 0)+(s.mailNet or 0))/10000))
-     status:SetText(s.mailCount and string.format("Review mail: %d Essence, %.2fg net. Adjust totals before saving.",s.mailCount,s.mailNet/10000) or "Saving replaces prior totals. Use 0 and 0 to clear.")
+     status:SetText(s.mailCount and string.format("Review mail: %d Essence, %.2fg net. Adjust totals before saving.",s.mailCount,s.mailNet/10000) or s.reported and string.format("%d sold at %.2fg each. Confirm the net payout when received.",s.reported,s.listPrice/10000) or "Saving replaces prior totals. Use 0 and 0 to clear.")
      h.waterEditing=nil
     end
    end

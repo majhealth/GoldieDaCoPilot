@@ -1,6 +1,18 @@
 # Auction decisions
 
-Goldie reads optional prices for tracked loot. You post items yourself. The Sale list is separate from Shopping and from the merchant queue.
+Goldie reads optional prices for tracked loot. Goldie prepares eligible listings at the auction house. Click **Post** to submit each one. The Sale list is separate from Shopping and from the merchant queue.
+
+## Farm auction queue
+
+Opening the auction house prepares a 12-hour listing from tracked loot. **Skip** leaves that stack alone for this visit. Close the queue to dismiss it. Check the price before clicking. WoW requires input for [items](https://warcraft.wiki.gg/wiki/API%3AC_AuctionHouse.PostItem) and [commodities](https://warcraft.wiki.gg/wiki/API%3AC_AuctionHouse.PostCommodity). A price change requires another click. The client may also ask for confirmation.
+
+The proposal uses the lowest accepted provider quote rounded down to whole silver. It is a suggestion from your available prices. Refresh provider data before posting. Goldie skips stale signals, a spread above 20%, uncertain quantities and listings that fail to beat vendor after the assumed 5% cut. Deposits can reduce actual returns. For commodities, the tracked stack must be the entire carried quantity. Felwood requires an empty starting balance of Essence and matching personal loot. Other inventory stays outside the queue.
+
+At a mailbox, Goldie counts matching sale, expiry and cancellation mail. For a possible relist it needs an observed owned auction, a corresponding expired attachment and a distinct returned stack. Recheck the item before approving a return. A cancellation, merged stack, partial return or missing evidence requires manual handling. Goldie leaves mail collection to you.
+
+## Felwood receipts
+
+Use `/gdcfarm waterprice <unpaid count> <gold each>` to record a reported selling price before payment arrives. Repeating this replaces the outstanding estimate. Open **Earnings** after collecting sale money. Goldie proposes identifiable Essence payouts after subtracting the returned deposit. Verify the cumulative quantity and net gold for the timed farm only. **Save sale totals** replaces previous totals, so repeating the save cannot duplicate a payment. A receipt may be missing if mail was already collected, taken in bulk or the wallet changed by a different amount. Enter your own totals in that case. Partial payments reduce the outstanding quantity by the newly paid count. Entering zero in both fields clears paid totals and the reported estimate. The Journal reprices only unsold drops. A reported selling price is provisional until you record the payout.
 
 ## Getting prices
 
@@ -12,7 +24,7 @@ Enable any supported provider for your character, update its data on your realm 
 | Auctioneer | Enable Auc-Advanced and run an auction scan. | Market value for the bag item's link |
 | Naowh Forever | Refresh its auction data if you use its market module. | Auction price and available decision baseline by item ID |
 
-One source is enough. Goldie does not install a provider, initiate scans, post auctions or require an external database for navigation.
+One source is enough. Goldie does not install a provider, initiate scans or require an external database for navigation.
 
 ## How to read the result
 

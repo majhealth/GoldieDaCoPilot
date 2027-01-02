@@ -51,7 +51,7 @@ Open **Supplies & loot → Preview vendor list** away from a merchant. Uncheck r
 
 - **/gdcfarm stats** compares recent cash, tracked sales, stage splits and potential gold per hour. The five dots estimate reset availability.
 - **/gdcfarm history** shows recorded farm drops and how many matching items are in your bags. Older imported records are retained for review.
-- **/gdcfarm sales** opens the Sale list beside the shopping list. Check auction candidates and estimated proceeds. GoldieDaCoPilot never posts auctions.
+- **/gdcfarm sales** opens the Sale list beside the shopping list. Check auction candidates and estimated proceeds. At the auction house, check the proposed price and click **Post** for each eligible stack. See [auction safeguards](docs/Auction.md).
 - **/gdcfarm loot** lists tracked items and their current disposition.
 
 **Automatic sales are on by default.** Opening a merchant sells eligible tracked farm loot after checking auction prices and protections. This includes bound gear through rare quality and can include upgrades. Use `/gdcfarm vendor review` before a merchant to require confirmation or `/gdcfarm vendor off` to pause. Hold Shift when opening a merchant to skip that visit.

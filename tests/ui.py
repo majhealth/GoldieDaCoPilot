@@ -579,6 +579,17 @@ do
 end
 do
  local wallet,info=GetMoney,C_Item.GetItemInfo
+ local sample={units=3}
+ assert(not _testAtlas.reportWater(sample,"4","4.1"))
+ assert(_testAtlas.reportWater(sample,"2","3.35") and sample.listPrice==33500)
+ assert(_testAtlas.waterValue(sample,1)==7.365)
+ assert(_testAtlas.waterSettle(sample,"2","6.3650"))
+ assert(not sample.reported and _testAtlas.waterValue(sample,1)==7.365)
+ local partial={units=6,sold=1,net=20000}
+ assert(_testAtlas.reportWater(partial,"4","10") and _testAtlas.waterValue(partial,1)==41)
+ assert(_testAtlas.waterSettle(partial,"2","11.5") and partial.reported==3)
+ assert(_testAtlas.waterSettle(partial,"2","11.5") and _testAtlas.waterValue(partial,1)==41)
+ assert(_testAtlas.waterSettle(partial,"0","0") and not partial.reported)
  local funds=1000
  GetMoney=function() return funds end
  C_Item.GetItemInfo=function(item) if item==7080 then return "Essence of Water" end return info(item) end

@@ -4,6 +4,10 @@
 
 G100. [In-game preview and recorded approach](Validation.md#g100-wall-illustration) verified the illustration, dismissal, return and cleanup. G048 remains open for physical jump checks.
 
+G120. Independent GPT-6 reviewer verify accepted Main e2b8851 and UI 08f9c5b after correcting partial payouts. The auction tests 77896e1 and additional review covered delayed creation, explicit return approval, mismatched ownership, expired and canceled attachments. The full development build passed without real transactions.
+
+G120. [Queue and receipt safeguards](Auction.md#farm-auction-queue) cover price rechecks, click-to-post, expired returns, failed listings and sale mail. Verify in-client event timing, actual provider quotes and partial sales before closing.
+
 G054 / G115. Replace the old posting exclusion with auction staging on open, competitive pricing, confirmation where required, tracking payments and returned unsold items, and repeat listing until sold or manually removed. Keep unrelated inventory out.
 
 G115 / G113 / G114. Independent GPT-6 reviewer verify accepted Main 19c7af3 and UI d2198e6 on 0ad283f. Confirmed both town transitions, return controls and incomplete legacy wallets, plus the eleven-step East caster preview. The full beta build passed. Live mailbox timing remains unverified.
