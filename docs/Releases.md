@@ -13,7 +13,7 @@ Targets use two-week sprints. Dates are forecasts, not publication approvals. Ea
 | 0.2.0-beta.50 | 2027-03-11 | Complete loop and earnings | Frozen | 1/5 |
 | 0.2.0-beta.51 | 2027-03-25 | Interface and upgrade checks | Frozen | 2/10 |
 | 0.2.0-beta.52 | 2027-04-08 | Package and support readiness | Frozen | 0/3 |
-| 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 6/18 |
+| 0.2.0-beta.53 | 2027-04-22 | Farm browser and route versions | Planned | 7/18 |
 | 0.2.0-beta.54 | 2027-05-06 | Travel and bag planning | Planned | 1/3 |
 | 0.2.0-beta.55 | 2027-05-20 | Dire Maul and Maraudon evidence | Planned | 0/2 |
 | 0.2.0-beta.56 | 2027-06-03 | Dire Maul North · Tribute | Planned | 0/2 |
@@ -117,7 +117,7 @@ Test packaging, privacy, issue links and recorded loops. This is an internal bet
 
 Test search, return state, version changes, shared class evidence and map availability. Verify 3D terrain, camera controls, portrait picking and continuous entrance-to-exit navigation in WoW. Unsupported methods stay research-only.
 
-- **G003** · Open · Check all dungeons and wings against the current Forever roster. Track multiple methods per dungeon, viable specs, prerequisites, immunities and evidence gaps. Recheck after changes.
+- **G003** · Checked · Check all dungeons and wings against the current Forever roster. Track multiple methods per dungeon, viable specs, prerequisites, immunities and evidence gaps. Recheck after changes.
 - **G004** · Open · Make every dungeon card open an illustrated map with the chosen method, encounter pins and a right-hand loot pane. No equipment ratings, BiS or spec filtering.
 - **G097** · Open · Replace G008 number and letter pins on every farm map with recognizable boss and rare portraits or icons. Show the full encounter name on hover, retain a distinct rare frame and red slash for skips, and show route order in details. Verify hover, click-to-loot, missing artwork, tight clusters and small UI scales in WoW without other addons.
 - **G098** · Open · Build a standalone interactive 3D map of the actual dungeon for each supported method, starting with Zul'Farrak. Use verified geometry and elevation with pan, zoom, orbit and reset. Trace entrance, traversable turns, height changes, wall jump, each farm boss, optional rares and the exit from the same route data as G007. Integrate G097 hover and loot selection. Validate against footage and live movement including stacked floors, occlusion and the return trip. A schematic or flat image cannot pass. Use DungeonNav only as a visual reference. Compare the two views in WoW at matching scales using the [map review](Validation.md#interactive-map-review). Pass the [independent accuracy check](Validation.md#map-accuracy) for each route revision before marking it verified.

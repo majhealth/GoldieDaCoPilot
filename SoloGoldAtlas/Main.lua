@@ -749,21 +749,25 @@ do
    {"lethtendris","Lethtendris","Follow the fight from the stone walkway back to the column."},
    {"final","Final loot","Verify the pickup before leaving the pool."}
   }
-  for _,gather in ipairs({true,false}) do
-   local steps={
-    {"entry","Earth Song Falls","Use the Scepter of Celebras portal. From the landing, follow the wall to the first bridge. Wait for the rock patrol to pass."},
-    {"bridge","First bridge","Cross and turn left. Stay along the wall past the dinosaurs, then turn right up the rising bridge to the grassy arena."},
-    {"princess","Princess Theradras","Keep the path back to the bridge clear. Fight on the broad grass away from the drop. Fear can send you into the water."},
-    {"loot","Princess loot",gather and "Loot Princess before approaching the dark rock above the lake. Keep boss drops separate from gathered herbs." or "Loot Princess before leaving the arena. If you fall, return to check the body. This loop ends here. Skip the lake bosses."}
-   }
-   if gather then
-    steps[#steps+1]={"lake","Lake overlook","Follow the slope toward the dark rock. Check for a Behemoth below before descending. Gather only along the cleared path."}
-    steps[#steps+1]={"rotgrip","Rotgrip","Look toward the falls. Wait for Rotgrip to separate from the hydras. Loot Rotgrip in the water before climbing the ramp."}
-    steps[#steps+1]={"gizlock","Tinkerer Gizlock","Pass the burrowers and keep right inside the chamber. Leave room for knockback."}
-    steps[#steps+1]={"final","Gizlock loot","Collect the last drops. Track harvested herbs separately from boss loot."}
-   end
-   draft("Maraudon",gather and "Three bosses and herbs" or "Princess loop",steps)
-  end
+  draft("Maraudon","Princess loop",{
+   {"entry","Earth Song Falls","Use the Scepter of Celebras portal. From the landing, follow the wall to the first bridge. Wait for the rock patrol to pass."},
+   {"bridge","First bridge","Cross and turn left. Stay along the wall past the dinosaurs, then turn right up the rising bridge to the grassy arena."},
+   {"princess","Princess Theradras","Keep the path back to the bridge clear. Fight on the broad grass away from the drop. Fear can send you into the water."},
+   {"loot","Princess loot","Loot Princess before leaving the arena. If you fall, return to check the body. This loop ends here. Skip the lake bosses."}
+  })
+  draft("Maraudon","Three bosses and herbs",{
+   {"entry","Earth Song Falls","Use the Scepter portal between the braziers. At the falls, check the banks for Blindweed as you follow the water toward the ledge."},
+   {"overlook","Lake overlook","Pass the elementals. Look down from the ledge beside the falls for Rotgrip and check for nearby hydras."},
+   {"tag","Rotgrip at the falls","The filmed Warlock pulls from above and keeps moving. Watch for extra hydras. Do not combine fights if the pull is unsafe."},
+   {"gizlock","Tinkerer Gizlock","Fight on the slope away from the dinosaurs. Keep clear of the edge during knockback."},
+   {"gizlock-loot","Gizlock loot","Collect the drops before climbing. Check behind you for Rotgrip and any hydras that followed."},
+   {"ridge","Upper path","Check for Ghost Mushroom near Landslide. Skip a missing node and continue uphill toward the grassy arena."},
+   {"arena","Princess arena","The filmed pull brings Rotgrip here. Keep the approach clear and stay away from the drop during fear."},
+   {"rotgrip","Rotgrip","Finish Rotgrip on dry ground. If the body is farther back, locate it before dropping to the water."},
+   {"princess","Princess Theradras","Finish the fight on the grass. Stay clear of the falls and leave space to recover from knockback."},
+   {"loot","Check both bodies","Loot Princess and Rotgrip before leaving the upper level. Check the bodies separately."},
+   {"bank","Last herb sweep","Watch for stone giants on the bridge by the falls. The film uses water walking to reach the low passage. Check the final banks for herbs."}
+  })
  end
  -- Review a single attempt. Site visits, kills, loot and gathering are distinct.
  function ZFV.circuit(method,events)
@@ -774,7 +778,7 @@ do
   local order,needsHerb
   if method==princess then order={"entry","bridge","princess","loot"}
   elseif method==herbs then
-   order={"entry","bridge","princess","loot","lake","rotgrip","rotgrip-loot","gizlock","final"}
+   order={"entry","overlook","tag","gizlock","gizlock-loot","ridge","arena","rotgrip","princess","rotgrip-loot","loot","bank"}
    needsHerb=true
   elseif method==east or method==garden then
    order={"entry","garden","pack","pack-loot","circuit","last-pack","loot"}
@@ -786,17 +790,28 @@ do
   local grouped,inGroup,conflict=false,false,false
   -- Pack checks prove outcomes. The filmed route separately needs the
   -- landing, a checked pull by the lamp and the pillar before the last pull.
-  local site,checked,aligned="bent-tree",0,true
+  -- The short portal and the long shoreline have different landmark sequences.
+  local landmarks=mara and {["scepter-portal"]={2,"rising-bridge"},
+    ["rising-bridge"]={3,"grassy-arena"},["grassy-arena"]={3},
+    ["earth-song-falls"]={2,"elementals"},elementals={2,"upper-path"},
+    ["upper-path"]={7,"low-passage"},["low-passage"]={12}}
+  local incidental={camera=true,bag=true,journal=true,["price-edit"]=true}
+  local firstSite=mara and (needsHerb and "earth-song-falls" or "scepter-portal") or "bent-tree"
+  local site,checked,aligned=firstSite,0,true
   for _,event in ipairs(events or {}) do
    local empty=not mara and event=="pack-empty"
    if empty then event=n==7 and "loot" or "pack-loot" end
    if event=="reset" or event=="reset-confirmed" or event=="entry" then
     n,herb,packs,waiting=event=="entry" and 2 or 1,false,0,false
     grouped,conflict=inGroup,false
-    site,checked,aligned="bent-tree",0,true
+    site,checked,aligned=firstSite,0,true
+    if mara and needsHerb then order[10],order[11]="rotgrip-loot","loot" end
    elseif event=="group" or event=="buyer-joined" then
     inGroup,grouped=true,true
    elseif event=="group-left" then inGroup=false
+   elseif mara and n>1 and landmarks[event] then
+    if event==site and n==landmarks[event][1] then site=landmarks[event][2]
+    else aligned=false end
    elseif not mara and n>1 and (event=="bent-tree" or event=="lamp" or event=="pillar") then
     if event~=site then aligned=false
     elseif event=="bent-tree" and n==3 then site="lamp"
@@ -804,11 +819,16 @@ do
     elseif event=="pillar" and n==6 and not waiting then site=nil
     else aligned=false end
    elseif n>1 and event=="herb-loot" then
+    if mara and (not needsHerb or site==firstSite or n>#order) then aligned=false end
     if needsHerb and (mara or n>=3) and n<=#order then herb=true
     elseif not mara and not needsHerb then conflict=true end
    elseif not mara and n>1 and (event=="hydrospawn" or event=="zevrim" or event=="lethtendris" or
           event=="pimgib" or event=="water-loot" or event=="satyr-loot" or event=="boss-loot") then
     conflict=true
+   elseif mara and needsHerb and n==10 and event=="loot" then
+    -- Both bodies are at the arena. Either can be looted first.
+    order[10],order[11]="loot","rotgrip-loot"
+    n=n+1
    elseif event==order[n] and not waiting then
     if not mara and (event=="pack-loot" or event=="loot") then
      checked=checked+1
@@ -827,14 +847,17 @@ do
      if not empty then packs=packs+1 end
      if site=="lamp-check" then site="pillar" end
      waiting=false
-    elseif event=="pack" or event=="pack-loot" or event=="last-pack" or event=="loot" then conflict=true end
+    elseif event=="pack" or event=="pack-loot" or event=="last-pack" or event=="loot" then conflict=true
+    elseif not incidental[event] then aligned=false end
+   elseif n>1 and not incidental[event] then
+    aligned=false
    end
   end
   local nextStep=waiting and "pack-loot" or order[n]
   if not nextStep and needsHerb and not herb then nextStep="herb-loot" end
   local complete=not nextStep and not grouped and not conflict
   return {next=nextStep,complete=complete,checkedPacks=checked,
-          nextLandmark=not mara and site or nil,routeComplete=not mara and complete and aligned and not site,
+          nextLandmark=site,routeComplete=complete and aligned and not site,
           grouped=grouped,conflict=conflict,packs=packs,gathered=herb}
  end
  function ZFV.replay(id,events)
@@ -875,15 +898,23 @@ do
  end
  -- Read-only previews never register a profile, price or live route.
  function ZFV.browserEntries(version)
-  local entries=ZFV.guides()
-  if type(version)~="string" or not version:find("-beta",1,true) then return entries end
-  local listed={}
-  for _,r in ipairs(entries) do listed[r.farm.id]=true end
+  local beta=type(version)=="string" and version:find("-beta",1,true)
+  local entries,listed={},{}
+  for _,r in ipairs(ZFV.guides()) do
+   local id=r.farm.id
+   -- Other methods must provide their own detail handler before becoming playable.
+   local ready=id=="Zul'Farrak/Boss loop" or type(r.farm.profile.openJournal)=="function"
+   if ready and (beta or ZFV.listings[id]=="approved") and not listed[id] then
+    entries[#entries+1]=r listed[id]=true
+   end
+  end
+  if not beta then return entries end
+  table.insert(entries,math.min(2,#entries+1),{"Felwood","Toxic Horrors",world=true,farm={id="Felwood/Toxic Horrors"}})
   local function preview(place,method,label,access)
    local id=key(place,method)
    local farm=ZFV.methods[id]
    local steps=farm and (farm.stages or farm.reviewSteps)
-   if not listed[id] and steps and #steps>0 then
+   if not listed[id] and not ZFV.listings[id] and steps and #steps>0 then
     entries[#entries+1]={place,label,"Preview",access,farm=farm,preview=steps}
    end
   end
@@ -891,6 +922,9 @@ do
   preview("Dire Maul North","Tribute with inner-door bypass","Tribute","Bring a usable door tool or lock skill. Spare the guards.")
   preview("Lower Blackrock Spire","Three-boss proposal","Three bosses","Spider, Zigris, Wyrmthalak. The trinket binds on pickup.")
   preview("Maraudon","Princess loop","Princess","The portal shortcut requires the Scepter of Celebras.")
+  preview("Maraudon","Three bosses and herbs","Bosses + herbs","Herbalism. Filmed on a Warlock with water walking. The rate covers bosses only.")
+  preview("Dire Maul North","Mol'dar key and reduced tribute","Key Tribute","Loot the key from Mol'dar. Killing him reduces the Tribute reward.")
+  preview("Dire Maul East","Lasher packs with Herbalism","Lashers + herbs","Herbalism. Check the garden for herbs between packs. Lashers resist Nature damage.")
   return entries
  end
  function ZFV.profile(map,id)
@@ -5536,14 +5570,21 @@ do
    pages[8]=directory
    local metadata=C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
    local entries=ZFV.browserEntries(metadata and metadata("SoloGoldAtlas","Version"))
-   table.insert(entries,2,{"Felwood","Toxic Horrors",world=true,farm={id="Felwood/Toxic Horrors"}})
    local info={
-    ["Zul'Farrak"]={"Tanaris","42-50","INV_Misc_Idol_01",43.28,54.10},
+    ["Zul'Farrak"]={"Tanaris","42-50","INV_Misc_Idol_01"},
     Felwood={"Felwood","52-54","Spell_Frost_SummonWaterElemental"},
-    ["Dire Maul East"]={"Feralas","54-60","INV_Misc_Herb_02",22.69,42.47},
-    ["Dire Maul North"]={"Feralas","54-60","INV_Crown_01",55,66},
-    ["Lower Blackrock Spire"]={"Burning Steppes","55-60","INV_Misc_Head_Dragon_Black",14.76,18.46,"Eastern Kingdoms"},
-    Maraudon={"Desolace","45-52","INV_Misc_Gem_Amethyst_02",14,17.5}
+    ["Dire Maul East"]={"Feralas","54-60","INV_Misc_Herb_02"},
+    ["Dire Maul North"]={"Feralas","54-60","INV_Crown_01"},
+    ["Lower Blackrock Spire"]={"Burning Steppes","55-60","INV_Misc_Head_Dragon_Black",continent="Eastern Kingdoms"},
+    Maraudon={"Desolace","45-52","INV_Misc_Gem_Amethyst_02"}
+   }
+   -- Sensitivity ranges belong to the modeled kills and costs of a single method.
+   local bounds={
+    ["Zul'Farrak/Boss loop"]={43.28,54.10},
+    ["Dire Maul East/Lasher packs"]={22.69,42.47},
+    ["Dire Maul East/Lasher packs with Herbalism"]={22.69,42.47},
+    ["Lower Blackrock Spire/Two bosses"]={14.76,18.46},
+    ["Maraudon/Princess loop"]={14,17.5}
    }
    local paintings={["Zul'Farrak"]=608230,["Dire Maul East"]=608200,["Dire Maul North"]=608200,
     ["Lower Blackrock Spire"]=608197,Maraudon=608209,Felwood="Interface\\Icons\\Achievement_Zone_Felwood"}
@@ -5553,7 +5594,8 @@ do
    local sort="Default"
    local function quotes(r)
     local d=data()
-    local lo,hi=r.meta[4],r.meta[5]
+    local range=bounds[r.farm.id]
+    local lo,hi=range and range[1],range and range[2]
     if r.world then
      local price,localPrice=ZFV.waterPrice()
      r.localPrice,r.unitPrice=localPrice,price
@@ -5615,7 +5657,7 @@ do
      intro:SetText(r[4])
      head:SetText(string.format("%d / %d   %s",r.index,#stages,step[2]))
      body:SetText(step[3])
-     note:SetText(r[1]=="Lower Blackrock Spire" and "Preview only. Estimate covers Zigris and Wyrmthalak only. No trinket buyer assumed." or "Route preview only. Live guidance is still in testing.")
+     note:SetText(r.farm.id=="Lower Blackrock Spire/Three-boss proposal" and "Preview only. No complete three-boss estimate or trinket buyer assumed." or "Route preview only. Live guidance is still in testing.")
      prev:SetShown(r.index>1) nextStep:SetShown(r.index<#stages)
     end
    end
@@ -5627,7 +5669,11 @@ do
    local function open(b)
     current=b.row
     if not current then return end
-    if not current.world and not current.preview then h.openFarmMap(8) return end
+    if not current.world and not current.preview then
+     if current.farm.id=="Zul'Farrak/Boss loop" then h.openFarmMap(8)
+     else current.farm.profile.openJournal(h,current,8) end
+     return
+    end
     review(0) pick(11)
    end
    local redraw
@@ -5723,7 +5769,7 @@ do
    for _,r in ipairs(entries) do
     local meta=info[r[1]]
     if meta then
-     local z,c=meta[1],meta[6] or "Kalimdor"
+     local z,c=meta[1],meta.continent or "Kalimdor"
      if not seen[z] then seen[z]=true zones[#zones+1]=z end
      if not worlds[c] then worlds[c]=true continents[#continents+1]=c end
     end
@@ -5743,7 +5789,7 @@ do
     return not next(choices) or choices[value]
    end
    local empty=caption(directory,40,157,421,true)
-   empty:SetText("No matching farms. Reset the filters to see all routes.")
+   empty:SetText(#entries==0 and "No approved farms in this build." or "No matching farms. Reset the filters to see all routes.")
    for i=1,6 do
     local b=control(directory,12+243*((i-1)%2),78+91*math.floor((i-1)/2),236,85,"",open)
     buttons[i]=b
@@ -5762,7 +5808,7 @@ do
     b:SetScript("OnEnter",function(self)
      local r=self.row if not r then return end
      GameTooltip:SetOwner(self,"ANCHOR_RIGHT") GameTooltip:SetText(r[1].." / "..r[2])
-     GameTooltip:AddLine(r.meta[1].."  -  "..(r.meta[6] or "Kalimdor"))
+     GameTooltip:AddLine(r.meta[1].."  -  "..(r.meta.continent or "Kalimdor"))
      if r.avg then GameTooltip:AddLine(string.format("%.1f g/h average  (%.1f - %.1f)",r.avg,r.lo,r.hi)) end
      if r.world and r.source~="Community" then
       local s=data().waterSample
@@ -5772,22 +5818,26 @@ do
       end
       GameTooltip:AddLine(string.format("%.2fg per Essence after fees (%s)",r.unitPrice,r.localPrice and "local AH" or "model"))
      elseif r.source~="Community" and r.source~="Yours" then
-      GameTooltip:AddLine(r.preview and "Preview only. Modeled loot." or "Seven bosses. Vendor gear model before costs.")
+      GameTooltip:AddLine(not r.avg and "Awaiting data for this route." or r.preview and "Preview only. Modeled loot." or
+       r.farm.id=="Zul'Farrak/Boss loop" and "Seven bosses. Vendor gear model before costs." or "Modeled loot for this route.")
      end
      GameTooltip:Show()
     end)
     b:SetScript("OnLeave",function() GameTooltip:Hide() end)
    end
-   local footer=caption(directory,14,355,478,false)
+   local footer=caption(directory,14,355,320,false)
+   local sheet=1
+   local earlier=control(directory,346,350,70,22,"Previous",function()redraw(sheet-1)end)
+   local later=control(directory,421,350,70,22,"Next",function()redraw(sheet+1)end)
    h.farmCards=buttons h.filters=fields
-   redraw=function()
+   redraw=function(requested)
     local found={}
     local q=string.lower(field("query"))
     local low,high=tonumber(field("low")),tonumber(field("high"))
     for _,r in ipairs(entries) do
      r.meta=info[r[1]] or {"Unknown","?", "INV_Misc_QuestionMark"}
      r.lo,r.hi,r.source,r.avg=quotes(r)
-     if accepts("kind",r.world and "Open world" or "Dungeon") and accepts("land",r.meta[6] or "Kalimdor") and accepts("zone",r.meta[1])
+     if accepts("kind",r.world and "Open world" or "Dungeon") and accepts("land",r.meta.continent or "Kalimdor") and accepts("zone",r.meta[1])
       and string.lower(r[1].." "..r[2].." "..r.meta[1].." "..(r.world and "Irontree Woods" or "")):find(q,1,true)
       and (not low or r.avg and r.avg>=low) and (not high or r.avg and r.avg<=high) then found[#found+1]=r end
     end
@@ -5800,13 +5850,16 @@ do
      end)
     end
     empty:SetShown(#found==0)
+    local total=math.max(1,math.ceil(#found/#buttons))
+    sheet=math.min(total,math.max(1,requested or 1))
+    earlier:SetShown(sheet>1) later:SetShown(sheet<total)
     for i,b in ipairs(buttons) do
-     local r=found[i] b.row=r b:SetShown(r~=nil)
+     local r=found[(sheet-1)*#buttons+i] b.row=r b:SetShown(r~=nil)
      if r then
       local icon="Interface\\Icons\\"..r.meta[3]
       b.banner:SetTexture(paintings[r[1]] or icon)
       if r.world then b.banner:SetTexCoord(.08,.92,.31,.61) else b.banner:SetTexCoord(.045,.635,.14,.59) end
-      local planned=data().plannedFarm==(r.world and "felwood" or not r.preview and "zf" or "none")
+      local planned=not r.preview and data().plannedFarm==(r.world and "felwood" or r.farm.id=="Zul'Farrak/Boss loop" and "zf" or r.farm.id)
       b.place:SetText((planned and "|cff84efae> |r" or "")..r[1]..(r.preview and "   |cffebc380Preview|r" or ""))
       b.method:SetText(r[2].."   /   "..(r.world and "Open world" or r.meta[1]))
       b.level:SetText("Lv "..r.meta[2])
@@ -5814,9 +5867,11 @@ do
       b.selected:SetShown(planned)
      end
     end
-    footer:SetText("Min and Max use average gold per hour. Levels show enemies.")
+    footer:SetWidth(total>1 and 320 or 478)
+    footer:SetText(total>1 and string.format("Page %d of %d   /   %d farms",sheet,total,#found) or
+     (#entries>0 and "Min and Max use average gold per hour. Levels show enemies." or ""))
    end
-   h.drawFarms=redraw
+   h.drawFarms=function()redraw(sheet)end
   end
   local card=block(farm,16,12,472,108,.08,.05,.03)
   local art=card:CreateTexture(nil,"BORDER")

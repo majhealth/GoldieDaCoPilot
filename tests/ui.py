@@ -4,7 +4,7 @@ src=(Path(__file__).resolve().parents[1]/'SoloGoldAtlas/Main.lua').read_text(enc
 assert all(x not in src for x in ("rare.layout", "GetMacroSpell(", "EABButton", "DBM:Disable"))
 assert 'UnitClass(' not in src.split('-- Optional numeric reporting')[0]+src.split('-- Only the positioning preview')[1]
 from itertools import product
-for standalone,cls in product((True, False), "DRUID MAGE HUNTER WARLOCK ROGUE PRIEST WARRIOR SHAMAN PALADIN".split()):
+for standalone,cls in product((True, False), "DRUID MAGE HUNTER WARLOCK ROGUE PRIEST WARRIOR SHAMAN PALADIN EMPTY MIXED".split()):
     L=LuaRuntime()
     L.globals().cls=cls
     L.globals().standalone=standalone
@@ -111,7 +111,62 @@ SoloGoldAtlasLog={fight={minimum={[3928]=3}},jump={x=1}}
         L.execute("""C_AddOns={GetAddOnMetadata=function(addon,key)
  assert(addon=="SoloGoldAtlas" and key=="Version") return "0.2.0-beta.46"
 end}""")
+    else:
+        L.execute("""function GetAddOnMetadata() return "0.2.0-beta.46" end""")
     L.execute(src + "\n_testAtlas=ZFV")
+    if cls in ("EMPTY", "MIXED"):
+        L.execute("""
+GetAddOnMetadata=function()return "1.0.0" end
+StaticPopupDialogs={}
+local a=_testAtlas
+local selected
+if cls=="MIXED" then
+ for _,id in ipairs({"Zul'Farrak/Boss loop","Dire Maul North/Tribute with inner-door bypass",
+  "Dire Maul North/Mol'dar key and reduced tribute","Dire Maul East/Lasher packs",
+  "Dire Maul East/Lasher packs with Herbalism","Maraudon/Princess loop","Lower Blackrock Spire/Two bosses",
+  "Maraudon/Three bosses and herbs","Lower Blackrock Spire/Three-boss proposal"}) do
+  a.listings[id]="approved"
+  if not a.methods[id].profile then
+   a.register(-8,id,{{1}},{{1}},"vendor")
+   a.methods[id].profile.openJournal=function(h,r,origin) assert(origin==8) selected=r.farm.id end
+  end
+ end
+end
+event("PLAYER_LOGIN") event("PLAYER_ENTERING_WORLD") SlashCmdList.SGA("menu")
+local h=SoloGoldAtlasHub local cards=h.farmCards local directory=cards[1].parent
+local function search(text)
+ local e=h.filters.query e:SetText(text) e.scripts.OnTextChanged(e)
+end
+if cls=="EMPTY" then
+ local notice=false
+ for _,o in ipairs(frames) do if o.parent==directory and o.text=="No approved farms in this build." then notice=o.visible end end
+ assert(notice)
+else
+ assert(cards[6].visible)
+ click(directory,"Next") assert(cards[1].visible and cards[3].visible and not cards[4].row)
+ local id=cards[1].row.farm.id
+ cards[1].scripts.OnClick(cards[1]) assert(selected==id and h.active==8)
+ h.refresh() assert(cards[1].row.farm.id==id)
+ click(directory,"Previous") assert(cards[6].visible)
+ click(directory,"Next") search("Dire Maul North")
+ assert(cards[1].row[2]=="Spare the guard" and cards[2].row[2]=="Take the key" and not cards[3].visible)
+ local bypass,key=cards[1].row,cards[2].row
+ assert(bypass.avg==66 and bypass.lo==66 and bypass.hi==66)
+ assert(math.abs(key.avg-54.6527)<.001 and key.lo==key.avg and key.hi==key.avg)
+ search("Maraudon")
+ local short,long=cards[1].row,cards[2].row
+ assert(short.lo==14 and short.hi==17.5 and short.avg==17.5)
+ assert(long.avg==40.75 and long.lo==long.avg and long.hi==long.avg)
+ search("Lower Blackrock Spire")
+ assert(cards[1].row.lo==14.76 and cards[1].row.hi==18.46)
+ assert(not cards[2].row.avg and cards[2].status.text=="Awaiting data")
+ local minimum=h.filters.low minimum:SetText("1") minimum.scripts.OnTextChanged(minimum)
+ assert(cards[1].visible and not cards[2].row)
+ search("zzzz")
+end
+for _,b in ipairs(cards) do assert(not b.visible and not b.row) end
+""")
+        continue
     L.execute("""
 StaticPopupDialogs={}
 local notices=0
@@ -193,7 +248,24 @@ click(rail,"Farm Journal")
 local directory=cards[1].parent
 assert(journal.active==8 and cards[1].row[1]=="Zul'Farrak" and cards[2].row.world)
 for _,b in ipairs(frames) do assert(b.text~="Dungeon list") end
-assert(#_testAtlas.browserEntries("1.0.0")==1)
+do
+ local a=_testAtlas
+ assert(#a.browserEntries("1.0.0")==0 and #a.browserEntries(nil)==0)
+ local original=a.listings
+ local bypass="Dire Maul North/Tribute with inner-door bypass"
+ local key="Dire Maul North/Mol'dar key and reduced tribute"
+ local zf="Zul'Farrak/Boss loop"
+ a.listings={[zf]="approved",[bypass]="excluded",[key]="approved"}
+ local stable=a.browserEntries("1.0.0")
+ assert(#stable==1 and stable[1].farm.id==zf)
+ for _,r in ipairs(a.browserEntries("0.2.0-beta.46")) do assert(r.farm.id~=bypass) end
+ a.register(-8,key,{{1}},{{1}},"vendor")
+ assert(#a.browserEntries("1.0.0")==1,"missing map handler must not open ZF")
+ a.methods[key].profile.openJournal=function() end
+ stable=a.browserEntries("1.0.0")
+ assert(#stable==2 and stable[2].farm.id==key and stable[2][2]=="Take the key")
+ a.methods[key].profile=nil a.profiles[-8]=nil a.listings=original
+end
 local function set(k,v)
  local e=journal.filters[k] e:SetText(v) e.scripts.OnTextChanged(e)
 end
@@ -238,8 +310,8 @@ for _,label in ipairs({"Top GPH","Low GPH","Name","Default"}) do
   local a,b=cards[i-1].row,cards[i].row
   if b then
    if label=="Name" then assert(a.farm.id<b.farm.id)
-   elseif label=="Low GPH" then assert(a.avg<=b.avg)
-   elseif label=="Top GPH" then assert(a.avg>=b.avg) end
+   elseif label=="Low GPH" then assert(not b.avg or a.avg and a.avg<=b.avg)
+   elseif label=="Top GPH" then assert(not b.avg or a.avg and a.avg>=b.avg) end
   end
  end
 end
@@ -454,8 +526,14 @@ d.waterSample=nil d.shareRuns=old _testAtlas.reports[id]=nil journal.refresh()
 if cls=="DRUID" then
  local entries=_testAtlas.browserEntries("0.2.0-beta.46")
  local active=_testAtlas.activeGuide
- for i=3,6 do
-  local r=entries[i-1]
+ assert(#entries==9)
+ for j=3,#entries do
+  if j==7 then click(directory,"Next") end
+  local i=(j-1)%6+1
+  local r=entries[j]
+  if r.farm.id=="Lower Blackrock Spire/Three-boss proposal" then
+   assert(not cards[i].row.avg and cards[i].status.text=="Awaiting data")
+  end
   assert(cards[i].row[1]==r[1] and r.preview and #r.preview>1)
   open(i)
   local function verify(k)
@@ -473,7 +551,9 @@ if cls=="DRUID" then
   click(pageOf("Back"),"Back") verify(#r.preview)
   for k=#r.preview-1,1,-1 do click(detail,"Previous step") verify(k) end
   click(detail,"All farms")
+  assert(cards[i].row.farm.id==r.farm.id)
  end
+ click(directory,"Previous")
 end
 open(1) assert(journal.active==9 and not rail.visible)
 local mapPage=pageOf("Next boss")

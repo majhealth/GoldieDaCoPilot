@@ -22,18 +22,58 @@ assert(not check("unknown",{}))
 assert(not check(p,{"entry","bridge","princess","lake"}).complete)
 assert(check(p,{"entry","bridge","princess","loot"}).complete)
 local video={"entry","gizlock","final","bridge","princess","loot","lake","rotgrip","rotgrip-loot"}
-assert(check(m,video).next=="gizlock")
-local path={"entry","bridge","princess","loot","lake","rotgrip","rotgrip-loot","gizlock","final"}
+assert(not check(m,video).complete)
+local path={"entry","overlook","tag","gizlock","gizlock-loot","ridge","arena","rotgrip","princess","rotgrip-loot","loot","bank"}
 assert(check(m,path).next=="herb-loot")
 table.insert(path,5,"herb-loot")
 assert(check(m,path).complete)
 local short={"entry","bridge","princess","loot"}
-assert(check(p,path).conflict and not check(p,path).complete)
+assert(not check(p,short).routeComplete and not check(m,path).routeComplete)
+local portal={"entry","scepter-portal","bridge","rising-bridge","grassy-arena","princess","loot"}
+local lake={"entry","earth-song-falls","herb-loot","elementals","overlook","tag","gizlock","gizlock-loot","ridge","upper-path","arena","rotgrip","princess","rotgrip-loot","loot","low-passage","bank"}
+assert(check(p,portal).routeComplete and not check(m,portal).routeComplete)
+assert(check(m,portal).nextLandmark=="earth-song-falls")
+assert(check(m,lake).routeComplete and not check(p,lake).routeComplete)
+local swapped={unpack(lake)}
+swapped[14],swapped[15]="loot","rotgrip-loot"
+assert(check(m,swapped).routeComplete)
+table.insert(swapped,"reset")
+for _,v in ipairs(lake) do table.insert(swapped,v) end
+assert(check(m,swapped).routeComplete)
+for _,case in ipairs({{p,portal},{m,lake}}) do
+ local method,steps=unpack(case)
+ for index=1,#steps do
+  local gap={unpack(steps)}
+  table.remove(gap,index)
+  assert(not check(method,gap).routeComplete,steps[index])
+ end
+end
+for _,wrong in ipairs({"trickster","zevrim-loot","kill:9568","loot:9568","wyrmthalak","lake","bridge","hydrospawn","pack","herb-loot","garden","boss-loot"}) do
+ local extra={unpack(portal)}
+ table.insert(extra,3,wrong)
+ assert(not check(p,extra).routeComplete,wrong)
+end
+local early={unpack(lake)}
+table.remove(early,3)
+table.insert(early,2,"herb-loot")
+assert(check(m,early).complete and not check(m,early).routeComplete)
+local noise={unpack(lake)}
+table.insert(noise,2,"camera")
+assert(check(m,noise).routeComplete)
+local late={unpack(lake)}
+table.insert(late,11,table.remove(late,10))
+assert(check(m,late).complete and not check(m,late).routeComplete)
+local stale={unpack(portal)}
+table.insert(stale,"reset-confirmed")
+for _,event in ipairs(short) do table.insert(stale,event) end
+assert(check(p,stale).complete and not check(p,stale).routeComplete)
+assert(check(p,stale).nextLandmark=="scepter-portal")
+assert(not check(p,path).complete)
 local wrongOrder={"entry","gizlock","final","bridge","princess","loot","herb-loot","lake","rotgrip","rotgrip-loot","gizlock","final"}
 assert(not check(m,wrongOrder).complete and check(m,wrongOrder).conflict)
 assert(not check(m,{"entry","bridge","princess","loot","lake","rotgrip","rotgrip-loot","gizlock","final","herb-loot"}).complete)
 assert(ZFV.methods[p].stages[4][3]:find("Skip the lake"))
-assert(ZFV.methods[m].stages[4][3]:find("dark rock"))
+assert(ZFV.methods[m].stages[4][2]:find("Gizlock"))
 table.insert(path,6,"reset")
 assert(not check(m,path).complete and not check(m,path).gathered)
 local log={"entry","garden","pack","pack-loot","circuit","pack","last-pack","loot"}
@@ -49,6 +89,11 @@ local sparse={"entry","garden","pack","pack-loot","circuit","last-pack","loot"}
 assert(check(e,sparse).complete and not check(e,sparse).routeComplete)
 assert(not check(h,log).routeComplete and check(h,log).nextLandmark=="bent-tree")
 local filmedGarden={"entry","garden","bent-tree","pack","pack-loot","circuit","lamp","pack","pack-loot","pillar","last-pack","loot"}
+for _,event in ipairs({"kill:9568","princess","zevrim-loot","rotgrip"}) do
+ local different={unpack(filmedGarden)}
+ table.insert(different,4,event)
+ assert(not check(e,different).routeComplete,event)
+end
 for _,id in ipairs({e,h}) do
  local track={unpack(filmedGarden)}
  if id==h then table.insert(track,7,"herb-loot") end

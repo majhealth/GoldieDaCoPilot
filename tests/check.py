@@ -1263,7 +1263,7 @@ do
  replay("Lower Blackrock Spire/Two bosses",{"entry","spider","zigris","potions","pillar","loot"})
  replay("Lower Blackrock Spire/Wyrmthalak only",{"entry","spider","skip","pillar","loot"})
  replay("Maraudon/Princess loop",{"entry","bridge","princess","loot"})
- replay("Maraudon/Three bosses and herbs",{"entry","bridge","princess","loot","lake","rotgrip","gizlock","final"})
+ replay("Maraudon/Three bosses and herbs",{"entry","overlook","tag","gizlock","gizlock-loot","ridge","arena","rotgrip","princess","loot","bank"})
  replay("Dire Maul North/Tribute with inner-door bypass",{"entry","skip","courtyard","trap","ramp","unlock","captain","king","tribute","outside"})
  replay("Dire Maul North/Mol'dar key and reduced tribute",{"entry","key","courtyard","trap","ramp","open","captain","king","tribute","outside"})
  replay("Dire Maul East/Lasher packs",{"entry","garden","pack","circuit","loot"})

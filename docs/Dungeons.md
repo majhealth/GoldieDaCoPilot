@@ -1,8 +1,32 @@
 # Forever dungeon directory
 
-Cross-check the [Forever roster](https://senseos.gg/guides/wow-forever/dungeons-and-raids/) with the [encounter index](https://forever.wowcoach.gg/dungeons/). Count the four Scarlet Monastery wings and three Dire Maul wings separately. Split the two Spires and keep Stratholme as one dungeon. Exclude raids.
+## G003 roster reconciliation
 
-The first pass covers 34 entries and 36 methods or research slots. Reported means a guide or player describes a solo farm. Limited covers a different goal or beta report. Changed flags outdated methods. Candidates are proposals for testing, and their references document the dungeon or loot only. Unknown means no reliable method was found. Only the ZF boss loop has live navigation. Do not apply ZF sales or reset logic elsewhere. Public estimates are not measured community averages.
+[WowCoach](https://forever.wowcoach.gg/dungeons/) lists 28 dungeon complexes on Forever client 1.60.1.71427. Counting four Scarlet Monastery wings adds three entries, three Dire Maul wings add two and splitting Blackrock Spire adds one. The [SenseOS list](https://senseos.gg/guides/wow-forever/dungeons-and-raids/) already splits the first two and omits Upper Blackrock Spire from its 33 because the level is unpublished. [Blizzard's attunement steps](https://news.blizzard.com/en-us/article/24320506/world-of-warcraft-forever-raids-now-live) identify both Spires. Count both, leave the Upper solo route unconfirmed and keep Stratholme together. The Stockade and Stormwind Stockade refer to one instance.
+
+The name comparison found all 34 entries, including all nine Forever additions. Each has a [method or research slot](Farm-coverage.md#method-register). All 51 register rows have a matching [footage index entry](Footage.md), including gaps. The 36-row survey below predates that register. Only the register tracks the current number of methods.
+
+### Methods requiring separate checks
+
+| Dungeon | Methods | What remains distinct |
+| --- | --- | --- |
+| Zul'Farrak | 2 | Boss loop and graveyard pulls. The [Protection Warrior recording](Video-review.md) supports the boss method only. Skipping the pyramid is part of that loop. |
+| Dire Maul East | 3 | Price garden packs with and without Herbalism separately from caster boss loot. Check Nature immunity on Lashers before accepting a damage strategy. |
+| Dire Maul North | 3 | Compare the [lock bypass and guard key](Tribute.md) with tool costs and actual chest receipts. Keep the Mage ledge proposal separate pending current mechanics. |
+| Maraudon | 2 | Separate Princess from three bosses with Herbalism. Verify Scepter access and herb receipts. The Warrior comparison does not show a gathered node. |
+| Lower Blackrock Spire | 3 | Compare Wyrmthalak alone, the two-boss skip and the three-boss proposal. Keep buyer proceeds out of solo cash. |
+| Blackrock Depths | 2 | Separate Bear boss kills from Rogue pockets and coffer proceeds after key costs. |
+| Alcaz Prison | 2 | Test Warrior short clears and Paladin area pulls independently of rare sale prices. |
+| Stratholme | 3 | Street packs, The Unforgiven and Baron Rivendare require separate target and loot evidence. |
+| Wailing Caverns | 2 | Separate leveling clears from Rogue gear runs. Neither experience nor upgrades count as gold. |
+| Gnomeregan | 2 | Distinguish Pummeler utility from repeatable Rogue boss proceeds. |
+| Krol'dok Stronghold | 2 | Check current Mage and Paladin pulls independently after tuning changes. |
+| Shaper's Terrace | 2 | Verify converter costs separately from Mage pulls affected by Poison Bolt. |
+| Razorfen Kraul | 2 | Compare early Rogue bosses with the cloth proposal using the same return timing. |
+
+For all 34 entries, leave unsupported specs, access conditions and immunity interactions unknown. The class examples below are research leads. Use [timestamped evidence](Video-review.md) for spec status. After a roster, door, immunity or loot change, repeat the name comparison, check the affected method rows and revisit their evidence before promotion.
+
+Reported means a guide or player describes a solo farm. Limited covers a different goal or beta report. Changed flags outdated methods. Candidates are proposals for testing, and their references document the dungeon or loot only. Unknown means no reliable method was found. Only the ZF boss loop has live navigation. Do not apply ZF sales or reset logic elsewhere. Public estimates are not measured community averages.
 
 | Dungeon | Method | Status | Approach and limitations | Sources |
 |---|---|---|---|---|

@@ -6,6 +6,24 @@ G100. [In-game preview and recorded approach](Validation.md#g100-wall-illustrati
 
 G115. Twenty minutes paused through logout added no history or active time in simulation. Repricing two saved Essences from 2.85g to 3.25g moved the ten-minute example from 34.2 to 39 g/h. Hover now separates active time and after-fee valuation. The original change lacks a prior quote for comparison.
 
+G003. [Roster audit](Dungeons.md) accepted by independent GPT-6 reviewer verify at 5363795 plus Dungeons.md blob 3f58c32. All 34 entries, 51 register matches and 13 multi-method comparisons checked. Farm viability remains separate.
+
+G077. GitHub confirmed public visibility and main as the default branch. The candidate has only the issue template under .github and no checked-in workflow. The build scans public files and ZIP contents. A full collaborator and release permissions audit is still open.
+
+G095 / G105 / G114 / G117. The [Warlock footage](Video-review.md) corrected the route order. Nine-class tests exercised all seven previews alongside two live beta farms, both corpse orders, rejected mixed routes and restored page selection. Stable fixtures hid beta content. Separate GPT-6 reviewer verify accepted beta code 804ec32 and tests bfb40fc / ce6dd78 against 5363795 after corrections. Final review accepted the portal and bridge updates at Main.lua ab7f0b4, Video-review 264f543 and Forecast-audit b6866ff. Physical route and live multi-page UI verification remain open.
+
+G105 / G114. Check the second beta page with separate farm previews for Maraudon herbs, reduced Tribute and the garden with Herbalism. Keep these out of stable listings.
+
+G114 / G117. Show the forecast for the selected method only. Reject inherited ranges for key Tribute, three-boss Maraudon and unpriced LBRS.
+
+G095. The Herbalism film starts at the water and reaches Princess last. Separate the filmed route from the short Princess loop and test both orders.
+
+G114. Check beta listings leaking into stable builds, excluded previews, empty catalogs and inaccessible cards beyond the first six.
+
+G095. Reject premature herb credit, contradictory methods and out-of-order travel in the Maraudon route replay.
+
+G006 / G001 / G092-G095 continuation. Seek visible unengaged rare movement in Forever footage, advance the dungeon circuits in parallel and rerun the release checks across the 67 open items.
+
 G006 live. The revised Zerillis pin displayed the slope west of the fork and both vendor values. The Felwood guide remained paused.
 
 G006 / G001 release checks. A fully checked active sprint must still validate before publication. Keep rejected footage distinct from successful route evidence and require an explicit review outcome per link.
@@ -163,7 +181,7 @@ For every task in every phase, define the observable result, comparison or pass 
 ## Dungeon selection and gold maps
 
 - [x] **G002 · Baseline** Simulate selection of all 36 entries in the [dungeon directory](Dungeons.md) across six pages. Entries include unverified leads.
-- [ ] **G003 · 0.2.0-beta.53** Check all dungeons and wings against the current Forever roster. Track multiple methods per dungeon, viable specs, prerequisites, immunities and evidence gaps. Recheck after changes.
+- [x] **G003 · 0.2.0-beta.53** Check all dungeons and wings against the current Forever roster. Track multiple methods per dungeon, viable specs, prerequisites, immunities and evidence gaps. Recheck after changes.
 - [ ] **G004 · 0.2.0-beta.53** Make every dungeon card open an illustrated map with the chosen method, encounter pins and a right-hand loot pane. No equipment ratings, BiS or spec filtering.
 - [x] **G005 · Baseline** Simulate opening the ZF map from the Journal and directory, all 14 pins, next and previous encounter and returning to the originating page.
 - [ ] **G006 · 0.2.0-beta.46** Verify native terrain, fallback sketch, pin placement, rare patrol areas, legibility, hover, keyboard dismissal, repeated clicks and both return paths in WoW.

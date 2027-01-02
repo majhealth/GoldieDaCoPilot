@@ -53,7 +53,7 @@ For a fully inspected video that fails to demonstrate the method, use a separate
 - [ ] [Scarlet Monastery / Graveyard](https://www.youtube.com/watch?v=MfatH1B94hk) · 2:00 Worg pack. Graveyard identification unresolved.
 - [ ] [Blackrock Depths](https://www.youtube.com/watch?v=1DMF2quo87o) · Stealth crossing at 13:12 and approaching a dwarf at 29:42. No coffer receipt confirmed.
 - [ ] [Sunken Temple](https://www.youtube.com/watch?v=SGGgnIikAjs) · 1:05 shielded caster. Check pulls and return separately.
-- [ ] [Maraudon](https://www.youtube.com/watch?v=pp9Vi1p-Nmo) · 1:05 character by a large structure. Verify nodes and route boundaries.
+- [ ] [Maraudon](https://www.youtube.com/watch?v=pp9Vi1p-Nmo) · Herbalism and three bosses, Warlock. Visual samples at 3:56 in the corridor, 5:12 by the braziers, 5:18 loading, 5:23 Earth Song Falls, 7:11 gathering by the water, 8:04 over the lake, 9:30 Gizlock on the slope, 10:38 upper path, 13:09 Rotgrip on the grass, 14:27 Princess arena, 14:48 bridge with two stone giants, 15:45 water passage and 16:14 bank. Second run returns to the overlook at 20:03 and targets Princess at 24:30. At 28:14 the bags are visible. The creator reports ten Ghost Mushrooms over two IDs and estimates 70-80 g/h at 28:34. The meter and bags do not prove net sales. Review intervening travel, each corpse receipt and independent resets. The filmed reset uses a second account.
 - [ ] [Wailing Caverns](https://www.youtube.com/watch?v=eXjqGJMR4c4) · 2:00 cave transit. Personal gear objective, no evidence of sellable yield.
 - [ ] [Krol'dok Stronghold](https://www.youtube.com/watch?v=yDINtMw165c) · 2:00 multiple enemies against a wall. Paladin lead only. Do not transfer to Mage pulls.
 - [ ] [Alcaz Prison](https://www.youtube.com/watch?v=B7JhSRZKyyA) · 2:00 pack combat. Confirm dungeon and route before using.
@@ -63,7 +63,7 @@ For a fully inspected video that fails to demonstrate the method, use a separate
 - [ ] [Lower Blackrock Spire](https://www.youtube.com/watch?v=ul_S0bcVxa8) · 1:05 tooltip referencing Overlord and sale value. No buyer transaction.
 - [ ] [Dire Maul East](https://www.youtube.com/watch?v=pyj0ZPGe7M4) · 1:05 talent display. Verify boss order and cost of route.
 - [ ] [Dire Maul North](https://www.youtube.com/watch?v=l3d79st0HS8) · 1:05 raised stone edge. Do not pool ledge pulls with Tribute.
-- [ ] [Zul'Farrak / Paladin](https://www.youtube.com/watch?v=dc-8rzxN5eQ&t=41s) - Zerillis fight at 0:55. Confirm remaining objectives and loot separately.
+- [ ] [Zul'Farrak / Paladin](https://www.youtube.com/watch?v=dc-8rzxN5eQ&t=41s) - Full-health Zerillis at 0:45-0:46, fight at 0:55 and Gahz'rilla on the platform at 12:25. Confirm remaining objectives and loot separately.
 - [ ] [Zul'Farrak](https://www.youtube.com/watch?v=SqDX-u0sax0) - Rare check at 1:52, no named sighting through 2:02. · 3:00 multiple broodlings at once. No rare sighting.
 - [ ] [Scarlet Monastery / Armory and Scarlet Monastery / Cathedral](https://www.youtube.com/watch?v=az9EPB0A42k) · 0:16 Twilight Grunt in compilation. Does not verify either wing.
 - [ ] [Blackrock Depths / Rogue comparison](https://www.youtube.com/watch?v=knx1GQXtpIQ) · 0:30 stealth movement. Need evidence of coffer costs and yields.
